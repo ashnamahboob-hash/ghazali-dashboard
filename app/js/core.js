@@ -403,7 +403,11 @@ function homePage(){
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
  '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<div class="grid">'+tiles.map(function(x){
- return '<button class="tile" onclick="go(\''+x[0]+'\')"><span class="tile-icon" aria-hidden="true">'+ic(x[1])+'</span><span>'+x[2]+'</span></button>';
+  // A native link works even if a previously cached go() handler is out of date.
+  if(x[0]==="qanun"){
+   return '<a class="tile" href="mufrad-aza/index.html" style="text-decoration:none" aria-label="'+x[2]+'"><span class="tile-icon" aria-hidden="true">'+ic(x[1])+'</span><span>'+x[2]+'</span></a>';
+  }
+  return '<button class="tile" onclick="go(\''+x[0]+'\')"><span class="tile-icon" aria-hidden="true">'+ic(x[1])+'</span><span>'+x[2]+'</span></button>';
  }).join("")+'</div>'+discoveryCards();
 }
 const settingsLabels={
