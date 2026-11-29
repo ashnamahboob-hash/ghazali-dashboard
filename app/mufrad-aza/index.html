@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#103d34">
+  <meta name="description" content="د غزالي د فارماکوپیا مفرداعضا د مستقل سکشن ازمایښتي نمونه">
+  <title>فارماکوپیا مفرداعضا | غزالي</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./data.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="logo" aria-hidden="true">✦</span><span>غزالي خزانه <small>فارماکوپیا مفرداعضا</small></span></div>
+      <a class="back" href="../app.html">← د غزالي اپ ته ستنېدل</a>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">جلا علمي سکشن · ازمایښتي نسخه</p>
+        <h1 id="page-title">فارماکوپیا مفرداعضا</h1>
+        <p>د «تشریح فارماکوپیا بالمفرد اعضاء» د کتاب پر بنسټ؛ لومړی باب د څو واقعي سرلیکونو په نمونه کې تنظیم سوی دی.</p>
+        <div class="hero-meta"><span>۶ بابونه</span><span>د لومړي باب پیل: چاپي مخ ۵۱</span><span>د کتاب ژبه: اردو</span></div>
+      </section>
+      <nav class="primary-tabs" aria-label="د کتاب د برخو ټاکنه">
+        <button type="button" id="recipes-tab" class="primary-tab active" aria-pressed="true">مجربات او نسخې</button>
+        <button type="button" id="topics-tab" class="primary-tab" aria-pressed="false">علمي اصول او لارښوونې</button>
+      </nav>
+      <section id="recipes-panel" aria-label="مجربات او نسخې">
+        <h2 class="section-title">د کتاب بابونه</h2>
+        <div id="chapters" class="chapters" aria-label="شپږ بابونه"></div>
+        <div class="workspace">
+          <section class="list-panel" aria-labelledby="list-title">
+            <div class="panel-heading"><div><p class="eyebrow">د نسخو فهرست</p><h2 id="list-title">اعصابي عضلاتي مجربات</h2></div><span class="count" id="result-count">—</span></div>
+            <label class="search-label" for="recipe-search">په ټاکلي باب کې لټون</label>
+            <input id="recipe-search" type="search" placeholder="د نسخې نوم یا د مخ شمېره..." autocomplete="off">
+            <div id="recipe-list" class="recipe-list" aria-live="polite"></div>
+          </section>
+          <article class="detail-panel" aria-labelledby="recipe-title">
+            <p class="eyebrow">د نسخې د مطالعې پاڼه</p>
+            <h2 id="recipe-title">یوه نسخه وټاکئ</h2>
+            <p class="source" id="recipe-source"></p>
+            <div class="info-row"><strong>د کتاب اصلي سرلیک</strong><p id="original-title">—</p></div>
+            <div class="info-row"><strong>د کتاب ځای او پېژندنه</strong><p id="recipe-note">—</p></div>
+            <div class="info-row"><strong>د اصلي متن نقل</strong><p id="original-text">لا نه دی ډیجیټل سوی.</p></div>
+            <div class="info-row"><strong>پښتو علمي ژباړه</strong><p id="translation">تر استخراج او علمي تصحیح وروسته به ثبت سي.</p></div>
+            <div class="status-line" id="review-status"></div>
+            <p class="safety">دا د تاریخي طبي کتاب د مطالعې او ثبت نمونه ده، نه د درملو د جوړولو، خوراک یا ځان‌درملنې لارښود. د کتاب ادعاوې لا معاصرې طبي ارزونې ته اړتیا لري.</p>
+          </article>
+        </div>
+      </section>
+      <section id="topics-panel" class="topics-panel" hidden aria-label="علمي اصول او لارښوونې">
+        <h2>علمي اصول او لارښوونې</h2>
+        <p>دا د مقدمې او نسخو ترمنځ د کتاب د موضوعي مطالبو ځانګړې برخه ده. لاندې سرلیکونه د کتاب په چاپي مخونو کې موندل کېږي؛ بشپړه ژباړه او تصحیح لا پاته ده.</p>
+        <div id="topic-list" class="topics-list"></div>
+      </section>
+    </main>
+    <footer>غزالي · مفرداعضا مستقل ماډیول · د لومړي باب ازمایښتي بڼه</footer>
+  </div>
+</body>
+</html>
