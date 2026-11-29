@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v47';
+const VERSION = 'gk-shell-v48';
 const SHELL = [
   './',
   'index.html',
@@ -28,7 +28,7 @@ const SHELL = [
   'css/settings.css',
   'css/book-design.css?v=21',
   'js/mint-lens-init.js',
-  'js/core.js?v=26',
+  'js/core.js?v=27',
   'js/account-v2.js',
   'js/improvements-v2.js?v=3',
   'js/plantnet-id.js',
@@ -38,7 +38,12 @@ const SHELL = [
   'js/hardware-back.js',
   'js/afghan-plants.js?v=5',
   'data/molecules.js?v=2',
-  'js/book-design.js?v=26'
+  'js/book-design.js?v=26',
+  // Cache this independent section for direct home-screen navigation.
+  'mufrad-aza/index.html',
+  'mufrad-aza/styles.css',
+  'mufrad-aza/data.js',
+  'mufrad-aza/app.js'
 ];
 
 self.addEventListener('install', event => {
