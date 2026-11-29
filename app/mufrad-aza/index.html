@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#103d34">
-  <meta name="description" content="د غزالي د فارماکوپیا مفرداعضا د مستقل سکشن ازمایښتي نمونه">
+  <meta name="description" content="د غزالي د فارماکوپیا مفرداعضاء بابونه، مجربات او علمي موضوعات">
   <title>فارماکوپیا مفرداعضا | غزالي</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./data.js"></script>
@@ -13,15 +13,36 @@
 <body>
   <div class="shell">
     <header class="topbar">
-      <div class="brand"><span class="logo" aria-hidden="true">✦</span><span>غزالي خزانه <small>فارماکوپیا مفرداعضا</small></span></div>
+      <div class="brand"><span class="logo" aria-hidden="true">✦</span><span>غزالي خزانه <small>فارماکوپیا مفرداعضاء</small></span></div>
       <a class="back" href="../app.html">← د غزالي اپ ته ستنېدل</a>
     </header>
     <main>
       <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow">جلا علمي سکشن · ازمایښتي نسخه</p>
-        <h1 id="page-title">فارماکوپیا مفرداعضا</h1>
-        <p>د فارماکوپیا قانون مفرداعضاء مستقل سکشن. دا برخه د «تشریح فارماکوپیا بالمفرد اعضاء» د کتاب پر بنسټ جوړه سوې ده؛ د لومړي باب د څو نسخو نمونه پکې کتلای سې.</p>
-        <div class="hero-meta"><span>۶ بابونه</span><span>د لومړي باب پیل: چاپي مخ ۵۱</span><span>د کتاب ژبه: اردو</span></div>
+        <svg class="hero-watermark" aria-hidden="true" focusable="false" viewBox="0 0 430 360" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M215 75 56 303h318Z" stroke="#e8cf81" stroke-width="16" opacity=".8"/>
+            <path d="M205 72 62 276" stroke="#e8cf81" stroke-width="18"/>
+            <path d="M226 81 363 280" stroke="#a9dbc9" stroke-width="18"/>
+            <path d="M344 305H86" stroke="#e8cf81" stroke-width="18"/>
+          </g>
+          <g fill="#eaf7ed" stroke="#f8e6be" stroke-width="3">
+            <path d="M141 78c-21-26-6-61 24-64 12-17 42-16 51-6 28-14 56 5 54 27 31 16 24 48 5 57-18 17-44 13-65 10-28 9-51-3-69-24Z"/>
+            <path d="M315 268c-48-33-71-52-71-77 0-19 25-35 42-13 18-22 44-5 44 14 0 24-10 42-15 76Z"/>
+            <path d="M36 257c-12-36 32-63 81-65 25 0 42 17 58 26-21 7-26 20-45 21-40-3-60 12-94 18Z"/>
+          </g>
+          <g fill="none" stroke="#498e7d" stroke-width="2.4" opacity=".75">
+            <path d="M174 31c-17 12-5 21 5 28s-4 18 2 28m22-65c-13 16 9 21 4 38m24-39c-9 10 5 22 0 37m26-21c-16 7-3 17-8 35"/>
+            <path d="M285 184c-6 22 20 25 15 46m-19-24 23 14"/>
+            <path d="M74 196c16 18 36 21 50 36"/>
+          </g>
+          <text x="215" y="214" text-anchor="middle" fill="#ffffff" font-size="48" font-weight="800" font-family="Tahoma, sans-serif">قانون</text>
+          <text x="215" y="269" text-anchor="middle" fill="#ffffff" font-size="36" font-weight="700" font-family="Tahoma, sans-serif">مفرداعضاء</text>
+        </svg>
+        <div class="hero-content">
+          <span class="hero-kicker">قانون مفرداعضاء</span>
+          <h1 id="page-title">فارماکوپیا مفرداعضاء</h1>
+          <div class="hero-meta"><span>۶ بابونه</span></div>
+        </div>
       </section>
       <nav class="primary-tabs" aria-label="د کتاب د برخو ټاکنه">
         <button type="button" id="recipes-tab" class="primary-tab active" aria-pressed="true">مجربات او نسخې</button>
@@ -32,13 +53,13 @@
         <div id="chapters" class="chapters" aria-label="شپږ بابونه"></div>
         <div class="workspace">
           <section class="list-panel" aria-labelledby="list-title">
-            <div class="panel-heading"><div><p class="eyebrow">د نسخو فهرست</p><h2 id="list-title">اعصابي عضلاتي مجربات</h2></div><span class="count" id="result-count">—</span></div>
+            <div class="panel-heading"><div><h2 id="list-title">اعصابي عضلاتي مجربات</h2></div><span class="count" id="result-count">—</span></div>
             <label class="search-label" for="recipe-search">په ټاکلي باب کې لټون</label>
             <input id="recipe-search" type="search" placeholder="د نسخې نوم یا د مخ شمېره..." autocomplete="off">
             <div id="recipe-list" class="recipe-list" aria-live="polite"></div>
           </section>
           <article class="detail-panel" aria-labelledby="recipe-title">
-            <p class="eyebrow">د نسخې د مطالعې پاڼه</p>
+            
             <h2 id="recipe-title">یوه نسخه وټاکئ</h2>
             <p class="source" id="recipe-source"></p>
             <div class="info-row"><strong>د کتاب اصلي سرلیک</strong><p id="original-title">—</p></div>
@@ -52,7 +73,7 @@
       </section>
       <section id="topics-panel" class="topics-panel" hidden aria-label="علمي اصول او لارښوونې">
         <h2>علمي اصول او لارښوونې</h2>
-        <p>دا د مقدمې او نسخو ترمنځ د کتاب د موضوعي مطالبو ځانګړې برخه ده. لاندې سرلیکونه د کتاب په چاپي مخونو کې موندل کېږي؛ بشپړه ژباړه او تصحیح لا پاته ده.</p>
+        
         <div id="topic-list" class="topics-list"></div>
       </section>
     </main>
