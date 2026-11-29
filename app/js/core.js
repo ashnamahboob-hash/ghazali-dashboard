@@ -194,7 +194,12 @@ function render(){
     h=accountPage();
   }else if(view==="health"||view==="compounds"||view==="pharmacopoeia"||view==="qanun"){
     var section=ui[lang][view]||referenceSections[lang][view];
-    h=bar(section[0])+'<div class="sec"><h3>'+section[1]+'</h3>'+section[2]+'</div><div class="note">'+ui[lang].pending+'</div>';
+    if(view==="qanun"){
+      // The Mufrad Aza reader is an independent module, not part of the herbal library.
+      h=bar(section[0])+'<div class="sec"><h3>'+section[1]+'</h3><p>د «تشریح فارماکوپیا بالمفرد اعضاء» د کتاب پر بنسټ خپلواک سکشن. د لومړي باب د څو نسخو نمونه پکې کتلای سې.</p><p><a href="mufrad-aza/index.html" class="btn" style="display:inline-block;padding:12px 18px;margin-top:12px;background:#14563f;color:#fff;border-radius:12px;text-decoration:none;font-weight:700">د مفرداعضا سکشن پرانیزه ←</a></p></div>';
+    }else{
+      h=bar(section[0])+'<div class="sec"><h3>'+section[1]+'</h3>'+section[2]+'</div><div class="note">'+ui[lang].pending+'</div>';
+    }
   }else if(view==="set"){
     h=settingsPage(T);
   }else if(view==="fav"){
