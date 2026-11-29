@@ -38,6 +38,16 @@
 </head>
 <body>
 <div class="app" id="app"></div>
+<script>
+/* Compatibility: bypass an older cached Qanun tile's JS-only handler. */
+document.addEventListener('click', function(event){
+  var tile=event.target.closest && event.target.closest('#app button.tile[onclick*="qanun"]');
+  if(!tile)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  window.location.assign('mufrad-aza/index.html');
+},true);
+</script>
 <nav id="nav"></nav>
 <script src="data/images.js"></script>
 <script src="data/taj-records.js"></script>
@@ -45,7 +55,7 @@
 <script src="data/word-detail-layout.js"></script>
 <script src="data/pomegranate.js"></script>
 <script src="data/reviewed-records.js"></script>
-<script src="js/core.js?v=27"></script>
+<script src="js/core.js?v=28"></script>
 <link rel="stylesheet" href="css/account-v2.css">
 <script src="js/account-v2.js"></script>
 
