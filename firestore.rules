@@ -40,6 +40,11 @@ service cloud.firestore {
       match /images/{img} { allow read: if true; allow write: if isAdmin(); }
       match /history/{h}  { allow read, write: if isAdmin(); }
     }
+    // قانون مفرداعضاء: only reviewed/approved recipes are public; drafts and all edits are admin-only.
+    match /mufrad_aza_recipes/{id} {
+      allow get, list: if isAdmin() || resource.data.status == 'approved';
+      allow create, update, delete: if isAdmin();
+    }
     // د افغانستان طبي بوټي (ډیشبورډ یې اداره کوي): ټول لولي، یوازې ادمین لیکي
     match /afghan_plants/{id} {
       allow read: if true;
