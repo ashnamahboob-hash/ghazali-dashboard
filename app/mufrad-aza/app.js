@@ -193,7 +193,7 @@
     const category=current().chapters.find(c=>c.id===chapter);
     el("chapter-title").textContent=category?chapterTitle(category):"";
   }
-  function render(){renderLibrary();if(!library){renderChapters();renderList();updateViews();el("page-title").textContent=t(book);document.querySelector(".topbar .back").setAttribute("aria-label",labels[lang][1]);}}
+  function render(){if(!library){const overview=view==="chapters";document.querySelector(".hero").style.display="none";el("ma-languages").style.setProperty("display",view==="detail"?"":"none","important");document.querySelector(".topbar .brand h1").textContent=t(book);}renderLibrary();if(!library){renderChapters();renderList();updateViews();el("page-title").textContent=t(book);document.querySelector(".topbar .back").setAttribute("aria-label",labels[lang][1]);}}
   function selectSection(which){
     section=which;const isRecipes=which==="recipes";
     primary.style.display=library?"none":"";
