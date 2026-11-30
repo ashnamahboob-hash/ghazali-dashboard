@@ -4,7 +4,6 @@ const COLL="mufrad_aza_recipes";
 const books={qanun:"تشریح فارماکوپیا",sabir:"مجربات صابر"};
 const chapters=["اعصابي عضلاتي مجربات","عضلاتي اعصابي مجربات","عضلاتي غدي مجربات","غدي عضلاتي مجربات","غدي اعصابي مجربات","اعصابي غدي مجربات"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const faDigits=s=>String(s??"").replace(/[۰-۹٠-٩]/g,c=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)>=0?"۰۱۲۳۴۵۶۷۸۹".indexOf(c):"٠١٢٣٤٥٦٧٨٩".indexOf(c)));
 const idFor=(b,c,n)=>b+"-"+String(c).padStart(2,"0")+"-"+String(n).padStart(3,"0");
 const maFields={ingredients:"اجزا او مقدارونه",preparation:"د جوړولو طریقه",properties:"خواص",use:"استعمال",precautions:"احتیاط",reference:"علمي سرچینه"};
 const maLanguages=["ps","fa","ur","en"];
@@ -26,116 +25,6 @@ function validate(row){
  return {id:idFor(book,chapter,number),book,chapter,number,title,titles,originalUrdu,translations,fields:normalizeFields(row.fields),pashto:translations.ps,page:String(row.page||"").slice(0,60),source:source(book),status:["draft","reviewed","approved"].includes(row.status)?row.status:"draft",note:String(row.note||"").slice(0,5000)};
 }
 
-/* Translation controls: server endpoint is configured at deployment, never a user-supplied URL. */
-const translationEndpoint = ""; // Set to the verified HTTPS translation service origin before release.
-function mountTranslationPanel(){
- const ctx=state,root=ctx.root;
- const panel=document.createElement("section");panel.className="ma-list";panel.style.marginBottom="12px";
- panel.innerHTML='<h3>اتومات طبي ژباړه</h3><p>اردو اصلي متن خوندي پاتې کېږي. پښتو، دري او انګلیسي ژباړې د علمي تایید لپاره مسودې دي.</p><div class="ma-toolbar"><button type="button" class="ma-btn" data-action="start">د دې باب ژباړه پیل کړه</button><button type="button" class="ma-btn" data-action="pause">درول</button><button type="button" class="ma-btn" data-action="resume">دوام</button><button type="button" class="ma-btn" data-action="refresh">حالت تازه کړه</button></div><progress max="100" value="0" style="width:100%"></progress><p role="status"></p><p data-summary></p>';
- root.querySelector(".ma-layout").before(panel);
- const pilot=document.createElement("section");pilot.className="ma-list";pilot.style.marginBottom="12px";
- pilot.innerHTML='<h3>د Gemini حقیقي ازموینه</h3><p>یوازې د مدیر لپاره؛ یوه ټاکل سوې نسخه او یوه ژبه. پایله لومړی د کتنې لپاره ښکاري؛ په جلا تڼۍ یې د مسودې په توګه خوندي کولای سې.</p><label>ژبه <select data-pilot-lang><option value="ps">پښتو</option><option value="fa">دري</option><option value="en">English</option></select></label><button type="button" class="ma-btn" data-pilot>ټاکل سوې نسخه وژباړه</button><button type="button" class="ma-btn" data-pilot-save disabled>ژباړه په مسوده کې خوندي کړه</button><p role="status"></p><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
- panel.after(pilot);
- const pilotButton=pilot.querySelector("[data-pilot]"),pilotStatus=pilot.querySelector('[role="status"]'),pilotOutput=pilot.querySelector("pre");
- const pilotSave=pilot.querySelector("[data-pilot-save]");let pending=null;
- pilotSave.onclick=async()=>{
-  if(!pending||pilotButton.disabled)return;
-  const {recipe,lang,result}=pending;
-  if(!confirm("ژباړه د "+recipe.id+" په مسوده کې خوندي سي؟"))return;
-  pilotButton.disabled=true;pilotSave.disabled=true;
-  try{
-   await runTransaction(ctx.db,async tx=>{
-    const ref=doc(ctx.db,COLL,recipe.id),snap=await tx.get(ref),r=snap.data();
-    if(!snap.exists()||r.status!=="draft"||r.originalUrdu!==recipe.originalUrdu||(r.originalTitle||r.title)!==(recipe.originalTitle||recipe.title))throw Error("نسخه بدله سوې یا مسوده نه ده.");
-    if(r.titles?.[lang]||r.translations?.[lang]||(lang==="ps"&&r.pashto))throw Error("موجوده ژباړه نه بدلېږي.");
-    const numbers=t=>(String(t).replace(/[۰-۹٠-٩]/g,c=>faDigits(c)).match(/\\d+(?:[.,٫]\\d+)?/g)||[]).sort().join("|");
-    const flags=["human_review_required"];if(numbers(recipe.title+" "+recipe.originalUrdu)!==numbers(result.title+" "+result.text))flags.push("numeric_mismatch");
-    tx.update(ref,{["titles."+lang]:result.title,["translations."+lang]:result.text,["translationReview."+lang]:{state:"needs_human_review",flags},...(lang==="ps"?{pashto:result.text}:{}),updatedAt:serverTimestamp()});
-   });
-   pending=null;pilotStatus.textContent="ژباړه په Firebase کې د مسودې په توګه خوندي سوه.";if(ctx===state&&ctx.active())await load();
-  }catch(e){pilotStatus.textContent=e.message}finally{pilotButton.disabled=false;pilotSave.disabled=!pending}
- };
- pilotButton.onclick=async()=>{
-  if(pilotButton.disabled)return;
-  const recipe=ctx.rows.find(r=>r.id===ctx.selected);
-  if(recipe?.status!=="draft"){pilotStatus.textContent="لومړی یوه مسوده وټاکئ؛ تایید سوې نسخه نه بدلېږي.";return}
-  if(!recipe?.originalUrdu?.trim()){pilotStatus.textContent="لومړی له لړلیک څخه یوه اصلي اردو نسخه وټاکئ.";return}
-  const lang=pilot.querySelector("[data-pilot-lang]").value;
-  if(recipe.titles?.[lang]||recipe.translations?.[lang]||(lang==="ps"&&recipe.pashto)){pilotStatus.textContent="دا ژبه له مخکې ژباړل سوې ده.";return}
-  if(!confirm("د "+recipe.id+" ازمایښتي ژباړه Gemini ته ولېږو؟ دا غوښتنه لګښت لرلای سي."))return;
-  pending=null;pilotSave.disabled=true;
-  pilotButton.disabled=true;pilotOutput.textContent="";pilotStatus.textContent="حقیقي ژباړه روانه ده…";
-  try{
-   const token=await ctx.auth.currentUser.getIdToken();
-   const response=await fetch("https://572a644b-ghazali-api.ghazalikhazana.workers.dev/translation/pilot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({source:{title:recipe.originalTitle||recipe.title,text:recipe.originalUrdu},lang})});
-   const data=await response.json();
-   if(!response.ok)throw Error("HTTP "+response.status+" · "+(data.error||"")+(data.status?" · Gemini "+data.status:""));
-   if(!data.result?.title||!data.result?.text)throw Error("نیمګړې ژباړه");
-   pending={recipe,lang,result:data.result};pilotSave.disabled=false;
-   pilotOutput.textContent=data.result.title+"\n\n"+data.result.text;
-   pilotStatus.textContent="مسوده ترلاسه سوه · "+data.model+" · "+(data.elapsedMs/1000).toFixed(1)+" ثانیې · "+(data.usage?.totalTokenCount??"نامعلوم")+" tokens · علمي تایید لازم دی.";
-  }catch(e){pilotStatus.textContent=e.message}finally{pilotButton.disabled=false}
- };
-
- const glossary=document.createElement("details");glossary.className="ma-list";glossary.style.marginBottom="12px";
- glossary.innerHTML='<summary>څلورژبنی طبي قاموس</summary><div class="ma-form"><label>اردو<input data-term="ur" maxlength="300"></label><label>پښتو<input data-term="ps" maxlength="300"></label><label>دري<input data-term="fa" maxlength="300"></label><label>English<input data-term="en" maxlength="300" dir="ltr"></label><button type="button" class="ma-btn" data-save>تایید او خوندي کول</button><button type="button" class="ma-btn" data-list>قاموس تازه کړه</button><p role="status"></p><div data-entries></div></div>';
- panel.after(glossary);
- const gs=glossary.querySelector('[role="status"]');
- async function listTerms(){const result=await api("/translation/glossary");const target=glossary.querySelector("[data-entries]");target.replaceChildren();for(const entry of result.entries){const p=document.createElement("p");p.textContent=["ur","ps","fa","en"].map(l=>entry[l]||"").join(" · ");target.append(p);}}
- glossary.querySelector("[data-list]").onclick=async()=>{try{await listTerms();gs.textContent="قاموس تازه سو."}catch(e){gs.textContent=e.message}};
- glossary.querySelector("[data-save]").onclick=async()=>{try{const data=Object.fromEntries(["ur","ps","fa","en"].map(l=>[l,glossary.querySelector('[data-term="'+l+'"]').value.trim()]));if(Object.values(data).some(v=>!v))throw Error("ټولې څلور ژبې ډکې کړئ.");if(!confirm("د دې طبي اصطلاح علمي دقت تاییدوئ؟"))return;await api("/translation/glossary","POST",{...data,confirmed:true});await listTerms();gs.textContent="اصطلاح خوندي سوه."}catch(e){gs.textContent=e.message}};
- for(const b of glossary.querySelectorAll("button"))b.disabled=!translationEndpoint;
- const status=panel.querySelector('[role="status"]'),bar=panel.querySelector("progress"),summary=panel.querySelector("[data-summary]");
- const buttons=[...panel.querySelectorAll("button")];
- const key="ghazali-translation-job-"+(ctx.auth.currentUser?.uid||"");
- let job="";try{job=localStorage.getItem(key)||""}catch{}
- let busy=false,phase="";
- function controls(){for(const b of buttons)b.disabled=busy||!translationEndpoint||(b.dataset.action!=="start"&&!job)||(b.dataset.action==="start"&&!!job&&!["complete","complete_with_errors"].includes(phase))||(b.dataset.action==="pause"&&phase!=="running")||(b.dataset.action==="resume"&&phase!=="paused");}
- async function api(path,method="GET",body){
-  if(!translationEndpoint)throw Error("سروري انجن لا نه دی فعال سوی.");
-  const token=await ctx.auth.currentUser.getIdToken();
-  const r=await fetch(translationEndpoint+path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
-  if(!r.ok)throw Error("سروري غوښتنه ناکامه سوه: "+r.status);
-  return r.json();
- }
- async function refresh(){
-  if(!job)return;
-  const j=await api("/translation/jobs/"+encodeURIComponent(job));
-  phase=j.state;bar.value=j.percent;
-  const labels={running:"روانه ده",paused:"درېدلې ده",complete:"بشپړه سوه",complete_with_errors:"له ځینو ستونزو سره بشپړه سوه"};
-  status.textContent=(labels[phase]||phase)+" · "+j.percent+"%";
-  summary.textContent=["ps","fa","en"].map(l=>{const ts=j.tasks.filter(t=>t.lang===l),done=ts.filter(t=>t.state==="needs_human_review").length,failed=ts.filter(t=>t.state==="failed").length,skip=ts.filter(t=>t.state==="skipped").length;return ({ps:"پښتو",fa:"دري",en:"انګلیسي"}[l])+": "+done+"/"+ts.length+" · ناکام "+failed+" · پرېښودل سوي "+skip}).join(" | ");
- }
- panel.addEventListener("click",async e=>{
-  const action=e.target.closest("button")?.dataset.action;if(!action||busy)return;
-  busy=true;controls();
-  try{
-   if(action==="start"){
-    const ids=ctx.rows.filter(r=>r.book===ctx.book&&Number(r.chapter)===ctx.chapter&&r.status==="draft"&&r.originalUrdu?.trim()&&["ps","fa","en"].some(l=>!r.titles?.[l]&&!r.translations?.[l]&&!(l==="ps"&&r.pashto))).map(r=>r.id);
-    if(!ids.length)throw Error("د ژباړې وړ مسوده نسته.");
-    if(ids.length>100)throw Error("په یوه دنده کې تر ۱۰۰ نسخو اجازه ده.");
-    if(!confirm("د "+ids.length+" نسخو اتومات ژباړه پیل سي؟ د AI خدمت لګښت لرلای سي."))return;
-    const j=await api("/translation/jobs","POST",{ids});job=j.id;try{localStorage.setItem(key,job)}catch{}
-   }else if(action==="pause"||action==="resume"){await api("/translation/jobs/"+encodeURIComponent(job)+"/"+action,"POST");}
-   await refresh();
-  }catch(e){status.textContent=e.message}finally{busy=false;controls()}
- });
- ctx.enqueueTranslation=async ids=>{
-  if(!translationEndpoint)throw Error("د ژباړې سرور لا فعال نه دی.");
-  if(busy)throw Error("د ژباړې کنټرول بوخت دی.");
-  busy=true;controls();
-  try{
-   if(job){await refresh();if(!["complete","complete_with_errors"].includes(phase))throw Error("لومړی موجوده ژباړه بشپړه کړئ.");}
-   if(!ids.length||ids.length>100)throw Error("په یوه دنده کې له ۱ تر ۱۰۰ نسخو پورې.");
-   const j=await api("/translation/jobs","POST",{ids});job=j.id;phase="running";try{localStorage.setItem(key,job)}catch{}await refresh();
-  }finally{busy=false;controls()}
- };
- if(translationEndpoint){const timer=setInterval(()=>{if(!panel.isConnected||!ctx.active()){clearInterval(timer);return}if(!busy&&job&&phase==="running"){busy=true;refresh().catch(e=>{status.textContent=e.message}).finally(()=>{busy=false;controls()})}},10000);}
- controls();
- if(!translationEndpoint)status.textContent="د ژباړې سرور لا نه دی فعال سوی.";
- else if(job)refresh().catch(e=>{status.textContent=e.message}).finally(controls);
-}
-
 function begin(){
  state.root.innerHTML='<div class="ma"><div class="ma-hero"><h2>📚 د قانون مفرداعضاء د نسخو مدیریت</h2><p>څلور ژبیز JSON وارد کړه، مستقل فیلډونه اصلاح کړه او نسخې تر بیاکتنې وروسته خپرې کړه.</p></div>'+
  '<div class="ma-toolbar"><label>کتاب <select id="ma-book"><option value="qanun">تشریح فارماکوپیا</option><option value="sabir">مجربات صابر</option></select></label><label>باب <select id="ma-chapter">'+chapters.map((t,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+t+'</option>').join('')+'</select></label><label>لټون <input id="ma-search" placeholder="د نسخې نوم یا شمېره"></label></div>'+
@@ -151,7 +40,7 @@ function begin(){
  $("ma-add").onclick=()=>edit({book:state.book,chapter:state.chapter,number:nextNumber(),title:"",status:"draft"});
  $("ma-import").onclick=()=>$("ma-file").click();
  $("ma-file").onchange=async e=>{const file=e.target.files?.[0];e.target.value="";if(file)await importFile(file)};
- // Legacy translation workflow is not mounted in the structured editor.
+
 }
 function nextNumber(){const a=state.rows.filter(r=>r.book===state.book&&r.chapter===state.chapter).map(r=>r.number);return Math.max(0,...a)+1;}
 async function load(){
@@ -233,48 +122,14 @@ async function saveOne(row,existing){
  message("نسخه خوندي سوه: "+row.id);await load();
 }
 const norm=s=>String(s).replace(/[يى]/g,"ی").replace(/ك/g,"ک").trim();
-function detectChapter(text){
- const s=norm(text).replace(/\s+/g,"");
- const prefixes=["اعصابیعضلاتی","عضلاتیاعصابی","عضلاتیغدی","غدیعضلاتی","غدیاعصابی","اعصابیغدی"];
- return prefixes.findIndex(p=>s.includes(norm(p).replace(/\s+/g,"")))+1;
-}
-function parseWord(text,book,defaultChapter){
- const lines=String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const result=[];let chapter=defaultChapter,current=null;
- const finish=()=>{if(current){current.originalUrdu=current.parts.join("\n").slice(0,550000);delete current.parts;result.push(current);current=null}};
- for(const ln of lines){
-  // A chapter is a dedicated heading, never a mention inside ingredients, notes or effects.
-  const heading=/^(?:اعصابی\s+عضلاتی|عضلاتی\s+اعصابی|عضلاتی\s+غدی|غدی\s+عضلاتی|غدی\s+اعصابی|اعصابی\s+غدی)\s+مجربات/.test(norm(ln))?detectChapter(ln):0;
-  if(heading&&(/مجربات|فارماکوپیا|نسخے|نسخہ/.test(ln))&&!/^\s*[\(\[（]?\s*[0-9۰-۹٠-٩]/.test(ln)){
-    finish();chapter=heading;continue;
-  }
-  const match=ln.match(/^[\s(\[（]*([0-9۰-۹٠-٩]{1,3})[\s)\]）.۔:\-–]*\s*(.{3,180}?)(?:[:：])?\s*$/u);
-  if(match&&match[2].length<=100&&(detectChapter(match[2])||/فرنی|مرہم|سفوف|تریاق|شربت|جوارش|روغن|حلوہ|معجون|قطور|کحل|ہاضم|فرزجہ|محرک|شدید|ملین|مسہل|مقوی|اکسیر|جوشاندہ|لبوب/.test(match[2]))&&!/تولہ|ماشہ|رتی|دن میں|گولی/.test(match[2])){
-   finish();current={book,chapter,number:Number(faDigits(match[1])),title:match[2].replace(/[:：]\s*$/,"").trim(),parts:[]};continue;
-  }
-  if(current)current.parts.push(ln);
- }
- finish();
- return result.filter(r=>r.originalUrdu||r.title);
-}
-async function loadMammoth(){
- if(window.mammoth)return window.mammoth;
- await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.1/mammoth.browser.min.js";s.onload=resolve;s.onerror=()=>reject(Error("د Word لوستلو کتابتون ونه موندل سو؛ JSON فایل وکاروه."));document.head.append(s)});
- if(!window.mammoth)throw Error("د Word لوستلو کتابتون فعال نه سو.");return window.mammoth;
-}
 async function importFile(file){
  if(file.size>12*1024*1024){message("فایل ډېر لوی دی؛ تر ۱۲ MB پورې فایل وکاروه.",true);return}
  message("فایل لوستل کېږي…");
  try{
   let rows;
   if(!/\.json$/i.test(file.name))throw Error("یوازې د نوي جوړښت JSON فایل منل کېږي.");
-  if(/\.docx$/i.test(file.name)){
-   const mammoth=await loadMammoth();const out=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
-   rows=parseWord(out.value,state.book,state.chapter);
-  }else if(/\.json$/i.test(file.name)){
-   const j=JSON.parse(await file.text());rows=Array.isArray(j)?j:Array.isArray(j.records)?j.records:Array.isArray(j.entries)?j.entries:[];
-  }else throw Error("یوازې DOCX او JSON فایلونه منل کېږي.");
-  if(!rows.length)throw Error("د نسخو سرلیکونه ونه پېژندل سول. د Word فایل د سرلیکونو شمېره باید د (۱) یا (1) په بڼه ولري؛ یا JSON وکاروه.");
+  const j=JSON.parse(await file.text());rows=Array.isArray(j)?j:Array.isArray(j.records)?j.records:Array.isArray(j.entries)?j.entries:[];
+  if(!rows.length)throw Error("په JSON فایل کې نسخې ونه موندل سوې.");
   if(rows.some(x=>!x.fields||typeof x.fields!=="object"))throw Error("د نوي څلور ژبیز جوړښت fields اړین دي.");
   const clean=rows.map(x=>validate(x));const seen=new Set();
   for(const r of clean){if(seen.has(r.id))throw Error("په فایل کې تکراري شمېره ده: "+r.id);seen.add(r.id)}
@@ -293,7 +148,7 @@ function showPreview(){
  $("ma-confirm").onclick=async()=>{if(!confirm("د "+rows.length+" نسخو په اړه د واردولو کتنه بشپړه ده؟ تایید سوې نسخې نه بدلېږي؛ د ټاکنې په صورت کې یوازې د مسودو تشې ژبې ډکېږي."))return;
  const button=$("ma-confirm");button.disabled=true;
  try{
-   let count=0,skipped=0,filled=0;const importedIds=[];const autoTranslate=false,fillMissing=$("ma-fill-missing").checked;
+   let count=0,skipped=0,filled=0;const fillMissing=$("ma-fill-missing").checked;
    const ctx=state;
    for(const r of rows){
     const ref=doc(ctx.db,COLL,r.id);
@@ -311,18 +166,16 @@ function showPreview(){
        }
        if(Object.keys(patch).length)tx.update(ref,{...patch,updatedAt:serverTimestamp()});
       }
-      return {created:false,filled:Object.keys(patch).length>0,eligible:false};
+      return {created:false,filled:Object.keys(patch).length>0};
      }
      const data={...r,status:"draft",updatedBy:ctx.auth.currentUser?.email||"",updatedAt:serverTimestamp()};delete data.id;
      tx.set(ref,data);
-     return {created:true,eligible:!!data.originalUrdu&&["ps","fa","en"].some(l=>!data.titles[l]&&!data.translations[l])};
+     return {created:true};
     });
     if(outcome.created)count++;else if(outcome.filled)filled++;else skipped++;
-    if(outcome.eligible)importedIds.push(r.id);
    }
    $("ma-preview").hidden=true;state.preview=[];await load();
    message("واردول بشپړ سول: "+count+" نوې مسودې؛ "+filled+" مسودې تکمیل سوې؛ "+skipped+" موجودې نسخې نه دي بدلې سوي.");
-   if(autoTranslate&&importedIds.length){try{await state.enqueueTranslation(importedIds);message("واردول بشپړ سول؛ اتومات ژباړه پیل سوه.")}catch(e){message("واردول خوندي سول؛ ژباړه لا نه ده پیل سوې: "+e.message,true)}}
  }catch(e){message("د واردولو ستونزه: "+e.message,true)}finally{button.disabled=false}};
 }
 export async function render({root,db,auth,active}){
