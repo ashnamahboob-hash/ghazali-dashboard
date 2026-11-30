@@ -21,6 +21,54 @@ function validate(row){
  const translations=Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,String(oldBodies[l]||(l==="ps"?row.pashto:"")||"").trim().slice(0,550000)]));
  return {id:idFor(book,chapter,number),book,chapter,number,title,titles,originalUrdu,translations,pashto:translations.ps,page:String(row.page||"").slice(0,60),source:source(book),status:["draft","reviewed","approved"].includes(row.status)?row.status:"draft",note:String(row.note||"").slice(0,5000)};
 }
+
+/* Translation controls: server endpoint is configured at deployment, never a user-supplied URL. */
+const translationEndpoint = ""; // Set to the verified HTTPS translation service origin before release.
+function mountTranslationPanel(){
+ const ctx=state,root=ctx.root;
+ const panel=document.createElement("section");panel.className="ma-list";panel.style.marginBottom="12px";
+ panel.innerHTML='<h3>اتومات طبي ژباړه</h3><p>اردو اصلي متن خوندي پاتې کېږي. پښتو، دري او انګلیسي ژباړې د علمي تایید لپاره مسودې دي.</p><div class="ma-toolbar"><button type="button" class="ma-btn" data-action="start">د دې باب ژباړه پیل کړه</button><button type="button" class="ma-btn" data-action="pause">درول</button><button type="button" class="ma-btn" data-action="resume">دوام</button><button type="button" class="ma-btn" data-action="refresh">حالت تازه کړه</button></div><progress max="100" value="0" style="width:100%"></progress><p role="status"></p><p data-summary></p>';
+ root.querySelector(".ma-layout").before(panel);
+ const status=panel.querySelector('[role="status"]'),bar=panel.querySelector("progress"),summary=panel.querySelector("[data-summary]");
+ const buttons=[...panel.querySelectorAll("button")];
+ const key="ghazali-translation-job-"+(ctx.auth.currentUser?.uid||"");
+ let job="";try{job=localStorage.getItem(key)||""}catch{}
+ let busy=false,phase="";
+ function controls(){for(const b of buttons)b.disabled=busy||!translationEndpoint||(b.dataset.action!=="start"&&!job)||(b.dataset.action==="start"&&!!job&&!["complete","complete_with_errors"].includes(phase))||(b.dataset.action==="pause"&&phase!=="running")||(b.dataset.action==="resume"&&phase!=="paused");}
+ async function api(path,method="GET",body){
+  if(!translationEndpoint)throw Error("سروري انجن لا نه دی فعال سوی.");
+  const token=await ctx.auth.currentUser.getIdToken();
+  const r=await fetch(translationEndpoint+path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+  if(!r.ok)throw Error("سروري غوښتنه ناکامه سوه: "+r.status);
+  return r.json();
+ }
+ async function refresh(){
+  if(!job)return;
+  const j=await api("/translation/jobs/"+encodeURIComponent(job));
+  phase=j.state;bar.value=j.percent;
+  const labels={running:"روانه ده",paused:"درېدلې ده",complete:"بشپړه سوه",complete_with_errors:"له ځینو ستونزو سره بشپړه سوه"};
+  status.textContent=(labels[phase]||phase)+" · "+j.percent+"%";
+  summary.textContent=["ps","fa","en"].map(l=>{const ts=j.tasks.filter(t=>t.lang===l),done=ts.filter(t=>t.state==="needs_human_review").length,failed=ts.filter(t=>t.state==="failed").length,skip=ts.filter(t=>t.state==="skipped").length;return ({ps:"پښتو",fa:"دري",en:"انګلیسي"}[l])+": "+done+"/"+ts.length+" · ناکام "+failed+" · پرېښودل سوي "+skip}).join(" | ");
+ }
+ panel.addEventListener("click",async e=>{
+  const action=e.target.closest("button")?.dataset.action;if(!action||busy)return;
+  busy=true;controls();
+  try{
+   if(action==="start"){
+    const ids=ctx.rows.filter(r=>r.book===ctx.book&&Number(r.chapter)===ctx.chapter&&r.status==="draft"&&r.originalUrdu?.trim()&&["ps","fa","en"].some(l=>!r.titles?.[l]&&!r.translations?.[l]&&!(l==="ps"&&r.pashto))).map(r=>r.id);
+    if(!ids.length)throw Error("د ژباړې وړ مسوده نسته.");
+    if(ids.length>100)throw Error("په یوه دنده کې تر ۱۰۰ نسخو اجازه ده.");
+    if(!confirm("د "+ids.length+" نسخو اتومات ژباړه پیل سي؟ د AI خدمت لګښت لرلای سي."))return;
+    const j=await api("/translation/jobs","POST",{ids});job=j.id;try{localStorage.setItem(key,job)}catch{}
+   }else if(action==="pause"||action==="resume"){await api("/translation/jobs/"+encodeURIComponent(job)+"/"+action,"POST");}
+   await refresh();
+  }catch(e){status.textContent=e.message}finally{busy=false;controls()}
+ });
+ controls();
+ if(!translationEndpoint)status.textContent="د ژباړې سرور لا نه دی فعال سوی.";
+ else if(job)refresh().catch(e=>{status.textContent=e.message}).finally(controls);
+}
+
 function begin(){
  state.root.innerHTML='<div class="ma"><div class="ma-hero"><h2>📚 د قانون مفرداعضاء د نسخو مدیریت</h2><p>د Word یا JSON نسخې واردې کړه، په بابونو کې یې تنظیم کړه، بیاکتنه او خپرونه یې اداره کړه.</p></div>'+
  '<div class="ma-toolbar"><label>کتاب <select id="ma-book"><option value="qanun">تشریح فارماکوپیا</option><option value="sabir">مجربات صابر</option></select></label><label>باب <select id="ma-chapter">'+chapters.map((t,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+t+'</option>').join('')+'</select></label><label>لټون <input id="ma-search" placeholder="د نسخې نوم یا شمېره"></label></div>'+
@@ -36,6 +84,7 @@ function begin(){
  $("ma-add").onclick=()=>edit({book:state.book,chapter:state.chapter,number:nextNumber(),title:"",status:"draft"});
  $("ma-import").onclick=()=>$("ma-file").click();
  $("ma-file").onchange=async e=>{const file=e.target.files?.[0];e.target.value="";if(file)await importFile(file)};
+ mountTranslationPanel();
 }
 function nextNumber(){const a=state.rows.filter(r=>r.book===state.book&&r.chapter===state.chapter).map(r=>r.number);return Math.max(0,...a)+1;}
 async function load(){
