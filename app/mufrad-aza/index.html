@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="./styles.css?v=7">
   <script defer src="./data.js"></script>
   <script defer src="./sabir-data.js"></script>
-  <script defer src="./app.js?v=23"></script>
+  
 </head>
 <body>
-  <div class="shell">
+  <section id="professional-gate" style="max-width:520px;margin:24px auto;padding:20px;border:1px solid var(--bd,#aaa);border-radius:16px;background:var(--card,#fff);color:var(--ink,#174a38)"><h2>د حکیمانو مسلکي کتابتون</h2><p id="professional-status" role="status">د حساب حالت کتل کېږي…</p><form id="professional-login" hidden><label>برېښنالیک<input name="email" type="email" required autocomplete="username"></label><label>پټ نوم<input name="password" type="password" required autocomplete="current-password"></label><button type="submit">ننوتل</button></form><form id="professional-form" hidden><label>بشپړ نوم<input name="name" maxlength="80" required></label><label>طبي تخصص<input name="specialty" maxlength="80" required></label><label>د مسلکي جواز شمېره<input name="license" maxlength="80" required></label><label>اداره یا کلینیک<input name="organization" maxlength="120"></label><button type="submit">غوښتنلیک ثبت کړه</button></form><p><a href="../app.html">د غزالي اصلي حساب او کورپاڼه</a></p></section><style>#professional-library[hidden],#professional-gate[hidden],#professional-gate form[hidden]{display:none!important}#professional-gate label{display:block;margin:12px 0}#professional-gate input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd,#aaa);border-radius:8px;background:var(--tile,#eee);color:var(--ink,#174a38);font:inherit}#professional-gate button{width:100%;padding:10px;border-radius:9px;background:#174a38;color:white;border:0;font:inherit}</style><div class="shell" id="professional-library" hidden inert>
     <header class="topbar">
       <a class="back" href="../app.html" aria-label="د غزالي اپ کورپاڼې ته ستنېدل"><span aria-hidden="true">→</span></a>
       <div class="brand"><h1 data-i18n="brandTitle">فارماکوپیا قانون مفرداعضاء</h1><small data-i18n="brandSub">غزالي د طبیعت خزانه</small></div>
@@ -115,5 +115,22 @@
       </section>
     </main>
   </div>
+<script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const app=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp({apiKey:"AIzaSyAhBekjZhte7rhP2Tbu7h4cEcIsCk5nigY",authDomain:"ghazali-herbs.firebaseapp.com",projectId:"ghazali-herbs"});
+const auth=getAuth(app),db=getFirestore(app),gate=document.getElementById("professional-gate"),library=document.getElementById("professional-library"),status=document.getElementById("professional-status"),form=document.getElementById("professional-form"),login=document.getElementById("professional-login");
+let stop=null,loaded=false,allowed=false;
+const show=(yes)=>{allowed=yes;library.hidden=!yes;gate.hidden=yes;if(!yes&&loaded){library.inert=true;}else library.inert=false;if(yes&&!loaded){loaded=true;const script=document.createElement("script");script.src="./app.js?v=23";document.body.append(script);}};
+function message(x){status.textContent=x;}
+onAuthStateChanged(auth,u=>{if(stop)stop();stop=null;show(false);form.hidden=true;login.hidden=!!u; if(!u){message("د خپل موجود غزالي حساب سره ننوځه.");return;}if(u.isAnonymous){message("مسلکي غوښتنلیک لپاره بشپړ حساب ته اړتیا ده.");login.hidden=false;return;}
+ if(["o4iFCAvx0AdnYtoZW3FTW5OfBry1","zlyEN4AzIgghqOZa1l4ermZJHGd2"].includes(u.uid)){show(true);return;}
+ message("د مسلکي حساب حالت کتل کېږي…");
+ stop=onSnapshot(doc(db,"professional_accounts",u.uid),{includeMetadataChanges:true},snap=>{if(auth.currentUser?.uid!==u.uid)return;if(snap.metadata.fromCache){show(false);message("د آنلاین تصدیق انتظار…");return;}if(!snap.exists()){show(false);form.hidden=false;message("د حکیم مسلکي حساب غوښتنه ثبت کړه.");return;}form.hidden=true;const state=snap.data().status;show(state==="approved");message(({pending:"غوښتنلیک د مدیر د تایید په انتظار دی.",rejected:"غوښتنلیک رد سوی؛ د مدیر سره اړیکه ونیسه.",suspended:"مسلکي لاسرسی بند سوی.",approved:"مسلکي حساب تایید سوی."})[state]||"مسلکي لاسرسی نه دی تایید سوی.");},err=>{show(false);form.hidden=true;message("د مسلکي حساب کتنه ناکامه سوه: "+(err.code||"network"));});
+});
+login.addEventListener("submit",async e=>{e.preventDefault();const b=login.querySelector("button");b.disabled=true;try{await signInWithEmailAndPassword(auth,login.elements.email.value.trim(),login.elements.password.value);login.reset();}catch(err){message("ننوتل ناکام سول: "+(err.code||"error"));}finally{b.disabled=false;}});
+form.addEventListener("submit",async e=>{e.preventDefault();const u=auth.currentUser;if(!u||u.isAnonymous)return;const b=form.querySelector("button");b.disabled=true;try{const data={};for(const key of ["name","specialty","license","organization"])data[key]=form.elements[key].value.trim();if(!data.name||!data.specialty||!data.license)throw Error("ضروري معلومات ډک کړه.");await setDoc(doc(db,"professional_accounts",u.uid),{...data,status:"pending",updatedAt:serverTimestamp()});form.hidden=true;message("غوښتنلیک ثبت سو؛ د مدیر تایید ته انتظار.");}catch(err){message("غوښتنلیک ثبت نه سو: "+(err.code||err.message));}finally{b.disabled=false;}});
+</script>
 </body>
 </html>
