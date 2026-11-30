@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {translateDraft} from "./core.mjs";
+import {approvedGlossary,draftPatch,createProvider} from "./provider.mjs";
+const recipe={status:"draft",title:"نمونہ",originalUrdu:"نمونہ ۱۲ گرام",titles:{},translations:{}};
+const glossary=approvedGlossary([{ur:"گرام",ps:"ګرام",status:"approved"},{ur:"نمونہ",ps:"بېلګه",status:"draft"}],recipe.originalUrdu,"ps");
+assert.equal(glossary.length,1);
+const result=await translateDraft({recipe,lang:"ps",glossary,provider:async()=>({title:"بېلګه",text:"بېلګه ۱۲ ګرام"}),reviewer:async()=>({issues:[]})});
+assert.deepEqual(result.flags,[]);
+assert.equal(draftPatch(recipe,result)["translations.ps"],result.text);
+assert.throws(()=>draftPatch({...recipe,status:"approved"},result));
+assert.throws(()=>draftPatch({...recipe,pashto:"existing"},result));
+const bad=await translateDraft({recipe,lang:"ps",provider:async()=>({title:"بېلګه",text:"بېلګه ۱۳ ګرام"}),reviewer:async()=>({issues:["unit check"]})});
+assert.ok(bad.flags.includes("numeric_mismatch"));
+assert.ok(bad.flags.includes("unit check"));
+assert.throws(()=>createProvider({endpoint:"http://example.com",apiKey:"test",model:"test"}));
+const fake=createProvider({endpoint:"https://example.com",apiKey:"test",model:"test",fetcher:async()=>({ok:true,json:async()=>({choices:[{message:{content:'{"title":"test","text":"test"}'}}]})})});
+assert.equal((await fake({lang:"en"})).title,"test");
+console.log("Translation engine unit checks passed (mock provider only)");
