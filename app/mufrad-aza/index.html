@@ -122,7 +122,7 @@ import {getFirestore,doc,onSnapshot,setDoc,serverTimestamp} from "https://www.gs
 const app=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp({apiKey:"AIzaSyAhBekjZhte7rhP2Tbu7h4cEcIsCk5nigY",authDomain:"ghazali-herbs.firebaseapp.com",projectId:"ghazali-herbs"});
 const auth=getAuth(app),db=getFirestore(app),gate=document.getElementById("professional-gate"),library=document.getElementById("professional-library"),status=document.getElementById("professional-status"),form=document.getElementById("professional-form"),login=document.getElementById("professional-login");
 let stop=null,loaded=false,allowed=false;
-const show=(yes)=>{allowed=yes;library.hidden=!yes;gate.hidden=yes;if(!yes&&loaded){library.inert=true;}else library.inert=false;if(yes&&!loaded){loaded=true;const script=document.createElement("script");script.src="./app.js?v=27";document.body.append(script);}};
+const show=(yes)=>{allowed=yes;library.hidden=!yes;gate.hidden=yes;if(!yes&&loaded){library.inert=true;}else library.inert=false;if(yes&&!loaded){loaded=true;const script=document.createElement("script");script.src="./app.js?v=28";document.body.append(script);}};
 function message(x){status.textContent=x;}
 onAuthStateChanged(auth,u=>{if(stop)stop();stop=null;show(false);form.hidden=true;login.hidden=!!u; if(!u){message("د خپل موجود غزالي حساب سره ننوځه.");return;}if(u.isAnonymous){message("مسلکي غوښتنلیک لپاره بشپړ حساب ته اړتیا ده.");login.hidden=false;return;}
  if(['qIQhtAaHJveMzMYPW7w0lWeeywo1', '9eZnG5jrvmfrXiVPUYwOaDVI1E82'].includes(u.uid)){show(true);return;}
