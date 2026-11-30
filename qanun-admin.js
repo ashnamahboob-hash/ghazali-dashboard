@@ -137,10 +137,10 @@ function mountTranslationPanel(){
 }
 
 function begin(){
- state.root.innerHTML='<div class="ma"><div class="ma-hero"><h2>📚 د قانون مفرداعضاء د نسخو مدیریت</h2><p>د Word یا JSON نسخې واردې کړه، په بابونو کې یې تنظیم کړه، بیاکتنه او خپرونه یې اداره کړه.</p></div>'+
+ state.root.innerHTML='<div class="ma"><div class="ma-hero"><h2>📚 د قانون مفرداعضاء د نسخو مدیریت</h2><p>څلور ژبیز JSON وارد کړه، مستقل فیلډونه اصلاح کړه او نسخې تر بیاکتنې وروسته خپرې کړه.</p></div>'+
  '<div class="ma-toolbar"><label>کتاب <select id="ma-book"><option value="qanun">تشریح فارماکوپیا</option><option value="sabir">مجربات صابر</option></select></label><label>باب <select id="ma-chapter">'+chapters.map((t,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+t+'</option>').join('')+'</select></label><label>لټون <input id="ma-search" placeholder="د نسخې نوم یا شمېره"></label></div>'+
- '<div class="ma-toolbar"><button class="ma-btn" id="ma-import">📥 Word / JSON واردول</button><button class="ma-btn" id="ma-add">+ نوې نسخه</button><button class="ma-btn" id="ma-refresh">↻ تازه کول</button><span id="ma-count"></span></div>'+
- '<input type="file" id="ma-file" accept=".docx,.json,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><p id="ma-message" role="status"></p>'+
+ '<div class="ma-toolbar"><button class="ma-btn" id="ma-import">📥 JSON واردول</button><button class="ma-btn" id="ma-add">+ نوې نسخه</button><button class="ma-btn" id="ma-refresh">↻ تازه کول</button><span id="ma-count"></span></div>'+
+ '<input type="file" id="ma-file" accept=".json,application/json" hidden><p id="ma-message" role="status"></p>'+
  '<div id="ma-preview" hidden></div><div class="ma-layout"><div id="ma-list" class="ma-list"></div><div id="ma-editor" class="ma-editor"><p>له لړلیک څخه یوه نسخه وټاکئ، یا نوې نسخه جوړه کړئ.</p></div></div></div>';
  const $=id=>state.root.querySelector("#"+id);
  $("ma-book").value=state.book;$("ma-chapter").value=state.chapter;
@@ -151,7 +151,7 @@ function begin(){
  $("ma-add").onclick=()=>edit({book:state.book,chapter:state.chapter,number:nextNumber(),title:"",status:"draft"});
  $("ma-import").onclick=()=>$("ma-file").click();
  $("ma-file").onchange=async e=>{const file=e.target.files?.[0];e.target.value="";if(file)await importFile(file)};
- mountTranslationPanel();
+ // Legacy translation workflow is not mounted in the structured editor.
 }
 function nextNumber(){const a=state.rows.filter(r=>r.book===state.book&&r.chapter===state.chapter).map(r=>r.number);return Math.max(0,...a)+1;}
 async function load(){
@@ -191,24 +191,25 @@ function edit(r){
  '<label>سرلیک <input id="ma-title" maxlength="180" value="'+esc(r.title)+'"></label>'+
  '<div class="ma-pair"><label>باب <select id="ma-edit-chapter">'+chapters.map((t,i)=>'<option value="'+(i+1)+'" '+(r.chapter===i+1?"selected":"")+'>'+(i+1)+' · '+t+'</option>').join("")+'</select></label><label>نسخه # <input type="number" min="1" max="999" id="ma-number" value="'+esc(r.number)+'"></label></div>'+
  '<label>چاپي مخ / د Word مخ <input id="ma-page" value="'+esc(r.page||"")+'"></label>'+
- '<label>اصلي اردو متن <textarea id="ma-original" rows="12"></textarea></label>'+
+
  '<div class="ma-languages"><h4>د څلورو ژبو مستقل فیلډونه</h4><div class="ma-language-tabs" role="tablist" aria-label="د ژبې ټاکنه">'+
  ['ps','fa','ur','en'].map(l=>'<button type="button" class="ma-language-tab" data-ma-lang="'+l+'" aria-pressed="false">'+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+'</button>').join('')+'</div>'+
- ['ps','fa','ur','en'].map(l=>'<section class="ma-language-content" data-ma-panel="'+l+'"><label>د نسخې سرلیک · '+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+' <input data-ma-title="'+l+'" maxlength="180" placeholder="ژباړل سوی سرلیک"></label><label>بشپړ متن · '+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+' <textarea rows="8" data-ma-text="'+l+'" placeholder="که ژباړه نسته، ساحه تشه پرېږدئ"></textarea></label>'+Object.entries(maFields).map(([k,label])=>'<label>'+label+' <textarea rows="4" dir="'+(l==="en"?"ltr":"rtl")+'" data-ma-field="'+k+'" data-ma-field-lang="'+l+'"></textarea></label>').join("")+'</section>').join('')+'</div>'+
- '<label>د سرچینې یادونې <textarea id="ma-note" rows="3"></textarea></label>'+reviewMarkup(r)+
+ ['ps','fa','ur','en'].map(l=>'<section class="ma-language-content" data-ma-panel="'+l+'"><label>د نسخې سرلیک · '+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+' <input data-ma-title="'+l+'" maxlength="180" placeholder="ژباړل سوی سرلیک"></label>'+Object.entries(maFields).map(([k,label])=>'<label>'+label+' <textarea rows="4" dir="'+(l==="en"?"ltr":"rtl")+'" data-ma-field="'+k+'" data-ma-field-lang="'+l+'"></textarea></label>').join("")+'</section>').join('')+'</div>'+
+ reviewMarkup(r)+
  '<p class="ma-warning">دا د تاریخي طبی کتاب متن دی؛ طبي تایید یا د ځان‌درملنې سپارښتنه نه ده. د خطرناکو اجزاوو نسخې له علمي بیاکتنې پرته مه خپروئ.</p>'+
  '<div class="ma-actions"><button type="button" class="ma-btn" id="ma-save">مسوده خوندي کړه</button><button type="button" class="ma-btn" id="ma-reviewed">بیاکتل سوه</button><button type="button" class="ma-btn ma-publish" id="ma-publish">'+(locked?"له خپرونې بېرته مسودې ته":"تایید او خپور کړه")+'</button></div></div>';
-  $("ma-original").value=r.originalUrdu||"";$("ma-note").value=r.note||"";
- ["ps","fa","ur","en"].forEach(l=>{state.root.querySelector("[data-ma-title="+l+"]").value=r.titles?.[l]||"";state.root.querySelector("[data-ma-text="+l+"]").value=r.translations?.[l]||(l==="ps"?r.pashto||"":"")});
+
+ ["ps","fa","ur","en"].forEach(l=>{state.root.querySelector("[data-ma-title="+l+"]").value=r.titles?.[l]||""});
  state.root.querySelectorAll("[data-ma-field]").forEach(e=>{e.value=r.fields?.[e.dataset.maFieldLang]?.[e.dataset.maField]||""});
  const showLang=l=>{state.root.querySelectorAll("[data-ma-panel]").forEach(p=>p.hidden=p.dataset.maPanel!==l);state.root.querySelectorAll("[data-ma-lang]").forEach(b=>{b.classList.toggle("active",b.dataset.maLang===l);b.setAttribute("aria-pressed",String(b.dataset.maLang===l))})};
  state.root.querySelectorAll("[data-ma-lang]").forEach(b=>b.onclick=()=>showLang(b.dataset.maLang));showLang("ps");
- const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:$("ma-original").value,titles:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-title="+l+"]").value])),translations:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-text="+l+"]").value])),fields:Object.fromEntries(maLanguages.map(l=>[l,Object.fromEntries(Object.keys(maFields).map(k=>[k,state.root.querySelector("[data-ma-field-lang="+l+"][data-ma-field="+k+"]").value]))])),note:$("ma-note").value,status});
+ const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:r.originalUrdu||"",titles:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-title="+l+"]").value])),translations:r.translations||{},fields:Object.fromEntries(maLanguages.map(l=>[l,Object.fromEntries(Object.keys(maFields).map(k=>[k,state.root.querySelector("[data-ma-field-lang="+l+"][data-ma-field="+k+"]").value]))])),note:r.note||"",status});
  const requireReview=()=>{const check=$("ma-review-confirm");if(check&&!check.checked)throw Error("لومړی د اتومات ژباړې علمي بیاکتنه تایید کړئ.");};
  $("ma-save").onclick=async()=>{try{await saveOne(collect("draft"),existing)}catch(e){message(e.message,true)}};
  $("ma-reviewed").onclick=async()=>{try{requireReview();await saveOne(collect("reviewed"),existing)}catch(e){message(e.message,true)}};
  $("ma-publish").onclick=async()=>{try{
   const row=collect(locked?"draft":"approved");
+  if(!locked&&!maLanguages.every(l=>row.titles[l]&&Object.keys(maFields).every(k=>row.fields[l][k])))throw Error("له خپرولو مخکې د څلورو ژبو ټول مستقل فیلډونه بشپړ کړئ.");
   if(!locked){requireReview();if(!confirm("دا نسخه به په ژوندۍ اپ کې خپره سي. اصلي متن او علمي دقت دې کتلی دی؟"))return;}
   await saveOne(row,existing);
  }catch(e){message(e.message,true)}};
@@ -266,6 +267,7 @@ async function importFile(file){
  message("فایل لوستل کېږي…");
  try{
   let rows;
+  if(!/\.json$/i.test(file.name))throw Error("یوازې د نوي جوړښت JSON فایل منل کېږي.");
   if(/\.docx$/i.test(file.name)){
    const mammoth=await loadMammoth();const out=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
    rows=parseWord(out.value,state.book,state.chapter);
@@ -273,6 +275,7 @@ async function importFile(file){
    const j=JSON.parse(await file.text());rows=Array.isArray(j)?j:Array.isArray(j.records)?j.records:Array.isArray(j.entries)?j.entries:[];
   }else throw Error("یوازې DOCX او JSON فایلونه منل کېږي.");
   if(!rows.length)throw Error("د نسخو سرلیکونه ونه پېژندل سول. د Word فایل د سرلیکونو شمېره باید د (۱) یا (1) په بڼه ولري؛ یا JSON وکاروه.");
+  if(rows.some(x=>!x.fields||typeof x.fields!=="object"))throw Error("د نوي څلور ژبیز جوړښت fields اړین دي.");
   const clean=rows.map(x=>validate(x));const seen=new Set();
   for(const r of clean){if(seen.has(r.id))throw Error("په فایل کې تکراري شمېره ده: "+r.id);seen.add(r.id)}
   state.preview=clean;showPreview();
@@ -281,16 +284,16 @@ async function importFile(file){
 function showPreview(){
  const $=id=>state.root.querySelector("#"+id),rows=state.preview;
  const dup=rows.filter(r=>state.rows.some(x=>x.id===r.id));
- const complete=rows.filter(r=>r.originalUrdu&&["ps","fa","ur","en"].every(l=>r.titles[l]&&Object.keys(maFields).every(k=>r.fields[l][k]))).length;
+ const complete=rows.filter(r=>["ps","fa","ur","en"].every(l=>r.titles[l]&&Object.keys(maFields).every(k=>r.fields[l][k]))).length;
  const protectedRows=dup.filter(r=>["approved","reviewed"].includes(state.rows.find(x=>x.id===r.id)?.status));
  $("ma-preview").hidden=false;
  $("ma-preview").innerHTML='<h3>د واردولو مخکتنه · '+rows.length+' نسخې</h3><p>نوي: '+(rows.length-dup.length)+' · موجود: '+dup.length+' · بیاکتل/تایید سوي چې نه بدلېږي: '+protectedRows.length+' · څلور ژبې بشپړې: '+complete+'</p><div class="ma-import-list">'+rows.slice(0,100).map(r=>'<div><b>'+esc(r.id)+'</b> · '+esc(r.title)+' <small>'+esc(books[r.book])+'</small></div>').join("")+'</div>'+
- '<label><input type="checkbox" id="ma-fill-missing"> په موجودو مسودو کې یوازې تشې ژبې له تیار فایل څخه ډکې کړه</label><label><input type="checkbox" id="ma-auto-translate" '+(translationEndpoint?'checked':'disabled')+'> له واردولو وروسته اتومات ژباړه (د AI خدمت لګښت لرلای سي)</label><div class="ma-actions"><button class="ma-btn" id="ma-confirm">مسودې واردې کړه</button><button class="ma-btn ma-neutral" id="ma-cancel">لغوه کړه</button></div>';
+ '<label><input type="checkbox" id="ma-fill-missing"> په موجودو مسودو کې یوازې تش مستقل فیلډونه او سرلیکونه ډک کړه</label><div class="ma-actions"><button class="ma-btn" id="ma-confirm">مسودې واردې کړه</button><button class="ma-btn ma-neutral" id="ma-cancel">لغوه کړه</button></div>';
  $("ma-cancel").onclick=()=>{$("ma-preview").hidden=true;state.preview=[]};
  $("ma-confirm").onclick=async()=>{if(!confirm("د "+rows.length+" نسخو په اړه د واردولو کتنه بشپړه ده؟ تایید سوې نسخې نه بدلېږي؛ د ټاکنې په صورت کې یوازې د مسودو تشې ژبې ډکېږي."))return;
  const button=$("ma-confirm");button.disabled=true;
  try{
-   let count=0,skipped=0,filled=0;const importedIds=[];const autoTranslate=$("ma-auto-translate").checked,fillMissing=$("ma-fill-missing").checked;
+   let count=0,skipped=0,filled=0;const importedIds=[];const autoTranslate=false,fillMissing=$("ma-fill-missing").checked;
    const ctx=state;
    for(const r of rows){
     const ref=doc(ctx.db,COLL,r.id);
@@ -298,7 +301,7 @@ function showPreview(){
      const snap=await tx.get(ref);
      const old=snap.exists()?snap.data():null;
      if(old){
-      const same=old.originalUrdu===r.originalUrdu&&old.title===r.title;
+      const same=norm(old.title||"")===norm(r.title||"");
       const patch={};
       if(fillMissing&&same&&old.status==="draft"){
        for(const l of ["ps","fa","ur","en"]){
