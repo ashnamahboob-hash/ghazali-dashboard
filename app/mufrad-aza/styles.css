@@ -121,3 +121,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 @media(min-width:600px){.shell{padding-top:22px}}
 @media(max-width:380px){.shell{padding-inline:12px}.book-tab{font-size:13px;padding:10px 7px}.book-tab-icon{width:31px;height:31px}.brand h1{font-size:16px}.chapter strong{font-size:14px}.hero h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.chapter,.book-tab{transition:none}}
+
+
+/* Chapter-first navigation: the home view ends after six chapter cards. */
+.chapters-view .chapters{margin-bottom:0}
+.interior-heading{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin:3px 0 16px}
+.interior-heading .section-title{font-size:21px;line-height:1.7;font-weight:900;margin:0;color:var(--ink)}
+.interior-back{border:1px solid var(--bd);background:var(--card);color:var(--gold);border-radius:14px;padding:8px 13px;font-weight:800;font-size:13px;line-height:1.6;min-height:42px;text-align:right;box-shadow:var(--sh)}
+.interior-back:active{transform:scale(.985)}
+.detail-back{margin:0 0 14px}
+#chapter-view .workspace{margin-top:0}
+#chapter-view .recipe-list{max-height:none;overflow:visible}
+#chapter-view .list-panel,#chapter-view .detail-panel{width:100%}

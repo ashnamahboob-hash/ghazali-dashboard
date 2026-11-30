@@ -11,7 +11,7 @@
   };
   const pt=n=>String(n??"").replace(/[0-9]/g,x=>"۰۱۲۳۴۵۶۷۸۹"[Number(x)]);
   const norm=s=>String(s??"").toLocaleLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F]/g,"").trim();
-  let book="qanun",chapter=1,selected="",section="recipes";
+  let book="qanun",chapter=null,selected="",section="recipes",view="chapters";
   function current(){return books[book];}
   try{
     const theme=localStorage.getItem("gk_th")||"green";
@@ -19,7 +19,7 @@
   }catch(err){}
   function chooseBook(next){
     if(!books[next]||next===book)return;
-    book=next;chapter=1;selected="";el("recipe-search").value="";
+    book=next;chapter=null;selected="";view="chapters";el("recipe-search").value="";
     document.querySelectorAll(".book-tab").forEach(button=>{
       const active=button.dataset.book===book;
       button.classList.toggle("active",active);
@@ -28,7 +28,10 @@
     render();renderTopics();
   }
   function chooseChapter(id){
-    chapter=id;selected="";el("recipe-search").value="";render();
+    chapter=id;selected="";view="list";
+    el("recipe-search").value="";
+    render();
+    el("chapter-view").scrollIntoView({behavior:"smooth",block:"start"});
   }
   function showDetail(record){
     const data=current();
@@ -62,7 +65,7 @@
     el("chapters-count").textContent=pt(data.chapters.length)+" څپرکي";
     data.chapters.forEach(c=>{
       const button=node("button","chapter");button.type="button";
-      button.setAttribute("aria-pressed",String(c.id===chapter));
+      button.setAttribute("aria-pressed",String(c.id===chapter&&view!=="chapters"));
       button.append(node("span","chapter-index",pt(c.id)));
       button.append(node("strong","",c.title));
       let summary="";
@@ -76,6 +79,7 @@
     });
   }
   function renderList(){
+    if(chapter===null)return;
     const data=current(),root=el("recipe-list");
     root.replaceChildren();
     const q=norm(el("recipe-search").value);
@@ -85,7 +89,7 @@
         (r.printedPage!==undefined&&String(r.printedPage).includes(q))||
         (r.number!==undefined&&String(r.number).includes(q)))
     );
-    if(!records.some(r=>r.id===selected))selected=records[0]?.id||"";
+    if(!records.some(r=>r.id===selected))selected="";
     const category=data.chapters.find(c=>c.id===chapter);
     el("list-title").textContent=category?category.title:data.title;
     el("result-count").textContent=pt(records.length)+" نسخې";
@@ -100,10 +104,8 @@
       main.append(node("strong","",r.title),node("small","",r.id));
       button.append(main,node("span","tag",book==="sabir"?"نسخه "+pt(r.number):"مخ "+pt(r.printedPage)));
       button.addEventListener("click",()=>{
-        selected=r.id;renderList();
-        if(window.matchMedia("(max-width:820px)").matches){
-          el("recipe-detail").scrollIntoView({behavior:"smooth",block:"start"});
-        }
+        selected=r.id;view="detail";renderList();updateViews();
+        el("chapter-view").scrollIntoView({behavior:"smooth",block:"start"});
       });
       root.append(button);
     });
@@ -120,9 +122,22 @@
     });
     if(!root.children.length)root.append(node("p","empty","د دې کتاب د علمي اصولو فهرست لا نه دی ثبت سوی."));
   }
-  function render(){renderChapters();renderList();}
+  function updateViews(){
+    const overview=view==="chapters";
+    el("chapters-view").hidden=!overview;
+    el("chapter-view").hidden=overview;
+    el("list-panel").hidden=view!=="list";
+    el("recipe-detail").hidden=view!=="detail";
+    const category=current().chapters.find(c=>c.id===chapter);
+    el("chapter-title").textContent=category?category.title:"";
+  }
+  function render(){renderChapters();renderList();updateViews();}
   function selectSection(which){
     section=which;const isRecipes=which==="recipes";
+    if(isRecipes&&el("recipes-panel").hidden){
+      chapter=null;selected="";view="chapters";el("recipe-search").value="";
+      render();
+    }
     el("recipes-panel").hidden=!isRecipes;
     el("topics-panel").hidden=isRecipes;
     el("recipes-tab").classList.toggle("active",isRecipes);
@@ -131,6 +146,14 @@
     el("topics-tab").setAttribute("aria-pressed",String(!isRecipes));
   }
   el("recipe-search").addEventListener("input",renderList);
+  el("chapter-back").addEventListener("click",()=>{
+    chapter=null;selected="";view="chapters";el("recipe-search").value="";
+    render();el("chapters-view").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  el("recipe-back").addEventListener("click",()=>{
+    selected="";view="list";renderList();updateViews();
+    el("chapter-view").scrollIntoView({behavior:"smooth",block:"start"});
+  });
   el("recipes-tab").addEventListener("click",()=>selectSection("recipes"));
   el("topics-tab").addEventListener("click",()=>selectSection("topics"));
   document.querySelectorAll(".book-tab").forEach(button=>button.addEventListener("click",()=>chooseBook(button.dataset.book)));
