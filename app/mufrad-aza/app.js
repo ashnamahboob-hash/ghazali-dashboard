@@ -82,10 +82,13 @@
     render();renderTopics();
   }
   function chooseChapter(id){
+    location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(id);
+  }
+  function openChapter(id){
     chapter=id;selected="";view="list";
     el("recipe-search").value="";
     render();
-    el("chapter-view").scrollIntoView({behavior:"smooth",block:"start"});
+    window.scrollTo(0,0);
   }
   function showDetail(record){
     const data=current();
@@ -163,8 +166,8 @@
       const button=node("button","recipe");button.type="button";
       button.setAttribute("aria-pressed",String(r.id===selected));
       const main=node("span");
-      main.append(node("strong","",displayTitle(r)),node("small","",(lang!=="ur"&&!r.titles?.[lang]?t("fallback")+" · ":"")+r.id));
-      button.append(main,node("span","tag",book==="sabir"?t("recipe")+pt(r.number):t("page")+pt(r.printedPage)));
+      main.append(node("strong","",displayTitle(r)),node("small","",r.id+(r.page||r.printedPage?" · "+t("page")+pt(r.page||r.printedPage):"")));
+      button.append(node("span","ma-recipe-number",pt(r.number??records.indexOf(r)+1)),main,node("span","ma-recipe-arrow",lang==="en"?"›":"‹"));
       button.addEventListener("click",()=>{
         selected=r.id;view="detail";renderList();updateViews();
         el("chapter-view").scrollIntoView({behavior:"smooth",block:"start"});
@@ -186,6 +189,12 @@
   }
   function updateViews(){
     const overview=view==="chapters";
+    primary.style.display=overview?"":"none";
+    el("ma-languages").style.setProperty("display",view==="detail"?"":"none","important");
+    document.querySelector(".topbar .back").href=overview?location.pathname:"?book="+encodeURIComponent(book);
+    el("chapter-back").hidden=true;
+    el("chapter-back").style.display="none";
+    el("chapter-title").style.display="none";
     el("chapters-view").hidden=!overview;
     el("chapter-view").hidden=overview;
     el("list-panel").hidden=view!=="list";
@@ -223,6 +232,11 @@
   document.querySelectorAll(".book-tab").forEach(button=>button.addEventListener("click",()=>chooseBook(button.dataset.book)));
   document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;try{localStorage.setItem("gk_lang",lang)}catch(e){}applyLanguage()}));
   applyLanguage();selectSection(section);
+  const requestedChapter=new URLSearchParams(location.search).get("chapter");
+  if(!library&&requestedChapter!==null){const found=current().chapters.find(c=>String(c.id)===requestedChapter);if(found)openChapter(found.id);}
+  const listStyle=document.createElement("style");
+  listStyle.textContent=".recipe-list{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}.recipe-list .recipe{display:grid!important;grid-template-columns:48px minmax(0,1fr) 20px;align-items:center;gap:12px;text-align:start;border-radius:18px;padding:16px;min-height:88px}.recipe-list .recipe strong{display:block;font-size:1.08rem;line-height:1.7}.recipe-list .recipe small{display:block;opacity:.75;margin-top:4px}.ma-recipe-number{display:grid;place-items:center;background:#eee8d4;color:#80662b;border-radius:12px;min-height:46px;font-weight:700}.ma-recipe-arrow{color:#92722e;font-size:24px}.list-panel .search-label{display:none}#recipe-search{position:sticky;top:0;z-index:5;background:var(--card,#fff);margin-bottom:14px}html[data-theme=night] #recipe-search{background:#20382f;color:#fff}";
+  document.head.append(listStyle);
   /* Load ONLY approved records; the original index remains available offline. */
   (async()=>{
     try{
