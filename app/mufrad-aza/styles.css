@@ -133,3 +133,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 #chapter-view .workspace{margin-top:0}
 #chapter-view .recipe-list{max-height:none;overflow:visible}
 #chapter-view .list-panel,#chapter-view .detail-panel{width:100%}
+
+/* Localized Mufrad Aza language switcher */
+.language-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 14px}
+.language-tabs button{cursor:pointer;min-width:0;border:1px solid var(--bd);background:var(--card);color:var(--soft);font:inherit;font-size:13px;font-weight:800;border-radius:12px;padding:8px 2px}
+.language-tabs button.active{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+html[dir="ltr"] .back{transform:rotate(180deg)}
+html[dir="ltr"] .interior-back{text-align:left}
+html[dir="ltr"] .chapter,html[dir="ltr"] .recipe{text-align:left}
+html[dir="ltr"] .safety{border-right:0;border-left:3px solid var(--gold)}
+html[dir="ltr"] .hero-content{margin-right:auto;margin-left:0}
+#original-text,#translation{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:370px){.language-tabs button{font-size:12px}}
