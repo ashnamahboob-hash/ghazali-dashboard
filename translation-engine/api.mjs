@@ -1,5 +1,5 @@
 // Server-only API. Mount behind HTTPS; never expose provider credentials.
-export function createTranslationAPI({auth,queue,adminUids,origin}){
+export function createTranslationAPI({auth,queue,adminUids,origin,glossary}){
  const admins=new Set(adminUids);
  return async function handle(req){
   const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
@@ -11,6 +11,11 @@ export function createTranslationAPI({auth,queue,adminUids,origin}){
   if(!admins.has(user.uid))return json({error:"Forbidden"},403);
   const path=new URL(req.url).pathname.replace(/\/$/,"");
   try{
+   if(path==="/translation/glossary"&&req.method==="GET")return json({entries:await glossary.list()});
+   if(path==="/translation/glossary"&&req.method==="POST"){
+    const raw=await req.text();if(raw.length>16000)return json({error:"Request too large"},413);
+    return json({id:await glossary.save(JSON.parse(raw),user.uid)},201);
+   }
    if(path==="/translation/jobs"&&req.method==="POST"){
     const raw=await req.text();if(raw.length>16000)return json({error:"Request too large"},413);
     const body=JSON.parse(raw);
