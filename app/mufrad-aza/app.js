@@ -101,14 +101,15 @@
     const shapes=['<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>','<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>','<path d="M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 15h10"/>','<path d="M20 4c-9 0-15 4-15 10a6 6 0 0 0 6 6c6 0 10-6 9-16ZM3 21l11-11"/>','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/>','<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11ZM12 8v4M12 16h.01"/>','<path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1v15"/>'];
     function fieldHeading(tag,i){const h=node(tag,"ma-field-heading");const ico=node("span","ma-field-icon");ico.setAttribute("aria-hidden","true");ico.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shapes[i]+'</svg>';h.append(ico,node("span","",labels[i]));if(tag==="summary")h.append(node("span","ma-field-chevron","⌄"));return h;}
 
-    const ingredients=node("section","ma-ingredients");ingredients.append(fieldHeading("h3",0),node("p","",labels[7]));
+    const ingredients=node("section","ma-ingredients");ingredients.append(fieldHeading("h3",0),node("p","",record?.cloudApproved&&record.fields?.[lang]?.ingredients||labels[7]));
     const calc=node("section","ma-calc");calc.append(fieldHeading("h3",1),node("p","",labels[8]));root.append(ingredients,calc);
     for(let i=2;i<=6;i++){
       const d=node("details","ma-detail-section"+(i===5?" ma-caution":""));
       d.append(fieldHeading("summary",i));
-      let value=labels[7];
-      if(i===5)value=t("safety");
-      if(i===6&&record)value=[t(book),chapterTitle({id:chapter}),record.page||record.printedPage?t("page")+pt(record.page||record.printedPage):"",record.id,record.note].filter(Boolean).join(" · ");
+      const field=["ingredients","calculator","preparation","properties","use","precautions","reference"][i];
+      let value=record?.cloudApproved&&record.fields?.[lang]?.[field]||labels[7];
+      if(i===5)value=(value===labels[7]?"":value+"\n\n")+t("safety");
+      if(i===6&&record)value=[value===labels[7]?"":value,t(book),chapterTitle({id:chapter}),record.page||record.printedPage?t("page")+pt(record.page||record.printedPage):"",record.id,record.note].filter(Boolean).join(" · ");
       d.append(node("p","",value));root.append(d);
     }
   }
