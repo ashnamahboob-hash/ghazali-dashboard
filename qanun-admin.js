@@ -1,5 +1,5 @@
 /* Ghazali · Mufrad Aza administrator editor, independent from herb records. */
-import {collection,doc,getDocs,getDoc,setDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {collection,doc,getDocs,getDoc,setDoc,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const COLL="mufrad_aza_recipes";
 const books={qanun:"تشریح فارماکوپیا",sabir:"مجربات صابر"};
 const chapters=["اعصابي عضلاتي مجربات","عضلاتي اعصابي مجربات","عضلاتي غدي مجربات","غدي عضلاتي مجربات","غدي اعصابي مجربات","اعصابي غدي مجربات"];
@@ -217,23 +217,26 @@ function showPreview(){
  $("ma-preview").innerHTML='<h3>د واردولو مخکتنه · '+rows.length+' نسخې</h3><p>نوي: '+(rows.length-dup.length)+' · موجود: '+dup.length+' · بیاکتل/تایید سوي چې نه بدلېږي: '+protectedRows.length+'</p><div class="ma-import-list">'+rows.slice(0,100).map(r=>'<div><b>'+esc(r.id)+'</b> · '+esc(r.title)+' <small>'+esc(books[r.book])+'</small></div>').join("")+'</div>'+
  '<label><input type="checkbox" id="ma-auto-translate" '+(translationEndpoint?'checked':'disabled')+'> له واردولو وروسته اتومات ژباړه (د AI خدمت لګښت لرلای سي)</label><div class="ma-actions"><button class="ma-btn" id="ma-confirm">مسودې واردې کړه</button><button class="ma-btn ma-neutral" id="ma-cancel">لغوه کړه</button></div>';
  $("ma-cancel").onclick=()=>{$("ma-preview").hidden=true;state.preview=[]};
- $("ma-confirm").onclick=async()=>{if(!confirm("د "+rows.length+" نسخو په اړه د واردولو کتنه بشپړه ده؟ بیاکتل او تایید سوي نسخې نه بدلېږي."))return;
+ $("ma-confirm").onclick=async()=>{if(!confirm("د "+rows.length+" نسخو په اړه د واردولو کتنه بشپړه ده؟ ټولې موجودې نسخې نه بدلېږي."))return;
  const button=$("ma-confirm");button.disabled=true;
  try{
-   let batch=writeBatch(state.db),n=0,count=0,skipped=0;const importedIds=[];const autoTranslate=$("ma-auto-translate").checked;
+   let count=0,skipped=0;const importedIds=[];const autoTranslate=$("ma-auto-translate").checked;
+   const ctx=state;
    for(const r of rows){
-    const old=state.rows.find(x=>x.id===r.id);
-    if(old&&["approved","reviewed"].includes(old.status)){skipped++;continue}
-    const langs=["ps","fa","ur","en"];
-    const mergedTitles=Object.fromEntries(langs.map(l=>[l,r.titles?.[l]||old?.titles?.[l]||""]));
-    const mergedBodies=Object.fromEntries(langs.map(l=>[l,r.translations?.[l]||old?.translations?.[l]||(l==="ps"?old?.pashto:"")||""]));
-    const data={...r,titles:mergedTitles,translations:mergedBodies,pashto:mergedBodies.ps,status:"draft",updatedBy:state.auth.currentUser?.email||"",updatedAt:serverTimestamp()};delete data.id;
-    batch.set(doc(state.db,COLL,r.id),data);if(data.originalUrdu&&["ps","fa","en"].some(l=>!data.titles[l]&&!data.translations[l]))importedIds.push(r.id);count++;n++;
-    if(n===350){await batch.commit();batch=writeBatch(state.db);n=0}
+    const ref=doc(ctx.db,COLL,r.id);
+    const outcome=await runTransaction(ctx.db,async tx=>{
+     const snap=await tx.get(ref);
+     const old=snap.exists()?snap.data():null;
+     if(old)return {created:false,eligible:old.status==="draft"&&!!old.originalUrdu&&["ps","fa","en"].some(l=>!old.titles?.[l]&&!old.translations?.[l]&&!(l==="ps"&&old.pashto))&&old.originalUrdu===r.originalUrdu&&old.title===r.title};
+     const data={...r,status:"draft",updatedBy:ctx.auth.currentUser?.email||"",updatedAt:serverTimestamp()};delete data.id;
+     tx.set(ref,data);
+     return {created:true,eligible:!!data.originalUrdu&&["ps","fa","en"].some(l=>!data.titles[l]&&!data.translations[l])};
+    });
+    if(outcome.created)count++;else skipped++;
+    if(outcome.eligible)importedIds.push(r.id);
    }
-   if(n)await batch.commit();
    $("ma-preview").hidden=true;state.preview=[];await load();
-   message("واردول بشپړ سول: "+count+" مسودې؛ "+skipped+" تایید سوي نسخې نه دي بدلې سوي.");
+   message("واردول بشپړ سول: "+count+" مسودې؛ "+skipped+" موجودې نسخې نه دي بدلې سوي.");
    if(autoTranslate&&importedIds.length){try{await state.enqueueTranslation(importedIds);message("واردول بشپړ سول؛ اتومات ژباړه پیل سوه.")}catch(e){message("واردول خوندي سول؛ ژباړه لا نه ده پیل سوې: "+e.message,true)}}
  }catch(e){message("د واردولو ستونزه: "+e.message,true)}finally{button.disabled=false}};
 }
