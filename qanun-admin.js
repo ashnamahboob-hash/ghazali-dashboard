@@ -97,7 +97,8 @@ function parseWord(text,book,defaultChapter){
  const result=[];let chapter=defaultChapter,current=null;
  const finish=()=>{if(current){current.originalUrdu=current.parts.join("\n").slice(0,550000);delete current.parts;result.push(current);current=null}};
  for(const ln of lines){
-  const heading=detectChapter(ln);
+  // A chapter is a dedicated heading, never a mention inside ingredients, notes or effects.
+  const heading=/^(?:اعصابی\s+عضلاتی|عضلاتی\s+اعصابی|عضلاتی\s+غدی|غدی\s+عضلاتی|غدی\s+اعصابی|اعصابی\s+غدی)\s+مجربات/.test(norm(ln))?detectChapter(ln):0;
   if(heading&&(/مجربات|فارماکوپیا|نسخے|نسخہ/.test(ln))&&!/^\s*[\(\[（]?\s*[0-9۰-۹٠-٩]/.test(ln)){
     finish();chapter=heading;continue;
   }
