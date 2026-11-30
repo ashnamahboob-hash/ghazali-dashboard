@@ -9,6 +9,17 @@ const maFields={ingredients:"اجزا او مقدارونه",preparation:"د ج�
 const maLanguages=["ps","fa","ur","en"];
 const asciiDigits=s=>String(s??"").replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632)));
 function normalizeFields(fields){return Object.fromEntries(maLanguages.map(l=>[l,Object.fromEntries(Object.keys(maFields).map(k=>[k,asciiDigits(fields?.[l]?.[k]).trim().slice(0,50000)]))]));}
+function safetyNames(fields){
+ const names=new Set();
+ for(const l of maLanguages)for(const part of asciiDigits(fields?.[l]?.ingredients).split(/[،,؛;\n]+/u).map(x=>x.trim()).filter(Boolean)){
+  const m=part.match(/^(.+?)\s+((?:\d+\s+)?\d+\/\d+|\d+(?:\.\d+)?|ایک|نیم|نصف|یو|یوه)\s*(چاول|رتي|رتی|ماشه|ماشہ|توله|تولہ|چھٹانک|چھټانک|پاؤ|پاو|سیر|mg|g)\s*[.۔]?$/u);
+  names.add(m?m[1]:part);
+ }return [...names];
+}
+function cleanSafety(rows,fields){
+ const names=new Set(safetyNames(fields));
+ return Array.isArray(rows)?rows.filter(x=>x&&names.has(x.name)&&["unknown","non-toxic","toxic","hazardous"].includes(x.status)).map(x=>({name:x.name,status:x.status,reference:String(x.reference||"").trim().slice(0,2000)})):[];
+}
 let state=null;
 function message(text,bad=false){const x=state?.root.querySelector("#ma-message");if(x){x.textContent=text;x.style.color=bad?"#a43838":"#20744d";}}
 function source(book){return book==="sabir"?"مجربات صابر":"تشریح فارماکوپیا بالمفرد اعضاء";}
@@ -23,7 +34,7 @@ function validate(row){
  const titles=Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,asciiDigits(oldTitles[l]).trim().slice(0,180)]));
  const translations=Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,String(oldBodies[l]||(l==="ps"?row.pashto:l==="ur"?originalUrdu:"")||"").trim().slice(0,550000)]));
  if(!titles.ur)titles.ur=title;
- return {id:idFor(book,chapter,number),book,chapter,number,title,titles,originalUrdu,translations,fields:normalizeFields(row.fields),pashto:translations.ps,page:asciiDigits(row.page).slice(0,60),source:source(book),status:["draft","reviewed","approved"].includes(row.status)?row.status:"draft",note:String(row.note||"").slice(0,5000)};
+ return {id:idFor(book,chapter,number),book,chapter,number,title,titles,originalUrdu,translations,fields:normalizeFields(row.fields),ingredientSafety:cleanSafety(row.ingredientSafety,row.fields),pashto:translations.ps,page:asciiDigits(row.page).slice(0,60),source:source(book),status:["draft","reviewed","approved"].includes(row.status)?row.status:"draft",note:String(row.note||"").slice(0,5000)};
 }
 
 function begin(){
@@ -78,7 +89,7 @@ function display(){
  if(state.selected&&!state.rows.some(r=>r.id===state.selected))state.selected=null;
  if(!state.selected)$("ma-editor").innerHTML='<p>د نسخې د اصلاح لپاره پر سرلیک کلیک وکړئ، یا فایل وارد کړئ.</p>';
 }
-const reviewSnapshot=r=>JSON.stringify([r.status,r.title,r.originalUrdu,r.originalTitle,r.page,r.note,...["ps","fa","ur","en"].flatMap(l=>[r.titles?.[l]??"",r.translations?.[l]??""]),r.pashto??"",normalizeFields(r.fields),...["ps","fa","en"].map(l=>[r.translationReview?.[l]?.state??"",r.translationReview?.[l]?.flags??[]])]);
+const reviewSnapshot=r=>JSON.stringify([r.status,r.title,r.originalUrdu,r.originalTitle,r.page,r.note,...["ps","fa","ur","en"].flatMap(l=>[r.titles?.[l]??"",r.translations?.[l]??""]),r.pashto??"",normalizeFields(r.fields),r.ingredientSafety??[],...["ps","fa","en"].map(l=>[r.translationReview?.[l]?.state??"",r.translationReview?.[l]?.flags??[]])]);
 function reviewMarkup(r){
  const names={ps:"پښتو",fa:"دري",en:"English"};
  const reviews=["ps","fa","en"].filter(l=>r.translationReview?.[l]);
@@ -102,6 +113,7 @@ function edit(r){
  ['ps','fa','ur','en'].map(l=>'<button type="button" class="ma-language-tab" data-ma-lang="'+l+'" aria-pressed="false">'+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+'</button>').join('')+'</div>'+
  ['ps','fa','ur','en'].map(l=>'<section class="ma-language-content" data-ma-panel="'+l+'"><label>د نسخې سرلیک · '+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+' <input data-ma-title="'+l+'" maxlength="180" placeholder="ژباړل سوی سرلیک"></label>'+Object.entries(maFields).map(([k,label])=>'<label>'+label+' <textarea rows="4" dir="'+(l==="en"?"ltr":"rtl")+'" data-ma-field="'+k+'" data-ma-field-lang="'+l+'"></textarea></label>').join("")+'</section>').join('')+'</div>'+
  reviewMarkup(r)+
+ '<section class="ma-warning"><h4>د اجزاوو علمي خوندیتوب ارزونه</h4><p>د هرې ژبې نومونه له اجزاوو څخه راایستل کېږي. د علمي سرچینې پرته جز نامعلوم پاتې کېږي. دا ارزونه د درملو د استعمال یا جوړولو اجازه نه ده.</p><button type="button" class="ma-btn" id="ma-safety-refresh">د اجزاوو لړلیک تازه کړه</button><div id="ma-safety-rows"></div></section>'+
  '<p class="ma-warning">دا د تاریخي طبی کتاب متن دی؛ طبي تایید یا د ځان‌درملنې سپارښتنه نه ده. د خطرناکو اجزاوو نسخې له علمي بیاکتنې پرته مه خپروئ.</p>'+
  '<div class="ma-actions"><button type="button" class="ma-btn" id="ma-save">مسوده خوندي کړه</button><button type="button" class="ma-btn" id="ma-reviewed">بیاکتل سوه</button><button type="button" class="ma-btn ma-publish" id="ma-publish">'+(locked?"له خپرونې بېرته مسودې ته":"تایید او خپور کړه")+'</button></div></div>';
 
@@ -109,14 +121,20 @@ function edit(r){
  state.root.querySelectorAll("[data-ma-field]").forEach(e=>{e.value=r.fields?.[e.dataset.maFieldLang]?.[e.dataset.maField]||""});
  const showLang=l=>{state.root.querySelectorAll("[data-ma-panel]").forEach(p=>p.hidden=p.dataset.maPanel!==l);state.root.querySelectorAll("[data-ma-lang]").forEach(b=>{b.classList.toggle("active",b.dataset.maLang===l);b.setAttribute("aria-pressed",String(b.dataset.maLang===l))})};
  state.root.querySelectorAll("[data-ma-lang]").forEach(b=>b.onclick=()=>showLang(b.dataset.maLang));showLang("ps");
- const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:r.originalUrdu||"",titles:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-title="+l+"]").value])),translations:r.translations||{},fields:Object.fromEntries(maLanguages.map(l=>[l,Object.fromEntries(Object.keys(maFields).map(k=>[k,state.root.querySelector("[data-ma-field-lang="+l+"][data-ma-field="+k+"]").value]))])),note:r.note||"",status});
+ const readSafety=()=>Array.from($("ma-safety-rows").querySelectorAll("[data-safety-name]")).map(e=>({name:e.dataset.safetyName,status:e.querySelector("select").value,reference:e.querySelector("input").value.trim()}));
+ const currentFields=()=>Object.fromEntries(maLanguages.map(l=>[l,{ingredients:state.root.querySelector("[data-ma-field-lang="+l+"][data-ma-field=ingredients]").value}]));
+ const refreshSafety=(old)=>{const previous=new Map(old.map(x=>[x.name,x]));$("ma-safety-rows").innerHTML=safetyNames(currentFields()).map(name=>{const v=previous.get(name)||{};return '<div data-safety-name="'+esc(name)+'" style="border-top:1px solid #8885;padding:8px 0"><strong>'+esc(name)+'</strong><label>حالت <select>'+Object.entries({"unknown":"نامعلوم","non-toxic":"علمي ارزول سوی غیر زهري","toxic":"زهري","hazardous":"خطرناک"}).map(([k,t])=>'<option value="'+k+'" '+((v.status||"unknown")===k?"selected":"")+'>'+t+'</option>').join("")+'</select></label><label>علمي سرچینه <input maxlength="2000" value="'+esc(v.reference||"")+'" placeholder="کتاب، مخ، DOI یا لینک"></label></div>'}).join("")||'<p>لومړی د اجزاوو معلومات ولیکئ.</p>';};
+ refreshSafety(Array.isArray(r.ingredientSafety)?r.ingredientSafety:[]);
+ $("ma-safety-refresh").onclick=()=>refreshSafety(readSafety());
+ state.root.querySelectorAll("[data-ma-field=ingredients]").forEach(e=>e.addEventListener("change",()=>refreshSafety(readSafety())));
+ const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:r.originalUrdu||"",titles:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-title="+l+"]").value])),translations:r.translations||{},fields:Object.fromEntries(maLanguages.map(l=>[l,Object.fromEntries(Object.keys(maFields).map(k=>[k,state.root.querySelector("[data-ma-field-lang="+l+"][data-ma-field="+k+"]").value]))])),note:r.note||"",ingredientSafety:readSafety(),status});
  const requireReview=()=>{const check=$("ma-review-confirm");if(check&&!check.checked)throw Error("لومړی د اتومات ژباړې علمي بیاکتنه تایید کړئ.");};
  $("ma-save").onclick=async()=>{try{await saveOne(collect("draft"),existing)}catch(e){message(e.message,true)}};
  $("ma-reviewed").onclick=async()=>{try{requireReview();await saveOne(collect("reviewed"),existing)}catch(e){message(e.message,true)}};
  $("ma-publish").onclick=async()=>{try{
   const row=collect(locked?"draft":"approved");
   if(!locked&&!maLanguages.every(l=>row.titles[l]&&Object.keys(maFields).every(k=>row.fields[l][k])))throw Error("له خپرولو مخکې د څلورو ژبو ټول مستقل فیلډونه بشپړ کړئ.");
-  if(!locked){requireReview();if(!confirm("دا نسخه به په ژوندۍ اپ کې خپره سي. اصلي متن او علمي دقت دې کتلی دی؟"))return;}
+  if(!locked){requireReview();if(row.ingredientSafety.some(x=>x.status!=="unknown"&&!x.reference))throw Error("د هر علمي ټاکل سوي حالت لپاره سرچینه ولیکئ.");if(!confirm("دا نسخه به په ژوندۍ اپ کې خپره سي. اصلي متن او علمي دقت دې کتلی دی؟"))return;}
   await saveOne(row,existing);
  }catch(e){message(e.message,true)}};
 }
