@@ -156,7 +156,10 @@ function showPreview(){
    for(const r of rows){
     const old=state.rows.find(x=>x.id===r.id);
     if(old&&["approved","reviewed"].includes(old.status)){skipped++;continue}
-    const data={...r,status:"draft",updatedBy:state.auth.currentUser?.email||"",updatedAt:serverTimestamp()};delete data.id;
+    const langs=["ps","fa","ur","en"];
+    const mergedTitles=Object.fromEntries(langs.map(l=>[l,r.titles?.[l]||old?.titles?.[l]||""]));
+    const mergedBodies=Object.fromEntries(langs.map(l=>[l,r.translations?.[l]||old?.translations?.[l]||(l==="ps"?old?.pashto:"")||""]));
+    const data={...r,titles:mergedTitles,translations:mergedBodies,pashto:mergedBodies.ps,status:"draft",updatedBy:state.auth.currentUser?.email||"",updatedAt:serverTimestamp()};delete data.id;
     batch.set(doc(state.db,COLL,r.id),data);count++;n++;
     if(n===350){await batch.commit();batch=writeBatch(state.db);n=0}
    }
