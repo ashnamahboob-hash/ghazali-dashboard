@@ -604,7 +604,18 @@ function usRender(){const cnt={},pv={};USRL.forEach(u=>{cnt[u.occupation]=(cnt[u
  <div class="stats">${Object.entries(OCC).map(([k,t])=>`<div class="stat"><b>${cnt[k]||0}</b><span>${t}</span></div>`).join('')}</div>
  <div class="box"><h3>ډېر کارونکي لرونکي ولایتونه</h3><div class="pv">${topP.length?topP.map(([p,n])=>`<span>${esc(p)} · ${n}</span>`).join(''):'<span>لا معلومات نشته</span>'}</div></div>
  <div class="tb"><span class="seg"><button data-usf="all" class="${USF==='all'?'on':''}">ټول</button>${Object.entries(OCC).map(([k,t])=>`<button data-usf="${k}" class="${USF===k?'on':''}">${t}</button>`).join('')}</span><input id="usq" placeholder="لټون…" value="${esc(USQ)}"><button id="usre">تازه کول</button></div>
- <div class="box" id="usrows">${usRowsHtml()}</div></div>`;
+ <div class="box" id="usrows">${usRowsHtml()}</div><div class="box" id="professional-admin"><h3>د حکیمانو مسلکي حسابونه</h3><button type="button" id="professional-refresh">غوښتنلیکونه تازه کړه</button><div id="professional-list" role="status">د غوښتنلیکونو بارول…</div></div></div>`;
+ const pList=$('#professional-list');
+ async function loadProfessional(){
+  pList.textContent='د غوښتنلیکونو بارول…';
+  try{
+   const docs=await getDocs(collection(db,'professional_accounts'));pList.replaceChildren();
+   if(docs.empty)pList.textContent='تر اوسه مسلکي غوښتنلیک نسته.';
+   docs.forEach(item=>{const d=item.data(),row=document.createElement('div');row.style.cssText='padding:12px 0;border-bottom:1px solid #ddd';const title=document.createElement('b');title.textContent=[d.name,d.specialty].filter(Boolean).join(' · ');const info=document.createElement('p');info.textContent=[d.organization,d.license,item.id].filter(Boolean).join(' · ');const status=document.createElement('span');status.textContent=({pending:'په انتظار',approved:'تایید سوی',rejected:'رد سوی',suspended:'بند سوی'})[d.status]||d.status;row.append(title,info,status);
+    for(const [value,label] of [['approved','تایید کړه'],['rejected','رد کړه'],['suspended','لاسرسی بند کړه'],['pending','بیا ارزونه']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=d.status===value;b.style.margin='4px';b.onclick=async()=>{if(!confirm(label+'؟'))return;b.disabled=true;try{await setDoc(doc(db,'professional_accounts',item.id),{status:value,reviewedAt:serverTimestamp()},{merge:true});await loadProfessional()}catch(e){alert('تغییر ثبت نه سو: '+(e.code||e.message));b.disabled=false}};row.append(b)}pList.append(row)});
+  }catch(e){pList.textContent='غوښتنلیکونه نه دي بار سوي: '+(e.code||e.message)}
+ }
+ $('#professional-refresh').onclick=loadProfessional;loadProfessional();
  const m=$('#usm');m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.dataset.udel){const id=b.dataset.udel;if(!confirm('د دې کاروونکي پروفایل ړنګ سي؟ (حساب پاتې کېږي)'))return;try{await deleteDoc(doc(db,'users',id,'private','profile'));delete USR[id];USRL=USRL.filter(u=>u.uid!==id);usRender()}catch(er){alert('ړنګول ونه سول: '+(er.code||er.message))}}else if(b.dataset.usf){USF=b.dataset.usf;usRender()}else if(b.id==='usre')await usPage()});
  m.addEventListener('input',e=>{e.stopPropagation();if(e.target.id==='usq'){USQ=e.target.value;$('#usrows').innerHTML=usRowsHtml()}})}
 function usFb(uid){const a=FBK.filter(x=>x.uid===uid);if(!a.length)return '';return `<details class="usfb" style="flex-basis:100%;width:100%"><summary>نظرونه (${a.length})</summary>${a.map(x=>{const h=DB[x.herbId],dt=x.createdAt?.toDate?x.createdAt.toDate().toLocaleDateString():'';return `<div style="border-top:1px solid #e1e7dc;padding:6px 0"><span class="hint">${h?esc(nm(h)):'عمومي'} · ${dt}${x.status==='new'?' · نوی':''}</span><p style="white-space:pre-wrap;margin:2px 0">${esc(x.text)}</p></div>`}).join('')}</details>`}
