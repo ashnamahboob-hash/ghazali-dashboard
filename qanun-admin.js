@@ -29,6 +29,28 @@ function mountTranslationPanel(){
  const panel=document.createElement("section");panel.className="ma-list";panel.style.marginBottom="12px";
  panel.innerHTML='<h3>اتومات طبي ژباړه</h3><p>اردو اصلي متن خوندي پاتې کېږي. پښتو، دري او انګلیسي ژباړې د علمي تایید لپاره مسودې دي.</p><div class="ma-toolbar"><button type="button" class="ma-btn" data-action="start">د دې باب ژباړه پیل کړه</button><button type="button" class="ma-btn" data-action="pause">درول</button><button type="button" class="ma-btn" data-action="resume">دوام</button><button type="button" class="ma-btn" data-action="refresh">حالت تازه کړه</button></div><progress max="100" value="0" style="width:100%"></progress><p role="status"></p><p data-summary></p>';
  root.querySelector(".ma-layout").before(panel);
+ const pilot=document.createElement("section");pilot.className="ma-list";pilot.style.marginBottom="12px";
+ pilot.innerHTML='<h3>د Gemini حقیقي ازموینه</h3><p>یوازې د مدیر لپاره؛ یوه ټاکل سوې نسخه او یوه ژبه. پایله نه خپرېږي او Firebase ته نه لیکل کېږي.</p><label>ژبه <select data-pilot-lang><option value="ps">پښتو</option><option value="fa">دري</option><option value="en">English</option></select></label><button type="button" class="ma-btn" data-pilot>ټاکل سوې نسخه وازمویه</button><p role="status"></p><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
+ panel.after(pilot);
+ const pilotButton=pilot.querySelector("[data-pilot]"),pilotStatus=pilot.querySelector('[role="status"]'),pilotOutput=pilot.querySelector("pre");
+ pilotButton.onclick=async()=>{
+  if(pilotButton.disabled)return;
+  const recipe=ctx.rows.find(r=>r.id===ctx.selected);
+  if(!recipe?.originalUrdu?.trim()){pilotStatus.textContent="لومړی له لړلیک څخه یوه اصلي اردو نسخه وټاکئ.";return}
+  const lang=pilot.querySelector("[data-pilot-lang]").value;
+  if(!confirm("د "+recipe.id+" ازمایښتي ژباړه Gemini ته ولېږو؟ دا غوښتنه لګښت لرلای سي."))return;
+  pilotButton.disabled=true;pilotOutput.textContent="";pilotStatus.textContent="حقیقي ژباړه روانه ده…";
+  try{
+   const token=await ctx.auth.currentUser.getIdToken();
+   const response=await fetch("https://572a644b-ghazali-api.ghazalikhazana.workers.dev/translation/pilot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({source:{title:recipe.originalTitle||recipe.title,text:recipe.originalUrdu},lang})});
+   const data=await response.json();
+   if(!response.ok)throw Error("HTTP "+response.status+" · "+(data.error||"")+(data.status?" · Gemini "+data.status:""));
+   if(!data.result?.title||!data.result?.text)throw Error("نیمګړې ژباړه");
+   pilotOutput.textContent=data.result.title+"\n\n"+data.result.text;
+   pilotStatus.textContent="مسوده ترلاسه سوه · "+data.model+" · "+(data.elapsedMs/1000).toFixed(1)+" ثانیې · "+(data.usage?.totalTokenCount??"نامعلوم")+" tokens · علمي تایید لازم دی.";
+  }catch(e){pilotStatus.textContent=e.message}finally{pilotButton.disabled=false}
+ };
+
  const glossary=document.createElement("details");glossary.className="ma-list";glossary.style.marginBottom="12px";
  glossary.innerHTML='<summary>څلورژبنی طبي قاموس</summary><div class="ma-form"><label>اردو<input data-term="ur" maxlength="300"></label><label>پښتو<input data-term="ps" maxlength="300"></label><label>دري<input data-term="fa" maxlength="300"></label><label>English<input data-term="en" maxlength="300" dir="ltr"></label><button type="button" class="ma-btn" data-save>تایید او خوندي کول</button><button type="button" class="ma-btn" data-list>قاموس تازه کړه</button><p role="status"></p><div data-entries></div></div>';
  panel.after(glossary);
