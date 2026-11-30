@@ -166,7 +166,11 @@
       const button=node("button","recipe");button.type="button";
       button.setAttribute("aria-pressed",String(r.id===selected));
       const main=node("span");
-      main.append(node("strong","",displayTitle(r)),node("small","",r.id+(r.page||r.printedPage?" · "+t("page")+pt(r.page||r.printedPage):"")));
+      const fullTitle=displayTitle(r);
+      const prefixes=[chapterTitle(category||{id:chapter}),chapterTranslations.ps[Number(chapter)-1],chapterTranslations.ur[Number(chapter)-1],chapterTranslations.fa[Number(chapter)-1],chapterTranslations.en[Number(chapter)-1]].filter(Boolean).map(x=>x.replace(/\s+(مجربات|Formulas)$/u,"").replace(/^مجربات\s+/u,""));
+      let shortTitle=fullTitle;
+      for(const prefix of prefixes){const words=prefix.split(/\s+/);const match=fullTitle.match(new RegExp("^("+words.map(w=>w.replace(/[یيى]/g,"[یيى]")).join("\\s+")+")\\s*[-–:،]?\\s+","iu"));if(match&&fullTitle.slice(match[0].length).trim()){shortTitle=fullTitle.slice(match[0].length).trim();break;}}
+      main.append(node("strong","",shortTitle),node("small","",r.id+(r.page||r.printedPage?" · "+t("page")+pt(r.page||r.printedPage):"")));
       button.append(node("span","ma-recipe-number",pt(r.number??records.indexOf(r)+1)),main,node("span","ma-recipe-arrow",lang==="en"?"›":"‹"));
       button.addEventListener("click",()=>{
         location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter)+"&recipe="+encodeURIComponent(r.id);
@@ -236,7 +240,7 @@
   if(!library&&requestedChapter!==null){const found=current().chapters.find(c=>String(c.id)===requestedChapter);if(found){openChapter(found.id);if(requestedRecipe){selected=requestedRecipe;view="detail";render();}}}
   const listStyle=document.createElement("style");
   listStyle.textContent=".recipe-list{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}.recipe-list .recipe{display:grid!important;grid-template-columns:48px minmax(0,1fr) 20px;align-items:center;gap:12px;text-align:start;border-radius:18px;padding:16px;min-height:88px}.recipe-list .recipe strong{display:block;font-size:1.08rem;line-height:1.7}.recipe-list .recipe small{display:block;opacity:.75;margin-top:4px}.ma-recipe-number{display:grid;place-items:center;background:#eee8d4;color:#80662b;border-radius:12px;min-height:46px;font-weight:700}.ma-recipe-arrow{color:#92722e;font-size:24px}.list-panel .search-label{display:none}#recipe-search{position:sticky;top:0;z-index:5;background:var(--card,#fff);margin-bottom:14px}html[data-theme=night] #recipe-search{background:#20382f;color:#fff}";
-  document.head.append(listStyle);
+  listStyle.textContent+=".recipe-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.recipe-list .recipe{grid-template-columns:28px minmax(0,1fr)!important;gap:6px!important;padding:9px!important;min-height:66px!important;border-radius:12px!important}.recipe-list .recipe strong{font-size:.95rem!important;line-height:1.55!important}.recipe-list .recipe small{font-size:.72rem!important;overflow-wrap:anywhere}.ma-recipe-number{min-height:28px!important;border-radius:8px!important;font-size:.8rem}.ma-recipe-arrow{display:none!important}#list-panel{padding:8px!important}";document.head.append(listStyle);
   const detailStyle=document.createElement("style");detailStyle.textContent="#recipe-detail{border-radius:24px;padding:18px;overflow-wrap:anywhere}#recipe-title{font-size:1.45rem;line-height:1.7;color:inherit}#recipe-source{line-height:1.8;font-size:.9rem}#recipe-detail .info-row{border:1px solid #a5aa9855;border-radius:16px;padding:16px;margin:14px 0}#recipe-detail .info-row strong{display:block;color:#92722e;font-size:1rem;margin-bottom:8px}#recipe-detail .info-row p{white-space:pre-wrap;line-height:2;margin:0}#recipe-detail .detail-back{display:none}#recipe-detail .safety{font-size:.85rem;line-height:1.8}";document.head.append(detailStyle);
   /* Load ONLY approved records; the original index remains available offline. */
   (async()=>{
