@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./styles.css?v=6">
   <script defer src="./data.js"></script>
   <script defer src="./sabir-data.js"></script>
-  <script defer src="./app.js?v=7"></script>
+  <script defer src="./app.js?v=8"></script>
 </head>
 <body>
   <div class="shell">
@@ -65,52 +65,53 @@
 <text x="255" y="285" text-anchor="middle" fill="#9e462b" stroke="#f9da7f" stroke-width="1" paint-order="stroke" font-family="Tahoma,'Noto Naskh Arabic',serif" font-size="43" font-weight="800">مفرداعضاء</text>
 </svg>
         <div class="hero-content">
-          <span class="hero-kicker">د غزالي کتابتون</span>
-          <h2 id="page-title">قانون مفرداعضاء</h2>
-          <p class="hero-sub">د دودیز طب د کتابونو علمي لړلیک</p>
+          <span class="hero-kicker" data-i18n="heroKicker">د غزالي کتابتون</span>
+          <h2 id="page-title" data-i18n="pageTitle">قانون مفرداعضاء</h2>
+          <p class="hero-sub" data-i18n="heroSub">د دودیز طب د کتابونو علمي لړلیک</p>
         </div>
       </section>
+      <nav class="language-tabs" id="ma-languages" aria-label="Language / ژبه"><button type="button" data-lang="ps">پښتو</button><button type="button" data-lang="fa">دري</button><button type="button" data-lang="ur">اردو</button><button type="button" data-lang="en">English</button></nav>
       <nav class="book-tabs" aria-label="کتاب وټاکئ">
-        <button type="button" class="book-tab active" id="book-qanun" data-book="qanun" aria-pressed="true"><span class="book-tab-icon" aria-hidden="true">📗</span><span>تشریح فارماکوپیا</span></button>
-        <button type="button" class="book-tab" id="book-sabir" data-book="sabir" aria-pressed="false"><span class="book-tab-icon" aria-hidden="true">📘</span><span>مجربات صابر</span></button>
+        <button type="button" class="book-tab active" id="book-qanun" data-book="qanun" aria-pressed="true"><span class="book-tab-icon" aria-hidden="true">📗</span><span data-i18n="qanun">تشریح فارماکوپیا</span></button>
+        <button type="button" class="book-tab" id="book-sabir" data-book="sabir" aria-pressed="false"><span class="book-tab-icon" aria-hidden="true">📘</span><span data-i18n="sabir">مجربات صابر</span></button>
       </nav>
       <nav class="primary-tabs" aria-label="د کتاب د برخو ټاکنه">
-        <button type="button" id="recipes-tab" class="primary-tab active" aria-pressed="true">مجربات او نسخې</button>
-        <button type="button" id="topics-tab" class="primary-tab" aria-pressed="false">اصطلاحات او اصول</button>
+        <button type="button" id="recipes-tab" class="primary-tab active" aria-pressed="true" data-i18n="recipes">مجربات او نسخې</button>
+        <button type="button" id="topics-tab" class="primary-tab" aria-pressed="false" data-i18n="topics">اصطلاحات او اصول</button>
       </nav>
       <section id="recipes-panel" aria-label="مجربات او نسخې">
         <div id="chapters-view" class="chapters-view">
-          <div class="section-heading"><h2 class="section-title">د کتاب بابونه</h2><span id="chapters-count" class="section-count">۶ څپرکي</span></div>
+          <div class="section-heading"><h2 class="section-title" data-i18n="chapters">د کتاب بابونه</h2><span id="chapters-count" class="section-count">۶ څپرکي</span></div>
           <div id="chapters" class="chapters" aria-label="د کتاب څپرکي"></div>
         </div>
         <div id="chapter-view" hidden>
           <div class="interior-heading">
-            <button type="button" class="interior-back" id="chapter-back">→ بېرته شپږو بابونو ته</button>
+            <button type="button" class="interior-back" id="chapter-back" data-i18n="backChapters">→ بېرته شپږو بابونو ته</button>
             <h2 id="chapter-title" class="section-title"></h2>
           </div>
           <div class="workspace">
           <section class="list-panel" id="list-panel" aria-labelledby="list-title">
             <div class="panel-heading"><h2 id="list-title">اعصابي عضلاتي مجربات</h2><span class="count" id="result-count">—</span></div>
-            <label class="search-label" for="recipe-search">د نسخې نوم ولټوئ</label>
-            <input id="recipe-search" type="search" placeholder="د نسخې نوم یا شمېره…" autocomplete="off">
+            <label class="search-label" for="recipe-search" data-i18n="search">د نسخې نوم ولټوئ</label>
+            <input id="recipe-search" type="search" placeholder="د نسخې نوم یا شمېره…" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
             <div id="recipe-list" class="recipe-list" aria-live="polite"></div>
           </section>
           <article class="detail-panel" aria-labelledby="recipe-title" id="recipe-detail" hidden>
-            <button type="button" class="interior-back detail-back" id="recipe-back">→ بېرته د نسخو لړلیک ته</button>
+            <button type="button" class="interior-back detail-back" id="recipe-back" data-i18n="backRecipes">→ بېرته د نسخو لړلیک ته</button>
             <h2 id="recipe-title">یوه نسخه وټاکئ</h2>
             <p class="source" id="recipe-source"></p>
-            <div class="info-row"><strong>د کتاب اصلي سرلیک</strong><p id="original-title">—</p></div>
-            <div class="info-row"><strong>سرچینه او پېژندنه</strong><p id="recipe-note">—</p></div>
-            <div class="info-row"><strong>د اصلي متن حالت</strong><p id="original-text">—</p></div>
-            <div class="info-row"><strong>د پښتو ژباړې حالت</strong><p id="translation">—</p></div>
+            <div class="info-row"><strong data-i18n="originalTitle">د کتاب اصلي سرلیک</strong><p id="original-title">—</p></div>
+            <div class="info-row"><strong data-i18n="source">سرچینه او پېژندنه</strong><p id="recipe-note">—</p></div>
+            <div class="info-row"><strong data-i18n="originalText">د اصلي متن حالت</strong><p id="original-text">—</p></div>
+            <div class="info-row"><strong data-i18n="translation">د پښتو ژباړې حالت</strong><p id="translation">—</p></div>
             <div class="status-line" id="review-status"></div>
-            <p class="safety">دا تاریخي طبي معلومات د علمي مطالعې لپاره دي؛ د درملو د جوړولو یا ځان‌درملنې لارښود نه دی.</p>
+            <p class="safety" data-i18n="safety">دا تاریخي طبي معلومات د علمي مطالعې لپاره دي؛ د درملو د جوړولو یا ځان‌درملنې لارښود نه دی.</p>
           </article>
           </div>
         </div>
       </section>
       <section id="topics-panel" class="topics-panel" hidden aria-label="اصطلاحات او اصول">
-        <h2>اصطلاحات او اصول</h2><div id="topic-list" class="topics-list"></div>
+        <h2 data-i18n="topics">اصطلاحات او اصول</h2><div id="topic-list" class="topics-list"></div>
       </section>
     </main>
   </div>
