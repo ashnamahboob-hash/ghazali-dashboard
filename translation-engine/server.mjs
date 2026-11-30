@@ -5,6 +5,7 @@ import {getAuth} from "firebase-admin/auth";
 import {createStorage} from "./firestore.mjs";
 import {createProvider} from "./provider.mjs";
 import {createQueue} from "./queue.mjs";
+import {createGlossary} from "./glossary.mjs";
 import {createTranslationAPI} from "./api.mjs";
 
 const required=name=>{const v=process.env[name];if(!v)throw Error("Missing "+name);return v};
@@ -13,7 +14,7 @@ const db=getFirestore(app);
 const auth=getAuth(app);
 const provider=createProvider({endpoint:required("TRANSLATION_PROVIDER_URL"),apiKey:required("TRANSLATION_PROVIDER_KEY"),model:required("TRANSLATION_MODEL")});
 const queue=createQueue({db,storage:createStorage(db),provider});
-const api=createTranslationAPI({auth,queue,adminUids:required("TRANSLATION_ADMIN_UIDS").split(",").map(s=>s.trim()).filter(Boolean),origin:required("DASHBOARD_ORIGIN")});
+const api=createTranslationAPI({auth,queue,glossary:createGlossary(db),adminUids:required("TRANSLATION_ADMIN_UIDS").split(",").map(s=>s.trim()).filter(Boolean),origin:required("DASHBOARD_ORIGIN")});
 let ticking=false;
 async function tick(){
  if(ticking)return;
