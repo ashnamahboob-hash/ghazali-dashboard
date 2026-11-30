@@ -43,7 +43,28 @@
     render();renderTopics();
   }
 
-  let book="qanun",chapter=null,selected="",section="recipes",view="chapters";
+  const requestedBook=new URLSearchParams(location.search).get("book");
+  const library=!Object.hasOwn(books,requestedBook);
+  let book=library?"qanun":requestedBook,chapter=null,selected="",section="recipes",view="chapters";
+  const labels={ps:["کتاب خلاص کړه","بېرته کتابتون ته"],fa:["باز کردن کتاب","بازگشت به کتابخانه"],ur:["کتاب کھولیں","کتب خانے پر واپس"],en:["Open book","Back to library"]};
+  const style=document.createElement("style");
+  style.textContent=".ma-library{display:grid!important;grid-template-columns:1fr!important;gap:16px}.ma-book-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:center;text-decoration:none;color:inherit;background:var(--card,#f8f9f5);border:1px solid #a5aa984d;border-radius:24px;padding:20px;box-shadow:0 8px 24px #173b2b12}.ma-book-card .cover{display:grid;place-items:center;height:96px;border-radius:14px;background:#174a38;color:#e9d39a;font-size:34px}.ma-book-card:nth-child(2) .cover{background:#80662b}.ma-book-card strong{font-size:1.2rem}.ma-book-card footer{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;border-top:1px solid #a5aa9866;padding-top:12px;color:#92722e}.ma-book-card:focus-visible{outline:3px solid #a68b42}html[data-theme=night] .ma-book-card{background:#20382f;color:#f1f1e8}";
+  document.head.append(style);
+  const bookNav=document.querySelector(".book-tabs"), primary=document.querySelector(".primary-tabs");
+  const libraryRoot=node("section","ma-library");
+  bookNav.after(libraryRoot);bookNav.hidden=true;bookNav.style.display="none";
+  if(!library){document.querySelector(".topbar .back").href=location.pathname;}
+  function renderLibrary(){
+    libraryRoot.replaceChildren();libraryRoot.hidden=!library;libraryRoot.style.setProperty("display",library?"grid":"none","important");
+    if(!library)return;
+    for(const key of Object.keys(books)){
+      const a=node("a","ma-book-card");a.href="?book="+key;
+      const cover=node("span","cover");cover.innerHTML='<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1v15"/></svg>';
+      const info=node("div");info.append(node("strong","",t(key)));
+      const foot=node("footer");foot.append(node("span","",pt(books[key].chapters.length)+t("chapterCount")+" · "+pt(books[key].records.length)+t("recipeCount")),node("span","",labels[lang][0]+" ›"));
+      a.append(cover,info,foot);libraryRoot.append(a);
+    }
+  }
   function current(){return books[book];}
   try{
     const theme=localStorage.getItem("gk_th")||"green";
@@ -171,9 +192,11 @@
     const category=current().chapters.find(c=>c.id===chapter);
     el("chapter-title").textContent=category?chapterTitle(category):"";
   }
-  function render(){renderChapters();renderList();updateViews();}
+  function render(){renderLibrary();if(!library){renderChapters();renderList();updateViews();el("page-title").textContent=t(book);document.querySelector(".topbar .back").setAttribute("aria-label",labels[lang][1]);}}
   function selectSection(which){
     section=which;const isRecipes=which==="recipes";
+    primary.style.display=library?"none":"";
+    if(library){el("recipes-panel").hidden=true;el("topics-panel").hidden=true;el("recipes-panel").style.display="none";el("topics-panel").style.display="none";return;}
     if(isRecipes&&el("recipes-panel").hidden){
       chapter=null;selected="";view="chapters";el("recipe-search").value="";
       render();
