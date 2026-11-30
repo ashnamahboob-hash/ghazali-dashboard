@@ -1,65 +1,138 @@
 (function(){
   "use strict";
-  const d=window.GhazaliMufradAzaData;
-  if(!d)return;
+  const books={qanun:window.GhazaliMufradAzaData,sabir:window.GhazaliSabirData};
+  if(!books.qanun||!books.sabir)return;
   const el=id=>document.getElementById(id);
-  let chapter=1, selected=d.records[0].id;
-  const norm=s=>String(s||"").toLocaleLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F]/g,"").trim();
-  const pt=n=>String(n).replace(/[0-9]/g,x=>"۰۱۲۳۴۵۶۷۸۹"[Number(x)]);
-  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
-  function chooseChapter(id){chapter=id;selected=(d.records.find(r=>r.chapter===chapter)||{}).id||"";el("recipe-search").value="";render();}
-  function showDetail(r){
-    el("recipe-title").textContent=r?r.title:"په دې باب کې تر اوسه نمونه نسته";
-    el("recipe-source").textContent=r?"چاپي مخ "+pt(r.printedPage)+" · د ورکړل سوي PDF مخ "+pt(r.pdfPage)+" · د کتاب نوم: "+d.title:"د نوملړ د بشپړېدو په تمه";
-    el("original-title").textContent=r?r.title:"—";
-    el("recipe-note").textContent=r?r.note:"په دې باب کې به وروسته د کتاب اصلي نسخې ثبت سي.";
-    el("original-text").textContent="لا نه دی ډیجیټل سوی؛ د اصل سکین له مخې به بیاکتنه کېږي.";
-    el("translation").textContent="تر استخراج او علمي تصحیح وروسته به ثبت سي.";
-    el("review-status").textContent=r?"سرلیک تایید سوی؛ د نسخې بشپړ متن لا نه دی تایید سوی":"د راتلونکي کار لپاره تش باب";
+  const node=(tag,cls,value)=>{
+    const e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(value!==undefined)e.textContent=value;
+    return e;
+  };
+  const pt=n=>String(n??"").replace(/[0-9]/g,x=>"۰۱۲۳۴۵۶۷۸۹"[Number(x)]);
+  const norm=s=>String(s??"").toLocaleLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F]/g,"").trim();
+  let book="qanun",chapter=1,selected="",section="recipes";
+  function current(){return books[book];}
+  try{
+    const theme=localStorage.getItem("gk_th")||"green";
+    if(["green","night","light","sand"].includes(theme))document.documentElement.dataset.theme=theme;
+  }catch(err){}
+  function chooseBook(next){
+    if(!books[next]||next===book)return;
+    book=next;chapter=1;selected="";el("recipe-search").value="";
+    document.querySelectorAll(".book-tab").forEach(button=>{
+      const active=button.dataset.book===book;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-pressed",String(active));
+    });
+    render();renderTopics();
+  }
+  function chooseChapter(id){
+    chapter=id;selected="";el("recipe-search").value="";render();
+  }
+  function showDetail(record){
+    const data=current();
+    el("recipe-title").textContent=record?record.title:"په دې باب کې تر اوسه د نسخو سرلیک نه دی ثبت سوی";
+    el("original-title").textContent=record?(record.originalTitle||record.title):"—";
+    if(!record){
+      el("recipe-source").textContent=data.title;
+      el("recipe-note").textContent="د کتاب د نورو سرلیکونو ثبت ته اړتیا سته.";
+      el("original-text").textContent="لا نه دی ثبت سوی.";
+      el("translation").textContent="لا نه ده تایید سوې.";
+      el("review-status").textContent="د سرچینې د بشپړولو په تمه";
+      return;
+    }
+    if(book==="sabir"){
+      el("recipe-source").textContent="مجربات صابر · د لومړي باب Word فایل · ډله "+pt(chapter)+" · نسخه "+pt(record.number);
+      el("recipe-note").textContent=record.note||"د Word متن د اصلي سرلیک له مخې ثبت سوی دی.";
+      el("original-text").textContent="اصلي اردو کتاب په Word بڼه موجود دی؛ دلته اوس یوازې د نسخې سرلیک ثبت سوی دی.";
+      el("translation").textContent="پښتو علمي ژباړه لا نه ده ثبت سوې.";
+      el("review-status").textContent="سرلیک له Word سرچینې اخیستل سوی؛ بشپړ متن او ژباړه نه دي تایید سوي";
+    }else{
+      el("recipe-source").textContent="تشریح فارماکوپیا بالمفرد اعضاء · چاپي مخ "+pt(record.printedPage)+(record.pdfPage?" · PDF مخ "+pt(record.pdfPage):"");
+      el("recipe-note").textContent=record.note||"د کتاب د سرلیک لړلیک.";
+      el("original-text").textContent="اصلي اردو متن لا نه دی ډیجیټل سوی.";
+      el("translation").textContent="پښتو علمي ژباړه لا نه ده ثبت سوې.";
+      el("review-status").textContent="سرلیک تایید سوی؛ د نسخې بشپړ متن لا نه دی تایید سوی";
+    }
   }
   function renderChapters(){
-    const c=el("chapters");c.replaceChildren();
-    d.chapters.forEach(x=>{
-      const b=node("button","chapter");b.type="button";b.setAttribute("aria-pressed",String(x.id===chapter));
-      b.append(node("strong","",pt(x.id)+" — "+x.title));
-      b.append(node("small","", "له چاپي مخ "+pt(x.start)+(x.end?" تر "+pt(x.end):" وروسته")));
-      b.addEventListener("click",()=>chooseChapter(x.id));c.append(b);
+    const data=current(),root=el("chapters");
+    root.replaceChildren();
+    el("chapters-count").textContent=pt(data.chapters.length)+" څپرکي";
+    data.chapters.forEach(c=>{
+      const button=node("button","chapter");button.type="button";
+      button.setAttribute("aria-pressed",String(c.id===chapter));
+      button.append(node("span","chapter-index",pt(c.id)));
+      button.append(node("strong","",c.title));
+      let summary="";
+      if(book==="sabir"){
+        summary=pt(c.count)+" نسخې · د Word له مخ "+pt(c.start);
+      }else{
+        summary="له چاپي مخ "+pt(c.start)+(c.end?" تر "+pt(c.end):" وروسته");
+      }
+      button.append(node("small","",summary));
+      button.addEventListener("click",()=>chooseChapter(c.id));root.append(button);
     });
   }
   function renderList(){
-    const c=el("recipe-list");c.replaceChildren();
+    const data=current(),root=el("recipe-list");
+    root.replaceChildren();
     const q=norm(el("recipe-search").value);
-    const list=d.records.filter(r=>r.chapter===chapter && (!q||norm(r.title).includes(q)||norm(pt(r.printedPage)).includes(q)||String(r.printedPage).includes(q)));
-    if(!list.some(x=>x.id===selected))selected=list[0]?.id||"";
-    el("result-count").textContent=pt(list.length)+" نمونې";
-    el("list-title").textContent=d.chapters.find(c=>c.id===chapter).title;
-    if(!list.length){c.append(node("p","empty",q?"د لټون لپاره نتیجه ونه موندل سوه.":"د دې باب نسخې به په راتلونکي پړاو کې ثبت سي."));showDetail(null);return;}
-    list.forEach(r=>{
-      const b=node("button","recipe");b.type="button";b.setAttribute("aria-pressed",String(r.id===selected));
-      const main=node("span");main.append(node("strong","",r.title),node("small","",r.id));
-      b.append(main,node("span","tag","مخ "+pt(r.printedPage)));
-      b.addEventListener("click",()=>{selected=r.id;renderList();});
-      c.append(b);
+    const records=data.records.filter(r=>
+      r.chapter===chapter &&
+      (!q||norm(r.title).includes(q)||norm(r.id).includes(q)||
+        (r.printedPage!==undefined&&String(r.printedPage).includes(q))||
+        (r.number!==undefined&&String(r.number).includes(q)))
+    );
+    if(!records.some(r=>r.id===selected))selected=records[0]?.id||"";
+    const category=data.chapters.find(c=>c.id===chapter);
+    el("list-title").textContent=category?category.title:data.title;
+    el("result-count").textContent=pt(records.length)+" نسخې";
+    if(!records.length){
+      root.append(node("p","empty",q?"د لټون لپاره نتیجه ونه موندل سوه.":"د دې باب لړلیک لا نه دی بشپړ سوی."));
+      showDetail(null);return;
+    }
+    records.forEach(r=>{
+      const button=node("button","recipe");button.type="button";
+      button.setAttribute("aria-pressed",String(r.id===selected));
+      const main=node("span");
+      main.append(node("strong","",r.title),node("small","",r.id));
+      button.append(main,node("span","tag",book==="sabir"?"نسخه "+pt(r.number):"مخ "+pt(r.printedPage)));
+      button.addEventListener("click",()=>{
+        selected=r.id;renderList();
+        if(window.matchMedia("(max-width:820px)").matches){
+          el("recipe-detail").scrollIntoView({behavior:"smooth",block:"start"});
+        }
+      });
+      root.append(button);
     });
-    showDetail(list.find(x=>x.id===selected));
+    showDetail(records.find(r=>r.id===selected));
   }
   function renderTopics(){
-    const c=el("topic-list");c.replaceChildren();
-    d.topics.forEach(t=>{
-      const box=node("article","topic");
-      box.append(node("h3","",t.title),node("p","",t.description),node("p","", "د کتاب چاپي مخ: "+pt(t.printedPage)));
-      c.append(box);
+    const data=current(),root=el("topic-list");root.replaceChildren();
+    (data.topics||[]).forEach(t=>{
+      const article=node("article","topic");
+      article.append(node("h3","",t.title));
+      article.append(node("p","",t.description||""));
+      if(t.printedPage!==undefined)article.append(node("p","",book==="sabir"?"د Word مخ "+pt(t.printedPage):"د کتاب چاپي مخ "+pt(t.printedPage)));
+      root.append(article);
     });
+    if(!root.children.length)root.append(node("p","empty","د دې کتاب د علمي اصولو فهرست لا نه دی ثبت سوی."));
   }
   function render(){renderChapters();renderList();}
   function selectSection(which){
-    const recipes=which==="recipes";
-    el("recipes-panel").hidden=!recipes;el("topics-panel").hidden=recipes;
-    el("recipes-tab").classList.toggle("active",recipes);el("topics-tab").classList.toggle("active",!recipes);
-    el("recipes-tab").setAttribute("aria-pressed",String(recipes));el("topics-tab").setAttribute("aria-pressed",String(!recipes));
+    section=which;const isRecipes=which==="recipes";
+    el("recipes-panel").hidden=!isRecipes;
+    el("topics-panel").hidden=isRecipes;
+    el("recipes-tab").classList.toggle("active",isRecipes);
+    el("topics-tab").classList.toggle("active",!isRecipes);
+    el("recipes-tab").setAttribute("aria-pressed",String(isRecipes));
+    el("topics-tab").setAttribute("aria-pressed",String(!isRecipes));
   }
   el("recipe-search").addEventListener("input",renderList);
   el("recipes-tab").addEventListener("click",()=>selectSection("recipes"));
   el("topics-tab").addEventListener("click",()=>selectSection("topics"));
-  render();renderTopics();
+  document.querySelectorAll(".book-tab").forEach(button=>button.addEventListener("click",()=>chooseBook(button.dataset.book)));
+  render();renderTopics();selectSection(section);
 })();
