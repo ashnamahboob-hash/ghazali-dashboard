@@ -74,7 +74,7 @@ function nextNumber(){const a=state.rows.filter(r=>r.book===state.book&&r.chapte
 async function load(){
  message("د نسخو معلومات لوستل کېږي…");
  try{const snap=await getDocs(collection(state.db,COLL));if(!state.active())return;
- state.rows=snap.docs.map(d=>({id:d.id,...d.data()}));state.selected=null;display();message("د معلوماتو تازه کول بشپړ سول.");}
+ state.rows=snap.docs.map(d=>({...d.data(),id:d.id}));state.selected=null;display();message("د معلوماتو تازه کول بشپړ سول.");}
  catch(e){message("د نسخو لوستل ونه سول: "+e.message,true);}
 }
 function display(){
@@ -89,7 +89,8 @@ function display(){
  if(state.selected&&!state.rows.some(r=>r.id===state.selected))state.selected=null;
  if(!state.selected)$("ma-editor").innerHTML='<p>د نسخې د اصلاح لپاره پر سرلیک کلیک وکړئ، یا فایل وارد کړئ.</p>';
 }
-const reviewSnapshot=r=>JSON.stringify([r.status,r.title,r.originalUrdu,r.originalTitle,r.page,r.note,...["ps","fa","ur","en"].flatMap(l=>[r.titles?.[l]??"",r.translations?.[l]??""]),r.pashto??"",normalizeFields(r.fields),r.ingredientSafety??[],...["ps","fa","en"].map(l=>[r.translationReview?.[l]?.state??"",r.translationReview?.[l]?.flags??[]])]);
+const canonicalReviewValue=v=>Array.isArray(v)?v.map(canonicalReviewValue):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonicalReviewValue(v[k])])):v;
+const reviewSnapshot=r=>JSON.stringify(canonicalReviewValue([r.status,r.title,r.originalUrdu,r.originalTitle,r.page,r.note,...["ps","fa","ur","en"].flatMap(l=>[r.titles?.[l]??"",r.translations?.[l]??""]),r.pashto??"",normalizeFields(r.fields),r.ingredientSafety??[],...["ps","fa","en"].map(l=>[r.translationReview?.[l]?.state??"",r.translationReview?.[l]?.flags??[]])]));
 function reviewMarkup(r){
  const names={ps:"پښتو",fa:"دري",en:"English"};
  const reviews=["ps","fa","en"].filter(l=>r.translationReview?.[l]);
