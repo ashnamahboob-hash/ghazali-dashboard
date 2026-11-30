@@ -16,7 +16,7 @@ function validate(row){
  if(!title||title.length>180)throw Error("د نسخې سرلیک باید د ۱ او ۱۸۰ تورو ترمنځ وي.");
  const originalUrdu=String(row.originalUrdu||row.originalText||"").trim();
  if(originalUrdu.length>550000)throw Error("د یوې نسخې متن ډېر لوی دی.");
- return {id:idFor(book,chapter,number),book,chapter,number,title,originalUrdu,pashto:String(row.pashto||"").slice(0,550000),page:String(row.page||"").slice(0,60),source:source(book),status:row.status==="approved"?"approved":"draft",note:String(row.note||"").slice(0,5000)};
+ return {id:idFor(book,chapter,number),book,chapter,number,title,originalUrdu,pashto:String(row.pashto||"").slice(0,550000),page:String(row.page||"").slice(0,60),source:source(book),status:["draft","reviewed","approved"].includes(row.status)?row.status:"draft",note:String(row.note||"").slice(0,5000)};
 }
 function begin(){
  state.root.innerHTML='<div class="ma"><div class="ma-hero"><h2>📚 د قانون مفرداعضاء د نسخو مدیریت</h2><p>د Word یا JSON نسخې واردې کړه، په بابونو کې یې تنظیم کړه، بیاکتنه او خپرونه یې اداره کړه.</p></div>'+
@@ -47,8 +47,8 @@ function display(){
  const q=$("ma-search").value.trim().toLowerCase();
  const all=state.rows.filter(r=>r.book===state.book&&Number(r.chapter)===state.chapter);
  const rows=all.filter(r=>!q||String(r.title||"").toLowerCase().includes(q)||String(r.number).includes(q)).sort((a,b)=>a.number-b.number);
- $("ma-count").textContent=all.length+" نسخې · "+all.filter(x=>x.status==="approved").length+" خپرې";
- $("ma-list").innerHTML=rows.length?rows.map(r=>'<button type="button" class="ma-record '+(r.id===state.selected?"active":"")+'" data-id="'+esc(r.id)+'"><span class="ma-record-num">'+r.number+'</span><span>'+esc(r.title)+'</span><small class="'+(r.status==="approved"?"approved":"draft")+'">'+(r.status==="approved"?"خپره":"مسوده")+'</small></button>').join(""):'<p class="ma-empty">په دې باب کې لا نسخې نه دي ثبت سوې.</p>';
+ $("ma-count").textContent=all.length+" نسخې · "+all.filter(x=>x.status==="reviewed").length+" بیاکتل · "+all.filter(x=>x.status==="approved").length+" خپرې";
+ $("ma-list").innerHTML=rows.length?rows.map(r=>'<button type="button" class="ma-record '+(r.id===state.selected?"active":"")+'" data-id="'+esc(r.id)+'"><span class="ma-record-num">'+r.number+'</span><span>'+esc(r.title)+'</span><small class="'+(r.status==="approved"?"approved":"draft")+'">'+(r.status==="approved"?"خپره":r.status==="reviewed"?"بیاکتل":"مسوده")+'</small></button>').join(""):'<p class="ma-empty">په دې باب کې لا نسخې نه دي ثبت سوې.</p>';
  $("ma-list").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{state.selected=b.dataset.id;display();edit(state.rows.find(r=>r.id===b.dataset.id));});
  if(state.selected&&!state.rows.some(r=>r.id===state.selected))state.selected=null;
  if(!state.selected)$("ma-editor").innerHTML='<p>د نسخې د اصلاح لپاره پر سرلیک کلیک وکړئ، یا فایل وارد کړئ.</p>';
@@ -66,10 +66,11 @@ function edit(r){
  '<label>پښتو علمي ژباړه <textarea id="ma-pashto" rows="8"></textarea></label>'+
  '<label>د سرچینې یادونې <textarea id="ma-note" rows="3"></textarea></label>'+
  '<p class="ma-warning">دا د تاریخي طبی کتاب متن دی؛ طبي تایید یا د ځان‌درملنې سپارښتنه نه ده. د خطرناکو اجزاوو نسخې له علمي بیاکتنې پرته مه خپروئ.</p>'+
- '<div class="ma-actions"><button type="button" class="ma-btn" id="ma-save">مسوده خوندي کړه</button><button type="button" class="ma-btn ma-publish" id="ma-publish">'+(locked?"له خپرونې بېرته مسودې ته":"تایید او خپور کړه")+'</button></div></div>';
+ '<div class="ma-actions"><button type="button" class="ma-btn" id="ma-save">مسوده خوندي کړه</button><button type="button" class="ma-btn" id="ma-reviewed">بیاکتل سوه</button><button type="button" class="ma-btn ma-publish" id="ma-publish">'+(locked?"له خپرونې بېرته مسودې ته":"تایید او خپور کړه")+'</button></div></div>';
  $("ma-original").value=r.originalUrdu||"";$("ma-pashto").value=r.pashto||"";$("ma-note").value=r.note||"";
  const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:$("ma-original").value,pashto:$("ma-pashto").value,note:$("ma-note").value,status});
  $("ma-save").onclick=async()=>{try{await saveOne(collect("draft"),existing?.id)}catch(e){message(e.message,true)}};
+ $("ma-reviewed").onclick=async()=>{try{await saveOne(collect("reviewed"),existing?.id)}catch(e){message(e.message,true)}};
  $("ma-publish").onclick=async()=>{try{
   const row=collect(locked?"draft":"approved");
   if(!locked&&!confirm("دا نسخه به په ژوندۍ اپ کې خپره سي. اصلي متن او علمي دقت دې کتلی دی؟"))return;
@@ -134,18 +135,18 @@ async function importFile(file){
 function showPreview(){
  const $=id=>state.root.querySelector("#"+id),rows=state.preview;
  const dup=rows.filter(r=>state.rows.some(x=>x.id===r.id));
- const approved=dup.filter(r=>state.rows.find(x=>x.id===r.id)?.status==="approved");
+ const protectedRows=dup.filter(r=>["approved","reviewed"].includes(state.rows.find(x=>x.id===r.id)?.status));
  $("ma-preview").hidden=false;
- $("ma-preview").innerHTML='<h3>د واردولو مخکتنه · '+rows.length+' نسخې</h3><p>نوي: '+(rows.length-dup.length)+' · موجود: '+dup.length+' · تایید سوي چې نه بدلېږي: '+approved.length+'</p><div class="ma-import-list">'+rows.slice(0,100).map(r=>'<div><b>'+esc(r.id)+'</b> · '+esc(r.title)+' <small>'+esc(books[r.book])+'</small></div>').join("")+'</div>'+
+ $("ma-preview").innerHTML='<h3>د واردولو مخکتنه · '+rows.length+' نسخې</h3><p>نوي: '+(rows.length-dup.length)+' · موجود: '+dup.length+' · بیاکتل/تایید سوي چې نه بدلېږي: '+protectedRows.length+'</p><div class="ma-import-list">'+rows.slice(0,100).map(r=>'<div><b>'+esc(r.id)+'</b> · '+esc(r.title)+' <small>'+esc(books[r.book])+'</small></div>').join("")+'</div>'+
  '<div class="ma-actions"><button class="ma-btn" id="ma-confirm">مسودې واردې کړه</button><button class="ma-btn ma-neutral" id="ma-cancel">لغوه کړه</button></div>';
  $("ma-cancel").onclick=()=>{$("ma-preview").hidden=true;state.preview=[]};
- $("ma-confirm").onclick=async()=>{if(!confirm("د "+rows.length+" نسخو په اړه د واردولو کتنه بشپړه ده؟ تایید سوي نسخې نه بدلېږي."))return;
+ $("ma-confirm").onclick=async()=>{if(!confirm("د "+rows.length+" نسخو په اړه د واردولو کتنه بشپړه ده؟ بیاکتل او تایید سوي نسخې نه بدلېږي."))return;
  const button=$("ma-confirm");button.disabled=true;
  try{
    let batch=writeBatch(state.db),n=0,count=0,skipped=0;
    for(const r of rows){
     const old=state.rows.find(x=>x.id===r.id);
-    if(old?.status==="approved"){skipped++;continue}
+    if(old&&["approved","reviewed"].includes(old.status)){skipped++;continue}
     const data={...r,status:"draft",updatedBy:state.auth.currentUser?.email||"",updatedAt:serverTimestamp()};delete data.id;
     batch.set(doc(state.db,COLL,r.id),data);count++;n++;
     if(n===350){await batch.commit();batch=writeBatch(state.db);n=0}
