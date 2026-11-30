@@ -125,7 +125,7 @@ let stop=null,loaded=false,allowed=false;
 const show=(yes)=>{allowed=yes;library.hidden=!yes;gate.hidden=yes;if(!yes&&loaded){library.inert=true;}else library.inert=false;if(yes&&!loaded){loaded=true;const script=document.createElement("script");script.src="./app.js?v=23";document.body.append(script);}};
 function message(x){status.textContent=x;}
 onAuthStateChanged(auth,u=>{if(stop)stop();stop=null;show(false);form.hidden=true;login.hidden=!!u; if(!u){message("د خپل موجود غزالي حساب سره ننوځه.");return;}if(u.isAnonymous){message("مسلکي غوښتنلیک لپاره بشپړ حساب ته اړتیا ده.");login.hidden=false;return;}
- if(['qIQhtAaHJveMzMYPW7w0lWeeywo1'].includes(u.uid)){show(true);return;}
+ if(['qIQhtAaHJveMzMYPW7w0lWeeywo1', '9eZnG5jrvmfrXiVPUYwOaDVI1E82'].includes(u.uid)){show(true);return;}
  message("د مسلکي حساب حالت کتل کېږي…");
  stop=onSnapshot(doc(db,"professional_accounts",u.uid),{includeMetadataChanges:true},snap=>{if(auth.currentUser?.uid!==u.uid)return;if(snap.metadata.fromCache){show(false);message("د آنلاین تصدیق انتظار…");return;}if(!snap.exists()){show(false);form.hidden=false;message("د حکیم مسلکي حساب غوښتنه ثبت کړه.");return;}form.hidden=true;const state=snap.data().status;show(state==="approved");message(({pending:"غوښتنلیک د مدیر د تایید په انتظار دی.",rejected:"غوښتنلیک رد سوی؛ د مدیر سره اړیکه ونیسه.",suspended:"مسلکي لاسرسی بند سوی.",approved:"مسلکي حساب تایید سوی."})[state]||"مسلکي لاسرسی نه دی تایید سوی.");},err=>{show(false);form.hidden=true;message("د مسلکي حساب کتنه ناکامه سوه: "+(err.code||"network"));});
 });
