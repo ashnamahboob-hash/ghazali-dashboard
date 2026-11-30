@@ -45,6 +45,7 @@
 
   const requestedBook=new URLSearchParams(location.search).get("book");
   const library=!Object.hasOwn(books,requestedBook);
+  if(library){el("ma-languages").hidden=true;el("ma-languages").style.setProperty("display","none","important");}
   let book=library?"qanun":requestedBook,chapter=null,selected="",section="recipes",view="chapters";
   const labels={ps:["کتاب خلاص کړه","بېرته کتابتون ته"],fa:["باز کردن کتاب","بازگشت به کتابخانه"],ur:["کتاب کھولیں","کتب خانے پر واپس"],en:["Open book","Back to library"]};
   const style=document.createElement("style");
