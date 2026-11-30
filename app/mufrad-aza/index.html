@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#174a38">
   <meta name="description" content="د غزالي د طبیعت خزانې د قانون مفرداعضاء کتابونه او د نسخو فهرست">
   <title>فارماکوپیا قانون مفرداعضاء | غزالي خزانه</title>
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=6">
   <script defer src="./data.js"></script>
   <script defer src="./sabir-data.js"></script>
-  <script defer src="./app.js?v=5"></script>
+  <script defer src="./app.js?v=6"></script>
 </head>
 <body>
   <div class="shell">
@@ -79,16 +79,24 @@
         <button type="button" id="topics-tab" class="primary-tab" aria-pressed="false">اصطلاحات او اصول</button>
       </nav>
       <section id="recipes-panel" aria-label="مجربات او نسخې">
-        <div class="section-heading"><h2 class="section-title">د کتاب بابونه</h2><span id="chapters-count" class="section-count">۶ څپرکي</span></div>
-        <div id="chapters" class="chapters" aria-label="د کتاب څپرکي"></div>
-        <div class="workspace">
-          <section class="list-panel" aria-labelledby="list-title">
+        <div id="chapters-view" class="chapters-view">
+          <div class="section-heading"><h2 class="section-title">د کتاب بابونه</h2><span id="chapters-count" class="section-count">۶ څپرکي</span></div>
+          <div id="chapters" class="chapters" aria-label="د کتاب څپرکي"></div>
+        </div>
+        <div id="chapter-view" hidden>
+          <div class="interior-heading">
+            <button type="button" class="interior-back" id="chapter-back">→ بېرته شپږو بابونو ته</button>
+            <h2 id="chapter-title" class="section-title"></h2>
+          </div>
+          <div class="workspace">
+          <section class="list-panel" id="list-panel" aria-labelledby="list-title">
             <div class="panel-heading"><h2 id="list-title">اعصابي عضلاتي مجربات</h2><span class="count" id="result-count">—</span></div>
             <label class="search-label" for="recipe-search">د نسخې نوم ولټوئ</label>
             <input id="recipe-search" type="search" placeholder="د نسخې نوم یا شمېره…" autocomplete="off">
             <div id="recipe-list" class="recipe-list" aria-live="polite"></div>
           </section>
-          <article class="detail-panel" aria-labelledby="recipe-title" id="recipe-detail">
+          <article class="detail-panel" aria-labelledby="recipe-title" id="recipe-detail" hidden>
+            <button type="button" class="interior-back detail-back" id="recipe-back">→ بېرته د نسخو لړلیک ته</button>
             <h2 id="recipe-title">یوه نسخه وټاکئ</h2>
             <p class="source" id="recipe-source"></p>
             <div class="info-row"><strong>د کتاب اصلي سرلیک</strong><p id="original-title">—</p></div>
@@ -98,6 +106,7 @@
             <div class="status-line" id="review-status"></div>
             <p class="safety">دا تاریخي طبي معلومات د علمي مطالعې لپاره دي؛ د درملو د جوړولو یا ځان‌درملنې لارښود نه دی.</p>
           </article>
+          </div>
         </div>
       </section>
       <section id="topics-panel" class="topics-panel" hidden aria-label="اصطلاحات او اصول">
