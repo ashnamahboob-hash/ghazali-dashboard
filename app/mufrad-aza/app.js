@@ -112,7 +112,8 @@
   function showDetail(record){
     renderStructuredDetail(record);
     const data=current();
-    el("recipe-title").textContent=record?displayTitle(record):t("chooseRecipe");
+    el("recipe-title").textContent=record?displayTitle(record):"";
+    el("recipe-title").hidden=!record;
     el("original-title").textContent=record?(record.originalTitle||record.title):"—";
     if(!record){
       el("recipe-source").textContent=data.title;
@@ -174,7 +175,7 @@
         (r.printedPage!==undefined&&String(r.printedPage).includes(q))||
         (r.number!==undefined&&String(r.number).includes(q)))
     );
-    if(!records.some(r=>r.id===selected))selected="";
+    if(view!=="detail"&&!records.some(r=>r.id===selected))selected="";
     const category=data.chapters.find(c=>c.id===chapter);
     el("list-title").textContent=category?chapterTitle(category):data.title;
     el("result-count").textContent=pt(records.length)+t("recipeCount");
