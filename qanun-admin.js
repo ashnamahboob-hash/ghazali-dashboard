@@ -7,22 +7,23 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const idFor=(b,c,n)=>b+"-"+String(c).padStart(2,"0")+"-"+String(n).padStart(3,"0");
 const maFields={ingredients:"اجزا او مقدارونه",preparation:"د جوړولو طریقه",properties:"خواص",use:"استعمال",precautions:"احتیاط",reference:"علمي سرچینه"};
 const maLanguages=["ps","fa","ur","en"];
-function normalizeFields(fields){return Object.fromEntries(maLanguages.map(l=>[l,Object.fromEntries(Object.keys(maFields).map(k=>[k,String(fields?.[l]?.[k]??"").trim().slice(0,50000)]))]));}
+const asciiDigits=s=>String(s??"").replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632)));
+function normalizeFields(fields){return Object.fromEntries(maLanguages.map(l=>[l,Object.fromEntries(Object.keys(maFields).map(k=>[k,asciiDigits(fields?.[l]?.[k]).trim().slice(0,50000)]))]));}
 let state=null;
 function message(text,bad=false){const x=state?.root.querySelector("#ma-message");if(x){x.textContent=text;x.style.color=bad?"#a43838":"#20744d";}}
 function source(book){return book==="sabir"?"مجربات صابر":"تشریح فارماکوپیا بالمفرد اعضاء";}
 function validate(row){
  const book=String(row.book||state.book),chapter=Number(row.chapter),number=Number(row.number);
  if(!books[book]||!Number.isInteger(chapter)||chapter<1||chapter>6||!Number.isInteger(number)||number<1||number>999)throw Error("د نسخې کتاب، باب یا شمېره ناسمه ده.");
- const title=String(row.title||"").trim();
+ const title=asciiDigits(row.title).trim();
  if(!title||title.length>180)throw Error("د نسخې سرلیک باید د ۱ او ۱۸۰ تورو ترمنځ وي.");
  const originalUrdu=String(row.originalUrdu||row.originalText||"").trim();
  if(originalUrdu.length>550000)throw Error("د یوې نسخې متن ډېر لوی دی.");
  const oldTitles=row.titles||{},oldBodies=row.translations||{};
- const titles=Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,String(oldTitles[l]||"").trim().slice(0,180)]));
+ const titles=Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,asciiDigits(oldTitles[l]).trim().slice(0,180)]));
  const translations=Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,String(oldBodies[l]||(l==="ps"?row.pashto:l==="ur"?originalUrdu:"")||"").trim().slice(0,550000)]));
  if(!titles.ur)titles.ur=title;
- return {id:idFor(book,chapter,number),book,chapter,number,title,titles,originalUrdu,translations,fields:normalizeFields(row.fields),pashto:translations.ps,page:String(row.page||"").slice(0,60),source:source(book),status:["draft","reviewed","approved"].includes(row.status)?row.status:"draft",note:String(row.note||"").slice(0,5000)};
+ return {id:idFor(book,chapter,number),book,chapter,number,title,titles,originalUrdu,translations,fields:normalizeFields(row.fields),pashto:translations.ps,page:asciiDigits(row.page).slice(0,60),source:source(book),status:["draft","reviewed","approved"].includes(row.status)?row.status:"draft",note:String(row.note||"").slice(0,5000)};
 }
 
 function begin(){
