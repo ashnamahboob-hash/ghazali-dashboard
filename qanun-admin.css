@@ -30,3 +30,13 @@
 .ma-import-list small{color:#798878}
 .ma-empty{font-size:13px;color:#77867a}
 @media(max-width:780px){.ma-layout{grid-template-columns:1fr}.ma-list{max-height:280px}.ma-pair{grid-template-columns:1fr}}
+
+/* Four-language entry editors */
+.ma-languages{border:1px solid #dfe8dc;border-radius:14px;background:#f7fbf6;padding:12px}
+.ma-languages h4{font-size:14px;margin:0 0 10px;color:#31553d}
+.ma-language-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.ma-language-tab{border:1px solid #c7dac9;background:white;color:#31553d;padding:9px 3px;border-radius:10px;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
+.ma-language-tab.active{background:#23533c;color:white;border-color:#23533c}
+.ma-language-content{display:grid;gap:10px}
+.ma-language-content[hidden]{display:none!important}
+.ma-language-content[data-ma-panel=en] textarea,.ma-language-content[data-ma-panel=en] input{direction:ltr;text-align:left}

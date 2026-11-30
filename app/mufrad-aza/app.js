@@ -11,6 +11,38 @@
   };
   const pt=n=>String(n??"").replace(/[0-9]/g,x=>"۰۱۲۳۴۵۶۷۸۹"[Number(x)]);
   const norm=s=>String(s??"").toLocaleLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F]/g,"").trim();
+  const strings={
+    ps:{brandTitle:"فارماکوپیا قانون مفرداعضاء",brandSub:"غزالي د طبیعت خزانه",heroKicker:"د غزالي کتابتون",pageTitle:"قانون مفرداعضاء",heroSub:"د دودیز طب د کتابونو علمي لړلیک",qanun:"تشریح فارماکوپیا",sabir:"مجربات صابر",recipes:"مجربات او نسخې",topics:"اصطلاحات او اصول",chapters:"د کتاب بابونه",backChapters:"→ بېرته شپږو بابونو ته",backRecipes:"→ بېرته د نسخو لړلیک ته",search:"د نسخې نوم ولټوئ",searchPlaceholder:"د نسخې نوم یا شمېره…",originalTitle:"د کتاب اصلي سرلیک",source:"سرچینه او پېژندنه",originalText:"اصلي اردو متن",translation:"د پښتو ژباړه",safety:"دا تاریخي طبي معلومات د علمي مطالعې لپاره دي؛ د درملو د جوړولو یا ځان‌درملنې لارښود نه دی.",chapterCount:" څپرکي",recipeCount:" نسخې",recipe:"نسخه ",page:"مخ ",empty:"په دې باب کې نسخې لا نه دي ثبت سوې.",noResults:"د لټون لپاره نتیجه ونه موندل سوه.",chooseRecipe:"یوه نسخه وټاکئ",missingTranslation:"ژباړه په دې ژبه کې لا نه ده ثبت سوې.",sourceAvailable:"اصلي اردو متن لاندې دی.",notDigitized:"اصلي اردو متن لا نه دی ډیجیټل سوی.",published:"تایید او خپره سوې نسخه",originalHeading:"اصلي سرلیک (اردو)",noteMissing:"د نسخې نور معلومات لا نه دي ثبت سوي.",fallback:"اصلي سرلیک · اردو",notReviewed:"د متن بشپړول او تایید پاته دي",approvedSource:"د ډیشبورډ تایید شوې نسخه",wordIndex:"د Word د نسخو فهرست",sourceIndex:"د تاریخي کتاب فهرست"},
+    fa:{brandTitle:"فارماکوپیای قانون مفرداعضاء",brandSub:"گنجینهٔ طبیعت غزالی",heroKicker:"کتابخانهٔ غزالی",pageTitle:"قانون مفرداعضاء",heroSub:"فهرست علمی کتاب‌های طب سنتی",qanun:"تشریح فارماکوپیا",sabir:"مجربات صابر",recipes:"نسخه‌ها و مجربات",topics:"اصطلاحات و اصول",chapters:"باب‌های کتاب",backChapters:"→ بازگشت به شش باب",backRecipes:"→ بازگشت به فهرست نسخه‌ها",search:"جستجوی نام نسخه",searchPlaceholder:"نام یا شمارهٔ نسخه…",originalTitle:"عنوان اصلی کتاب",source:"منبع و مشخصات",originalText:"متن اصلی اردو",translation:"ترجمهٔ دری",safety:"این مطالب طبی تاریخی صرفاً برای مطالعهٔ علمی است و راهنمای ساخت دوا یا خوددرمانی نیست.",chapterCount:" باب",recipeCount:" نسخه",recipe:"نسخهٔ ",page:"صفحهٔ ",empty:"فهرست نسخه‌های این باب هنوز تکمیل نشده است.",noResults:"نتیجه‌ای یافت نشد.",chooseRecipe:"یک نسخه را انتخاب کنید",missingTranslation:"ترجمه در این زبان هنوز ثبت نشده است.",sourceAvailable:"متن اصلی اردو در پایین موجود است.",notDigitized:"متن اصلی اردو هنوز دیجیتالی نشده است.",published:"نسخهٔ تأیید و منتشرشده",originalHeading:"عنوان اصلی (اردو)",noteMissing:"جزئیات نسخه هنوز ثبت نشده است.",fallback:"عنوان اصلی به اردو",notReviewed:"تکمیل و بازبینی متن باقی مانده است",approvedSource:"نسخهٔ تأییدشدهٔ داشبورد",wordIndex:"فهرست نسخه‌های Word",sourceIndex:"فهرست کتاب تاریخی"},
+    ur:{brandTitle:"فارماکوپیا قانون مفرداعضاء",brandSub:"غزالی فطرت کا خزانہ",heroKicker:"غزالی کتب خانہ",pageTitle:"قانون مفرداعضاء",heroSub:"طبِ قدیم کی کتابوں کی علمی فہرست",qanun:"تشریح فارماکوپیا",sabir:"مجربات صابر",recipes:"مجربات اور نسخے",topics:"اصطلاحات اور اصول",chapters:"کتاب کے ابواب",backChapters:"→ چھ ابواب پر واپس",backRecipes:"→ نسخوں کی فہرست پر واپس",search:"نسخے کا نام تلاش کریں",searchPlaceholder:"نسخے کا نام یا نمبر…",originalTitle:"کتاب کا اصل عنوان",source:"ماخذ اور تعارف",originalText:"اصل اردو متن",translation:"اردو متن",safety:"یہ تاریخی طبی معلومات صرف علمی مطالعے کے لیے ہیں؛ دوا بنانے یا خود علاج کا طریقہ نہیں۔",chapterCount:" ابواب",recipeCount:" نسخے",recipe:"نسخہ ",page:"صفحہ ",empty:"اس باب کے نسخوں کی فہرست ابھی مکمل نہیں ہوئی۔",noResults:"کوئی نتیجہ نہیں ملا۔",chooseRecipe:"ایک نسخہ منتخب کریں",missingTranslation:"اس زبان میں ترجمہ ابھی درج نہیں ہوا۔",sourceAvailable:"اصل اردو متن نیچے موجود ہے۔",notDigitized:"اصل اردو متن ابھی ڈیجیٹل نہیں ہوا۔",published:"تصدیق شدہ اور شائع شدہ نسخہ",originalHeading:"اصل عنوان (اردو)",noteMissing:"نسخے کی مزید تفصیل درج نہیں کی گئی۔",fallback:"اصل اردو عنوان",notReviewed:"مکمل متن اور تصدیق باقی ہے",approvedSource:"ڈیش بورڈ سے تصدیق شدہ نسخہ",wordIndex:"ورڈ نسخوں کی فہرست",sourceIndex:"تاریخی کتاب کی فہرست"},
+    en:{brandTitle:"Qanun Mufrad Aza Pharmacopoeia",brandSub:"Ghazali Nature Treasury",heroKicker:"Ghazali Library",pageTitle:"Qanun Mufrad Aza",heroSub:"A scholarly index of traditional medicine books",qanun:"Tashrih Pharmacopoeia",sabir:"Mujarrabat Sabir",recipes:"Formulas & Entries",topics:"Terms & Principles",chapters:"Book Chapters",backChapters:"← Back to Six Chapters",backRecipes:"← Back to Entries",search:"Search an entry",searchPlaceholder:"Entry name or number…",originalTitle:"Original Book Heading",source:"Source & Identification",originalText:"Original Urdu Text",translation:"English Translation",safety:"This is historical medical material for scholarly study, not instructions to prepare medicines or self-medicate.",chapterCount:" chapters",recipeCount:" entries",recipe:"Entry ",page:"Page ",empty:"No entries have been recorded for this chapter yet.",noResults:"No matching entries found.",chooseRecipe:"Select an entry",missingTranslation:"No verified translation is recorded in this language.",sourceAvailable:"The original Urdu text is provided below.",notDigitized:"The original Urdu text has not been digitized.",published:"Reviewed and published entry",originalHeading:"Original heading (Urdu)",noteMissing:"Further details are not recorded.",fallback:"Original Urdu title",notReviewed:"Full text and review are pending",approvedSource:"Approved dashboard entry",wordIndex:"Word entry index",sourceIndex:"Historical book index"}
+  };
+  const chapterTranslations={
+    ps:["اعصابي عضلاتي مجربات","عضلاتي اعصابي مجربات","عضلاتي غدي مجربات","غدي عضلاتي مجربات","غدي اعصابي مجربات","اعصابي غدي مجربات"],
+    fa:["مجربات عصبی عضلانی","مجربات عضلانی عصبی","مجربات عضلانی غدی","مجربات غدی عضلانی","مجربات غدی عصبی","مجربات عصبی غدی"],
+    ur:["اعصابی عضلاتی مجربات","عضلاتی اعصابی مجربات","عضلاتی غدی مجربات","غدی عضلاتی مجربات","غدی اعصابی مجربات","اعصابی غدی مجربات"],
+    en:["Neural–Muscular Formulas","Muscular–Neural Formulas","Muscular–Glandular Formulas","Glandular–Muscular Formulas","Glandular–Neural Formulas","Neural–Glandular Formulas"]
+  };
+  let lang="ps";try{const saved=localStorage.getItem("gk_lang");if(strings[saved])lang=saved;}catch(e){}
+  const t=k=>strings[lang][k]||strings.ps[k]||k;
+  const chapterTitle=c=>chapterTranslations[lang][Number(c.id)-1]||c.title;
+  const displayTitle=r=>{
+    if(!r)return"";
+    const translated=r.titles?.[lang];
+    if(translated&&translated.trim())return translated;
+    if(lang==="ur")return r.title;
+    return r.title;
+  };
+  function applyLanguage(){
+    document.documentElement.lang=lang;
+    document.title=t("brandTitle")+" | "+t("brandSub");
+    document.documentElement.dir=lang==="en"?"ltr":"rtl";
+    document.querySelectorAll("[data-i18n]").forEach(e=>{e.textContent=t(e.dataset.i18n)});
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(e=>{e.placeholder=t(e.dataset.i18nPlaceholder)});
+    document.querySelectorAll("[data-lang]").forEach(b=>{const active=b.dataset.lang===lang;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))});
+    render();renderTopics();
+  }
+
   let book="qanun",chapter=null,selected="",section="recipes",view="chapters";
   function current(){return books[book];}
   try{
@@ -35,52 +67,52 @@
   }
   function showDetail(record){
     const data=current();
-    el("recipe-title").textContent=record?record.title:"په دې باب کې تر اوسه د نسخو سرلیک نه دی ثبت سوی";
+    el("recipe-title").textContent=record?displayTitle(record):t("chooseRecipe");
     el("original-title").textContent=record?(record.originalTitle||record.title):"—";
     if(!record){
       el("recipe-source").textContent=data.title;
-      el("recipe-note").textContent="د کتاب د نورو سرلیکونو ثبت ته اړتیا سته.";
-      el("original-text").textContent="لا نه دی ثبت سوی.";
-      el("translation").textContent="لا نه ده تایید سوې.";
-      el("review-status").textContent="د سرچینې د بشپړولو په تمه";
+      el("recipe-note").textContent=t("noteMissing");
+      el("original-text").textContent=t("notDigitized");
+      el("translation").textContent=t("missingTranslation");
+      el("review-status").textContent=t("notReviewed");
       return;
     }
     if(record&&record.cloudApproved){
-      el("recipe-source").textContent=record.source+" · "+(record.page?"مخ "+pt(record.page)+" · ":"")+"تایید سوې نسخه";
-      el("recipe-note").textContent=record.note||"د کتاب له اصلي نسخې ثبت سوی متن.";
-      el("original-text").textContent=record.originalUrdu||"اصلي متن نه دی ثبت سوی.";
-      el("translation").textContent=record.pashto||"پښتو ژباړه نه ده ثبت سوې.";
-      el("review-status").textContent="په ډیشبورډ کې تایید او خپره سوې";
+      el("recipe-source").textContent=record.source+" · "+(record.page?t("page")+pt(record.page)+" · ":"")+t("published");
+      el("recipe-note").textContent=record.note||t("approvedSource");
+      el("original-text").textContent=record.originalUrdu||t("notDigitized");
+      el("translation").textContent=(lang==="ur"?(record.translations?.ur||record.originalUrdu):(record.translations?.[lang]||(lang==="ps"?record.pashto:"")))||t("missingTranslation");
+      el("review-status").textContent=t("published");
       return;
     }
     if(book==="sabir"){
-      el("recipe-source").textContent="مجربات صابر · د لومړي باب Word فایل · ډله "+pt(chapter)+" · نسخه "+pt(record.number);
-      el("recipe-note").textContent=record.note||"د Word متن د اصلي سرلیک له مخې ثبت سوی دی.";
-      el("original-text").textContent="اصلي اردو کتاب په Word بڼه موجود دی؛ دلته اوس یوازې د نسخې سرلیک ثبت سوی دی.";
-      el("translation").textContent="پښتو علمي ژباړه لا نه ده ثبت سوې.";
-      el("review-status").textContent="سرلیک له Word سرچینې اخیستل سوی؛ بشپړ متن او ژباړه نه دي تایید سوي";
+      el("recipe-source").textContent=t("sabir")+" · "+t("wordIndex")+" · "+chapterTitle({id:chapter})+" · "+t("recipe")+pt(record.number);
+      el("recipe-note").textContent=record.note||t("sourceIndex");
+      el("original-text").textContent=t("notDigitized");
+      el("translation").textContent=t("missingTranslation");
+      el("review-status").textContent=t("notReviewed");
     }else{
-      el("recipe-source").textContent="تشریح فارماکوپیا بالمفرد اعضاء · چاپي مخ "+pt(record.printedPage)+(record.pdfPage?" · PDF مخ "+pt(record.pdfPage):"");
-      el("recipe-note").textContent=record.note||"د کتاب د سرلیک لړلیک.";
-      el("original-text").textContent="اصلي اردو متن لا نه دی ډیجیټل سوی.";
+      el("recipe-source").textContent=t("qanun")+" · "+t("page")+pt(record.printedPage)+(record.pdfPage?" · PDF "+t("page")+pt(record.pdfPage):"");
+      el("recipe-note").textContent=record.note||t("sourceIndex");
+      el("original-text").textContent=t("notDigitized");
       el("translation").textContent="پښتو علمي ژباړه لا نه ده ثبت سوې.";
-      el("review-status").textContent="سرلیک تایید سوی؛ د نسخې بشپړ متن لا نه دی تایید سوی";
+      el("review-status").textContent=t("notReviewed");
     }
   }
   function renderChapters(){
     const data=current(),root=el("chapters");
     root.replaceChildren();
-    el("chapters-count").textContent=pt(data.chapters.length)+" څپرکي";
+    el("chapters-count").textContent=pt(data.chapters.length)+t("chapterCount");
     data.chapters.forEach(c=>{
       const button=node("button","chapter");button.type="button";
       button.setAttribute("aria-pressed",String(c.id===chapter&&view!=="chapters"));
       button.append(node("span","chapter-index",pt(c.id)));
-      button.append(node("strong","",c.title));
+      button.append(node("strong","",chapterTitle(c)));
       let summary="";
       if(book==="sabir"){
-        summary=pt(c.count)+" نسخې · د Word له مخ "+pt(c.start);
+        summary=pt(c.count)+t("recipeCount")+" · "+t("page")+pt(c.start);
       }else{
-        summary="له چاپي مخ "+pt(c.start)+(c.end?" تر "+pt(c.end):" وروسته");
+        summary=t("page")+pt(c.start)+(c.end?" – "+pt(c.end):"");
       }
       button.append(node("small","",summary));
       button.addEventListener("click",()=>chooseChapter(c.id));root.append(button);
@@ -99,18 +131,18 @@
     );
     if(!records.some(r=>r.id===selected))selected="";
     const category=data.chapters.find(c=>c.id===chapter);
-    el("list-title").textContent=category?category.title:data.title;
-    el("result-count").textContent=pt(records.length)+" نسخې";
+    el("list-title").textContent=category?chapterTitle(category):data.title;
+    el("result-count").textContent=pt(records.length)+t("recipeCount");
     if(!records.length){
-      root.append(node("p","empty",q?"د لټون لپاره نتیجه ونه موندل سوه.":"د دې باب لړلیک لا نه دی بشپړ سوی."));
+      root.append(node("p","empty",q?t("noResults"):t("empty")));
       showDetail(null);return;
     }
     records.forEach(r=>{
       const button=node("button","recipe");button.type="button";
       button.setAttribute("aria-pressed",String(r.id===selected));
       const main=node("span");
-      main.append(node("strong","",r.title),node("small","",r.id));
-      button.append(main,node("span","tag",book==="sabir"?"نسخه "+pt(r.number):"مخ "+pt(r.printedPage)));
+      main.append(node("strong","",displayTitle(r)),node("small","",(lang!=="ur"&&!r.titles?.[lang]?t("fallback")+" · ":"")+r.id));
+      button.append(main,node("span","tag",book==="sabir"?t("recipe")+pt(r.number):t("page")+pt(r.printedPage)));
       button.addEventListener("click",()=>{
         selected=r.id;view="detail";renderList();updateViews();
         el("chapter-view").scrollIntoView({behavior:"smooth",block:"start"});
@@ -137,7 +169,7 @@
     el("list-panel").hidden=view!=="list";
     el("recipe-detail").hidden=view!=="detail";
     const category=current().chapters.find(c=>c.id===chapter);
-    el("chapter-title").textContent=category?category.title:"";
+    el("chapter-title").textContent=category?chapterTitle(category):"";
   }
   function render(){renderChapters();renderList();updateViews();}
   function selectSection(which){
@@ -165,7 +197,8 @@
   el("recipes-tab").addEventListener("click",()=>selectSection("recipes"));
   el("topics-tab").addEventListener("click",()=>selectSection("topics"));
   document.querySelectorAll(".book-tab").forEach(button=>button.addEventListener("click",()=>chooseBook(button.dataset.book)));
-  render();renderTopics();selectSection(section);
+  document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;try{localStorage.setItem("gk_lang",lang)}catch(e){}applyLanguage()}));
+  applyLanguage();selectSection(section);
   /* Load ONLY approved records; the original index remains available offline. */
   (async()=>{
     try{
