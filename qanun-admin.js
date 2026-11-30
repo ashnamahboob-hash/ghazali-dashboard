@@ -29,6 +29,14 @@ function mountTranslationPanel(){
  const panel=document.createElement("section");panel.className="ma-list";panel.style.marginBottom="12px";
  panel.innerHTML='<h3>اتومات طبي ژباړه</h3><p>اردو اصلي متن خوندي پاتې کېږي. پښتو، دري او انګلیسي ژباړې د علمي تایید لپاره مسودې دي.</p><div class="ma-toolbar"><button type="button" class="ma-btn" data-action="start">د دې باب ژباړه پیل کړه</button><button type="button" class="ma-btn" data-action="pause">درول</button><button type="button" class="ma-btn" data-action="resume">دوام</button><button type="button" class="ma-btn" data-action="refresh">حالت تازه کړه</button></div><progress max="100" value="0" style="width:100%"></progress><p role="status"></p><p data-summary></p>';
  root.querySelector(".ma-layout").before(panel);
+ const glossary=document.createElement("details");glossary.className="ma-list";glossary.style.marginBottom="12px";
+ glossary.innerHTML='<summary>څلورژبنی طبي قاموس</summary><div class="ma-form"><label>اردو<input data-term="ur" maxlength="300"></label><label>پښتو<input data-term="ps" maxlength="300"></label><label>دري<input data-term="fa" maxlength="300"></label><label>English<input data-term="en" maxlength="300" dir="ltr"></label><button type="button" class="ma-btn" data-save>تایید او خوندي کول</button><button type="button" class="ma-btn" data-list>قاموس تازه کړه</button><p role="status"></p><div data-entries></div></div>';
+ panel.after(glossary);
+ const gs=glossary.querySelector('[role="status"]');
+ async function listTerms(){const result=await api("/translation/glossary");const target=glossary.querySelector("[data-entries]");target.replaceChildren();for(const entry of result.entries){const p=document.createElement("p");p.textContent=["ur","ps","fa","en"].map(l=>entry[l]||"").join(" · ");target.append(p);}}
+ glossary.querySelector("[data-list]").onclick=async()=>{try{await listTerms();gs.textContent="قاموس تازه سو."}catch(e){gs.textContent=e.message}};
+ glossary.querySelector("[data-save]").onclick=async()=>{try{const data=Object.fromEntries(["ur","ps","fa","en"].map(l=>[l,glossary.querySelector('[data-term="'+l+'"]').value.trim()]));if(Object.values(data).some(v=>!v))throw Error("ټولې څلور ژبې ډکې کړئ.");if(!confirm("د دې طبي اصطلاح علمي دقت تاییدوئ؟"))return;await api("/translation/glossary","POST",{...data,confirmed:true});await listTerms();gs.textContent="اصطلاح خوندي سوه."}catch(e){gs.textContent=e.message}};
+ for(const b of glossary.querySelectorAll("button"))b.disabled=!translationEndpoint;
  const status=panel.querySelector('[role="status"]'),bar=panel.querySelector("progress"),summary=panel.querySelector("[data-summary]");
  const buttons=[...panel.querySelectorAll("button")];
  const key="ghazali-translation-job-"+(ctx.auth.currentUser?.uid||"");
@@ -64,6 +72,17 @@ function mountTranslationPanel(){
    await refresh();
   }catch(e){status.textContent=e.message}finally{busy=false;controls()}
  });
+ ctx.enqueueTranslation=async ids=>{
+  if(!translationEndpoint)throw Error("د ژباړې سرور لا فعال نه دی.");
+  if(busy)throw Error("د ژباړې کنټرول بوخت دی.");
+  busy=true;controls();
+  try{
+   if(job){await refresh();if(!["complete","complete_with_errors"].includes(phase))throw Error("لومړی موجوده ژباړه بشپړه کړئ.");}
+   if(!ids.length||ids.length>100)throw Error("په یوه دنده کې له ۱ تر ۱۰۰ نسخو پورې.");
+   const j=await api("/translation/jobs","POST",{ids});job=j.id;phase="running";try{localStorage.setItem(key,job)}catch{}await refresh();
+  }finally{busy=false;controls()}
+ };
+ if(translationEndpoint){const timer=setInterval(()=>{if(!panel.isConnected||!ctx.active()){clearInterval(timer);return}if(!busy&&job&&phase==="running"){busy=true;refresh().catch(e=>{status.textContent=e.message}).finally(()=>{busy=false;controls()})}},10000);}
  controls();
  if(!translationEndpoint)status.textContent="د ژباړې سرور لا نه دی فعال سوی.";
  else if(job)refresh().catch(e=>{status.textContent=e.message}).finally(controls);
@@ -196,12 +215,12 @@ function showPreview(){
  const protectedRows=dup.filter(r=>["approved","reviewed"].includes(state.rows.find(x=>x.id===r.id)?.status));
  $("ma-preview").hidden=false;
  $("ma-preview").innerHTML='<h3>د واردولو مخکتنه · '+rows.length+' نسخې</h3><p>نوي: '+(rows.length-dup.length)+' · موجود: '+dup.length+' · بیاکتل/تایید سوي چې نه بدلېږي: '+protectedRows.length+'</p><div class="ma-import-list">'+rows.slice(0,100).map(r=>'<div><b>'+esc(r.id)+'</b> · '+esc(r.title)+' <small>'+esc(books[r.book])+'</small></div>').join("")+'</div>'+
- '<div class="ma-actions"><button class="ma-btn" id="ma-confirm">مسودې واردې کړه</button><button class="ma-btn ma-neutral" id="ma-cancel">لغوه کړه</button></div>';
+ '<label><input type="checkbox" id="ma-auto-translate" '+(translationEndpoint?'checked':'disabled')+'> له واردولو وروسته اتومات ژباړه (د AI خدمت لګښت لرلای سي)</label><div class="ma-actions"><button class="ma-btn" id="ma-confirm">مسودې واردې کړه</button><button class="ma-btn ma-neutral" id="ma-cancel">لغوه کړه</button></div>';
  $("ma-cancel").onclick=()=>{$("ma-preview").hidden=true;state.preview=[]};
  $("ma-confirm").onclick=async()=>{if(!confirm("د "+rows.length+" نسخو په اړه د واردولو کتنه بشپړه ده؟ بیاکتل او تایید سوي نسخې نه بدلېږي."))return;
  const button=$("ma-confirm");button.disabled=true;
  try{
-   let batch=writeBatch(state.db),n=0,count=0,skipped=0;
+   let batch=writeBatch(state.db),n=0,count=0,skipped=0;const importedIds=[];const autoTranslate=$("ma-auto-translate").checked;
    for(const r of rows){
     const old=state.rows.find(x=>x.id===r.id);
     if(old&&["approved","reviewed"].includes(old.status)){skipped++;continue}
@@ -209,12 +228,13 @@ function showPreview(){
     const mergedTitles=Object.fromEntries(langs.map(l=>[l,r.titles?.[l]||old?.titles?.[l]||""]));
     const mergedBodies=Object.fromEntries(langs.map(l=>[l,r.translations?.[l]||old?.translations?.[l]||(l==="ps"?old?.pashto:"")||""]));
     const data={...r,titles:mergedTitles,translations:mergedBodies,pashto:mergedBodies.ps,status:"draft",updatedBy:state.auth.currentUser?.email||"",updatedAt:serverTimestamp()};delete data.id;
-    batch.set(doc(state.db,COLL,r.id),data);count++;n++;
+    batch.set(doc(state.db,COLL,r.id),data);if(data.originalUrdu&&["ps","fa","en"].some(l=>!data.titles[l]&&!data.translations[l]))importedIds.push(r.id);count++;n++;
     if(n===350){await batch.commit();batch=writeBatch(state.db);n=0}
    }
    if(n)await batch.commit();
    $("ma-preview").hidden=true;state.preview=[];await load();
    message("واردول بشپړ سول: "+count+" مسودې؛ "+skipped+" تایید سوي نسخې نه دي بدلې سوي.");
+   if(autoTranslate&&importedIds.length){try{await state.enqueueTranslation(importedIds);message("واردول بشپړ سول؛ اتومات ژباړه پیل سوه.")}catch(e){message("واردول خوندي سول؛ ژباړه لا نه ده پیل سوې: "+e.message,true)}}
  }catch(e){message("د واردولو ستونزه: "+e.message,true)}finally{button.disabled=false}};
 }
 export async function render({root,db,auth,active}){
