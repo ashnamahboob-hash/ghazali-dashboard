@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v49';
+const VERSION = 'gk-shell-v50';
 const SHELL = [
   './',
   'index.html',
@@ -43,6 +43,7 @@ const SHELL = [
   'mufrad-aza/index.html',
   'mufrad-aza/styles.css',
   'mufrad-aza/data.js',
+  'mufrad-aza/sabir-data.js',
   'mufrad-aza/app.js'
 ];
 

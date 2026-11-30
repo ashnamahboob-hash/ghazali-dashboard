@@ -45,6 +45,14 @@
       el("review-status").textContent="د سرچینې د بشپړولو په تمه";
       return;
     }
+    if(record&&record.cloudApproved){
+      el("recipe-source").textContent=record.source+" · "+(record.page?"مخ "+pt(record.page)+" · ":"")+"تایید سوې نسخه";
+      el("recipe-note").textContent=record.note||"د کتاب له اصلي نسخې ثبت سوی متن.";
+      el("original-text").textContent=record.originalUrdu||"اصلي متن نه دی ثبت سوی.";
+      el("translation").textContent=record.pashto||"پښتو ژباړه نه ده ثبت سوې.";
+      el("review-status").textContent="په ډیشبورډ کې تایید او خپره سوې";
+      return;
+    }
     if(book==="sabir"){
       el("recipe-source").textContent="مجربات صابر · د لومړي باب Word فایل · ډله "+pt(chapter)+" · نسخه "+pt(record.number);
       el("recipe-note").textContent=record.note||"د Word متن د اصلي سرلیک له مخې ثبت سوی دی.";
@@ -158,4 +166,38 @@
   el("topics-tab").addEventListener("click",()=>selectSection("topics"));
   document.querySelectorAll(".book-tab").forEach(button=>button.addEventListener("click",()=>chooseBook(button.dataset.book)));
   render();renderTopics();selectSection(section);
+  /* Load ONLY approved records; the original index remains available offline. */
+  (async()=>{
+    try{
+      const [{initializeApp,getApps,getApp},{getFirestore,collection,query,where,getDocs}]=await Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js")
+      ]);
+      const config={apiKey:"AIzaSyAhBekjZhte7rhP2Tbu7h4cEcIsCk5nigY",authDomain:"ghazali-herbs.firebaseapp.com",projectId:"ghazali-herbs"};
+      const firebase=getApps().find(x=>x.name==="ghazali-mufrad")||initializeApp(config,"ghazali-mufrad");
+      const q=query(collection(getFirestore(firebase),"mufrad_aza_recipes"),where("status","==","approved"));
+      const snap=await getDocs(q);
+      const overrides={qanun:[],sabir:[]};
+      snap.forEach(doc=>{
+        const r=doc.data();
+        if(!overrides[r.book]||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>6)return;
+        overrides[r.book].push({
+          ...r,id:doc.id,cloudApproved:true,printedPage:r.page||undefined
+        });
+      });
+      for(const b of Object.keys(overrides)){
+        const old=books[b];
+        const combined=[...old.records];
+        for(const r of overrides[b]){
+          const index=combined.findIndex(x=>Number(x.chapter)===r.chapter&&(
+            (x.number!==undefined&&Number(x.number)===r.number)||
+            (x.id==="MA-"+String(r.chapter).padStart(2,"0")+"-"+String(r.number).padStart(3,"0"))
+          ));
+          if(index>=0)combined[index]=r;else combined.push(r);
+        }
+        books[b]={...old,records:combined};
+      }
+      render();
+    }catch(error){console.warn("Mufrad Aza approved records unavailable, retaining local index:",error);}
+  })();
 })();
