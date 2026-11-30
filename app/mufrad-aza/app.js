@@ -191,6 +191,17 @@
     if(!root.children.length)root.append(node("p","empty","د دې کتاب د علمي اصولو فهرست لا نه دی ثبت سوی."));
   }
   function updateViews(){
+    const listMode=view==="list";
+    document.documentElement.classList.toggle("ma-list-mode",listMode);
+    const sticky=document.getElementById("ma-sticky-header");
+    if(listMode&&!sticky){
+      const header=node("div","ma-sticky-header");header.id="ma-sticky-header";
+      const top=document.querySelector(".topbar");
+      top.before(header);header.append(top,el("list-panel").querySelector(".panel-heading"),el("recipe-search"));
+    }else if(!listMode&&sticky){
+      const top=sticky.querySelector(".topbar"),heading=sticky.querySelector(".panel-heading"),search=el("recipe-search");
+      sticky.before(top);el("list-panel").prepend(heading);el("recipe-list").before(search);sticky.remove();
+    }
     const overview=view==="chapters";
     primary.style.display=overview?"":"none";
     el("ma-languages").style.setProperty("display",view==="detail"?"":"none","important");
@@ -240,7 +251,7 @@
   if(!library&&requestedChapter!==null){const found=current().chapters.find(c=>String(c.id)===requestedChapter);if(found){openChapter(found.id);if(requestedRecipe){selected=requestedRecipe;view="detail";render();}}}
   const listStyle=document.createElement("style");
   listStyle.textContent=".recipe-list{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}.recipe-list .recipe{display:grid!important;grid-template-columns:48px minmax(0,1fr) 20px;align-items:center;gap:12px;text-align:start;border-radius:18px;padding:16px;min-height:88px}.recipe-list .recipe strong{display:block;font-size:1.08rem;line-height:1.7}.recipe-list .recipe small{display:block;opacity:.75;margin-top:4px}.ma-recipe-number{display:grid;place-items:center;background:#eee8d4;color:#80662b;border-radius:12px;min-height:46px;font-weight:700}.ma-recipe-arrow{color:#92722e;font-size:24px}.list-panel .search-label{display:none}#recipe-search{position:sticky;top:0;z-index:5;background:var(--card,#fff);margin-bottom:14px}html[data-theme=night] #recipe-search{background:#20382f;color:#fff}";
-  listStyle.textContent+=".recipe-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.recipe-list .recipe{grid-template-columns:28px minmax(0,1fr)!important;gap:6px!important;padding:9px!important;min-height:66px!important;border-radius:12px!important}.recipe-list .recipe strong{font-size:.95rem!important;line-height:1.55!important}.recipe-list .recipe small{font-size:.72rem!important;overflow-wrap:anywhere}.ma-recipe-number{min-height:28px!important;border-radius:8px!important;font-size:.8rem}.ma-recipe-arrow{display:none!important}#list-panel{padding:8px!important}";document.head.append(listStyle);
+  listStyle.textContent+=".recipe-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.recipe-list .recipe{grid-template-columns:28px minmax(0,1fr)!important;gap:6px!important;padding:9px!important;min-height:66px!important;border-radius:12px!important}.recipe-list .recipe strong{font-size:.95rem!important;line-height:1.55!important}.recipe-list .recipe small{font-size:.72rem!important;overflow-wrap:anywhere}.ma-recipe-number{min-height:28px!important;border-radius:8px!important;font-size:.8rem}.ma-recipe-arrow{display:none!important}#list-panel{padding:8px!important}";listStyle.textContent+=".ma-list-mode .ma-sticky-header{position:sticky;top:0;z-index:30;background:var(--bg);border:1px solid var(--bd);border-radius:18px;padding:10px 12px;margin:0 0 12px;box-shadow:0 5px 12px rgba(0,0,0,.08)}.ma-list-mode .ma-sticky-header .topbar{padding:0 0 10px}.ma-list-mode .ma-sticky-header .panel-heading{margin:0 0 8px;align-items:center}.ma-list-mode .ma-sticky-header #recipe-search{position:static;margin:0;background:var(--tile);min-height:44px}.ma-list-mode #list-panel{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}.ma-list-mode #recipe-list{margin:0!important;max-height:none!important;overflow:visible!important}.ma-list-mode #chapter-view .interior-heading{display:none}.ma-list-mode .workspace{display:block}.ma-list-mode #recipe-list .recipe{background:var(--card)}";document.head.append(listStyle);
   const detailStyle=document.createElement("style");detailStyle.textContent="#recipe-detail{border-radius:24px;padding:18px;overflow-wrap:anywhere}#recipe-title{font-size:1.45rem;line-height:1.7;color:inherit}#recipe-source{line-height:1.8;font-size:.9rem}#recipe-detail .info-row{border:1px solid #a5aa9855;border-radius:16px;padding:16px;margin:14px 0}#recipe-detail .info-row strong{display:block;color:#92722e;font-size:1rem;margin-bottom:8px}#recipe-detail .info-row p{white-space:pre-wrap;line-height:2;margin:0}#recipe-detail .detail-back{display:none}#recipe-detail .safety{font-size:.85rem;line-height:1.8}";document.head.append(detailStyle);
   /* Load ONLY approved records; the original index remains available offline. */
   (async()=>{
