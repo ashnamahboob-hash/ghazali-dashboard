@@ -73,10 +73,10 @@ function edit(r){
  '<p class="ma-warning">دا د تاریخي طبی کتاب متن دی؛ طبي تایید یا د ځان‌درملنې سپارښتنه نه ده. د خطرناکو اجزاوو نسخې له علمي بیاکتنې پرته مه خپروئ.</p>'+
  '<div class="ma-actions"><button type="button" class="ma-btn" id="ma-save">مسوده خوندي کړه</button><button type="button" class="ma-btn" id="ma-reviewed">بیاکتل سوه</button><button type="button" class="ma-btn ma-publish" id="ma-publish">'+(locked?"له خپرونې بېرته مسودې ته":"تایید او خپور کړه")+'</button></div></div>';
   $("ma-original").value=r.originalUrdu||"";$("ma-note").value=r.note||"";
- ["ps","fa","ur","en"].forEach(l=>{$("[data-ma-title="+l+"]").value=r.titles?.[l]||"";$("[data-ma-text="+l+"]").value=r.translations?.[l]||(l==="ps"?r.pashto||"":"")});
+ ["ps","fa","ur","en"].forEach(l=>{state.root.querySelector("[data-ma-title="+l+"]").value=r.titles?.[l]||"";state.root.querySelector("[data-ma-text="+l+"]").value=r.translations?.[l]||(l==="ps"?r.pashto||"":"")});
  const showLang=l=>{state.root.querySelectorAll("[data-ma-panel]").forEach(p=>p.hidden=p.dataset.maPanel!==l);state.root.querySelectorAll("[data-ma-lang]").forEach(b=>{b.classList.toggle("active",b.dataset.maLang===l);b.setAttribute("aria-pressed",String(b.dataset.maLang===l))})};
  state.root.querySelectorAll("[data-ma-lang]").forEach(b=>b.onclick=()=>showLang(b.dataset.maLang));showLang("ps");
- const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:$("ma-original").value,titles:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,$("[data-ma-title="+l+"]").value])),translations:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,$("[data-ma-text="+l+"]").value])),note:$("ma-note").value,status});
+ const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:$("ma-original").value,titles:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-title="+l+"]").value])),translations:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-text="+l+"]").value])),note:$("ma-note").value,status});
  $("ma-save").onclick=async()=>{try{await saveOne(collect("draft"),existing?.id)}catch(e){message(e.message,true)}};
  $("ma-reviewed").onclick=async()=>{try{await saveOne(collect("reviewed"),existing?.id)}catch(e){message(e.message,true)}};
  $("ma-publish").onclick=async()=>{try{
