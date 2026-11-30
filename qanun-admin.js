@@ -97,11 +97,11 @@ function parseWord(text,book,defaultChapter){
  const finish=()=>{if(current){current.originalUrdu=current.parts.join("\n").slice(0,550000);delete current.parts;result.push(current);current=null}};
  for(const ln of lines){
   const heading=detectChapter(ln);
-  if(heading&&(/مجربات|فارماکوپیا|نسخے|نسخہ|^[\s\S]{0,40}$/.test(ln))&&!/^\s*[\(\[（]?\s*[0-9۰-۹٠-٩]/.test(ln)){
+  if(heading&&(/مجربات|فارماکوپیا|نسخے|نسخہ/.test(ln))&&!/^\s*[\(\[（]?\s*[0-9۰-۹٠-٩]/.test(ln)){
     finish();chapter=heading;continue;
   }
   const match=ln.match(/^[\s(\[（]*([0-9۰-۹٠-٩]{1,3})[\s)\]）.۔:\-–]*\s*(.{3,180}?)(?:[:：])?\s*$/u);
-  if(match&&detectChapter(match[2])&&match[2].length<=100){
+  if(match&&match[2].length<=100&&(detectChapter(match[2])||/فرنی|مرہم|سفوف|تریاق|شربت|جوارش|روغن|حلوہ|معجون|قطور|کحل|ہاضم|فرزجہ|محرک|شدید|ملین|مسہل|مقوی|اکسیر|جوشاندہ|لبوب/.test(match[2]))&&!/تولہ|ماشہ|رتی|دن میں|گولی/.test(match[2])){
    finish();current={book,chapter,number:Number(faDigits(match[1])),title:match[2].replace(/[:：]\s*$/,"").trim(),parts:[]};continue;
   }
   if(current)current.parts.push(ln);
