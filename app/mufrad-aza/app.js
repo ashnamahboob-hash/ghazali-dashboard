@@ -90,7 +90,27 @@
     render();
     window.scrollTo(0,0);
   }
+  function renderStructuredDetail(record){
+    const labels={
+      ps:["اجزا او مقدارونه","د مقدار محاسبه","د جوړولو طریقه","خواص","استعمال","احتیاط","علمي سرچینه","تصدیق سوي جلا معلومات لا نه دي ثبت سوي.","محاسبه تر علمي او خوندیتوب تصدیق پوري غیر فعاله ده."],
+      fa:["اجزا و مقدارها","محاسبهٔ مقدار","روش تهیه","خواص","استعمال","احتیاط","منبع علمی","اطلاعات تفکیک‌شده و تأییدشده هنوز ثبت نشده است.","محاسبه تا تأیید علمی و ایمنی غیرفعال است."],
+      ur:["اجزا اور مقداریں","مقدار کا حساب","طریقۂ تیاری","خواص","استعمال","احتیاط","علمی ماخذ","تصدیق شدہ علیحدہ معلومات ابھی درج نہیں ہیں۔","علمی اور حفاظتی تصدیق تک حساب غیر فعال ہے۔"],
+      en:["Ingredients and quantities","Quantity calculator","Preparation","Properties","Use","Precautions","Scientific source","Verified structured information has not been recorded.","Calculation is disabled pending scientific and safety verification."]
+    }[lang];
+    const root=el("ma-structured-detail");root.replaceChildren();
+    const ingredients=node("section","ma-ingredients");ingredients.append(node("h3","",labels[0]),node("p","",labels[7]));
+    const calc=node("section","ma-calc");calc.append(node("h3","","▦  "+labels[1]),node("p","",labels[8]));root.append(ingredients,calc);
+    for(let i=2;i<=6;i++){
+      const d=node("details","ma-detail-section"+(i===5?" ma-caution":""));
+      d.append(node("summary","",labels[i]));
+      let value=labels[7];
+      if(i===5)value=t("safety");
+      if(i===6&&record)value=[t(book),chapterTitle({id:chapter}),record.page||record.printedPage?t("page")+pt(record.page||record.printedPage):"",record.id,record.note].filter(Boolean).join(" · ");
+      d.append(node("p","",value));root.append(d);
+    }
+  }
   function showDetail(record){
+    renderStructuredDetail(record);
     const data=current();
     el("recipe-title").textContent=record?displayTitle(record):t("chooseRecipe");
     el("original-title").textContent=record?(record.originalTitle||record.title):"—";
@@ -252,7 +272,7 @@
   const listStyle=document.createElement("style");
   listStyle.textContent=".recipe-list{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}.recipe-list .recipe{display:grid!important;grid-template-columns:48px minmax(0,1fr) 20px;align-items:center;gap:12px;text-align:start;border-radius:18px;padding:16px;min-height:88px}.recipe-list .recipe strong{display:block;font-size:1.08rem;line-height:1.7}.recipe-list .recipe small{display:block;opacity:.75;margin-top:4px}.ma-recipe-number{display:grid;place-items:center;background:#eee8d4;color:#80662b;border-radius:12px;min-height:46px;font-weight:700}.ma-recipe-arrow{color:#92722e;font-size:24px}.list-panel .search-label{display:none}#recipe-search{position:sticky;top:0;z-index:5;background:var(--card,#fff);margin-bottom:14px}html[data-theme=night] #recipe-search{background:#20382f;color:#fff}";
   listStyle.textContent+=".recipe-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.recipe-list .recipe{grid-template-columns:28px minmax(0,1fr)!important;gap:6px!important;padding:9px!important;min-height:66px!important;border-radius:12px!important}.recipe-list .recipe strong{font-size:.95rem!important;line-height:1.55!important}.recipe-list .recipe small{font-size:.72rem!important;overflow-wrap:anywhere}.ma-recipe-number{min-height:28px!important;border-radius:8px!important;font-size:.8rem}.ma-recipe-arrow{display:none!important}#list-panel{padding:8px!important}";listStyle.textContent+=".ma-list-mode .ma-sticky-header{position:sticky;top:0;z-index:30;background:var(--bg);border:1px solid var(--bd);border-radius:18px;padding:10px 12px;margin:0 0 12px;box-shadow:0 5px 12px rgba(0,0,0,.08)}.ma-list-mode .ma-sticky-header .topbar{padding:0 0 10px}.ma-list-mode .ma-sticky-header .panel-heading{margin:0 0 8px;align-items:center}.ma-list-mode .ma-sticky-header #recipe-search{position:static;margin:0;background:var(--tile);min-height:44px}.ma-list-mode #list-panel{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}.ma-list-mode #recipe-list{margin:0!important;max-height:none!important;overflow:visible!important}.ma-list-mode #chapter-view .interior-heading{display:none}.ma-list-mode .workspace{display:block}.ma-list-mode #recipe-list .recipe{background:var(--card)}";document.head.append(listStyle);
-  const detailStyle=document.createElement("style");detailStyle.textContent="#recipe-detail{border-radius:24px;padding:18px;overflow-wrap:anywhere}#recipe-title{font-size:1.45rem;line-height:1.7;color:inherit}#recipe-source{line-height:1.8;font-size:.9rem}#recipe-detail .info-row{border:1px solid #a5aa9855;border-radius:16px;padding:16px;margin:14px 0}#recipe-detail .info-row strong{display:block;color:#92722e;font-size:1rem;margin-bottom:8px}#recipe-detail .info-row p{white-space:pre-wrap;line-height:2;margin:0}#recipe-detail .detail-back{display:none}#recipe-detail .safety{font-size:.85rem;line-height:1.8}";document.head.append(detailStyle);
+  const detailStyle=document.createElement("style");detailStyle.textContent="#recipe-detail{border-radius:24px;padding:18px;overflow-wrap:anywhere}#recipe-title{font-size:1.45rem;line-height:1.7;color:inherit}#recipe-source{line-height:1.8;font-size:.9rem}#recipe-detail .info-row{border:1px solid #a5aa9855;border-radius:16px;padding:16px;margin:14px 0}#recipe-detail .info-row strong{display:block;color:#92722e;font-size:1rem;margin-bottom:8px}#recipe-detail .info-row p{white-space:pre-wrap;line-height:2;margin:0}#recipe-detail .detail-back{display:none}#recipe-detail .safety{font-size:.85rem;line-height:1.8}";detailStyle.textContent+=" #recipe-detail{background:none;border:0;box-shadow:none;padding:0!important}#recipe-detail .ma-ingredients,#recipe-detail .ma-calc,#recipe-detail .ma-detail-section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;margin:10px 0}#recipe-detail h3{font-size:1rem;color:var(--gold);margin:0 0 6px}#recipe-detail .ma-detail-section summary{cursor:pointer;font-weight:800;color:var(--ink)}#recipe-detail .ma-detail-section p,#recipe-detail .ma-ingredients p,#recipe-detail .ma-calc p{font-size:.86rem;line-height:1.85;color:var(--soft);margin:8px 0 0}#recipe-detail .ma-caution{border-inline-start:3px solid var(--gold)}#recipe-detail .ma-calc{border-style:dashed}#recipe-detail .ma-archive{margin-top:12px}#recipe-detail .ma-archive summary{color:var(--gold);cursor:pointer;font-weight:700}";document.head.append(detailStyle);
   /* Load ONLY approved records; the original index remains available offline. */
   (async()=>{
     try{
