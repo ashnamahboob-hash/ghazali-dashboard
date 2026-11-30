@@ -124,6 +124,16 @@ function display(){
  if(state.selected&&!state.rows.some(r=>r.id===state.selected))state.selected=null;
  if(!state.selected)$("ma-editor").innerHTML='<p>د نسخې د اصلاح لپاره پر سرلیک کلیک وکړئ، یا فایل وارد کړئ.</p>';
 }
+const reviewSnapshot=r=>JSON.stringify([r.status,r.title,r.originalUrdu,r.originalTitle,r.page,r.note,...["ps","fa","ur","en"].flatMap(l=>[r.titles?.[l]??"",r.translations?.[l]??""]),r.pashto??"",...["ps","fa","en"].map(l=>[r.translationReview?.[l]?.state??"",r.translationReview?.[l]?.flags??[]])]);
+function reviewMarkup(r){
+ const names={ps:"پښتو",fa:"دري",en:"English"};
+ const reviews=["ps","fa","en"].filter(l=>r.translationReview?.[l]);
+ if(!reviews.length)return "";
+ return '<section class="ma-warning" aria-label="د ژباړې علمي بیاکتنه"><h4>د اتومات ژباړې علمي بیاکتنه</h4>'+reviews.map(l=>{
+  const item=r.translationReview[l],flags=Array.isArray(item.flags)?item.flags:[];
+  return '<div><strong>'+names[l]+'</strong> · '+esc(item.state||"")+(flags.length?'<ul>'+flags.map(flag=>'<li>'+esc(flag==="numeric_mismatch"?"د عددي مقدارونو توپیر":flag)+'</li>').join("")+'</ul>':'<p>اتومات خبرداری نسته؛ انساني بیاکتنه لازمه ده.</p>')+'</div>';
+ }).join("")+'<label><input type="checkbox" id="ma-review-confirm"> اصلي اردو متن، ټولې اتومات ژباړې، مقدارونه، واحدونه او پورته خبرداري مې په علمي ډول وکتل.</label></section>';
+}
 function edit(r){
  const $=id=>state.root.querySelector("#"+id);
  $("ma-preview").hidden=true;
@@ -137,7 +147,7 @@ function edit(r){
  '<div class="ma-languages"><h4>د څلورو ژبو سرلیکونه او متنونه</h4><div class="ma-language-tabs" role="tablist" aria-label="د ژبې ټاکنه">'+
  ['ps','fa','ur','en'].map(l=>'<button type="button" class="ma-language-tab" data-ma-lang="'+l+'" aria-pressed="false">'+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+'</button>').join('')+'</div>'+
  ['ps','fa','ur','en'].map(l=>'<section class="ma-language-content" data-ma-panel="'+l+'"><label>د نسخې سرلیک · '+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+' <input data-ma-title="'+l+'" maxlength="180" placeholder="ژباړل سوی سرلیک"></label><label>بشپړ متن · '+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+' <textarea rows="8" data-ma-text="'+l+'" placeholder="که ژباړه نسته، ساحه تشه پرېږدئ"></textarea></label></section>').join('')+'</div>'+
- '<label>د سرچینې یادونې <textarea id="ma-note" rows="3"></textarea></label>'+
+ '<label>د سرچینې یادونې <textarea id="ma-note" rows="3"></textarea></label>'+reviewMarkup(r)+
  '<p class="ma-warning">دا د تاریخي طبی کتاب متن دی؛ طبي تایید یا د ځان‌درملنې سپارښتنه نه ده. د خطرناکو اجزاوو نسخې له علمي بیاکتنې پرته مه خپروئ.</p>'+
  '<div class="ma-actions"><button type="button" class="ma-btn" id="ma-save">مسوده خوندي کړه</button><button type="button" class="ma-btn" id="ma-reviewed">بیاکتل سوه</button><button type="button" class="ma-btn ma-publish" id="ma-publish">'+(locked?"له خپرونې بېرته مسودې ته":"تایید او خپور کړه")+'</button></div></div>';
   $("ma-original").value=r.originalUrdu||"";$("ma-note").value=r.note||"";
@@ -145,21 +155,31 @@ function edit(r){
  const showLang=l=>{state.root.querySelectorAll("[data-ma-panel]").forEach(p=>p.hidden=p.dataset.maPanel!==l);state.root.querySelectorAll("[data-ma-lang]").forEach(b=>{b.classList.toggle("active",b.dataset.maLang===l);b.setAttribute("aria-pressed",String(b.dataset.maLang===l))})};
  state.root.querySelectorAll("[data-ma-lang]").forEach(b=>b.onclick=()=>showLang(b.dataset.maLang));showLang("ps");
  const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:$("ma-original").value,titles:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-title="+l+"]").value])),translations:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-text="+l+"]").value])),note:$("ma-note").value,status});
- $("ma-save").onclick=async()=>{try{await saveOne(collect("draft"),existing?.id)}catch(e){message(e.message,true)}};
- $("ma-reviewed").onclick=async()=>{try{await saveOne(collect("reviewed"),existing?.id)}catch(e){message(e.message,true)}};
+ const requireReview=()=>{const check=$("ma-review-confirm");if(check&&!check.checked)throw Error("لومړی د اتومات ژباړې علمي بیاکتنه تایید کړئ.");};
+ $("ma-save").onclick=async()=>{try{await saveOne(collect("draft"),existing)}catch(e){message(e.message,true)}};
+ $("ma-reviewed").onclick=async()=>{try{requireReview();await saveOne(collect("reviewed"),existing)}catch(e){message(e.message,true)}};
  $("ma-publish").onclick=async()=>{try{
   const row=collect(locked?"draft":"approved");
-  if(!locked&&!confirm("دا نسخه به په ژوندۍ اپ کې خپره سي. اصلي متن او علمي دقت دې کتلی دی؟"))return;
-  await saveOne(row,existing?.id);
+  if(!locked){requireReview();if(!confirm("دا نسخه به په ژوندۍ اپ کې خپره سي. اصلي متن او علمي دقت دې کتلی دی؟"))return;}
+  await saveOne(row,existing);
  }catch(e){message(e.message,true)}};
 }
-async function saveOne(row,oldId){
- if(oldId&&oldId!==row.id)throw Error("د موجودې نسخې باب او شمېره مه بدلوئ؛ نوې نسخه جوړه کړئ.");
- const existing=state.rows.find(x=>x.id===row.id);
- if(existing&&oldId!==row.id)throw Error("په دې باب کې دا شمېره له مخکې موجوده ده.");
- const data={...row,updatedAt:serverTimestamp(),updatedBy:state.auth.currentUser?.email||""};
+async function saveOne(row,existing){
+ if(existing&&existing.id!==row.id)throw Error("د موجودې نسخې باب او شمېره مه بدلوئ؛ نوې نسخه جوړه کړئ.");
+ const ctx=state,ref=doc(ctx.db,COLL,row.id);
+ const data={...row,updatedAt:serverTimestamp(),updatedBy:ctx.auth.currentUser?.email||""};
  delete data.id;
- await setDoc(doc(state.db,COLL,row.id),data);
+ await runTransaction(ctx.db,async tx=>{
+  const snap=await tx.get(ref);
+  if(snap.exists()){
+   if(!existing||reviewSnapshot(snap.data())!==reviewSnapshot(existing))throw Error("نسخه د بل کار یا اتومات ژباړې له خوا بدله سوې؛ تازه یې کړئ او بیا یې وګورئ.");
+   tx.update(ref,data);
+  }else{
+   if(existing)throw Error("موجوده نسخه ونه موندل سوه؛ معلومات تازه کړئ.");
+   tx.set(ref,data);
+  }
+ });
+ if(ctx!==state||!ctx.active())return;
  message("نسخه خوندي سوه: "+row.id);await load();
 }
 const norm=s=>String(s).replace(/[يى]/g,"ی").replace(/ك/g,"ک").trim();
