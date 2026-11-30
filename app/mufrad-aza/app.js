@@ -140,7 +140,7 @@
       const button=node("button","recipe");button.type="button";
       button.setAttribute("aria-pressed",String(r.id===selected));
       const main=node("span");
-      main.append(node("strong","",displayTitle(r)),node("small","",r.id));
+      main.append(node("strong","",displayTitle(r)),node("small","",(lang!=="ur"&&!r.titles?.[lang]?t("fallback")+" · ":"")+r.id));
       button.append(main,node("span","tag",book==="sabir"?t("recipe")+pt(r.number):t("page")+pt(r.printedPage)));
       button.addEventListener("click",()=>{
         selected=r.id;view="detail";renderList();updateViews();
