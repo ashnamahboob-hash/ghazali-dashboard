@@ -16,7 +16,10 @@ function validate(row){
  if(!title||title.length>180)throw Error("د نسخې سرلیک باید د ۱ او ۱۸۰ تورو ترمنځ وي.");
  const originalUrdu=String(row.originalUrdu||row.originalText||"").trim();
  if(originalUrdu.length>550000)throw Error("د یوې نسخې متن ډېر لوی دی.");
- return {id:idFor(book,chapter,number),book,chapter,number,title,originalUrdu,pashto:String(row.pashto||"").slice(0,550000),page:String(row.page||"").slice(0,60),source:source(book),status:["draft","reviewed","approved"].includes(row.status)?row.status:"draft",note:String(row.note||"").slice(0,5000)};
+ const oldTitles=row.titles||{},oldBodies=row.translations||{};
+ const titles=Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,String(oldTitles[l]||"").trim().slice(0,180)]));
+ const translations=Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,String(oldBodies[l]||(l==="ps"?row.pashto:"")||"").trim().slice(0,550000)]));
+ return {id:idFor(book,chapter,number),book,chapter,number,title,titles,originalUrdu,translations,pashto:translations.ps,page:String(row.page||"").slice(0,60),source:source(book),status:["draft","reviewed","approved"].includes(row.status)?row.status:"draft",note:String(row.note||"").slice(0,5000)};
 }
 function begin(){
  state.root.innerHTML='<div class="ma"><div class="ma-hero"><h2>📚 د قانون مفرداعضاء د نسخو مدیریت</h2><p>د Word یا JSON نسخې واردې کړه، په بابونو کې یې تنظیم کړه، بیاکتنه او خپرونه یې اداره کړه.</p></div>'+
@@ -63,12 +66,17 @@ function edit(r){
  '<div class="ma-pair"><label>باب <select id="ma-edit-chapter">'+chapters.map((t,i)=>'<option value="'+(i+1)+'" '+(r.chapter===i+1?"selected":"")+'>'+(i+1)+' · '+t+'</option>').join("")+'</select></label><label>نسخه # <input type="number" min="1" max="999" id="ma-number" value="'+esc(r.number)+'"></label></div>'+
  '<label>چاپي مخ / د Word مخ <input id="ma-page" value="'+esc(r.page||"")+'"></label>'+
  '<label>اصلي اردو متن <textarea id="ma-original" rows="12"></textarea></label>'+
- '<label>پښتو علمي ژباړه <textarea id="ma-pashto" rows="8"></textarea></label>'+
+ '<div class="ma-languages"><h4>د څلورو ژبو سرلیکونه او متنونه</h4><div class="ma-language-tabs" role="tablist" aria-label="د ژبې ټاکنه">'+
+ ['ps','fa','ur','en'].map(l=>'<button type="button" class="ma-language-tab" data-ma-lang="'+l+'" aria-pressed="false">'+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+'</button>').join('')+'</div>'+
+ ['ps','fa','ur','en'].map(l=>'<section class="ma-language-content" data-ma-panel="'+l+'"><label>د نسخې سرلیک · '+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+' <input data-ma-title="'+l+'" maxlength="180" placeholder="ژباړل سوی سرلیک"></label><label>بشپړ متن · '+({ps:'پښتو',fa:'دري',ur:'اردو',en:'English'}[l])+' <textarea rows="8" data-ma-text="'+l+'" placeholder="که ژباړه نسته، ساحه تشه پرېږدئ"></textarea></label></section>').join('')+'</div>'+
  '<label>د سرچینې یادونې <textarea id="ma-note" rows="3"></textarea></label>'+
  '<p class="ma-warning">دا د تاریخي طبی کتاب متن دی؛ طبي تایید یا د ځان‌درملنې سپارښتنه نه ده. د خطرناکو اجزاوو نسخې له علمي بیاکتنې پرته مه خپروئ.</p>'+
  '<div class="ma-actions"><button type="button" class="ma-btn" id="ma-save">مسوده خوندي کړه</button><button type="button" class="ma-btn" id="ma-reviewed">بیاکتل سوه</button><button type="button" class="ma-btn ma-publish" id="ma-publish">'+(locked?"له خپرونې بېرته مسودې ته":"تایید او خپور کړه")+'</button></div></div>';
- $("ma-original").value=r.originalUrdu||"";$("ma-pashto").value=r.pashto||"";$("ma-note").value=r.note||"";
- const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:$("ma-original").value,pashto:$("ma-pashto").value,note:$("ma-note").value,status});
+  $("ma-original").value=r.originalUrdu||"";$("ma-note").value=r.note||"";
+ ["ps","fa","ur","en"].forEach(l=>{$("[data-ma-title="+l+"]").value=r.titles?.[l]||"";$("[data-ma-text="+l+"]").value=r.translations?.[l]||(l==="ps"?r.pashto||"":"")});
+ const showLang=l=>{state.root.querySelectorAll("[data-ma-panel]").forEach(p=>p.hidden=p.dataset.maPanel!==l);state.root.querySelectorAll("[data-ma-lang]").forEach(b=>{b.classList.toggle("active",b.dataset.maLang===l);b.setAttribute("aria-pressed",String(b.dataset.maLang===l))})};
+ state.root.querySelectorAll("[data-ma-lang]").forEach(b=>b.onclick=()=>showLang(b.dataset.maLang));showLang("ps");
+ const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:$("ma-original").value,titles:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,$("[data-ma-title="+l+"]").value])),translations:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,$("[data-ma-text="+l+"]").value])),note:$("ma-note").value,status});
  $("ma-save").onclick=async()=>{try{await saveOne(collect("draft"),existing?.id)}catch(e){message(e.message,true)}};
  $("ma-reviewed").onclick=async()=>{try{await saveOne(collect("reviewed"),existing?.id)}catch(e){message(e.message,true)}};
  $("ma-publish").onclick=async()=>{try{
