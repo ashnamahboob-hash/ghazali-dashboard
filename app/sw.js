@@ -1,8 +1,10 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v51';
+const VERSION = 'gk-shell-v52';
 const SHELL = [
   './',
   'index.html',
+  'home-modern.css',
+  'editorial.css',
   'app.html',
   'accounts.js',
   'account-utils.mjs',
