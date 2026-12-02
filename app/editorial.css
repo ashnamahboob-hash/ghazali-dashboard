@@ -54,6 +54,8 @@ body:has(.hero .wrap>img) .hero .wrap::before { display:none; }
 .status { color:#586b61; }
 .foot { background:#0c2c24; }
 body:has(header.top) .hero { min-height:380px; padding:48px 0; }
+body:has(header.top) .hero::before { display:none; }
+body:has(header.top) .hero-photo { opacity:.45; }
 body:has(header.top) .hero h1 { font-size:clamp(2rem,3.5vw,3.2rem); line-height:1.45; }
 body:has(header.top) .hero .wrap { display:block; }
 body:has(header.top) .hero .wrap>div:first-child { max-width:690px; }
