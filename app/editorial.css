@@ -18,9 +18,10 @@ header,header.top { background:#fff; color:#153e32; border-bottom:1px solid #dce
 
 /* Keep the existing photographic hero, with visible text and a quiet search strip. */
 .hero { isolation:isolate; min-height:530px; background:#0c2c24; }
-.hero .wrap>img { z-index:-2; object-position:left center; }
+.hero .wrap>img { z-index:0; object-position:left center; }
 .hero .wrap::before { background:linear-gradient(270deg,#0c2c24f5 0%,#0c2c24d9 39%,#0c2c2455 72%,#0c2c241a 100%); }
-.hero:before { background:linear-gradient(270deg,#0c2c24f5 0%,#0c2c24d9 39%,#0c2c2455 72%,#0c2c241a 100%); }
+.hero:before { z-index:1; background:linear-gradient(270deg,#0c2c24f5 0%,#0c2c24d9 39%,#0c2c2455 72%,#0c2c241a 100%); }
+.hero .wrap>div { position:relative; z-index:2; }
 .hero h1 { line-height:1.38; text-shadow:0 4px 28px #081b1780; }
 .hero p { color:#e8f1e9; }
 .eyebrow { color:#f1d59e; }
