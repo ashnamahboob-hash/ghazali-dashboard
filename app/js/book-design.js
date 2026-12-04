@@ -108,20 +108,24 @@ function parseChart(items){
   String(it&&it.text!==undefined?it.text:it||"").split(/\n/).forEach(function(line){
    var p=line.split("|").map(function(s){return s.trim()});
    if(p.length<2||!p[0])return;
+   if(p[1].startsWith("text:")){out.push({n:p[0],v:null,value:p[1].slice(5).trim(),d:p.slice(2).join(" | ").trim()});return;}
    var d=p[1].replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[٫,]/g,".");
    var m=/(\d+(?:\.\d+)?)/.exec(d);if(!m)return;
    var v=parseFloat(m[1]);if(!(v>=0))return;if(v>100)v=100;
    out.push({n:p[0],v:v,d:p.slice(2).join(" | ").trim()});
   });
  });
- return out.slice(0,12);
+ return out.slice(0,out.some(function(r){return r.v===null})?40:12);
 }
 function chemBox(r,x){
+ if(r.v===null)return '<div class="bk-ctop2"><span class="bk-ct">'+esc(r.n)+'</span><span class="bk-cs">'+esc(r.value||"—")+'</span></div><p class="bk-cd">'+esc(r.d||"")+'</p>';
  return '<div class="bk-ctop2"><span class="bk-ct">'+esc(r.n)+' — '+esc(x.role)+'</span><span class="bk-cs">'+esc(nd(r.v)+x.share)+'</span></div><p class="bk-cd"'+(r.d?'':' hidden')+'>'+esc(r.d)+'</p>';
 }
 function chartHtml(rows,x){
- var h='<div class="bk-card bk-chart"><div class="bk-card-head bk-chart-head"><div><h3>'+esc(x.chartT)+'</h3><p>'+esc(x.chartS)+'</p></div><span class="bk-hint">'+esc(x.chartH)+'</span></div><div class="bk-bars">';
+ var textRows=rows.some(function(r){return r.v===null}),sourceLabel={ps:"د اصلي کتاب ثبت شوي اجزا او شمېرې",fa:"اجزا و ارقام ثبت‌شده در کتاب اصلی",ur:"اصل کتاب میں درج اجزا اور اعداد",en:"Constituents and figures recorded in the source book"}[lang];
+ var h='<div class="bk-card bk-chart"><div class="bk-card-head bk-chart-head"><div><h3>'+esc(x.chartT)+'</h3><p>'+esc(textRows?sourceLabel:x.chartS)+'</p></div><span class="bk-hint">'+esc(x.chartH)+'</span></div><div class="bk-bars">';
  rows.forEach(function(r,i){
+  if(r.v===null){h+='<button type="button" class="bk-crow'+(i===0?" on":"")+'" data-n="'+esc(r.n)+'" data-v="" data-d="'+esc((r.value&&r.value!=="—"?r.value+" · ":"")+(r.d||""))+'" onclick="bkChem(this)"><div class="bk-ctop"><span>'+esc(r.n)+'</span><b dir="auto">'+esc(r.value||"—")+'</b></div></button>';return;}
   h+='<button type="button" class="bk-crow'+(i===0?" on":"")+'" data-n="'+esc(r.n)+'" data-v="'+r.v+'" data-d="'+esc(r.d)+'" onclick="bkChem(this)"><div class="bk-ctop"><span>'+esc(r.n)+'</span><b dir="ltr">~'+r.v+'%</b></div><div class="bk-ctrack"><i class="c'+(i%4)+'" style="width:'+r.v+'%"></i></div></button>';
  });
  return h+'</div><div class="bk-cbox" id="bk-cbox">'+chemBox(rows[0],x)+'</div></div>';
