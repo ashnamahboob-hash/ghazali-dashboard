@@ -696,17 +696,20 @@ function detailChemistry(record){
  return '<p>'+esc(c.intro)+'</p><table class="chem-table"><thead><tr>'+c.heads.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+latin.map((name,i)=>'<tr><th scope="row">'+esc(c.names[i])+(lang==='en'?'':'<span class="compound-latin" dir="ltr" lang="en">'+name+'</span>')+'</th><td>'+esc(c.groups[i<3?0:1])+'</td></tr>').join('')+'</tbody></table><p class="chem-note">'+esc(c.note)+'</p><div class="chem-sources">'+esc(c.source)+': <a href="https://www.unodc.org/pdf/publications/st-nar-29-rev1.pdf" target="_blank" rel="noopener" dir="ltr">UNODC · ST/NAR/29/Rev.1, p. 4</a><br><a href="https://pubmed.ncbi.nlm.nih.gov/18816533/" target="_blank" rel="noopener" dir="ltr">Remberg et al. (2008) · PMID 18816533</a></div>';
 }
 function wordOrderedPlantDetails(plant, indexOnly=false) {
- const record=indexOnly?{scientific:plant.s||"",family:"",names:{[lang]:[]},name_notes:{},fields:{[lang]:{}},tables:{},identity_note:{}}:wordDetailLayout.records[plant.taj[0]],copy=wordDetailLayout.meta[lang],fields=record.fields[lang]||{},direction=lang==='en'?'ltr':'rtl';
+ const stored=wordDetailLayout.records?.[plant.taj?.[0]];
+ indexOnly=indexOnly||!stored;
+ const record=indexOnly?{scientific:plant.s||"",family:"",names:{},name_notes:{},fields:{},tables:{},identity_note:{}}:stored;
+ const copy=wordDetailLayout.meta[lang],fields=record.fields?.[lang]||{},direction=lang==='en'?'ltr':'rtl';
  const head=(key,body)=>'<div class="detail-identity-block" data-field="'+key+'"><h3>'+esc(copy[key])+'</h3>'+body+'</div>';
  let html=bar(esc(herbDisplay(plant)))+stagePhotoSlots();
  html+='<section class="sec word-detail-field detail-identity-card" data-card="identity">'+
  head('scientific','<p class="scientific-name" dir="ltr" lang="la"><i>'+esc(record.scientific||(indexOnly?"":copy.absent))+'</i></p>')+
  head('family','<p'+(record.family?' dir="ltr" lang="la"':'')+'>'+esc(record.family||(indexOnly?"":copy.absent))+'</p>')+
- head('names',(gkEntryNameRows(record.names[lang],lang).length?'<div class="other-names"><dl>'+gkEntryNameRows(record.names[lang],lang).map(([label,name])=>'<div><dt>'+esc(label)+'</dt><dd dir="auto">'+esc(name)+'</dd></div>').join('')+'</dl></div>':'<p>'+esc(indexOnly?(plant.nm.ur||""):copy.absent)+'</p>')+(record.name_notes[lang]?'<p>'+esc(record.name_notes[lang])+'</p>':''))+'</section>';
+ head('names',(gkEntryNameRows(record.names?.[lang]||[],lang).length?'<div class="other-names"><dl>'+gkEntryNameRows(record.names?.[lang]||[],lang).map(([label,name])=>'<div><dt>'+esc(label)+'</dt><dd dir="auto">'+esc(name)+'</dd></div>').join('')+'</dl></div>':'<p>'+esc(indexOnly?(plant.nm?.ur||""):copy.absent)+'</p>')+(record.name_notes?.[lang]?'<p>'+esc(record.name_notes?.[lang])+'</p>':''))+'</section>';
  const labels=wordDetailLayout.labels[lang];
  for(const [id,keys] of DETAIL_CARD_GROUPS){
   let body='';
-  for(const key of keys){const items=fields[key]||[],table=key==='chem'?record.tables[lang]:null,identity=key==='source_note'?record.identity_note[lang]:null;
+  for(const key of keys){const items=fields[key]||[],table=key==='chem'?record.tables?.[lang]:null,identity=key==='source_note'?record.identity_note?.[lang]:null;
    if(!indexOnly&&!items.length&&!table&&!identity)continue;
    let text=identity?'<p>'+esc(identity)+'</p>':'';
    text+=key==='chem'&&record.chemistry_science?detailChemistry(record):detailParagraphs(items,direction);
