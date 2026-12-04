@@ -436,7 +436,7 @@ aside{background:var(--pro-card)}.it{background:var(--pro-card);border-color:var
 @media(max-width:560px){#app.pro-library #pl-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-heading{flex-wrap:wrap}.pl-heading h1{font-size:20px}#app.pro-library #sidebar-filters{display:flex!important;flex-direction:column;align-items:stretch}.pl-list-actions{flex-wrap:wrap}}
 </style>
 <style id="admin-pro-approved-reference">
-#sec::before{content:"غزالي د طبیعت خزانه";font:700 17px/1.8 inherit;direction:rtl;letter-spacing:0;padding:13px 8px 23px;border-bottom:1px solid #ffffff24;color:#e6f4eb}
+#sec::before{content:"غزالي د طبیعت خزانه";font-size:17px;font-weight:700;line-height:1.8;direction:rtl;letter-spacing:0;padding:13px 8px 23px;border-bottom:1px solid #ffffff24;color:#e6f4eb}
 #sec::after{content:"GHAZALI ADMIN PRO";margin-top:auto;padding:18px 5px 0;border-top:1px solid #ffffff18;font:11px/1.8 sans-serif;color:#a8ccba}
 #sec .nav-icon svg,.pa-ico svg,.pa-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #sec .nav-icon{display:grid;place-items:center}#sec .nav-label{padding:15px 12px 5px}#sec .navcount{margin-inline-start:auto;font-size:11px;background:#ffffff18;border-radius:6px;padding:1px 7px}
@@ -829,7 +829,7 @@ function secPage(){if(sec==='qanun'){const target=$('#ed');target.innerHTML='<di
  <div class="box"><h3>د دې برخې حالت</h3><p>په ایپ کې دا برخه لا تایید سوی ډاټا نه لري، او دلته هم د دې لپاره لا ریکارډونه نشته. د ډاټا جوړښت (کوم ډګرونه) پکار دي چې لومړی له تاسو سره وټاکو، بیا به یې ایډیټ کولو لپاره فورمه جوړه سي.</p></div>`}
 $('#sec').onclick=async e=>{const pv=e.target.closest('[data-pl-view]');if(pv){plNavigate(pv.dataset.plView);return}const b=e.target.closest('[data-pe-book]');if(b){$('#book-select').value=b.dataset.peBook;$('#book-select').onchange();return}if(e.target.closest('[data-pe-home]')){$('#pro-home').click();return}const k=e.target.closest('[data-sec]')?.dataset.sec;if(!k||k===sec)return;if(dirty&&!confirm('بدلونونه ذخیره نه دي. برخه بدلوئ؟'))return;dirty=false;sec=k;if(k!=='lib')cur=null;$('#app').classList.remove('ed');secBar();if(k==='lib')renderList();else secPage()};
 let sidebarFiltersVisible=false;
-$('#pro-home').onclick=()=>{proScreen='home';if(dirty&&!confirm('بدلونونه ذخیره نه دي. عمومي مخ ته ځئ؟'))return;dirty=false;sec='lib';$('#book-select').value='';$('#book-select').onchange();$('#maintenance').open=false;};
+$('#pro-home').onclick=()=>{if(dirty&&!confirm('بدلونونه ذخیره نه دي. عمومي مخ ته ځئ؟'))return;proScreen='home';dirty=false;sec='lib';$('#book-select').value='';$('#book-select').onchange();$('#maintenance').open=false;};
 function plTable(rows){
 const category={T:'نباتي',A:'حیواني',M:'معدني',O:'روغنیات',F:'مصنوعات'};
 return '<table class="pl-table"><thead><tr><th>مفرد / کوډ</th><th>علمي نوم</th><th>طبقه</th><th>سرچینه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'"><td><strong>'+esc(nm(h)||c)+'</strong><small class="pl-code">'+esc(c)+'</small></td><td class="pl-latin" dir="ltr">'+esc(h.scientific||'—')+'</td><td>'+esc(category[entryCategory(c,h)]||'نامعلومه')+'</td><td>'+esc(({taj:'تاج المفردات',ibn:'ابن البیطار',modern:'عصري طبي بوټي'})[codeBook(c)]||'—')+'</td><td><span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>'+badges(h)+'</td><td><button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button></td></tr>').join('')+(rows.length?'':'<tr><td colspan="6" class="pl-empty">د دې فلټر مطابق مفرد ونه موندل سو.</td></tr>')+'</tbody></table>';
@@ -849,7 +849,7 @@ function renderList(){secBar();if(sec!=='lib')return secPage();$('#book-select')
  const a=Object.entries(DB).filter(([c,h])=>pass(c,h,'',q)).sort((x,y)=>(x[1].order??9e9)-(y[1].order??9e9));
  $('#cnt').textContent=a.length+' مدخلونه';
  $('#list').innerHTML=$('#app').classList.contains('pro-library')?plTable(a):a.map(([c,h])=>`<div class="it ${cur&&cur.code===c?'on':''}" data-c="${c}"><span class="dot s-${h.status}"></span><small>${c}</small><span class="nm">${esc(nm(h))}</span>${badges(h)}${h.status==='approved'?'<span class="b pub" title="د ایپ لپاره تایید سوی">✓ ایپ</span>':''}${h.note&&h.status==='index'?'<span title="'+esc(h.note)+'" style="color:var(--warn)">⚑</span>':''}</div>`).join('');
- plUpdate();if(!cur&&!libraryBook)home()}
+ plUpdate();if(!cur){if(!libraryBook)home();else $('#ed').innerHTML=''}}
 function proDashboardCharts(rows){
 const number=v=>v.toLocaleString('fa-AF'),n=rows.length;
 const status=[['approved','تایید سوي','#087d68'],['reviewed','بیاکتل سوي','#64b6a1'],['draft','مسودې','#d7a455'],['index','یوازې فهرست','#9eaebd'],['other','نور وضعیتونه','#cbd5e1']].map(([k,t,c])=>[k,t,c,rows.filter(([,h])=>k==='other'?!['approved','reviewed','draft','index'].includes(h.status):h.status===k).length]);
@@ -885,7 +885,7 @@ $('#ed').innerHTML=h;
 $('#ed').querySelectorAll('[data-book-pick]').forEach(b=>b.onclick=()=>plSelectBook(b.dataset.bookPick));
 $('#ed').querySelectorAll('[data-pa-cat]').forEach(b=>b.onclick=()=>plSelectBook(b.dataset.paBook,b.dataset.paCat));
 $('#ed').querySelectorAll('.pa-recent [data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();gotoHerb(b.dataset.c)});
-$('#ed').querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const v=b.dataset.pa;if(v==='new')return plNew();if(v==='theme')return $('#pro-theme-toggle').click();if(v==='export')return $('#exp').click();if(v==='maintenance'){$('#maintenance').open=true;return}if(v==='approved'||v==='draft'){plNavigate('entries');flt.st=v;renderList();return}plNavigate(v)});
+$('#ed').querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const v=b.dataset.pa;if(v==='new')return plNew();if(v==='theme')return $('#pro-theme-toggle').click();if(v==='export')return $('#exp').click();if(v==='maintenance'){$('#maintenance').open=true;return}if(v==='approved'||v==='draft'){plNavigate('entries');if(sec==='lib'&&libraryBook&&!cur){flt.st=v;renderList()}return}plNavigate(v)});
 }
 function home(){if(!libraryBook){proOverview();return}const categoryMatch=c=>libraryBook==='modern'||flt.ty==='all'||entryCategory(c,DB[c])===flt.ty;const v=Object.entries(DB).filter(([c,h])=>selectedBook(c,h)&&categoryMatch(c)).map(([,h])=>h),n=s=>v.filter(h=>h.status===s).length,inc=v.filter(h=>h.status!=='index'&&Q(h).red).length,tot=v.length||1;
  const rec=Object.entries(DB).filter(([c,h])=>selectedBook(c,h)&&categoryMatch(c)&&h.updatedAt).sort((a,b)=>b[1].updatedAt-a[1].updatedAt).slice(0,8);
