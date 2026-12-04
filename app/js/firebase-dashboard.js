@@ -1,6 +1,6 @@
 /* ===== Firebase: د ډیشبورډ ډاټا لوستل + نظرونه لېږل ===== */
 const CFG={apiKey:"AIzaSyAhBekjZhte7rhP2Tbu7h4cEcIsCk5nigY",authDomain:"ghazali-herbs.firebaseapp.com",projectId:"ghazali-herbs"};
-const LG=['ps','fa','ur','en'],CK='gk_herbs_cache_v1';
+const LG=['ps','fa','ur','en'],CK='gk_herbs_cache_v2';
 const norm=x=>String(x==null?'':x).replace(/\s+/g,'');
 const flat=bl=>(bl||[]).map(b=>(b.subtitle?b.subtitle+': ':'')+(b.text||'')).join('\n');
 const blocks=t=>String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>({text:x,subtitle:'',source_ref:'dashboard'}));

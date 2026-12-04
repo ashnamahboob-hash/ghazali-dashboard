@@ -713,7 +713,7 @@ function wordOrderedPlantDetails(plant) {
 const stageKeys = ["mzj","mhy","khs","use","mzr","msl","bdl"];
 function inStage(p) {
  const id = p.taj?.[0];
- return id === "T001" || id === "T002" || Object.hasOwn(stageDrafts,id) || Object.hasOwn(reviewedSimpleRecords,id);
+ return !!(id && Object.hasOwn(wordDetailLayout.records,id));
 }
 function stagePhotoSlots() {
  const parts = {
@@ -854,9 +854,11 @@ for(const plant of H.filter(inStage)){
  plant.img=undefined;
 }
 const pomegranatePlant=H.find(plant=>plant.taj?.[0]==="T003");
-pomegranatePlant.s=pomegranateRecord.scientific;
-pomegranatePlant.nm={ps:"انار",fa:"انار",ur:"انار",en:"Pomegranate"};
-pomegranatePlant.otherNames=pomegranateRecord.names.map(([language,name])=>({language,name}));
+if(pomegranatePlant&&pomegranateRecord.scientific){
+ pomegranatePlant.s=pomegranateRecord.scientific;
+ pomegranatePlant.nm={ps:"انار",fa:"انار",ur:"انار",en:"Pomegranate"};
+ pomegranatePlant.otherNames=pomegranateRecord.names.map(([language,name])=>({language,name}));
+}
 for(const record of Object.values(reviewedSimpleRecords)){
  const plant=H.find(item=>item.taj?.[0]===record.code);
  plant.nm=record.name;
