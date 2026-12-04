@@ -12,7 +12,7 @@ function applyHerbs(list){
   let changed=false;
   const legacyKeys=wordDetailLayout.order;
   for(const h of list){
-    const code=h&&h.code;if(!code||!publicEntryComplete(h))continue;
+    const code=h&&h.code;if(!code||(!publicEntryComplete(h)&&!publicTajIndex(h)))continue;
     const KEYS=/^IB\d{4,}$/.test(code)?[...new Set([...legacyKeys,...LG.flatMap(l=>Object.keys(h.fields?.[l]||{}))])]:/^MD\d{4,}$/.test(code)?[...new Set([...legacyKeys,...["mhy","origin","part","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","use","dose","mzr","contraindications","interactions","safety","quality","storage","refs"]])]:legacyKeys;
     const nm=h.names;if(h.fields)delete h.fields.ar;
     let p=H.find(x=>x.taj&&x.taj[0]===code),rec=wordDetailLayout.records[code];
@@ -23,12 +23,14 @@ function applyHerbs(list){
     }
     const category=/^IB\d{4,}$/.test(code)?(["T","A","M","O"].includes(h.category)?h.category:["A","M","O"].includes(h.type)?h.type:""):"";
     if(p.libraryCategory!==category){p.libraryCategory=category;changed=true;}
+    p.publicIndexOnly=publicTajIndex(h)&&!publicEntryComplete(h);
+    if(p.publicIndexOnly){p.nm.ur=nm.ur;p.taj[1]=nm.ur;p.s=h.scientific||'';p.scientificStatus=h.scientific_status||'';changed=true;}
     p.publicationApproved=true;
     if(p.taj)p.taj[3]=String(h.pages||"");
     if(rec){rec.pages=String(h.pages||"");if(JSON.stringify(rec.scholarLabels||{})!==JSON.stringify(h.scholarLabels||{})){rec.scholarLabels=h.scholarLabels||{};changed=true;}}
     if(nm.ar){p.nm.ar=nm.ar;if(rec)rec.name.ar=nm.ar;}
     if(typeof h.link==='string'&&p.link!==h.link){p.link=h.link;changed=true;}
-    if(h.status==='index'||!h.fields)continue;
+    if(p.publicIndexOnly||h.status==='index'||!h.fields)continue;
     if(!rec){
       rec={code,scholarLabels:h.scholarLabels||{},scientific:h.scientific||'',family:h.family||'',name:{},names:{},name_notes:{},fields:{},tables:{},identity_note:{},pages:String(h.pages||'')};
       for(const l of LG){
@@ -85,7 +87,7 @@ const okF=(c,f)=>!!f&&!(is45(c)&&/^Plant Family/i.test(f));
       }catch(e){console.warn('feedback',e);return false}
     };
     window.gkSendFb=x=>{if(x&&!x.sent)window.gkUpload(x,null)};
-    const publishedQuery=query(collection(db,'herbs'),where('status','==','approved'));
+    const publishedQuery=query(collection(db,'herbs'),where('status','in',['index','reviewed','approved']));
     const snap=await getDocs(publishedQuery);
     const list=snap.docs.map(d=>({...d.data(),code:d.id}));
     applyHerbs(list);
