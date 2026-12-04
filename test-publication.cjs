@@ -1,8 +1,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const html=require('./tools/app-source.cjs')();
-const helper=html.slice(html.indexOf('function publicEntryComplete('),html.indexOf('function openHerb('));
-const apply=html.slice(html.indexOf('function applyHerbs(list)'),html.indexOf('const LST45='));
-const context={H:[],wordDetailLayout:{order:['mhy','mzj','khs','use','mzr'],records:{}},tajRecords:[],LG:['ps','fa','ur','en'],norm:x=>String(x??'').replace(/\s+/g,''),blocks:x=>x?[{text:x}]:[],flat:xs=>(xs||[]).map(x=>x.text).join('\n'),parseOther:()=>[],otherFlat:()=>'',pickFt(){},build(){},render(){},console};
+const core=fs.readFileSync('app/js/core.js','utf8'),firebase=fs.readFileSync('app/js/firebase-dashboard.js','utf8');
+const helper=core.slice(core.indexOf('function publicEntryComplete('),core.indexOf('function openHerb('));
+const apply=firebase.slice(firebase.indexOf('function applyHerbs(list)'),firebase.indexOf('/* moved to data/lst45.js */'));
+const context={H:[],view:'lib',wordDetailLayout:{order:['mhy','mzj','khs','use','mzr'],records:{}},tajRecords:[],LG:['ps','fa','ur','en'],norm:x=>String(x??'').replace(/\s+/g,''),blocks:x=>x?[{text:x}]:[],flat:xs=>(xs||[]).map(x=>x.text).join('\n'),parseOther:()=>[],otherFlat:()=>'',pickFt(){},build(){},render(){},console};
 vm.createContext(context);vm.runInContext(helper+apply,context);
 const record=(code,status='approved')=>({code,status,pages:'20',names:Object.fromEntries(context.LG.map(l=>[l,code])),fields:Object.fromEntries(context.LG.map(l=>[l,Object.fromEntries(context.wordDetailLayout.order.map(k=>[k,'Source text']))]))});
 for(const status of ['index','draft','reviewed',undefined])assert.equal(context.publicEntryComplete({...record('T100'),status}),false,status);
