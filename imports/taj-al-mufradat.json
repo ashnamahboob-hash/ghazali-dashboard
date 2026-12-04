@@ -1,0 +1,5784 @@
+[
+  {
+    "urdu_name": "انجیر",
+    "scientific_name": "Ficus carica",
+    "code": "TM-PL-0059",
+    "book_page": 1,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "السی (تخم کتان)",
+    "scientific_name": "Linum usitatissimum",
+    "code": "TM-PL-0037",
+    "book_page": 5,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "السی کا تیل",
+    "scientific_name": "Linum usitatissimum",
+    "code": "TM-OL-0001",
+    "book_page": 7,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انار",
+    "scientific_name": "Punica granatum",
+    "code": "TM-PL-0054",
+    "book_page": 8,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انار شیریں",
+    "scientific_name": "Punica granatum",
+    "code": "TM-PL-0051",
+    "book_page": 9,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انار میخوش (انار کھٹ میٹھا)",
+    "scientific_name": "Punica granatum",
+    "code": "TM-PL-0053",
+    "book_page": 11,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انار ترش",
+    "scientific_name": "Punica granatum",
+    "code": "TM-PL-0049",
+    "book_page": 12,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انار دانہ",
+    "scientific_name": "Punica granatum",
+    "code": "TM-PL-0050",
+    "book_page": 12,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انار کا چھلکا (پوست انار) چھال انار (قشر انار)",
+    "scientific_name": "Punica granatum",
+    "code": "TM-PL-0052",
+    "book_page": 13,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پوست بیخ انار (انار کی جڑ کی چھال)",
+    "scientific_name": "Punica granatum",
+    "code": "TM-PL-0152",
+    "book_page": 13,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گل انار (ہزار) گلنار (جلنار)",
+    "scientific_name": "Punica granatum",
+    "code": "TM-PL-0486",
+    "book_page": 14,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آبِ کامہ (کانجی ولایتی)",
+    "scientific_name": null,
+    "code": "TM-MF-0002",
+    "book_page": 15,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "آبِ نوس",
+    "scientific_name": null,
+    "code": "TM-PL-0001",
+    "book_page": 15,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "آڑو",
+    "scientific_name": "Prunus persica (L.) Batsch",
+    "code": "TM-PL-0020",
+    "book_page": 16,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "آکھ (آک) مدار",
+    "scientific_name": "Calotropis procera",
+    "code": "TM-PL-0031",
+    "book_page": 17,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آل (پتنگ)",
+    "scientific_name": "Caesalpinia sappan",
+    "code": "TM-PL-0035",
+    "book_page": 20,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آلو پوٹیٹو",
+    "scientific_name": "Solanum tuberosum",
+    "code": "TM-PL-0040",
+    "book_page": 21,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آلوبالو وائلڈ چیری",
+    "scientific_name": "Prunus cerasus",
+    "code": "TM-PL-0038",
+    "book_page": 22,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آلو بخارا (پرون)",
+    "scientific_name": "Prunus domestica",
+    "code": "TM-PL-0039",
+    "book_page": 23,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آنبہ ہلدی",
+    "scientific_name": "Curcuma amada",
+    "code": "TM-PL-0055",
+    "book_page": 24,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آملہ (آنولہ)",
+    "scientific_name": "Phyllanthus emblica",
+    "code": "TM-PL-0047",
+    "book_page": 25,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ابرک (کوکب الارض)",
+    "scientific_name": null,
+    "code": "TM-MN-0001",
+    "book_page": 27,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ابہل",
+    "scientific_name": "Juniperus communis L. ؛ Juniperus seravschanica Kom.",
+    "code": "TM-PL-0002",
+    "book_page": 28,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ابریشم",
+    "scientific_name": "Bombyx mori",
+    "code": "TM-AN-0001",
+    "book_page": 30,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اُٹنگن",
+    "scientific_name": "Blepharis edulis (Forssk.) Pers.",
+    "code": "TM-PL-0005",
+    "book_page": 31,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "اتیس تلخ",
+    "scientific_name": "Aconitum heterophyllum Wall. ex Royle",
+    "code": "TM-PL-0003",
+    "book_page": 32,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "اتیس شیریں",
+    "scientific_name": null,
+    "code": "TM-PL-0004",
+    "book_page": 33,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "اجمود (کرفس)",
+    "scientific_name": "Apium graveolens L.",
+    "code": "TM-PL-0006",
+    "book_page": 33,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اجوائن خراسانی",
+    "scientific_name": "Hyoscyamus niger L.",
+    "code": "TM-PL-0007",
+    "book_page": 34,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "اجوائن دیسی (نانخواہ)",
+    "scientific_name": "Trachyspermum ammi (L.) Sprague",
+    "code": "TM-PL-0008",
+    "book_page": 36,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "ست اجوائن",
+    "scientific_name": null,
+    "code": "TM-MF-0025",
+    "book_page": 37,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "اخروٹ",
+    "scientific_name": "Juglans regia L.",
+    "code": "TM-PL-0009",
+    "book_page": 37,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ادرک، زنجبیل",
+    "scientific_name": "Zingiber officinale Roscoe",
+    "code": "TM-PL-0010",
+    "book_page": 39,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "اذخر",
+    "scientific_name": null,
+    "code": "TM-PL-0011",
+    "book_page": 42,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "اراروٹ (بنگالی میں تیکھر)",
+    "scientific_name": null,
+    "code": "TM-MF-0004",
+    "book_page": 43,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ارجن",
+    "scientific_name": "Terminalia arjuna (Roxb. ex DC.) Wight & Arn.",
+    "code": "TM-PL-0012",
+    "book_page": 44,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "آرلو",
+    "scientific_name": "Oroxylum indicum (L.) Kurz",
+    "code": "TM-PL-0013",
+    "book_page": 46,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "ارنڈ (بید انجیر)",
+    "scientific_name": "Ricinus communis L.",
+    "code": "TM-PL-0014",
+    "book_page": 46,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "ارنی",
+    "scientific_name": null,
+    "code": "TM-PL-0015",
+    "book_page": 48,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "اروی",
+    "scientific_name": "Colocasia esculenta (L.) Schott",
+    "code": "TM-PL-0016",
+    "book_page": 49,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "ارہر",
+    "scientific_name": "Cajanus cajan (L.) Huth",
+    "code": "TM-PL-0017",
+    "book_page": 50,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اُڑد (ماش)",
+    "scientific_name": "Vigna mungo (L.) Hepper",
+    "code": "TM-PL-0018",
+    "book_page": 50,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اڑوسہ (بانسہ)",
+    "scientific_name": "Justicia adhatoda L.",
+    "code": "TM-PL-0019",
+    "book_page": 51,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اسپنج (اسفنج)",
+    "scientific_name": null,
+    "code": "TM-AN-0002",
+    "book_page": 53,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "اسپند (حرمل)",
+    "scientific_name": "Peganum harmala L.",
+    "code": "TM-PL-0022",
+    "book_page": 54,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "اسپغول مسلم",
+    "scientific_name": "Plantago ovata Forssk.",
+    "code": "TM-PL-0021",
+    "book_page": 56,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "سبوس یا چھلکا یا بھوسی اسپغول",
+    "scientific_name": "Plantago ovata Forssk.",
+    "code": "TM-PL-0321",
+    "book_page": 58,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اسطوخودوس",
+    "scientific_name": "Lavandula stoechas L.",
+    "code": "TM-PL-0023",
+    "book_page": 58,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "اسگند ناگوری (اشوگندھا)",
+    "scientific_name": "Withania somnifera (L.) Dunal",
+    "code": "TM-PL-0024",
+    "book_page": 59,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "اشق",
+    "scientific_name": "Dorema ammoniacum",
+    "code": "TM-PL-0025",
+    "book_page": 61,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اُشنان",
+    "scientific_name": "Haloxylon multiflorum (abbreviated historical name)",
+    "code": "TM-PL-0026",
+    "book_page": 62,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آشوکا",
+    "scientific_name": "Saraca indica",
+    "code": "TM-PL-0027",
+    "book_page": 63,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "افسنتین",
+    "scientific_name": "Artemisia absinthium",
+    "code": "TM-PL-0028",
+    "book_page": 65,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "افیون (افیم)",
+    "scientific_name": "Papaver somniferum",
+    "code": "TM-PL-0030",
+    "book_page": 66,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اقاقیا۔۔۔ عصارہ (پھلی و پتے) ببول",
+    "scientific_name": "Acacia arabica",
+    "code": "TM-MF-0005",
+    "book_page": 70,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "افقیمون (اکاس بیل)",
+    "scientific_name": "Cuscuta reflexa",
+    "code": "TM-PL-0029",
+    "book_page": 71,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اگر، عودِ ہندی",
+    "scientific_name": "Aquilaria agallocha",
+    "code": "TM-PL-0032",
+    "book_page": 72,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "الائچی خرد",
+    "scientific_name": "Elettaria cardamomum",
+    "code": "TM-PL-0033",
+    "book_page": 74,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "الائچی کلاں (موٹی الائچی)",
+    "scientific_name": "Amomum subulatum",
+    "code": "TM-PL-0034",
+    "book_page": 75,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "الٹ کمبل",
+    "scientific_name": "Abroma augustum",
+    "code": "TM-PL-0036",
+    "book_page": 76,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "امرود",
+    "scientific_name": "Psidium guajava",
+    "code": "TM-PL-0042",
+    "book_page": 78,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "امڑہ",
+    "scientific_name": "Spondias pinnata",
+    "code": "TM-PL-0043",
+    "book_page": 79,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "امل بید، گلگل",
+    "scientific_name": null,
+    "code": "TM-PL-0044",
+    "book_page": 79,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "امِلتاس (خیار شنبر)",
+    "scientific_name": "Cassia fistula",
+    "code": "TM-PL-0045",
+    "book_page": 80,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گودا املتاس",
+    "scientific_name": "Cassia fistula",
+    "code": "TM-PL-0506",
+    "book_page": 81,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "املتاس کا پوست",
+    "scientific_name": "Cassia fistula",
+    "code": "TM-PL-0046",
+    "book_page": 82,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "املی، تمر ہندی",
+    "scientific_name": "Tamarindus indica",
+    "code": "TM-PL-0048",
+    "book_page": 83,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخم تمر ہندی، مغز تخم املی",
+    "scientific_name": "Tamarindus indica",
+    "code": "TM-PL-0181",
+    "book_page": 85,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آم (انب)",
+    "scientific_name": "Mangifera indica",
+    "code": "TM-PL-0041",
+    "book_page": 85,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انت مول",
+    "scientific_name": "Tylophora indica",
+    "code": "TM-PL-0056",
+    "book_page": 87,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انجبار کی بیخ (بیخ انجبار)",
+    "scientific_name": "Polygonum aviculare",
+    "code": "TM-PL-0057",
+    "book_page": 87,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انجدان، تخم ہینگ، تخم حلیت",
+    "scientific_name": "Ferula narthex",
+    "code": "TM-PL-0058",
+    "book_page": 89,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اندرجو شیریں، تلخ",
+    "scientific_name": "Holarrhena pubescens",
+    "code": "TM-PL-0061",
+    "book_page": 90,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اند رائن، حنظل، تمّہ",
+    "scientific_name": "Citrullus colocynthis",
+    "code": "TM-PL-0060",
+    "book_page": 91,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انڈّ ا، بیضہ مرغ",
+    "scientific_name": null,
+    "code": "TM-AN-0003",
+    "book_page": 93,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "انڈے کا چھلکا (پوستِ بیضہ مرغ)",
+    "scientific_name": null,
+    "code": "TM-AN-0004",
+    "book_page": 95,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ بیضہ مرغ",
+    "scientific_name": null,
+    "code": "TM-OL-0009",
+    "book_page": 96,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "انزروت",
+    "scientific_name": null,
+    "code": "TM-PL-0062",
+    "book_page": 96,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "انکول",
+    "scientific_name": "Alangium salviifolium",
+    "code": "TM-PL-0063",
+    "book_page": 97,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انگور",
+    "scientific_name": "Vitis vinifera",
+    "code": "TM-PL-0064",
+    "book_page": 98,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انناس",
+    "scientific_name": "Ananas comosus",
+    "code": "TM-PL-0065",
+    "book_page": 99,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "انیسول",
+    "scientific_name": "Pimpinella anisum",
+    "code": "TM-PL-0066",
+    "book_page": 100,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "اونٹ کٹارا",
+    "scientific_name": "Echinops echinatus",
+    "code": "TM-PL-0067",
+    "book_page": 102,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ایرسا (ایرسہ)",
+    "scientific_name": "Iris ensata",
+    "code": "TM-PL-0068",
+    "book_page": 103,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ایشر مول",
+    "scientific_name": "Aristolochia indica",
+    "code": "TM-PL-0069",
+    "book_page": 105,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ایلوا، مصبّر گھیکوار",
+    "scientific_name": "Aloe barbadensis",
+    "code": "TM-MF-0006",
+    "book_page": 105,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بابچی",
+    "scientific_name": "Psoralea corylifolia",
+    "code": "TM-PL-0070",
+    "book_page": 107,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بابونہ",
+    "scientific_name": "Matricaria chamomilla",
+    "code": "TM-PL-0071",
+    "book_page": 109,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "باجرہ",
+    "scientific_name": "Cenchrus americanus",
+    "code": "TM-PL-0072",
+    "book_page": 110,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "باد آورد",
+    "scientific_name": "Volutarella divaricata",
+    "code": "TM-PL-0075",
+    "book_page": 111,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بادام میٹھا",
+    "scientific_name": "Prunus amygdalus",
+    "code": "TM-PL-0074",
+    "book_page": 112,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ بادام",
+    "scientific_name": "Prunus dulcis",
+    "code": "TM-OL-0007",
+    "book_page": 114,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بادام تلخ، کڑوا بادام",
+    "scientific_name": "Prunus amygdalus",
+    "code": "TM-PL-0073",
+    "book_page": 115,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بادرنجبویہ",
+    "scientific_name": "Nepeta hindostana",
+    "code": "TM-PL-0076",
+    "book_page": 116,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بادیانِ خطائی",
+    "scientific_name": "Illicium verum",
+    "code": "TM-PL-0077",
+    "book_page": 117,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بارتنگ (سبز)",
+    "scientific_name": "Plantago major",
+    "code": "TM-PL-0079",
+    "book_page": 118,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخمِ بارتنگ (بارتنگ کے بیج)",
+    "scientific_name": "Plantago major",
+    "code": "TM-PL-0177",
+    "book_page": 119,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بارہ سنگھا",
+    "scientific_name": "Rucervus duvaucelii",
+    "code": "TM-AN-0005",
+    "book_page": 119,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "باقلہ، باکلہ",
+    "scientific_name": "Vicia faba (common-name candidate)",
+    "code": "TM-PL-0080",
+    "book_page": 120,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بال (شعر)",
+    "scientific_name": null,
+    "code": "TM-AN-0006",
+    "book_page": 121,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بالچھڑ (سنبل الطیب)",
+    "scientific_name": "Valeriana officinalis",
+    "code": "TM-PL-0081",
+    "book_page": 121,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بانس",
+    "scientific_name": "Bambusoideae",
+    "code": "TM-PL-0082",
+    "book_page": 123,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "باؤبڑنگ (بائے بڑنگ)",
+    "scientific_name": "Embelia ribes",
+    "code": "TM-PL-0083",
+    "book_page": 123,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بائے کھنبہ (باؤ کھنبہ)",
+    "scientific_name": "Morus nigra (book spelling)",
+    "code": "TM-PL-0084",
+    "book_page": 125,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بھتوا",
+    "scientific_name": "Chenopodium album L.",
+    "code": "TM-PL-0116",
+    "book_page": 125,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بھتوا کے بیج (تخمِ بھتوا)",
+    "scientific_name": "Chenopodium album L.",
+    "code": "TM-PL-0115",
+    "book_page": 126,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بٹیر",
+    "scientific_name": null,
+    "code": "TM-AN-0007",
+    "book_page": 127,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "میٹھا تیلیہ / بچھناگ، بیش",
+    "scientific_name": "Aconitum falconeri",
+    "code": "TM-PL-0576",
+    "book_page": 127,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بچھو عقرب",
+    "scientific_name": null,
+    "code": "TM-AN-0008",
+    "book_page": 130,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بدارى کِند (باراہی کند)",
+    "scientific_name": "Ipomoea digitata",
+    "code": "TM-PL-0085",
+    "book_page": 131,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بدھارا، بدہارا",
+    "scientific_name": "Argyreia nervosa",
+    "code": "TM-PL-0086",
+    "book_page": 132,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "برف",
+    "scientific_name": null,
+    "code": "TM-MN-0002",
+    "book_page": 133,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "برگِ تبت",
+    "scientific_name": null,
+    "code": "TM-PL-0088",
+    "book_page": 133,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "برہم ڈنڈی",
+    "scientific_name": "Tricholepis glaberrima",
+    "code": "TM-PL-0092",
+    "book_page": 134,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "برنا",
+    "scientific_name": "Crateva religiosa",
+    "code": "TM-PL-0089",
+    "book_page": 135,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "برنجاسف",
+    "scientific_name": "Achillea millefolium",
+    "code": "TM-PL-0090",
+    "book_page": 136,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "برو",
+    "scientific_name": "Skimmia laureola",
+    "code": "TM-PL-0091",
+    "book_page": 137,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "برہمی",
+    "scientific_name": "Hydrocotyle asiatica",
+    "code": "TM-PL-0093",
+    "book_page": 138,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بریارا (بریالہ)",
+    "scientific_name": "Sida rhombifolia",
+    "code": "TM-PL-0094",
+    "book_page": 140,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بَڈھل (ڈھیئو)",
+    "scientific_name": "Artocarpus lacucha",
+    "code": "TM-PL-0087",
+    "book_page": 140,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بسد",
+    "scientific_name": null,
+    "code": "TM-MN-0003",
+    "book_page": 141,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بسفائج",
+    "scientific_name": "Polypodium vulgare",
+    "code": "TM-PL-0096",
+    "book_page": 141,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پسکھڑا (اٹ سٹ)",
+    "scientific_name": "Trianthema portulacastrum",
+    "code": "TM-PL-0145",
+    "book_page": 142,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بطخ",
+    "scientific_name": null,
+    "code": "TM-AN-0009",
+    "book_page": 144,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بکائن (دھرک)",
+    "scientific_name": "Melia azedarach",
+    "code": "TM-PL-0098",
+    "book_page": 145,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بکری",
+    "scientific_name": null,
+    "code": "TM-AN-0010",
+    "book_page": 146,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بکن (بکم)",
+    "scientific_name": "Phyla nodiflora",
+    "code": "TM-PL-0099",
+    "book_page": 147,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بلاور (بھلاواں)",
+    "scientific_name": "Semecarpus anacardium",
+    "code": "TM-PL-0100",
+    "book_page": 148,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بلوط جفت بلوط",
+    "scientific_name": "Quercus incana",
+    "code": "TM-PL-0101",
+    "book_page": 150,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بندا",
+    "scientific_name": null,
+    "code": "TM-PL-0102",
+    "book_page": 151,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بنفشہ",
+    "scientific_name": "Viola odorata",
+    "code": "TM-PL-0104",
+    "book_page": 152,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بنولہ، پنبہ دانہ",
+    "scientific_name": "Gossypium herbaceum",
+    "code": "TM-PL-0105",
+    "book_page": 154,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بوٹی فرید",
+    "scientific_name": "Pedalium murex",
+    "code": "TM-PL-0106",
+    "book_page": 155,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بودار چمڑا",
+    "scientific_name": null,
+    "code": "TM-MF-0007",
+    "book_page": 156,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بورہ ارمنی",
+    "scientific_name": null,
+    "code": "TM-MN-0004",
+    "book_page": 156,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بوزیدان، ستاوری",
+    "scientific_name": "Pyrethrum indicum (historical name)",
+    "code": "TM-PL-0107",
+    "book_page": 157,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بونٹ، نخودِ سبز، کچا چنا",
+    "scientific_name": "Cicer arietinum",
+    "code": "TM-PL-0108",
+    "book_page": 158,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بوہڑ، برگد",
+    "scientific_name": "Ficus benghalensis",
+    "code": "TM-PL-0109",
+    "book_page": 158,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "شیرِ برگد",
+    "scientific_name": "Ficus benghalensis",
+    "code": "TM-PL-0375",
+    "book_page": 159,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ریشِ برگد (برگد کی داڑھی)",
+    "scientific_name": "Ficus benghalensis",
+    "code": "TM-PL-0308",
+    "book_page": 160,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بہمن (سیلی واہیمو ٹوڈس)",
+    "scientific_name": null,
+    "code": "TM-PL-0110",
+    "book_page": 160,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بھنڈی",
+    "scientific_name": "Abelmoschus esculentus",
+    "code": "TM-PL-0117",
+    "book_page": 161,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بھنگ (ورق الخیال)",
+    "scientific_name": "Cannabis sativa",
+    "code": "TM-PL-0119",
+    "book_page": 162,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخمِ بھنگ ”شہدانہ“",
+    "scientific_name": "Cannabis sativa",
+    "code": "TM-PL-0180",
+    "book_page": 164,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بھنگرہ",
+    "scientific_name": "Eclipta alba",
+    "code": "TM-PL-0118",
+    "book_page": 165,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بھوج پتر",
+    "scientific_name": "Betula utilis",
+    "code": "TM-PL-0120",
+    "book_page": 166,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بہو پھلی ”بو پھلی“",
+    "scientific_name": "Corchorus sp.",
+    "code": "TM-PL-0111",
+    "book_page": 166,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بھوسی گندم ”سبوس گندم“",
+    "scientific_name": null,
+    "code": "TM-MF-0008",
+    "book_page": 167,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "بھوئی آملہ",
+    "scientific_name": "Phyllanthus niruri",
+    "code": "TM-PL-0121",
+    "book_page": 168,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بہی، سفرجل",
+    "scientific_name": "Cydonia oblonga (Quince); Aegle marmelos (also named in book)",
+    "code": "TM-PL-0114",
+    "book_page": 168,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بہیدانہ",
+    "scientific_name": "Cydonia oblonga",
+    "code": "TM-PL-0112",
+    "book_page": 171,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بہیڑہ، بلیلہ، بھیڑہ",
+    "scientific_name": "Terminalia bellirica",
+    "code": "TM-PL-0113",
+    "book_page": 172,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بیج بند",
+    "scientific_name": "Sida cordifolia",
+    "code": "TM-PL-0122",
+    "book_page": 173,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بید سادہ",
+    "scientific_name": "Salix alba",
+    "code": "TM-PL-0123",
+    "book_page": 174,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بید مشک",
+    "scientific_name": "Salix caprea",
+    "code": "TM-PL-0124",
+    "book_page": 175,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بیر",
+    "scientific_name": "Ziziphus mauritiana",
+    "code": "TM-PL-0125",
+    "book_page": 177,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بیر بہوٹی",
+    "scientific_name": "Mutilla occidentalis (historical book name)",
+    "code": "TM-AN-0011",
+    "book_page": 178,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بیل گری",
+    "scientific_name": "Aegle marmelos",
+    "code": "TM-PL-0126",
+    "book_page": 178,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بینگن",
+    "scientific_name": "Solanum melongena",
+    "code": "TM-PL-0127",
+    "book_page": 180,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پاڈھل",
+    "scientific_name": null,
+    "code": "TM-PL-0128",
+    "book_page": 181,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پارس پیپل",
+    "scientific_name": "Thespesia populnea",
+    "code": "TM-PL-0129",
+    "book_page": 182,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پارہ، سیماب",
+    "scientific_name": null,
+    "code": "TM-MN-0005",
+    "book_page": 182,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پاکر پاکھر (ون)",
+    "scientific_name": null,
+    "code": "TM-PL-0130",
+    "book_page": 183,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پالک",
+    "scientific_name": "Spinacia oleracea",
+    "code": "TM-PL-0133",
+    "book_page": 184,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پالک کے بیج، تخم پالک",
+    "scientific_name": "Spinacia oleracea",
+    "code": "TM-PL-0132",
+    "book_page": 185,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پالک جوہی",
+    "scientific_name": null,
+    "code": "TM-PL-0131",
+    "book_page": 185,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پان",
+    "scientific_name": "Piper betle",
+    "code": "TM-PL-0135",
+    "book_page": 186,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پان چونی \"گورکھ پان\"",
+    "scientific_name": null,
+    "code": "TM-PL-0134",
+    "book_page": 187,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پاہ گجراتی",
+    "scientific_name": null,
+    "code": "TM-MN-0006",
+    "book_page": 188,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پیپلامول \"بیخ دار فلفل\"",
+    "scientific_name": "Piper longum",
+    "code": "TM-PL-0164",
+    "book_page": 188,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "فلفل دراز",
+    "scientific_name": "Piper longum",
+    "code": "TM-PL-0396",
+    "book_page": 189,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پپیتیہ (تخم پپیتیہ)",
+    "scientific_name": null,
+    "code": "TM-PL-0136",
+    "book_page": 190,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پپیہ \"ارنڈ خربوزہ\"",
+    "scientific_name": "Carica papaya",
+    "code": "TM-PL-0137",
+    "book_page": 191,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پت پاپڑا \"شاہترہ\"",
+    "scientific_name": "Fumaria parviflora",
+    "code": "TM-PL-0138",
+    "book_page": 193,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "عرقِ شاہترہ",
+    "scientific_name": null,
+    "code": "TM-MF-0036",
+    "book_page": 194,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پتھر چٹ \"پتھری توڑ\"",
+    "scientific_name": null,
+    "code": "TM-PL-0139",
+    "book_page": 194,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پدماکھ",
+    "scientific_name": "Prunus cerasoides",
+    "code": "TM-PL-0140",
+    "book_page": 195,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پرسارنی",
+    "scientific_name": "Paederia foetida",
+    "code": "TM-PL-0141",
+    "book_page": 195,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پرسیاؤشان \"ہنس راج\"",
+    "scientific_name": "Adiantum capillus-veneris",
+    "code": "TM-PL-0142",
+    "book_page": 196,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پرشٹ پرنی",
+    "scientific_name": "Uraria picta",
+    "code": "TM-PL-0143",
+    "book_page": 197,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پستہ مغز پستہ",
+    "scientific_name": "Pistacia vera",
+    "code": "TM-PL-0144",
+    "book_page": 198,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پوستِ بیرونِ پستہ (پستہ کا چھلکا)",
+    "scientific_name": "Pistacia vera",
+    "code": "TM-PL-0153",
+    "book_page": 199,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پلاس پاپڑہ",
+    "scientific_name": "Butea monosperma",
+    "code": "TM-PL-0146",
+    "book_page": 200,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پلول ”پرور“",
+    "scientific_name": null,
+    "code": "TM-PL-0147",
+    "book_page": 201,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پنا ”زمرد“",
+    "scientific_name": null,
+    "code": "TM-MN-0007",
+    "book_page": 202,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پن چھٹکی، پنج پلٹکی، بن سٹکی",
+    "scientific_name": null,
+    "code": "TM-PL-0148",
+    "book_page": 203,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پنواڑ",
+    "scientific_name": "Cassia tora",
+    "code": "TM-PL-0149",
+    "book_page": 203,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پنیر",
+    "scientific_name": null,
+    "code": "TM-MF-0009",
+    "book_page": 204,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پنیر مایہ ”پنیر مایہ شتر اعرابی“",
+    "scientific_name": null,
+    "code": "TM-AN-0012",
+    "book_page": 205,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پودینہ ”منٹ“",
+    "scientific_name": "Mentha arvensis / Mentha spicata / Mentha × piperita",
+    "code": "TM-PL-0151",
+    "book_page": 206,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ست پودینہ",
+    "scientific_name": null,
+    "code": "TM-MF-0026",
+    "book_page": 207,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "عرق پودینہ",
+    "scientific_name": null,
+    "code": "TM-MF-0035",
+    "book_page": 208,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پودینہ کوہی (مشک طرامشیع)",
+    "scientific_name": "Ziziphora tenuior",
+    "code": "TM-PL-0150",
+    "book_page": 208,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پوست خشخاش",
+    "scientific_name": "Papaver somniferum",
+    "code": "TM-PL-0156",
+    "book_page": 209,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پوئی",
+    "scientific_name": "Basella alba",
+    "code": "TM-PL-0157",
+    "book_page": 210,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پھٹکڑی ”شب یمانی“",
+    "scientific_name": null,
+    "code": "TM-MN-0008",
+    "book_page": 211,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پھکر مول، پھوکر مول، پھکر مول",
+    "scientific_name": "Inula racemosa",
+    "code": "TM-PL-0159",
+    "book_page": 213,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پھٹ، پھوٹ",
+    "scientific_name": "Cucumis melo",
+    "code": "TM-PL-0158",
+    "book_page": 214,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پیارانگا",
+    "scientific_name": null,
+    "code": "TM-PL-0160",
+    "book_page": 214,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "پیاز",
+    "scientific_name": "Allium cepa",
+    "code": "TM-PL-0163",
+    "book_page": 215,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پیاز کے بیج ”تخم پیاز“",
+    "scientific_name": "Allium cepa",
+    "code": "TM-PL-0162",
+    "book_page": 216,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پیاز جنگلی ”عنصل“",
+    "scientific_name": "Urginea scilla",
+    "code": "TM-PL-0161",
+    "book_page": 217,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پیپل",
+    "scientific_name": "Ficus religiosa",
+    "code": "TM-PL-0165",
+    "book_page": 218,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پیٹھا",
+    "scientific_name": "Benincasa hispida",
+    "code": "TM-PL-0166",
+    "book_page": 219,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پیلو ”جال“",
+    "scientific_name": "Salvadora persica",
+    "code": "TM-PL-0167",
+    "book_page": 220,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تاڑ",
+    "scientific_name": "Borassus flabellifer",
+    "code": "TM-PL-0169",
+    "book_page": 222,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تاڑی",
+    "scientific_name": null,
+    "code": "TM-MF-0010",
+    "book_page": 222,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "تال مکھانہ",
+    "scientific_name": "Asteracantha longifolia",
+    "code": "TM-PL-0170",
+    "book_page": 223,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تالیس پتر",
+    "scientific_name": "Abies spectabilis / Abies pindrow",
+    "code": "TM-PL-0171",
+    "book_page": 224,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تانبا ”مس“",
+    "scientific_name": null,
+    "code": "TM-MN-0009",
+    "book_page": 225,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "تباشیر ”طباشیر“، بنسلوچن",
+    "scientific_name": "Bambusa arundinacea",
+    "code": "TM-PL-0172",
+    "book_page": 226,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تپتی ”کھٹکل بوٹی“",
+    "scientific_name": "Oxalis corniculata",
+    "code": "TM-PL-0173",
+    "book_page": 227,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تتلی ”سداب“",
+    "scientific_name": "Ruta graveolens",
+    "code": "TM-PL-0174",
+    "book_page": 228,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تتلی کے تخم ”تخم سداب“",
+    "scientific_name": "Ruta graveolens",
+    "code": "TM-PL-0175",
+    "book_page": 229,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تج ”قرفہ“",
+    "scientific_name": "Cinnamomum tamala",
+    "code": "TM-PL-0176",
+    "book_page": 229,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخم بالنگو، ”بالنگو“",
+    "scientific_name": "Lallemantia royleana",
+    "code": "TM-PL-0178",
+    "book_page": 230,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخم بلسان، حب بلسان",
+    "scientific_name": "Commiphora opobalsamum",
+    "code": "TM-PL-0179",
+    "book_page": 231,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخم ریحان",
+    "scientific_name": "Ocimum basilicum",
+    "code": "TM-PL-0185",
+    "book_page": 231,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخم کَسُوت، ”تخم افتیمون“، تخم آکاس بیل",
+    "scientific_name": "Cuscuta reflexa",
+    "code": "TM-PL-0187",
+    "book_page": 232,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخم حیات، ”پنیر ڈوڈا“",
+    "scientific_name": "Withania coagulans",
+    "code": "TM-PL-0182",
+    "book_page": 233,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تربوز، ”بطیخ“",
+    "scientific_name": "Citrullus lanatus",
+    "code": "TM-PL-0188",
+    "book_page": 234,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تربوز کے بیج ”تخم تربوز“",
+    "scientific_name": "Citrullus lanatus",
+    "code": "TM-PL-0189",
+    "book_page": 235,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تارا میرا، تر مراہ، جرجیر",
+    "scientific_name": "Eruca vesicaria",
+    "code": "TM-PL-0168",
+    "book_page": 236,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ترمس",
+    "scientific_name": "Lupinus albus",
+    "code": "TM-PL-0190",
+    "book_page": 237,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ترنج",
+    "scientific_name": "Citrus medica",
+    "code": "TM-PL-0193",
+    "book_page": 238,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پوست ترنج، ترنج کا چھلکا",
+    "scientific_name": "Citrus medica",
+    "code": "TM-PL-0154",
+    "book_page": 239,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ترنج کے تخم",
+    "scientific_name": "Citrus medica",
+    "code": "TM-PL-0192",
+    "book_page": 240,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ترنجبین",
+    "scientific_name": "Alhagi spp.",
+    "code": "TM-PL-0191",
+    "book_page": 240,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ترور",
+    "scientific_name": null,
+    "code": "TM-PL-0194",
+    "book_page": 241,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "تگر، اسارون",
+    "scientific_name": "Valeriana wallichii",
+    "code": "TM-PL-0195",
+    "book_page": 242,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تل، کنجد",
+    "scientific_name": "Sesamum indicum",
+    "code": "TM-PL-0198",
+    "book_page": 243,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تل کا تیل، روغن کنجد، ",
+    "scientific_name": "Sesamum indicum",
+    "code": "TM-OL-0002",
+    "book_page": 244,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تلسی",
+    "scientific_name": "Ocimum sanctum",
+    "code": "TM-PL-0197",
+    "book_page": 245,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تلسی جنگلی",
+    "scientific_name": null,
+    "code": "TM-PL-0196",
+    "book_page": 247,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "تمباکو",
+    "scientific_name": "Nicotiana tabacum",
+    "code": "TM-PL-0199",
+    "book_page": 248,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تن",
+    "scientific_name": "Cedrela toona",
+    "code": "TM-PL-0201",
+    "book_page": 249,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "توت سفید، شہتوت سفید",
+    "scientific_name": "Morus indica",
+    "code": "TM-PL-0202",
+    "book_page": 250,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "توتِ سیاہ، شہتوتِ سیاہ",
+    "scientific_name": "Morus nigra",
+    "code": "TM-PL-0203",
+    "book_page": 251,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تودری",
+    "scientific_name": null,
+    "code": "TM-PL-0204",
+    "book_page": 252,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "توری، تورئی، (ترئی)",
+    "scientific_name": "Luffa acutangula",
+    "code": "TM-PL-0205",
+    "book_page": 253,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تونبا، کدوئے تلخ، (تونبڑی، توبنی)",
+    "scientific_name": "Lagenaria siceraria",
+    "code": "TM-PL-0206",
+    "book_page": 254,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تھوہر (تھور) زقوم",
+    "scientific_name": null,
+    "code": "TM-PL-0207",
+    "book_page": 255,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "تیزپات، ساذج ہندی",
+    "scientific_name": "Cinnamomum tamala",
+    "code": "TM-PL-0208",
+    "book_page": 256,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تیلنی مکھی",
+    "scientific_name": null,
+    "code": "TM-AN-0013",
+    "book_page": 258,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "تیندو",
+    "scientific_name": null,
+    "code": "TM-PL-0209",
+    "book_page": 259,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ٹماٹر سندھی میں ”ٹماٹو“",
+    "scientific_name": "Solanum lycopersicum L.",
+    "code": "TM-PL-0210",
+    "book_page": 260,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "ٹینڈے",
+    "scientific_name": "Praecitrullus fistulosus",
+    "code": "TM-PL-0211",
+    "book_page": 260,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ثعلب مصری",
+    "scientific_name": "Orchidaceae",
+    "code": "TM-PL-0212",
+    "book_page": 261,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جاء النہر، عربی میں سلق الماء",
+    "scientific_name": null,
+    "code": "TM-PL-0215",
+    "book_page": 262,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "جامن",
+    "scientific_name": "Syzygium cuminii",
+    "code": "TM-PL-0213",
+    "book_page": 262,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جلوتری، جاوتری، بسباسہ",
+    "scientific_name": "Myristica fragrans",
+    "code": "TM-PL-0221",
+    "book_page": 263,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جائفل، جوزبوا",
+    "scientific_name": "Myristica fragrans",
+    "code": "TM-PL-0216",
+    "book_page": 264,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جاوَشِیر (جواشیر)",
+    "scientific_name": "Ferula galbaniflua",
+    "code": "TM-PL-0214",
+    "book_page": 267,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جست (جسد)",
+    "scientific_name": null,
+    "code": "TM-MN-0010",
+    "book_page": 268,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "جعدہ رومی فارسی میں ”عنبر بید“",
+    "scientific_name": null,
+    "code": "TM-PL-0217",
+    "book_page": 270,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "جگنو",
+    "scientific_name": null,
+    "code": "TM-AN-0014",
+    "book_page": 270,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "جلاپا",
+    "scientific_name": "Ipomoea purga",
+    "code": "TM-PL-0218",
+    "book_page": 271,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جل کھمبنی",
+    "scientific_name": "Pistia stratiotes",
+    "code": "TM-PL-0219",
+    "book_page": 271,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جل نیم",
+    "scientific_name": "Lycopus europaeus",
+    "code": "TM-PL-0220",
+    "book_page": 272,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جمال گوٹہ، حب السلاطین",
+    "scientific_name": "Croton tiglium",
+    "code": "TM-PL-0222",
+    "book_page": 273,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جند بیدستر",
+    "scientific_name": "Castor spp.",
+    "code": "TM-AN-0015",
+    "book_page": 274,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جنطیانہ (جنطیانا)",
+    "scientific_name": "Gentiana lutea",
+    "code": "TM-PL-0223",
+    "book_page": 276,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جو",
+    "scientific_name": "Hordeum vulgare",
+    "code": "TM-PL-0228",
+    "book_page": 277,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جواکھار (پوٹاسی آئی کاربوناس)",
+    "scientific_name": null,
+    "code": "TM-MF-0011",
+    "book_page": 280,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "جوار ”چری“",
+    "scientific_name": "Sorghum vulgare",
+    "code": "TM-PL-0224",
+    "book_page": 281,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جوانسہ",
+    "scientific_name": "Alhagi pseudalhagi",
+    "code": "TM-PL-0225",
+    "book_page": 281,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جو برہنہ ”لسلت“",
+    "scientific_name": "Hordeum vulgare var. nudum",
+    "code": "TM-PL-0226",
+    "book_page": 282,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جوز السرو ”سرو“",
+    "scientific_name": "Cupressus sempervirens",
+    "code": "TM-PL-0227",
+    "book_page": 283,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جونک ”علق“",
+    "scientific_name": null,
+    "code": "TM-AN-0016",
+    "book_page": 283,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "جھاؤ",
+    "scientific_name": "Tamarix gallica",
+    "code": "TM-PL-0229",
+    "book_page": 284,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سرخ جھاؤ (جھاؤ لال)",
+    "scientific_name": null,
+    "code": "TM-PL-0329",
+    "book_page": 285,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کنار دشتی، جھڑ بیری ”جنگلی بیر“",
+    "scientific_name": "Ziziphus spp.",
+    "code": "TM-PL-0448",
+    "book_page": 286,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "جھینگا مچھلی",
+    "scientific_name": null,
+    "code": "TM-AN-0017",
+    "book_page": 286,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "جیاپوتا",
+    "scientific_name": "Putranjiva roxburghii",
+    "code": "TM-PL-0230",
+    "book_page": 287,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چاکسو (چشمخام)",
+    "scientific_name": "Cassia absus (historical name)",
+    "code": "TM-PL-0231",
+    "book_page": 287,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چال مونگرا (چاول مونگری)",
+    "scientific_name": "Gynocardia odorata",
+    "code": "TM-PL-0232",
+    "book_page": 288,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چام گھاس",
+    "scientific_name": null,
+    "code": "TM-PL-0233",
+    "book_page": 290,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چاندنی کے پھول ”کٹلی“",
+    "scientific_name": null,
+    "code": "TM-PL-0234",
+    "book_page": 290,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چاندی ”نقرہ“",
+    "scientific_name": null,
+    "code": "TM-MN-0011",
+    "book_page": 291,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چاول ”برنج“",
+    "scientific_name": "Oryza sativa",
+    "code": "TM-PL-0235",
+    "book_page": 292,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چائے",
+    "scientific_name": "Camellia sinensis",
+    "code": "TM-PL-0236",
+    "book_page": 293,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چچنڈا",
+    "scientific_name": "Trichosanthes cucumerina",
+    "code": "TM-PL-0237",
+    "book_page": 295,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چرائتا ”چرائتہ“",
+    "scientific_name": "Andrographis paniculata (book transliteration)",
+    "code": "TM-PL-0238",
+    "book_page": 295,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چربی",
+    "scientific_name": null,
+    "code": "TM-OL-0003",
+    "book_page": 297,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چرچٹہ (پھٹکنڈہ)",
+    "scientific_name": "Achyranthes aspera",
+    "code": "TM-PL-0239",
+    "book_page": 298,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چرس ”فلک سیر“",
+    "scientific_name": "Cannabis spp.",
+    "code": "TM-MF-0012",
+    "book_page": 299,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چرونجی",
+    "scientific_name": "Buchanania lanzan",
+    "code": "TM-PL-0240",
+    "book_page": 300,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چقندر",
+    "scientific_name": "Beta vulgaris",
+    "code": "TM-PL-0241",
+    "book_page": 301,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چکوترہ",
+    "scientific_name": "Citrus maxima / Citrus medica",
+    "code": "TM-PL-0242",
+    "book_page": 302,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چکہ دانہ، چکنہ دانہ، چکا دانہ",
+    "scientific_name": null,
+    "code": "TM-PL-0243",
+    "book_page": 302,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چلغوزہ (نیزا)",
+    "scientific_name": "Pinus gerardiana",
+    "code": "TM-PL-0244",
+    "book_page": 303,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چمپا ”چنپہ رائیل“",
+    "scientific_name": "Magnolia champaca",
+    "code": "TM-PL-0245",
+    "book_page": 303,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چمک پتھر، حجر مقناطیس یا مقناطیس",
+    "scientific_name": null,
+    "code": "TM-MN-0012",
+    "book_page": 304,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چنا ”نخود“",
+    "scientific_name": "Cicer arietinum",
+    "code": "TM-PL-0247",
+    "book_page": 305,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چنار",
+    "scientific_name": "Platanus orientalis",
+    "code": "TM-PL-0246",
+    "book_page": 306,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چنبیلی، ”چمبیلی“",
+    "scientific_name": "Jasminum officinale",
+    "code": "TM-PL-0248",
+    "book_page": 307,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چندرس",
+    "scientific_name": null,
+    "code": "TM-PL-0249",
+    "book_page": 308,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چندن، سفید ”صندل سفید“",
+    "scientific_name": "Santalum album",
+    "code": "TM-PL-0250",
+    "book_page": 308,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چندن لال، ”صندل سرخ“",
+    "scientific_name": "Pterocarpus santalinus",
+    "code": "TM-PL-0251",
+    "book_page": 310,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "صندل کا تیل، ”روغنِ صندل“",
+    "scientific_name": null,
+    "code": "TM-OL-0027",
+    "book_page": 311,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چوب چینی",
+    "scientific_name": "Smilax china",
+    "code": "TM-PL-0252",
+    "book_page": 312,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چوب حیات",
+    "scientific_name": null,
+    "code": "TM-PL-0253",
+    "book_page": 314,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چوکا ”حماض“",
+    "scientific_name": "Rumex vesicarius",
+    "code": "TM-PL-0254",
+    "book_page": 314,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بزر الحماض (تخم چوکا یا ترشہ کے بیج)",
+    "scientific_name": "Rumex vesicarius",
+    "code": "TM-PL-0095",
+    "book_page": 316,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چولائی ”چولائی کا ساگ“",
+    "scientific_name": null,
+    "code": "TM-PL-0255",
+    "book_page": 316,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چونا ”آبک“",
+    "scientific_name": null,
+    "code": "TM-MF-0013",
+    "book_page": 317,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چوہاکانی",
+    "scientific_name": "Merremia emarginata",
+    "code": "TM-PL-0256",
+    "book_page": 319,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چھاچھ ”پکی لسی“",
+    "scientific_name": null,
+    "code": "TM-MF-0014",
+    "book_page": 320,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "چھڑیلہ ”اشنہ“",
+    "scientific_name": "Parmelia perlata",
+    "code": "TM-PL-0257",
+    "book_page": 321,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چھوٹی چندن ”اسرول“",
+    "scientific_name": "Rauwolfia serpentina",
+    "code": "TM-PL-0258",
+    "book_page": 322,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چھوہارا ”خرمہ“",
+    "scientific_name": "Phoenix dactylifera",
+    "code": "TM-PL-0259",
+    "book_page": 324,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چیتہ، چتیا ”شیطرج“",
+    "scientific_name": "Plumbago zeylanica",
+    "code": "TM-PL-0260",
+    "book_page": 325,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چینہ",
+    "scientific_name": "Panicum miliaceum",
+    "code": "TM-PL-0261",
+    "book_page": 327,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "چیونٹا، ”چیونٹی“، نمل",
+    "scientific_name": null,
+    "code": "TM-AN-0018",
+    "book_page": 328,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "حاشا ”تومس“",
+    "scientific_name": "Thymus serpyllum",
+    "code": "TM-PL-0262",
+    "book_page": 329,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "حب الآس ”آس“، تخمِ مورد",
+    "scientific_name": "Myrtus communis",
+    "code": "TM-PL-0263",
+    "book_page": 330,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "حب البطم، حبہ الخضراء",
+    "scientific_name": "Pistacia terebinthus",
+    "code": "TM-PL-0264",
+    "book_page": 331,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "حب الزلم",
+    "scientific_name": "Cyperus esculentus",
+    "code": "TM-PL-0265",
+    "book_page": 332,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "حب القلقل ”انار دانہ دشتی“",
+    "scientific_name": "Cardiospermum halicacabum",
+    "code": "TM-PL-0266",
+    "book_page": 332,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "حسن یوسف",
+    "scientific_name": null,
+    "code": "TM-PL-0267",
+    "book_page": 333,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "حلوہ کدو",
+    "scientific_name": "Cucurbita spp.",
+    "code": "TM-PL-0268",
+    "book_page": 333,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خبازی ”تخم خبازی“",
+    "scientific_name": "Malva sylvestris",
+    "code": "TM-PL-0269",
+    "book_page": 334,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخمِ خبازی",
+    "scientific_name": "Malva sylvestris",
+    "code": "TM-PL-0183",
+    "book_page": 335,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بطیخ، خربوزہ ”خرپزہ“",
+    "scientific_name": "Cucumis melo",
+    "code": "TM-PL-0097",
+    "book_page": 335,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "پوستِ خربوزہ",
+    "scientific_name": "Cucumis melo",
+    "code": "TM-PL-0155",
+    "book_page": 336,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خربوزہ کے بیج ”تخمِ خربوزہ“ ”مغزِ تخمِ خربوزہ“",
+    "scientific_name": "Cucumis melo",
+    "code": "TM-PL-0270",
+    "book_page": 337,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خرفہ کے بیج ”تخمِ خرفہ“ ”کلفہ“ (لونک)",
+    "scientific_name": "Portulaca oleracea",
+    "code": "TM-PL-0271",
+    "book_page": 337,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خرنوب ”جند“",
+    "scientific_name": "Ceratonia siliqua",
+    "code": "TM-PL-0272",
+    "book_page": 338,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خزامی ”خزامے“",
+    "scientific_name": "Lavandula spp.",
+    "code": "TM-PL-0273",
+    "book_page": 339,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خس",
+    "scientific_name": "Vetiveria zizanioides",
+    "code": "TM-PL-0274",
+    "book_page": 340,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خشخاش ”تخم کوکنار“",
+    "scientific_name": "Papaver somniferum",
+    "code": "TM-PL-0275",
+    "book_page": 341,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خطمی ”ریشہ خطمی“",
+    "scientific_name": "Althaea officinalis",
+    "code": "TM-PL-0276",
+    "book_page": 342,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخم خطمی، ریشہ خطمی",
+    "scientific_name": "Althaea officinalis",
+    "code": "TM-PL-0184",
+    "book_page": 342,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلِ خطمی",
+    "scientific_name": "Althaea officinalis",
+    "code": "TM-PL-0488",
+    "book_page": 343,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خوبانی",
+    "scientific_name": "Prunus armeniaca",
+    "code": "TM-PL-0277",
+    "book_page": 343,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خوب کلاں ”خاکشی“",
+    "scientific_name": "Sisymbrium irio",
+    "code": "TM-PL-0278",
+    "book_page": 344,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "خولنجان",
+    "scientific_name": "Alpinia galanga",
+    "code": "TM-PL-0279",
+    "book_page": 345,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "داد مرون",
+    "scientific_name": "Senna alata",
+    "code": "TM-PL-0280",
+    "book_page": 346,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "دار چکنا",
+    "scientific_name": null,
+    "code": "TM-MF-0015",
+    "book_page": 347,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دار چینی ”قرفہ“",
+    "scientific_name": "Cinnamomum zeylanicum",
+    "code": "TM-PL-0281",
+    "book_page": 347,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ دار چینی",
+    "scientific_name": null,
+    "code": "TM-OL-0015",
+    "book_page": 349,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دارہلد",
+    "scientific_name": "Berberis aristata",
+    "code": "TM-PL-0282",
+    "book_page": 349,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "درمنہ ترکی",
+    "scientific_name": "Artemisia maritima",
+    "code": "TM-PL-0283",
+    "book_page": 350,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "درونج عقربی",
+    "scientific_name": null,
+    "code": "TM-PL-0284",
+    "book_page": 352,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دم الاخوین",
+    "scientific_name": null,
+    "code": "TM-PL-0285",
+    "book_page": 353,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دندانِ فیل ”ہاتھی دانت“",
+    "scientific_name": null,
+    "code": "TM-AN-0019",
+    "book_page": 354,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دُوب ”دب“",
+    "scientific_name": "Cynodon dactylon",
+    "code": "TM-PL-0286",
+    "book_page": 354,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "دودھی، ہزار دانی",
+    "scientific_name": "Euphorbia hirta",
+    "code": "TM-PL-0287",
+    "book_page": 355,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "دودھ",
+    "scientific_name": null,
+    "code": "TM-AN-0028",
+    "book_page": 357,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دودھ اونٹنی",
+    "scientific_name": null,
+    "code": "TM-AN-0020",
+    "book_page": 358,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دودھ بکری",
+    "scientific_name": null,
+    "code": "TM-AN-0021",
+    "book_page": 358,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دودھ بھیڑ",
+    "scientific_name": null,
+    "code": "TM-AN-0022",
+    "book_page": 359,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دودھ بھینس",
+    "scientific_name": null,
+    "code": "TM-AN-0023",
+    "book_page": 359,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دودھ عورت یا ماں کا دودھ",
+    "scientific_name": null,
+    "code": "TM-AN-0024",
+    "book_page": 359,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دودھ گائے",
+    "scientific_name": null,
+    "code": "TM-AN-0025",
+    "book_page": 360,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دودھ گدھی",
+    "scientific_name": null,
+    "code": "TM-AN-0026",
+    "book_page": 361,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دودھ گھوڑی",
+    "scientific_name": null,
+    "code": "TM-AN-0027",
+    "book_page": 361,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دوقو",
+    "scientific_name": "Daucus carota",
+    "code": "TM-PL-0288",
+    "book_page": 362,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "دھتورہ ”جوزماثل“ تخم جوز ماثل",
+    "scientific_name": "Datura stramonium",
+    "code": "TM-PL-0290",
+    "book_page": 363,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "دونا مروا ”مرزنجوش“",
+    "scientific_name": "Origanum majorana",
+    "code": "TM-PL-0289",
+    "book_page": 365,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "دھماسہ",
+    "scientific_name": "Fagonia arabica",
+    "code": "TM-PL-0291",
+    "book_page": 366,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "دھنیا ”کشنیز“",
+    "scientific_name": "Coriandrum sativum",
+    "code": "TM-PL-0292",
+    "book_page": 367,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "دہنہ فرہنگ (دہنج) (عربی اور فارسی میں)",
+    "scientific_name": null,
+    "code": "TM-MN-0013",
+    "book_page": 368,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دہی ”جفرات“",
+    "scientific_name": null,
+    "code": "TM-MF-0016",
+    "book_page": 368,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دیکچون ”تانبے کا چورا“",
+    "scientific_name": null,
+    "code": "TM-MF-0017",
+    "book_page": 369,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دیمک",
+    "scientific_name": null,
+    "code": "TM-AN-0029",
+    "book_page": 370,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "دیودار ”دیار“",
+    "scientific_name": "Cedrus deodara",
+    "code": "TM-PL-0293",
+    "book_page": 370,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ڈھاک ”پلاس“",
+    "scientific_name": "Butea monosperma",
+    "code": "TM-PL-0294",
+    "book_page": 371,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ڈیکاملی ”ڈکملی“",
+    "scientific_name": "Gardenia gummifera",
+    "code": "TM-PL-0295",
+    "book_page": 372,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "راب",
+    "scientific_name": null,
+    "code": "TM-MF-0018",
+    "book_page": 372,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "راسن ”راسنا“",
+    "scientific_name": null,
+    "code": "TM-PL-0296",
+    "book_page": 373,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "رال",
+    "scientific_name": null,
+    "code": "TM-PL-0297",
+    "book_page": 373,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "رانگ ”رانگہ“ قلعی",
+    "scientific_name": null,
+    "code": "TM-MN-0014",
+    "book_page": 374,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "رائی ”خردل“",
+    "scientific_name": "Brassica juncea",
+    "code": "TM-PL-0298",
+    "book_page": 375,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "رُب السوس، ”ست ملیٹھی“ (خلاصہ اصل السوس)",
+    "scientific_name": "Glycyrrhiza glabra",
+    "code": "TM-MF-0019",
+    "book_page": 377,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "رکتالو ”رتالو“ کچالو (یام)",
+    "scientific_name": "Dioscorea spp.",
+    "code": "TM-PL-0301",
+    "book_page": 377,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "رتن جوت",
+    "scientific_name": "Onosma echioides",
+    "code": "TM-PL-0299",
+    "book_page": 378,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "رس بھری",
+    "scientific_name": "Rubus spp.",
+    "code": "TM-PL-0300",
+    "book_page": 379,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "رس کپور ”جوہر منقی“",
+    "scientific_name": null,
+    "code": "TM-MF-0020",
+    "book_page": 379,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "رسونت ”رسوت“",
+    "scientific_name": "Berberis aristata",
+    "code": "TM-MF-0021",
+    "book_page": 380,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "رواسن",
+    "scientific_name": "Sesbania grandiflora",
+    "code": "TM-PL-0302",
+    "book_page": 381,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روپا مکھی",
+    "scientific_name": null,
+    "code": "TM-MN-0015",
+    "book_page": 381,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "رودنتی ”رورونتی“",
+    "scientific_name": "Capparis moonii",
+    "code": "TM-PL-0303",
+    "book_page": 382,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ اخروٹ",
+    "scientific_name": "Juglans regia",
+    "code": "TM-OL-0004",
+    "book_page": 383,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ ارنڈ ”روغنِ بید انجیر“",
+    "scientific_name": "Ricinus communis",
+    "code": "TM-OL-0005",
+    "book_page": 384,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ بابونہ",
+    "scientific_name": null,
+    "code": "TM-OL-0006",
+    "book_page": 385,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ بلسان",
+    "scientific_name": null,
+    "code": "TM-OL-0008",
+    "book_page": 385,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ تخمِ کھیرا ”ککڑی“",
+    "scientific_name": null,
+    "code": "TM-OL-0011",
+    "book_page": 386,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ تارپین ”تارپین کا تیل“",
+    "scientific_name": null,
+    "code": "TM-OL-0010",
+    "book_page": 386,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ چنبیلی ”روغنِ یاسمین“",
+    "scientific_name": null,
+    "code": "TM-OL-0013",
+    "book_page": 387,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ خشخاش",
+    "scientific_name": "Papaver somniferum",
+    "code": "TM-OL-0014",
+    "book_page": 387,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ زیتون ”زیت“",
+    "scientific_name": "Olea europaea",
+    "code": "TM-OL-0016",
+    "book_page": 388,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ سرسوں",
+    "scientific_name": null,
+    "code": "TM-OL-0017",
+    "book_page": 392,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ کایا پُٹی",
+    "scientific_name": null,
+    "code": "TM-OL-0019",
+    "book_page": 393,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ گل",
+    "scientific_name": "Rosa damascena",
+    "code": "TM-OL-0021",
+    "book_page": 393,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ مال کنگنی",
+    "scientific_name": null,
+    "code": "TM-OL-0022",
+    "book_page": 394,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ مغزِ کدو",
+    "scientific_name": null,
+    "code": "TM-OL-0023",
+    "book_page": 395,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ ناریل",
+    "scientific_name": "Cocos nucifera",
+    "code": "TM-OL-0024",
+    "book_page": 395,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ نیم",
+    "scientific_name": null,
+    "code": "TM-OL-0025",
+    "book_page": 396,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روغنِ جمال گوٹہ",
+    "scientific_name": "Croton tiglium",
+    "code": "TM-OL-0012",
+    "book_page": 396,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روہنی",
+    "scientific_name": null,
+    "code": "TM-PL-0304",
+    "book_page": 397,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "روہیڑا",
+    "scientific_name": null,
+    "code": "TM-PL-0305",
+    "book_page": 398,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ریٹھا ”بندق“",
+    "scientific_name": "Sapindus trifoliatus",
+    "code": "TM-PL-0307",
+    "book_page": 398,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ریباس ”ریوند چینی کا پودا“",
+    "scientific_name": "Rheum spp.",
+    "code": "TM-PL-0306",
+    "book_page": 400,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ریگ ماہی، سمک رمل",
+    "scientific_name": "Lacerta agilis (book name)",
+    "code": "TM-AN-0030",
+    "book_page": 401,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ریوند خطائی ”ریوند چینی“",
+    "scientific_name": "Rheum emodi",
+    "code": "TM-PL-0309",
+    "book_page": 401,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "زبرجد",
+    "scientific_name": null,
+    "code": "TM-MN-0016",
+    "book_page": 403,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "زخم حیات",
+    "scientific_name": "Kalanchoe laciniata",
+    "code": "TM-PL-0310",
+    "book_page": 404,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "زراوند دراز ”زراوند طویل“",
+    "scientific_name": "Aristolochia longa",
+    "code": "TM-PL-0311",
+    "book_page": 405,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "زراوند مدحرج",
+    "scientific_name": "Aristolochia rotunda",
+    "code": "TM-PL-0312",
+    "book_page": 406,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "زرشک",
+    "scientific_name": "Berberis vulgaris",
+    "code": "TM-PL-0313",
+    "book_page": 406,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "زفت رومی ”زفت رطب“",
+    "scientific_name": null,
+    "code": "TM-MF-0022",
+    "book_page": 407,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "زمین قند",
+    "scientific_name": "Amorphophallus paeoniifolius",
+    "code": "TM-PL-0314",
+    "book_page": 408,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "زنگار",
+    "scientific_name": null,
+    "code": "TM-MF-0023",
+    "book_page": 409,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "زوفا خشک ”زوفہ“",
+    "scientific_name": "Hyssopus officinalis",
+    "code": "TM-PL-0315",
+    "book_page": 410,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "زہر مہرہ ”زہر مہرہ خطائی“",
+    "scientific_name": null,
+    "code": "TM-MN-0017",
+    "book_page": 411,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "زیرہ سفید ”کمون ابیض“",
+    "scientific_name": "Cuminum cyminum",
+    "code": "TM-PL-0316",
+    "book_page": 412,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "زیرہ سیاہ ”کمون اسود“",
+    "scientific_name": "Carum carvi",
+    "code": "TM-PL-0317",
+    "book_page": 413,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ساگوان",
+    "scientific_name": "Tectona grandis",
+    "code": "TM-PL-0318",
+    "book_page": 414,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ساگودانہ ”سابودانہ“ سیگو",
+    "scientific_name": null,
+    "code": "TM-MF-0024",
+    "book_page": 414,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سال ”ساکھون“",
+    "scientific_name": "Shorea robusta",
+    "code": "TM-PL-0320",
+    "book_page": 415,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سالپرنی",
+    "scientific_name": "Desmodium gangeticum",
+    "code": "TM-PL-0319",
+    "book_page": 415,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سانپ ”ناگ“",
+    "scientific_name": null,
+    "code": "TM-AN-0031",
+    "book_page": 416,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سانڈہ ”روغنِ سانڈہ“",
+    "scientific_name": null,
+    "code": "TM-OL-0026",
+    "book_page": 417,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سپاری ”چھالیہ“",
+    "scientific_name": "Areca catechu",
+    "code": "TM-PL-0322",
+    "book_page": 418,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ستاور",
+    "scientific_name": "Asparagus racemosus",
+    "code": "TM-PL-0323",
+    "book_page": 420,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ستونا",
+    "scientific_name": "Alstonia scholaris",
+    "code": "TM-PL-0324",
+    "book_page": 421,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ستیاناسی",
+    "scientific_name": "Argemone mexicana",
+    "code": "TM-PL-0325",
+    "book_page": 421,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سجّی ”لوٹا سجّی“",
+    "scientific_name": null,
+    "code": "TM-MF-0027",
+    "book_page": 423,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سدا سہاگن ”سندوری“",
+    "scientific_name": null,
+    "code": "TM-PL-0326",
+    "book_page": 424,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سرب جیا",
+    "scientific_name": "Canna indica",
+    "code": "TM-PL-0327",
+    "book_page": 424,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سرپھوکہ ”سرپنکھ“",
+    "scientific_name": "Tephrosia purpurea",
+    "code": "TM-PL-0328",
+    "book_page": 425,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سرخس ”پنکھراج“",
+    "scientific_name": "Dryopteris filix-mas",
+    "code": "TM-PL-0330",
+    "book_page": 426,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سردا",
+    "scientific_name": null,
+    "code": "TM-PL-0331",
+    "book_page": 427,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سرس ”شیریں“",
+    "scientific_name": "Albizia lebbeck",
+    "code": "TM-PL-0332",
+    "book_page": 428,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سر سینچی",
+    "scientific_name": null,
+    "code": "TM-PL-0334",
+    "book_page": 429,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سرسوں ”سرسوں کا ساگ“ تخمِ سرسوں",
+    "scientific_name": "Brassica campestris",
+    "code": "TM-PL-0333",
+    "book_page": 430,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سرکہ",
+    "scientific_name": null,
+    "code": "TM-MF-0028",
+    "book_page": 431,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سرمہ ”کحل“ اثمد",
+    "scientific_name": null,
+    "code": "TM-MN-0018",
+    "book_page": 433,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سرو ”جوز السرو“",
+    "scientific_name": "Cupressus sempervirens",
+    "code": "TM-PL-0337",
+    "book_page": 434,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سروالی",
+    "scientific_name": "Tagetes patula",
+    "code": "TM-PL-0336",
+    "book_page": 435,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سروال ”سروار“",
+    "scientific_name": null,
+    "code": "TM-PL-0335",
+    "book_page": 436,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سریش ”سریشم“",
+    "scientific_name": null,
+    "code": "TM-MF-0029",
+    "book_page": 436,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سریشم ماہی",
+    "scientific_name": null,
+    "code": "TM-AN-0032",
+    "book_page": 437,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سفیدہ کاشغری ”سفیدہ“",
+    "scientific_name": null,
+    "code": "TM-MF-0030",
+    "book_page": 438,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سقمونیا",
+    "scientific_name": "Convolvulus scammonia",
+    "code": "TM-PL-0338",
+    "book_page": 439,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سقنقور ”سمہور“ بن روہو",
+    "scientific_name": "Scincus scincus",
+    "code": "TM-AN-0033",
+    "book_page": 440,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سکبینج ”کندل“",
+    "scientific_name": null,
+    "code": "TM-PL-0340",
+    "book_page": 441,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سکند پھلا",
+    "scientific_name": null,
+    "code": "TM-PL-0341",
+    "book_page": 442,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سکھ درشن",
+    "scientific_name": "Crinum latifolium",
+    "code": "TM-PL-0342",
+    "book_page": 442,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سلاجیت",
+    "scientific_name": null,
+    "code": "TM-MN-0019",
+    "book_page": 443,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سلارس ”میعہ سائلہ“ عسل لبنی",
+    "scientific_name": "Styrax spp.",
+    "code": "TM-PL-0343",
+    "book_page": 444,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سماق ”گرد سماق“ پوست سماق",
+    "scientific_name": "Rhus coriaria",
+    "code": "TM-PL-0344",
+    "book_page": 446,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سمندر پھل",
+    "scientific_name": "Barringtonia acutangula",
+    "code": "TM-PL-0345",
+    "book_page": 446,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سمندر جھاگ ”کفِ دریا“",
+    "scientific_name": null,
+    "code": "TM-AN-0034",
+    "book_page": 447,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سمندر سوکھ",
+    "scientific_name": "Argyreia nervosa",
+    "code": "TM-PL-0346",
+    "book_page": 448,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سن ”پٹ سن“",
+    "scientific_name": null,
+    "code": "TM-PL-0349",
+    "book_page": 448,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سناء ”سنامکی“",
+    "scientific_name": "Senna alexandrina",
+    "code": "TM-PL-0347",
+    "book_page": 449,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سنبھالو ”تخم سنبھالو“",
+    "scientific_name": "Vitex negundo",
+    "code": "TM-PL-0348",
+    "book_page": 451,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سنکھ ”حلزون“",
+    "scientific_name": null,
+    "code": "TM-AN-0035",
+    "book_page": 453,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سنکھاہولی",
+    "scientific_name": "Canscora decussata",
+    "code": "TM-PL-0350",
+    "book_page": 453,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سنگترہ ”نارنگی“ سنترہ",
+    "scientific_name": "Citrus reticulata",
+    "code": "TM-PL-0351",
+    "book_page": 455,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سنگ جراحت",
+    "scientific_name": null,
+    "code": "TM-MN-0021",
+    "book_page": 455,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سنگِ چقماق",
+    "scientific_name": null,
+    "code": "TM-MN-0022",
+    "book_page": 456,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سنگدان ”سنگ دانہ مرغ“",
+    "scientific_name": null,
+    "code": "TM-AN-0036",
+    "book_page": 456,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سنگ سرماہی ”حجرالسمک“",
+    "scientific_name": null,
+    "code": "TM-AN-0037",
+    "book_page": 457,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سنگ یہود ”حجرالیہود“",
+    "scientific_name": null,
+    "code": "TM-MN-0023",
+    "book_page": 457,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سنگھاڑہ ”جل پھل“",
+    "scientific_name": "Trapa bispinosa",
+    "code": "TM-PL-0352",
+    "book_page": 458,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سورج مکھی",
+    "scientific_name": "Helianthus annuus",
+    "code": "TM-PL-0353",
+    "book_page": 459,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سورنجان شیریں",
+    "scientific_name": "Colchicum spp.",
+    "code": "TM-PL-0355",
+    "book_page": 460,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سورنجان تلخ",
+    "scientific_name": "Colchicum spp.",
+    "code": "TM-PL-0354",
+    "book_page": 460,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سوسن \"جڑ سوسن\"",
+    "scientific_name": "Iris florentina",
+    "code": "TM-PL-0356",
+    "book_page": 461,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سوما کلپالتا \"سوم کلپلتا\"",
+    "scientific_name": "Ephedra spp.",
+    "code": "TM-PL-0357",
+    "book_page": 462,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "\"طلا\" سونا \"کشتہ سونا\" (گولڈ)",
+    "scientific_name": null,
+    "code": "TM-MN-0030",
+    "book_page": 463,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سونا مکھی \"روپا مکھی\"",
+    "scientific_name": null,
+    "code": "TM-MN-0024",
+    "book_page": 464,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سنکھیا \"سم الفار\"",
+    "scientific_name": null,
+    "code": "TM-MN-0020",
+    "book_page": 465,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سونف \"بادیان\"",
+    "scientific_name": "Foeniculum vulgare",
+    "code": "TM-PL-0358",
+    "book_page": 467,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "بادیان کی جڑ \"بیخ بادیان\"",
+    "scientific_name": "Foeniculum vulgare",
+    "code": "TM-PL-0078",
+    "book_page": 468,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سویا \"شبت\" سوئیہ",
+    "scientific_name": "Anethum graveolens",
+    "code": "TM-PL-0359",
+    "book_page": 468,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سوئے کے تخم \"تخم سوئیہ\"",
+    "scientific_name": "Anethum graveolens",
+    "code": "TM-PL-0360",
+    "book_page": 469,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سہاگہ \"تنکار\"",
+    "scientific_name": null,
+    "code": "TM-MN-0025",
+    "book_page": 470,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سہانجنہ \"سہجنا\"",
+    "scientific_name": "Moringa oleifera",
+    "code": "TM-PL-0361",
+    "book_page": 471,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سہدیوی \"سہدٹی\"",
+    "scientific_name": "Barleria prionitis",
+    "code": "TM-PL-0362",
+    "book_page": 472,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سہورا",
+    "scientific_name": null,
+    "code": "TM-PL-0363",
+    "book_page": 473,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سیب \"ایپل\"",
+    "scientific_name": "Malus domestica",
+    "code": "TM-PL-0364",
+    "book_page": 474,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سیپ \"صدف\"",
+    "scientific_name": null,
+    "code": "TM-AN-0038",
+    "book_page": 475,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سیسہ \"اُسرب\"",
+    "scientific_name": null,
+    "code": "TM-MN-0026",
+    "book_page": 476,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سیم",
+    "scientific_name": null,
+    "code": "TM-PL-0366",
+    "book_page": 477,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سینبل \"سینبھل\"",
+    "scientific_name": "Bombax ceiba",
+    "code": "TM-PL-0367",
+    "book_page": 477,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سیندور",
+    "scientific_name": null,
+    "code": "TM-MF-0031",
+    "book_page": 478,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شاخِ گوزن \"بارہ سنگھا\"",
+    "scientific_name": null,
+    "code": "TM-AN-0039",
+    "book_page": 479,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شادنج \"شاذنہ\"",
+    "scientific_name": null,
+    "code": "TM-MN-0028",
+    "book_page": 480,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شاہ پسند",
+    "scientific_name": "Centaurea moschata",
+    "code": "TM-PL-0368",
+    "book_page": 481,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "شبْرم",
+    "scientific_name": null,
+    "code": "TM-PL-0369",
+    "book_page": 481,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شتر مرغ",
+    "scientific_name": null,
+    "code": "TM-AN-0040",
+    "book_page": 482,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شراب \"الکوحل\"",
+    "scientific_name": null,
+    "code": "TM-MF-0032",
+    "book_page": 482,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سیتا پھل \"شریفہ پھل\"",
+    "scientific_name": "Annona squamosa",
+    "code": "TM-PL-0365",
+    "book_page": 483,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "شکاعی",
+    "scientific_name": null,
+    "code": "TM-PL-0370",
+    "book_page": 484,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شکر تیغال \"قندِ تیغال\"",
+    "scientific_name": "Hemiptera",
+    "code": "TM-AN-0041",
+    "book_page": 485,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نبات، شکر سفید \"چینی\" کھانڈ دیسی",
+    "scientific_name": "Saccharum officinarum",
+    "code": "TM-MF-0051",
+    "book_page": 485,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "شکر قند \"شکر قندی\"",
+    "scientific_name": "Ipomoea batatas",
+    "code": "TM-PL-0371",
+    "book_page": 486,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "شلجم \"گوں گلو\"",
+    "scientific_name": "Brassica rapa",
+    "code": "TM-PL-0373",
+    "book_page": 487,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "شلجم کے تخم \"بزر اللفت\"",
+    "scientific_name": "Brassica rapa",
+    "code": "TM-PL-0372",
+    "book_page": 487,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "شمشاد \"بنفش\"",
+    "scientific_name": null,
+    "code": "TM-PL-0374",
+    "book_page": 487,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شنگرف \"زنجفر\"",
+    "scientific_name": null,
+    "code": "TM-MN-0029",
+    "book_page": 488,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شورہ قلمی \"پوٹاشیم نائٹریٹ\"",
+    "scientific_name": null,
+    "code": "TM-MF-0033",
+    "book_page": 489,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شہد \"عسل\"",
+    "scientific_name": null,
+    "code": "TM-AN-0042",
+    "book_page": 490,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شیر خشت",
+    "scientific_name": null,
+    "code": "TM-PL-0376",
+    "book_page": 492,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "شیشم \"ٹاہلی\"",
+    "scientific_name": "Dalbergia sissoo",
+    "code": "TM-PL-0377",
+    "book_page": 493,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "سکاکائی \"شیکہ کائی\"",
+    "scientific_name": "Senegalia rugata",
+    "code": "TM-PL-0339",
+    "book_page": 494,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "صابون \"صابن\"",
+    "scientific_name": null,
+    "code": "TM-MF-0034",
+    "book_page": 494,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "صعتر \"ساتر\"",
+    "scientific_name": "Origanum vulgare",
+    "code": "TM-PL-0378",
+    "book_page": 495,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "صنوبر",
+    "scientific_name": "Pinus roxburghii",
+    "code": "TM-PL-0379",
+    "book_page": 496,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "طراشیت",
+    "scientific_name": null,
+    "code": "TM-PL-0380",
+    "book_page": 497,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "عاقر قرحا \"عقر قرحا\"",
+    "scientific_name": "Anacyclus pyrethrum",
+    "code": "TM-PL-0381",
+    "book_page": 497,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "عشبہ \"عشبہ مغربی\"",
+    "scientific_name": "Smilax aristolochiaefolia",
+    "code": "TM-PL-0383",
+    "book_page": 499,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "عشق پیچاں",
+    "scientific_name": "Hedera helix",
+    "code": "TM-PL-0384",
+    "book_page": 500,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "عصارہ ریوند",
+    "scientific_name": "Rheum spp.",
+    "code": "TM-PL-0385",
+    "book_page": 500,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "عقیق \"عقیقِ یمنی\"",
+    "scientific_name": null,
+    "code": "TM-MN-0031",
+    "book_page": 501,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "عناب",
+    "scientific_name": "Ziziphus jujuba",
+    "code": "TM-PL-0386",
+    "book_page": 501,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "عنبر \"امبر گرس\" عنبر اشہب",
+    "scientific_name": null,
+    "code": "TM-AN-0043",
+    "book_page": 503,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "عودِ بلسان",
+    "scientific_name": "Commiphora opobalsamum",
+    "code": "TM-PL-0387",
+    "book_page": 504,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "عودِ صلیب \"فاوانیا\"",
+    "scientific_name": "Paeonia emodi",
+    "code": "TM-PL-0388",
+    "book_page": 504,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "غار",
+    "scientific_name": "Laurus nobilis",
+    "code": "TM-PL-0389",
+    "book_page": 506,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "غاریقون \"ماثمان\"",
+    "scientific_name": "Polyporus officinalis",
+    "code": "TM-PL-0390",
+    "book_page": 506,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "غافث",
+    "scientific_name": "Gentiana olivieri",
+    "code": "TM-PL-0391",
+    "book_page": 507,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "فالسہ",
+    "scientific_name": "Grewia asiatica",
+    "code": "TM-PL-0392",
+    "book_page": 508,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "فراش \"اثل\" لال جھاؤ",
+    "scientific_name": "Tamarix aphylla",
+    "code": "TM-PL-0393",
+    "book_page": 509,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "فرفیون",
+    "scientific_name": "Euphorbia spp.",
+    "code": "TM-PL-0394",
+    "book_page": 510,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "فرنجشک \"جنگلی تلسی\"",
+    "scientific_name": "Ocimum basilicum",
+    "code": "TM-PL-0395",
+    "book_page": 511,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "\"بندق\" فندق \"بادام کوہی\" بادام کشمیری",
+    "scientific_name": "Corylus avellana",
+    "code": "TM-PL-0103",
+    "book_page": 512,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "فیروزہ",
+    "scientific_name": null,
+    "code": "TM-MN-0033",
+    "book_page": 513,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "قنطوریون صغیر",
+    "scientific_name": null,
+    "code": "TM-PL-0397",
+    "book_page": 514,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "قنطوریون کبیر \"لوفائی کبیر\"",
+    "scientific_name": null,
+    "code": "TM-PL-0398",
+    "book_page": 514,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کونیم، قونیوں \"شوکران\"",
+    "scientific_name": "Conium maculatum",
+    "code": "TM-PL-0462",
+    "book_page": 514,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کاجل",
+    "scientific_name": null,
+    "code": "TM-MF-0037",
+    "book_page": 516,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کاجو",
+    "scientific_name": "Anacardium occidentale",
+    "code": "TM-PL-0400",
+    "book_page": 516,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کاسنی \"ہندباء\"",
+    "scientific_name": "Cichorium intybus",
+    "code": "TM-PL-0401",
+    "book_page": 517,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "تخم کاسنی",
+    "scientific_name": "Cichorium intybus",
+    "code": "TM-PL-0186",
+    "book_page": 518,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کاغذ \"قرطاس\"",
+    "scientific_name": null,
+    "code": "TM-MF-0038",
+    "book_page": 519,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کافور \"مشک کافور\"",
+    "scientific_name": null,
+    "code": "TM-MF-0039",
+    "book_page": 519,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کاک جنگھا",
+    "scientific_name": "Peristrophe bicalyculata",
+    "code": "TM-PL-0402",
+    "book_page": 522,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کاکڑا سنگھی \"سومک\"",
+    "scientific_name": null,
+    "code": "TM-PL-0403",
+    "book_page": 522,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کاکنچ \"پیوتْن\"",
+    "scientific_name": "Withania coagulans",
+    "code": "TM-PL-0404",
+    "book_page": 524,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کالا دانہ \"تخمِ عشق پیچاں\" حب النیل",
+    "scientific_name": "Ipomoea nil",
+    "code": "TM-PL-0405",
+    "book_page": 525,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کالی زیری \"زیرہ دشتی\" کمونِ بری",
+    "scientific_name": "Vernonia anthelmintica",
+    "code": "TM-PL-0406",
+    "book_page": 526,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کان سلائی",
+    "scientific_name": null,
+    "code": "TM-AN-0044",
+    "book_page": 527,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کاہو",
+    "scientific_name": "Lactuca scariola",
+    "code": "TM-PL-0408",
+    "book_page": 527,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کاہو کے بیج",
+    "scientific_name": "Lactuca sativa",
+    "code": "TM-PL-0407",
+    "book_page": 528,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغنِ کاہو",
+    "scientific_name": null,
+    "code": "TM-OL-0018",
+    "book_page": 529,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کاپھل \"کائے پھل\"",
+    "scientific_name": "Myrica esculenta",
+    "code": "TM-PL-0399",
+    "book_page": 529,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کائی \"جل نیلی\"",
+    "scientific_name": null,
+    "code": "TM-PL-0409",
+    "book_page": 530,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کباب چینی \"کبابہ\" (سیتل چینی)",
+    "scientific_name": "Piper cubeba",
+    "code": "TM-PL-0410",
+    "book_page": 531,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کبابہ خنداں \"کبابہ شگافتہ\"",
+    "scientific_name": "Piper cubeba",
+    "code": "TM-PL-0411",
+    "book_page": 533,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کبر \"بیخ کبر\" ڈیلا",
+    "scientific_name": "Capparis spinosa",
+    "code": "TM-PL-0412",
+    "book_page": 534,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کتھ \"کتھا\"",
+    "scientific_name": "Acacia catechu",
+    "code": "TM-MF-0040",
+    "book_page": 535,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کتیرا \"گوند کتیرا\"",
+    "scientific_name": "Astragalus spp.",
+    "code": "TM-PL-0414",
+    "book_page": 536,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کپاس \"روئی\"",
+    "scientific_name": "Gossypium spp.",
+    "code": "TM-PL-0413",
+    "book_page": 537,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کٹائی خرد \"کنڈیاری\"",
+    "scientific_name": null,
+    "code": "TM-PL-0415",
+    "book_page": 538,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کٹائی کلاں",
+    "scientific_name": null,
+    "code": "TM-PL-0416",
+    "book_page": 540,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کٹکی \"کوڑ\"، خربق",
+    "scientific_name": "Picrorhiza kurroa",
+    "code": "TM-PL-0417",
+    "book_page": 541,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کٹومری \"کتو پھلی\" انجیر دشتی",
+    "scientific_name": null,
+    "code": "TM-PL-0418",
+    "book_page": 542,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کٹھل",
+    "scientific_name": "Artocarpus heterophyllus Lam.",
+    "code": "TM-PL-0419",
+    "book_page": 542,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "کچالو",
+    "scientific_name": "Colocasia esculenta",
+    "code": "TM-PL-0420",
+    "book_page": 543,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کچلہ ”اذراقی“",
+    "scientific_name": "Strychnos nux-vomica",
+    "code": "TM-PL-0421",
+    "book_page": 544,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کچنال ”کچنار“",
+    "scientific_name": "Bauhinia purpurea",
+    "code": "TM-PL-0422",
+    "book_page": 546,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کچور ”زرنباد“ نرکچور",
+    "scientific_name": "Curcuma zedoaria",
+    "code": "TM-PL-0423",
+    "book_page": 547,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کدو ”لوکی“ گھیا کدو، کدو دراز",
+    "scientific_name": "Lagenaria siceraria",
+    "code": "TM-PL-0424",
+    "book_page": 549,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "روغن کدو",
+    "scientific_name": null,
+    "code": "TM-OL-0020",
+    "book_page": 549,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "آب کدو (ماء القرع) کدو کا پانی",
+    "scientific_name": null,
+    "code": "TM-MF-0003",
+    "book_page": 550,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کرفس پہاڑی ”کرفس کوہی“",
+    "scientific_name": "Apium spp.",
+    "code": "TM-PL-0425",
+    "book_page": 550,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کف ابابیل",
+    "scientific_name": null,
+    "code": "TM-AN-0045",
+    "book_page": 550,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کرمالہ ”سکھ چین“",
+    "scientific_name": null,
+    "code": "TM-PL-0426",
+    "book_page": 551,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کرم کلہ ”بند گوبھی“",
+    "scientific_name": "Brassica oleracea",
+    "code": "TM-PL-0427",
+    "book_page": 551,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کرن پات ”اظفار الجن“",
+    "scientific_name": null,
+    "code": "TM-PL-0428",
+    "book_page": 552,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کرنجوا ”مغز کرنجوا“",
+    "scientific_name": "Caesalpinia bonduc",
+    "code": "TM-PL-0429",
+    "book_page": 552,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کرنڈ پتھر",
+    "scientific_name": null,
+    "code": "TM-MF-0041",
+    "book_page": 554,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کروندہ",
+    "scientific_name": "Carissa carandas",
+    "code": "TM-PL-0430",
+    "book_page": 554,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کریات",
+    "scientific_name": "Andrographis paniculata",
+    "code": "TM-PL-0431",
+    "book_page": 555,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کریلا",
+    "scientific_name": "Momordica charantia",
+    "code": "TM-PL-0432",
+    "book_page": 555,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کڑا چھال ”کڑاسک“",
+    "scientific_name": "Holarrhena antidysenterica",
+    "code": "TM-PL-0433",
+    "book_page": 557,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کسنبہ ”قرطم“ ”کسم“ ”حب قرطم“ خشک دانہ",
+    "scientific_name": "Carthamus tinctorius",
+    "code": "TM-PL-0434",
+    "book_page": 557,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کسوندی ”کسونجی“ تلوار پھلی",
+    "scientific_name": "Senna occidentalis",
+    "code": "TM-PL-0435",
+    "book_page": 559,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کسیرو",
+    "scientific_name": null,
+    "code": "TM-PL-0436",
+    "book_page": 560,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کشمش",
+    "scientific_name": "Vitis vinifera",
+    "code": "TM-PL-0437",
+    "book_page": 561,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ککروندہ ”ککڑ چھڑی“",
+    "scientific_name": null,
+    "code": "TM-PL-0438",
+    "book_page": 562,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ککڑی ”تر“",
+    "scientific_name": "Cucumis sativus / Cucumis melo",
+    "code": "TM-PL-0439",
+    "book_page": 563,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ککوڑا",
+    "scientific_name": "Momordica dioica",
+    "code": "TM-PL-0440",
+    "book_page": 564,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کلتھی ”حب القلت“ ”دال کلتھی“",
+    "scientific_name": "Dolichos biflorus / Macrotyloma uniflorum",
+    "code": "TM-PL-0441",
+    "book_page": 564,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کلونجی ”شونیِز“",
+    "scientific_name": "Nigella sativa",
+    "code": "TM-PL-0442",
+    "book_page": 565,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کلہاری ”سولڑی“",
+    "scientific_name": null,
+    "code": "TM-PL-0443",
+    "book_page": 567,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کماذریوس (عربی میں) بلوط الارض",
+    "scientific_name": null,
+    "code": "TM-PL-0444",
+    "book_page": 568,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کمرکس ”چنیا گوند“ ”ڈھاک کا گوند“ ”صمغِ پلاس“",
+    "scientific_name": "Butea monosperma",
+    "code": "TM-PL-0445",
+    "book_page": 569,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کمرکھ",
+    "scientific_name": "Averrhoa carambola",
+    "code": "TM-PL-0446",
+    "book_page": 569,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کمیلا ”قنبیل“",
+    "scientific_name": "Mallotus philippinensis",
+    "code": "TM-PL-0447",
+    "book_page": 570,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کندر",
+    "scientific_name": "Boswellia glabra",
+    "code": "TM-PL-0449",
+    "book_page": 571,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کندور (فارسی میں) کندروس",
+    "scientific_name": "Trichosanthes spp.",
+    "code": "TM-PL-0451",
+    "book_page": 572,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کندوری کی بیل",
+    "scientific_name": "Cephalandra indica",
+    "code": "TM-PL-0450",
+    "book_page": 572,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کنکول ”مرچ کنکول“",
+    "scientific_name": null,
+    "code": "TM-PL-0452",
+    "book_page": 573,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کنگھی ”کنگھی بوٹی“",
+    "scientific_name": null,
+    "code": "TM-PL-0453",
+    "book_page": 573,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کنوچہ ”تخم کنوچہ“",
+    "scientific_name": null,
+    "code": "TM-PL-0454",
+    "book_page": 575,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کنول ”کنول گٹہ“",
+    "scientific_name": "Nelumbo nucifera",
+    "code": "TM-PL-0455",
+    "book_page": 575,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کنیر ”دفلی“",
+    "scientific_name": "Nerium oleander",
+    "code": "TM-PL-0456",
+    "book_page": 576,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کوٹھ ’قسط شیریں‘ کٹھ",
+    "scientific_name": "Saussurea lappa",
+    "code": "TM-PL-0457",
+    "book_page": 578,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کوٹھ کڑوا ”قسطِ تلخ“ قسطِ ہندی",
+    "scientific_name": null,
+    "code": "TM-PL-0458",
+    "book_page": 580,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کودول",
+    "scientific_name": "Paspalum scrobiculatum",
+    "code": "TM-PL-0459",
+    "book_page": 581,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کوڑی ”خرِ مہرہ“ کوڈی",
+    "scientific_name": null,
+    "code": "TM-AN-0046",
+    "book_page": 581,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کوکم",
+    "scientific_name": "Garcinia indica",
+    "code": "TM-PL-0460",
+    "book_page": 582,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کونچ جلونی بوٹی",
+    "scientific_name": "Mucuna pruriens",
+    "code": "TM-PL-0461",
+    "book_page": 582,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کویل",
+    "scientific_name": "Clitoria ternatea",
+    "code": "TM-PL-0463",
+    "book_page": 583,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کھپریا ”سنگِ بصری“ کھرپا",
+    "scientific_name": null,
+    "code": "TM-MF-0042",
+    "book_page": 584,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "تمر، کھجور ”خرماۓ ہندی“ رطبِ ہندی",
+    "scientific_name": "Phoenix dactylifera",
+    "code": "TM-PL-0200",
+    "book_page": 584,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کہربا ”کہربا“ کہربا شمعی",
+    "scientific_name": null,
+    "code": "TM-PL-0464",
+    "book_page": 586,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کھِرنی",
+    "scientific_name": null,
+    "code": "TM-PL-0465",
+    "book_page": 587,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کھمبی",
+    "scientific_name": "Fungi (species unresolved)",
+    "code": "TM-PL-0466",
+    "book_page": 587,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کھیرا",
+    "scientific_name": "Cucumis sativus",
+    "code": "TM-PL-0467",
+    "book_page": 588,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کھیس ”پیوسی“ بوہلی",
+    "scientific_name": null,
+    "code": "TM-AN-0047",
+    "book_page": 589,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کھیلا کھیلی (فارسی میں) کیلی و کیلا",
+    "scientific_name": null,
+    "code": "TM-PL-0468",
+    "book_page": 590,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کھیونی",
+    "scientific_name": null,
+    "code": "TM-PL-0469",
+    "book_page": 590,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کیتکی",
+    "scientific_name": null,
+    "code": "TM-PL-0470",
+    "book_page": 591,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کیتھ",
+    "scientific_name": "Limonia acidissima",
+    "code": "TM-PL-0471",
+    "book_page": 591,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کیچوہ ”خراطین“ گنڈوے",
+    "scientific_name": null,
+    "code": "TM-AN-0048",
+    "book_page": 593,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کیسر ”زعفران“",
+    "scientific_name": "Crocus sativus",
+    "code": "TM-PL-0472",
+    "book_page": 594,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کیکر ”ببول“ مغیلاں",
+    "scientific_name": "Acacia arabica",
+    "code": "TM-PL-0473",
+    "book_page": 595,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کیکر کا گوند ”ببول کا گوند“ صمغِ عربی",
+    "scientific_name": "Acacia nilotica",
+    "code": "TM-PL-0474",
+    "book_page": 596,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کیکڑا ”سرطانِ نہری“",
+    "scientific_name": null,
+    "code": "TM-AN-0049",
+    "book_page": 597,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "کیلہ‘ کیلا",
+    "scientific_name": "Musa paradisiaca",
+    "code": "TM-PL-0475",
+    "book_page": 598,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "کیوڑہ",
+    "scientific_name": "Pandanus odoratissimus",
+    "code": "TM-PL-0476",
+    "book_page": 599,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گاجر",
+    "scientific_name": "Daucus carota",
+    "code": "TM-PL-0477",
+    "book_page": 600,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گاؤ زبان",
+    "scientific_name": "Echium spp.",
+    "code": "TM-PL-0478",
+    "book_page": 601,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گائے روہن",
+    "scientific_name": null,
+    "code": "TM-AN-0050",
+    "book_page": 602,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گج پیپل",
+    "scientific_name": null,
+    "code": "TM-PL-0479",
+    "book_page": 603,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گرجن",
+    "scientific_name": "Dipterocarpus spp.",
+    "code": "TM-PL-0480",
+    "book_page": 604,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گرد آسیا (چکی کی گرد)",
+    "scientific_name": null,
+    "code": "TM-MF-0043",
+    "book_page": 604,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گُڑ قندِ سیاہ",
+    "scientific_name": null,
+    "code": "TM-MF-0044",
+    "book_page": 605,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گُڑ مار بوٹی‘ گُڑ مار",
+    "scientific_name": "Gymnema sylvestre",
+    "code": "TM-PL-0481",
+    "book_page": 605,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گڑھل‘ گلِ گڑھل",
+    "scientific_name": "Hibiscus rosa-sinensis",
+    "code": "TM-PL-0482",
+    "book_page": 606,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلاب ”گلِ سرخ“ گلاب کا پھول",
+    "scientific_name": "Rosa spp.",
+    "code": "TM-PL-0484",
+    "book_page": 607,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلاب کا زیرہ ”زرِ ورد“ زیرہ گلِ سرخ",
+    "scientific_name": "Rosa spp.",
+    "code": "TM-PL-0483",
+    "book_page": 609,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلِ آچین ”آچین“",
+    "scientific_name": "Plumeria spp.",
+    "code": "TM-PL-0485",
+    "book_page": 609,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلِ ارمنی ”طینِ ارمنی“",
+    "scientific_name": null,
+    "code": "TM-MN-0034",
+    "book_page": 610,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گلِ ٹیسو ”کیسو پھل“ ڈھاک کے پھول",
+    "scientific_name": "Butea monosperma",
+    "code": "TM-PL-0487",
+    "book_page": 610,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلِ داؤدی",
+    "scientific_name": "Chrysanthemum spp.",
+    "code": "TM-PL-0489",
+    "book_page": 611,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلِ دوپہریا",
+    "scientific_name": null,
+    "code": "TM-PL-0490",
+    "book_page": 612,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گلِ دھاوا",
+    "scientific_name": "Woodfordia fruticosa",
+    "code": "TM-PL-0491",
+    "book_page": 612,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلِ سیوتی ”گلِ نسرین“",
+    "scientific_name": null,
+    "code": "TM-PL-0492",
+    "book_page": 613,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گلِ عباسی",
+    "scientific_name": "Mirabilis jalapa",
+    "code": "TM-PL-0493",
+    "book_page": 613,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلگل",
+    "scientific_name": null,
+    "code": "TM-PL-0494",
+    "book_page": 614,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گلِ مچکن",
+    "scientific_name": null,
+    "code": "TM-PL-0496",
+    "book_page": 615,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گلِ مختوم ”طینِ مختوم“ مٹی مختوم",
+    "scientific_name": null,
+    "code": "TM-MN-0035",
+    "book_page": 615,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گلِ مہندی ”کیسر نجن“",
+    "scientific_name": "Lawsonia inermis",
+    "code": "TM-PL-0498",
+    "book_page": 616,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلو",
+    "scientific_name": "Tinospora cordifolia",
+    "code": "TM-PL-0499",
+    "book_page": 617,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلو کا ست",
+    "scientific_name": "Tinospora cordifolia",
+    "code": "TM-MF-0045",
+    "book_page": 618,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گھمباری ”گھنباری“",
+    "scientific_name": "Gmelina arborea",
+    "code": "TM-PL-0516",
+    "book_page": 619,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گنا ”پونا“",
+    "scientific_name": "Saccharum officinarum",
+    "code": "TM-PL-0500",
+    "book_page": 619,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گندنا ”پوگاٹ“ پیازی",
+    "scientific_name": "Allium porrum",
+    "code": "TM-PL-0501",
+    "book_page": 620,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گندہ بہروزہ ”بہروزہ“",
+    "scientific_name": "Pinus roxburghii",
+    "code": "TM-PL-0502",
+    "book_page": 621,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گندھک ”کبریت“",
+    "scientific_name": null,
+    "code": "TM-MN-0036",
+    "book_page": 622,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گنگیرن ”گلِ شکری“",
+    "scientific_name": null,
+    "code": "TM-PL-0503",
+    "book_page": 624,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گوار پھلی ”بھٹ کی پھلی“",
+    "scientific_name": "Cyamopsis tetragonoloba",
+    "code": "TM-PL-0504",
+    "book_page": 625,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گوبھی‘ ”پھول گوبھی“",
+    "scientific_name": "Brassica oleracea",
+    "code": "TM-PL-0505",
+    "book_page": 625,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گور گندم ”پتھرالی رس“",
+    "scientific_name": null,
+    "code": "TM-PL-0507",
+    "book_page": 626,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گوکھرو ”خارِ خشک“ ”بھکڑا“",
+    "scientific_name": "Tribulus terrestris",
+    "code": "TM-PL-0508",
+    "book_page": 626,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گوگل ”مقل“",
+    "scientific_name": "Commiphora wightii",
+    "code": "TM-PL-0509",
+    "book_page": 627,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گولر",
+    "scientific_name": "Ficus racemosa",
+    "code": "TM-PL-0510",
+    "book_page": 629,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گوماں ”گومہ“",
+    "scientific_name": "Leucas linifolia",
+    "code": "TM-PL-0511",
+    "book_page": 631,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گوند بطم",
+    "scientific_name": "Pistacia spp.",
+    "code": "TM-PL-0512",
+    "book_page": 632,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گوندل",
+    "scientific_name": null,
+    "code": "TM-PL-0513",
+    "book_page": 632,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گوندنی ”گوندی“",
+    "scientific_name": null,
+    "code": "TM-PL-0514",
+    "book_page": 632,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گوہ ”ضب“",
+    "scientific_name": "Varanus spp. / Uromastyx spp.",
+    "code": "TM-AN-0051",
+    "book_page": 633,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گھگھر بیل",
+    "scientific_name": "Luffa echinata",
+    "code": "TM-PL-0515",
+    "book_page": 634,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گھونگچی ”کونچ“ رتی",
+    "scientific_name": "Abrus precatorius",
+    "code": "TM-PL-0517",
+    "book_page": 635,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گھی (گاۓ کا) ”روغنِ زرد“",
+    "scientific_name": null,
+    "code": "TM-OL-0028",
+    "book_page": 636,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گھیکوار ”کنوار گندل“",
+    "scientific_name": "Aloe barbadensis",
+    "code": "TM-PL-0518",
+    "book_page": 637,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گیرو ”گیری“",
+    "scientific_name": null,
+    "code": "TM-MN-0037",
+    "book_page": 638,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گیندا کا پھول ”گلِ صد برگ“",
+    "scientific_name": "Calendula spp. / Tagetes spp.",
+    "code": "TM-PL-0519",
+    "book_page": 639,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گیہوں ”گندم“",
+    "scientific_name": "Triticum aestivum",
+    "code": "TM-PL-0521",
+    "book_page": 640,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گیہوں جنگلی",
+    "scientific_name": null,
+    "code": "TM-PL-0520",
+    "book_page": 641,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "لاجورد ”لازورد“",
+    "scientific_name": null,
+    "code": "TM-MN-0038",
+    "book_page": 641,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "لاذن",
+    "scientific_name": "Cistus creticus",
+    "code": "TM-PL-0523",
+    "book_page": 642,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "لاکھ ”لک مغسول“",
+    "scientific_name": "Kerria lacca",
+    "code": "TM-AN-0052",
+    "book_page": 643,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "لال",
+    "scientific_name": null,
+    "code": "TM-MN-0039",
+    "book_page": 644,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "لال ساگ",
+    "scientific_name": null,
+    "code": "TM-PL-0524",
+    "book_page": 644,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "گلِ لالہ ”لالہ“",
+    "scientific_name": "Pulsatilla spp.",
+    "code": "TM-PL-0495",
+    "book_page": 645,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "لٹوکری",
+    "scientific_name": null,
+    "code": "TM-PL-0525",
+    "book_page": 646,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "لاجونتی‘ لجالو ”چھوئی موئی“ شرم بوٹی",
+    "scientific_name": "Mimosa pudica",
+    "code": "TM-PL-0522",
+    "book_page": 647,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "لفاح ”عنب الثعلب سیاہ“",
+    "scientific_name": null,
+    "code": "TM-PL-0527",
+    "book_page": 647,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "لوبان",
+    "scientific_name": null,
+    "code": "TM-PL-0528",
+    "book_page": 649,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "لوبیا ”رواں“",
+    "scientific_name": null,
+    "code": "TM-PL-0529",
+    "book_page": 651,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "لودھ پٹھانی",
+    "scientific_name": "Symplocos racemosa",
+    "code": "TM-PL-0530",
+    "book_page": 652,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "لوکاٹ",
+    "scientific_name": "Eriobotrya japonica",
+    "code": "TM-PL-0531",
+    "book_page": 653,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "لونگ ”قرنفل“",
+    "scientific_name": "Syzygium aromaticum",
+    "code": "TM-PL-0532",
+    "book_page": 653,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "لونیا ساگ",
+    "scientific_name": "Portulaca spp.",
+    "code": "TM-PL-0533",
+    "book_page": 655,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "فولاد‘ لوہا ”کشتہ فولاد“ حدید‘ آہن",
+    "scientific_name": null,
+    "code": "TM-MN-0032",
+    "book_page": 655,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "لوہے کا میل ”خبث الحدید“",
+    "scientific_name": null,
+    "code": "TM-MF-0046",
+    "book_page": 657,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "لہسن ”تھوم“",
+    "scientific_name": "Allium sativum",
+    "code": "TM-PL-0534",
+    "book_page": 657,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "لسوڑہ ”سپستان“",
+    "scientific_name": "Cordia dichotoma / Cordia myxa",
+    "code": "TM-PL-0526",
+    "book_page": 660,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "لیچی",
+    "scientific_name": "Litchi chinensis Sonn.",
+    "code": "TM-PL-0535",
+    "book_page": 661,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "لیموں ”نمبو“",
+    "scientific_name": "Citrus × limon",
+    "code": "TM-PL-0536",
+    "book_page": 662,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ماجو پھل ”مازو“ مازوئے سبز",
+    "scientific_name": "Quercus infectoria",
+    "code": "TM-PL-0537",
+    "book_page": 664,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مال کنگنی",
+    "scientific_name": "Celastrus paniculatus",
+    "code": "TM-PL-0538",
+    "book_page": 665,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مامیشا ”عصارہ مامیشا“",
+    "scientific_name": "Papaver rhoeas (book name)",
+    "code": "TM-MF-0047",
+    "book_page": 667,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مامیرا‘ ”مامیران“ ممیرا",
+    "scientific_name": "Coptis teeta",
+    "code": "TM-PL-0539",
+    "book_page": 668,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ماہودانہ ”یوفوربیا“",
+    "scientific_name": "Euphorbia spp.",
+    "code": "TM-PL-0540",
+    "book_page": 669,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ماہی زہرہ ”ماہی زہرج“ فش بیریز",
+    "scientific_name": null,
+    "code": "TM-PL-0541",
+    "book_page": 669,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مٹر",
+    "scientific_name": "Pisum sativum",
+    "code": "TM-PL-0542",
+    "book_page": 670,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مٹی داغستانی",
+    "scientific_name": null,
+    "code": "TM-MN-0040",
+    "book_page": 670,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مٹی کھڑیا ”کھریا مٹی“",
+    "scientific_name": null,
+    "code": "TM-MN-0041",
+    "book_page": 671,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مٹی ملتانی ”گلِ ملتانی“ گاچنی",
+    "scientific_name": null,
+    "code": "TM-MN-0042",
+    "book_page": 671,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مجیٹھ ”فوہ“",
+    "scientific_name": "Rubia cordifolia",
+    "code": "TM-PL-0543",
+    "book_page": 672,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مچھلی ”ماہی“",
+    "scientific_name": null,
+    "code": "TM-AN-0054",
+    "book_page": 673,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مچھلی بام",
+    "scientific_name": "Anguilliformes / Synbranchiformes",
+    "code": "TM-AN-0053",
+    "book_page": 674,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مچھیپچھی",
+    "scientific_name": null,
+    "code": "TM-PL-0544",
+    "book_page": 675,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مرچ سیاہ ”فلفل سیاہ“",
+    "scientific_name": "Piper nigrum",
+    "code": "TM-PL-0546",
+    "book_page": 676,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مرچ سرخ یا لال ”سرخ مرچ“",
+    "scientific_name": "Capsicum annuum",
+    "code": "TM-PL-0545",
+    "book_page": 678,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مردار سنگ",
+    "scientific_name": null,
+    "code": "TM-MF-0048",
+    "book_page": 679,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مر ”مر مکی“",
+    "scientific_name": "Commiphora myrrha",
+    "code": "TM-PL-0547",
+    "book_page": 680,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مروڑ پھلی",
+    "scientific_name": "Helicteres isora",
+    "code": "TM-PL-0548",
+    "book_page": 681,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مسور ”عدس“",
+    "scientific_name": "Lens culinaris",
+    "code": "TM-PL-0549",
+    "book_page": 682,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نافہ ”مشک“ کستوری‘ مسک",
+    "scientific_name": "Moschus moschiferus",
+    "code": "TM-AN-0061",
+    "book_page": 683,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مشک دانہ",
+    "scientific_name": null,
+    "code": "TM-PL-0550",
+    "book_page": 685,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مصری ”کوزہ مصری“",
+    "scientific_name": null,
+    "code": "TM-MF-0049",
+    "book_page": 686,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مصطگی رومی",
+    "scientific_name": "Pistacia lentiscus",
+    "code": "TM-PL-0551",
+    "book_page": 686,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مکڑی کا جالا",
+    "scientific_name": null,
+    "code": "TM-AN-0056",
+    "book_page": 688,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مکو ”عنب الثعلب“",
+    "scientific_name": "Solanum nigrum",
+    "code": "TM-PL-0552",
+    "book_page": 688,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مکھانا ”پھل مکھانا“",
+    "scientific_name": "Euryale ferox",
+    "code": "TM-PL-0553",
+    "book_page": 690,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مکھن",
+    "scientific_name": null,
+    "code": "TM-OL-0029",
+    "book_page": 690,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مکھی",
+    "scientific_name": null,
+    "code": "TM-AN-0057",
+    "book_page": 691,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مکی ”چھلی“",
+    "scientific_name": "Zea mays",
+    "code": "TM-PL-0554",
+    "book_page": 692,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ملائی دودھ کی",
+    "scientific_name": null,
+    "code": "TM-MF-0050",
+    "book_page": 693,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ملٹھی ”اصل السوس“",
+    "scientific_name": "Glycyrrhiza glabra",
+    "code": "TM-PL-0555",
+    "book_page": 693,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مِلیم",
+    "scientific_name": null,
+    "code": "TM-PL-0556",
+    "book_page": 695,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "منڈوا (منڈل)",
+    "scientific_name": "Eleusine coracana",
+    "code": "TM-PL-0557",
+    "book_page": 696,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "گلِ منڈی‘ منڈی ”گورکھ منڈی“",
+    "scientific_name": "Sphaeranthus indicus",
+    "code": "TM-PL-0497",
+    "book_page": 696,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "منسل ”زرنیخِ احمر“",
+    "scientific_name": null,
+    "code": "TM-MN-0043",
+    "book_page": 698,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "منقیٰ ”مویز“ زبیب الجبل",
+    "scientific_name": "Vitis vinifera",
+    "code": "TM-PL-0558",
+    "book_page": 698,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "منگوستان",
+    "scientific_name": "Garcinia mangostana L.",
+    "code": "TM-PL-0559",
+    "book_page": 700,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "منمنا ”شیلم“ گندم دیوانہ",
+    "scientific_name": null,
+    "code": "TM-PL-0560",
+    "book_page": 700,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مروارید ”موتی“ سچے موتی",
+    "scientific_name": null,
+    "code": "TM-AN-0055",
+    "book_page": 701,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "موٹھ ”ماش ہندی“",
+    "scientific_name": null,
+    "code": "TM-PL-0561",
+    "book_page": 702,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "موچرس ”سنبھل کی گوند“",
+    "scientific_name": "Salmalia malabarica",
+    "code": "TM-PL-0562",
+    "book_page": 703,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "موصلی سفید",
+    "scientific_name": "Chlorophytum arundinaceum",
+    "code": "TM-PL-0563",
+    "book_page": 704,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "موصلی سیاہ",
+    "scientific_name": "Murdannia scapiflora",
+    "code": "TM-PL-0564",
+    "book_page": 704,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "موگرہ",
+    "scientific_name": "Jasminum pubescens",
+    "code": "TM-PL-0565",
+    "book_page": 705,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مولسری",
+    "scientific_name": "Mimusops elengi",
+    "code": "TM-PL-0566",
+    "book_page": 705,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مولی ”ترب“",
+    "scientific_name": "Raphanus raphanistrum subsp. sativus",
+    "code": "TM-PL-0567",
+    "book_page": 707,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مولی کے تخم یا تخمِ ترب",
+    "scientific_name": "Raphanus raphanistrum subsp. sativus",
+    "code": "TM-PL-0568",
+    "book_page": 708,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "آبِ برگِ ترب‘ مولی کے پتوں کا پانی",
+    "scientific_name": "Raphanus raphanistrum subsp. sativus",
+    "code": "TM-MF-0001",
+    "book_page": 708,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نمک مولی یا مولی کا نمک",
+    "scientific_name": null,
+    "code": "TM-MF-0054",
+    "book_page": 708,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "موم ”شہد کی موم“",
+    "scientific_name": null,
+    "code": "TM-AN-0058",
+    "book_page": 709,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مومیائی",
+    "scientific_name": null,
+    "code": "TM-MN-0044",
+    "book_page": 709,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مونج ”منج“ (مرہٹی میں) مول",
+    "scientific_name": "Saccharum munja",
+    "code": "TM-PL-0569",
+    "book_page": 710,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مونگ ”دال مونگ“",
+    "scientific_name": "Vigna radiata",
+    "code": "TM-PL-0571",
+    "book_page": 710,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مونگ پھلی",
+    "scientific_name": "Arachis hypogaea L.",
+    "code": "TM-PL-0570",
+    "book_page": 711,
+    "scientific_status": "قطعي"
+  },
+  {
+    "urdu_name": "مونگا ”مرجان“ شاخِ مرجان",
+    "scientific_name": null,
+    "code": "TM-AN-0059",
+    "book_page": 712,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مویزج (سٹیفی سگیریا)",
+    "scientific_name": "Delphinium staphisagria",
+    "code": "TM-PL-0572",
+    "book_page": 712,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مہندی",
+    "scientific_name": "Lawsonia inermis",
+    "code": "TM-PL-0573",
+    "book_page": 713,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مہوا",
+    "scientific_name": "Madhuca longifolia",
+    "code": "TM-PL-0574",
+    "book_page": 714,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "میتھی ”حلبہ“",
+    "scientific_name": "Trigonella foenum-graecum",
+    "code": "TM-PL-0575",
+    "book_page": 716,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "میدہ لکڑی ”میدہ سک“",
+    "scientific_name": null,
+    "code": "TM-PL-0577",
+    "book_page": 717,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مین پھل",
+    "scientific_name": "Xeromphis spinosa",
+    "code": "TM-PL-0578",
+    "book_page": 718,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "مینڈک",
+    "scientific_name": null,
+    "code": "TM-AN-0060",
+    "book_page": 719,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "مینڈھا سینگی‘ ”مینڈھا دودھی“",
+    "scientific_name": null,
+    "code": "TM-PL-0579",
+    "book_page": 720,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ناخونہ ”اکلیل الملک“",
+    "scientific_name": "Melilotus officinalis",
+    "code": "TM-PL-0580",
+    "book_page": 720,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نارنج ”کھٹا“",
+    "scientific_name": "Citrus medica",
+    "code": "TM-PL-0581",
+    "book_page": 721,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نارنگی",
+    "scientific_name": "Citrus spp.",
+    "code": "TM-PL-0582",
+    "book_page": 722,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ناریل ”کھوپرا“ نارجیل",
+    "scientific_name": "Cocos nucifera",
+    "code": "TM-PL-0585",
+    "book_page": 722,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ناریل دریائی ”نارجیلِ دریائی“",
+    "scientific_name": "Lodoicea maldivica",
+    "code": "TM-PL-0584",
+    "book_page": 724,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ناری کا ساگ",
+    "scientific_name": null,
+    "code": "TM-PL-0583",
+    "book_page": 725,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ناشپاتی ”ناکھ“",
+    "scientific_name": "Pyrus sinensis",
+    "code": "TM-PL-0586",
+    "book_page": 725,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ناگ پھنا ”ناگ پھنی“",
+    "scientific_name": "Opuntia spp.",
+    "code": "TM-PL-0587",
+    "book_page": 726,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ناگر موتھ ”سعدِ کوفی“",
+    "scientific_name": "Cyperus rotundus",
+    "code": "TM-PL-0588",
+    "book_page": 726,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ناگیسر ”ناگ کیسر“ نارمشک",
+    "scientific_name": "Mesua ferrea",
+    "code": "TM-PL-0589",
+    "book_page": 727,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نربسی ”جدوار“ ماہ پروین",
+    "scientific_name": "Delphinium spp. (book genus)",
+    "code": "TM-PL-0590",
+    "book_page": 729,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نرگس (عربی میں) نرجس",
+    "scientific_name": "Narcissus tazetta",
+    "code": "TM-PL-0591",
+    "book_page": 731,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نسوت ”تربد“ (نزوی)",
+    "scientific_name": "Operculina turpethum",
+    "code": "TM-PL-0593",
+    "book_page": 731,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نشاستہ",
+    "scientific_name": null,
+    "code": "TM-MF-0052",
+    "book_page": 733,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نعناع ”پودینہ فلفلی“ پیپر منٹ",
+    "scientific_name": "Mentha piperita",
+    "code": "TM-PL-0594",
+    "book_page": 733,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نفط",
+    "scientific_name": null,
+    "code": "TM-OL-0030",
+    "book_page": 734,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نک چھکنی ”ناک چھکنی“",
+    "scientific_name": "Centipeda minima",
+    "code": "TM-PL-0595",
+    "book_page": 735,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نکھ ”ناخن پریاں“",
+    "scientific_name": null,
+    "code": "TM-AN-0062",
+    "book_page": 735,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نگند بابری ”نگندہ بابری“ اک بلیا",
+    "scientific_name": "Ocimum spp.",
+    "code": "TM-PL-0596",
+    "book_page": 736,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نمام ”کالی تلسی“ (عربی میں) نمام الملک",
+    "scientific_name": "Ocimum spp.",
+    "code": "TM-PL-0597",
+    "book_page": 737,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نمک ”لون“",
+    "scientific_name": null,
+    "code": "TM-MN-0048",
+    "book_page": 737,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "سیندھا نمک ”نمک لاہوری“",
+    "scientific_name": null,
+    "code": "TM-MN-0027",
+    "book_page": 737,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نمک شیشہ",
+    "scientific_name": null,
+    "code": "TM-MN-0047",
+    "book_page": 738,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نمک سانبھر",
+    "scientific_name": null,
+    "code": "TM-MN-0045",
+    "book_page": 738,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نمک شور",
+    "scientific_name": null,
+    "code": "TM-MN-0046",
+    "book_page": 738,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نمک سیاہ ”کالا نمک“",
+    "scientific_name": null,
+    "code": "TM-MF-0053",
+    "book_page": 738,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نواڑی کا پھول",
+    "scientific_name": null,
+    "code": "TM-PL-0598",
+    "book_page": 740,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نوشادر ”ملح الفار“",
+    "scientific_name": null,
+    "code": "TM-MN-0049",
+    "book_page": 740,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نیل ”وسمہ“",
+    "scientific_name": "Indigofera tinctoria",
+    "code": "TM-PL-0600",
+    "book_page": 741,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نیلا تھوتھا ”توتیاۓ اخضر“",
+    "scientific_name": null,
+    "code": "TM-MF-0055",
+    "book_page": 742,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نرملی",
+    "scientific_name": "Strychnos potatorum",
+    "code": "TM-PL-0592",
+    "book_page": 743,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نیل کنٹھی",
+    "scientific_name": null,
+    "code": "TM-PL-0599",
+    "book_page": 744,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نیلم",
+    "scientific_name": null,
+    "code": "TM-MN-0050",
+    "book_page": 744,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "نیلوفر ”چھوٹا کنول“ کمیاں",
+    "scientific_name": "Nymphaea nauchali",
+    "code": "TM-PL-0601",
+    "book_page": 745,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نیم ”نم“",
+    "scientific_name": "Azadirachta indica",
+    "code": "TM-PL-0602",
+    "book_page": 746,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "نیولا۔۔۔۔ ابن عرس",
+    "scientific_name": null,
+    "code": "TM-AN-0063",
+    "book_page": 749,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ورچھ ”بچ“ وج",
+    "scientific_name": "Acorus calamus",
+    "code": "TM-PL-0603",
+    "book_page": 749,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ورس",
+    "scientific_name": "Flemingia grahamiana Wight & Arn.",
+    "code": "TM-PL-0604",
+    "book_page": 750,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "وسمہ ”کالی مہندی“",
+    "scientific_name": null,
+    "code": "TM-PL-0605",
+    "book_page": 751,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہاتھا جوڑی",
+    "scientific_name": null,
+    "code": "TM-PL-0606",
+    "book_page": 751,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہاتھی سونڈی ”جواں بوٹی“",
+    "scientific_name": null,
+    "code": "TM-PL-0607",
+    "book_page": 752,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہار سنگھار",
+    "scientific_name": "Nyctanthes arbor-tristis",
+    "code": "TM-PL-0608",
+    "book_page": 752,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ہالوں ”حب الرشاد“ تخم سپنداں ”تیزک“",
+    "scientific_name": "Lepidium sativum",
+    "code": "TM-PL-0609",
+    "book_page": 753,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ہرن کھری",
+    "scientific_name": null,
+    "code": "TM-PL-0610",
+    "book_page": 754,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہرتال ورقی ”زرنیخِ طبقی“ زرنیخِ اصغری",
+    "scientific_name": null,
+    "code": "TM-MN-0052",
+    "book_page": 755,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہرتال گودنتی‘ زرنیخِ گودنتی کشتہ گاؤ دنتی",
+    "scientific_name": null,
+    "code": "TM-MN-0051",
+    "book_page": 756,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہڑ جوڑ (ہڈ جوڑ)",
+    "scientific_name": "Cissus quadrangularis",
+    "code": "TM-PL-0611",
+    "book_page": 756,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "(عربی میں) مازریون ”ہفت برگ“",
+    "scientific_name": null,
+    "code": "TM-PL-0382",
+    "book_page": 757,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہلدی ”زرد چوب“",
+    "scientific_name": "Curcuma longa",
+    "code": "TM-PL-0612",
+    "book_page": 757,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ہلدیہ ”ہیڈالی“",
+    "scientific_name": null,
+    "code": "TM-PL-0613",
+    "book_page": 758,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہلہل ”کن پھوٹی“",
+    "scientific_name": null,
+    "code": "TM-PL-0614",
+    "book_page": 759,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہلیلہ ”ہرڑ“",
+    "scientific_name": "Terminalia chebula",
+    "code": "TM-PL-0618",
+    "book_page": 759,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ہلیلہ سیاہ ”کالی ہرڑ“",
+    "scientific_name": "Terminalia chebula",
+    "code": "TM-PL-0616",
+    "book_page": 760,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ہلیلہ زرد ”بڑی ہرڑ“ زرد ہرڑ",
+    "scientific_name": "Terminalia chebula",
+    "code": "TM-PL-0615",
+    "book_page": 760,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ہلیلہ کابلی",
+    "scientific_name": "Terminalia chebula",
+    "code": "TM-PL-0617",
+    "book_page": 761,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "ہلیون ”ہالیہ“",
+    "scientific_name": null,
+    "code": "TM-PL-0619",
+    "book_page": 761,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہمیشہ بہار ”سدا بہار“",
+    "scientific_name": null,
+    "code": "TM-PL-0620",
+    "book_page": 762,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہنگوٹ ”انگوٹ“",
+    "scientific_name": null,
+    "code": "TM-PL-0621",
+    "book_page": 763,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہیرا",
+    "scientific_name": null,
+    "code": "TM-MN-0053",
+    "book_page": 763,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہیرا کسیس",
+    "scientific_name": null,
+    "code": "TM-MF-0056",
+    "book_page": 764,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "ہینگ ”حلتِیت“",
+    "scientific_name": "Ferula foetida",
+    "code": "TM-PL-0622",
+    "book_page": 765,
+    "scientific_status": "احتمالي"
+  },
+  {
+    "urdu_name": "یاقوت",
+    "scientific_name": null,
+    "code": "TM-MN-0054",
+    "book_page": 766,
+    "scientific_status": "ناحل"
+  },
+  {
+    "urdu_name": "یشب ”سنگِ یشب“",
+    "scientific_name": null,
+    "code": "TM-MN-0055",
+    "book_page": 767,
+    "scientific_status": "ناحل"
+  }
+]
