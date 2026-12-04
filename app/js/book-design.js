@@ -265,12 +265,18 @@ var MD_ICONS={
 var MD_FIELD_ICONS={mhy:'leaf',origin:'globe',part:'leaf',macro:'eye',micro:'microscope',chem:'flask',chem_profile:'chart',molecular_formulas:'molecule',chem_reactions:'arrows',pharmacology:'pulse',clinical:'clipboard',use:'pill',dose:'pill',mzr:'warning',contraindications:'ban',interactions:'arrows',safety:'shield',quality:'clipboard',storage:'box',refs:'book'};
 function mdIcon(k){return '<svg class="md-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(MD_ICONS[MD_FIELD_ICONS[k]||k]||MD_ICONS.book)+'</svg>';}
 
-function build(plant,previewRecord){
- var rec=previewRecord||wordDetailLayout.records[plant.taj[0]],F=rec.fields[lang]||rec.fields.ps||{},dir=lang==="en"?"ltr":"rtl",
+function build(plant,previewRecord,indexOnly){
+ var code=plant.taj?.[0]||"",isTaj=/^(?:TM-(?:PL|AN|MN|OL|MF)-\d{4}|T\d+)$/i.test(code);
+ var stored=wordDetailLayout.records[code];
+ var emptyTaj=isTaj&&!previewRecord&&(indexOnly||!stored);
+ var rec=previewRecord||(emptyTaj?{scientific:plant.s||plant.taj?.[2]||"",family:"",names:{},fields:{},name_notes:{},identity_note:{},tables:{}}:stored);
+ var F=rec.fields?.[lang]||(emptyTaj?{}:rec.fields?.ps)||{},dir=lang==="en"?"ltr":"rtl",
   LB=wordDetailLayout.labels[lang]||wordDetailLayout.labels.ps,MT=wordDetailLayout.meta[lang]||wordDetailLayout.meta.ps,x=X();
  var has=function(k){return F[k]&&F[k].length};
  var modern=/^MD\d{4,}$/.test(plant.taj[0]), ml=['ps','fa','ur','en'].indexOf(lang);
- var nameRows=[];try{nameRows=gkEntryNameRows(rec.names[lang]||rec.names.ps||[],lang)}catch(e){}
+ var nameRows=[];try{nameRows=gkEntryNameRows(rec.names?.[lang]||rec.names?.ps||[],lang)}catch(e){}
+ if(emptyTaj&&plant.nm?.ur)nameRows=[[{ps:"اردو",fa:"اردو",ur:"اردو",en:"Urdu"}[lang]||"Urdu",plant.nm.ur]];
+ var blank='<div class="bk-ed" aria-label="'+esc(MT.absent)+'"></div>';
 
  /* lean output used only for full-text search indexing */
  if(window.__bkLean){
@@ -313,14 +319,14 @@ function build(plant,previewRecord){
   var sn=(idn?"<p>"+esc(idn)+"</p>":"")+paras(F.source_note,dir);
   li+=lead(LB.source_note,sn);
   var h=(body?'<div class="bk-ed">'+body+'</div>':"")+(li?'<ul class="bk-list bk-ed">'+li+'</ul>':"");
-  if(h)chapters.push({id:"bk-c1",t:x.c1,html:h});
+  if(h||isTaj)chapters.push({id:"bk-c1",t:x.c1,html:h||blank});
  })();
 
  /* chapter 2: temperament, corrective, substitute, dose */
  (function(){
   var rows="";
   ["mzj","msl","bdl","dose"].forEach(function(k){
-   if(has(k))rows+='<div class="bk-row" data-field="'+k+'"><span class="bk-k">'+esc(LB[k])+'</span><span class="bk-v">'+rowVal(F[k])+'</span></div>';
+   if(has(k)||isTaj)rows+='<div class="bk-row" data-field="'+k+'"><span class="bk-k">'+esc(LB[k])+'</span><span class="bk-v">'+(has(k)?rowVal(F[k]):"")+'</span></div>';
   });
   if(rows)chapters.push({id:"bk-c2",t:x.c2,html:'<p class="bk-ed bk-muted">'+esc(x.intro2)+'</p><div class="bk-rows">'+rows+'</div>'});
  })();
@@ -329,7 +335,7 @@ function build(plant,previewRecord){
  (function(){
   var li="";
   ["khs","benefit","use","experience","history","notes"].forEach(function(k){li+=lead(LB[k],paras(F[k],dir))});
-  if(li)chapters.push({id:"bk-c3",t:x.c3,html:'<ul class="bk-list bk-ed">'+li+'</ul>'});
+  if(li||isTaj)chapters.push({id:"bk-c3",t:x.c3,html:li?'<ul class="bk-list bk-ed">'+li+'</ul>':blank});
  })();
 
  /* chapter 4: chemistry and preparations */
@@ -346,7 +352,7 @@ function build(plant,previewRecord){
   /* The legacy chem text remains in stored records, but the chart is the sole visible chemistry card. */
   var comp=lead(LB.compounds,paras(F.compounds,dir));
   if(comp)h+='<ul class="bk-list bk-ed">'+comp+'</ul>';
-  if(h)chapters.push({id:"bk-c4",t:x.c4,html:h});
+  if(h||isTaj)chapters.push({id:"bk-c4",t:x.c4,html:h||blank});
  })();
 
  /* chapter 5: cautions (always present, carries the general disclaimer) */
@@ -411,7 +417,7 @@ try{
 
 /* ---------- hook into the app ---------- */
 var _bkOrig=wordOrderedPlantDetails;
-wordOrderedPlantDetails=function(plant){try{return build(plant)}catch(e){try{console.warn("book design fallback",e)}catch(_){}return _bkOrig(plant)}};
+wordOrderedPlantDetails=function(plant,indexOnly){try{return build(plant,null,indexOnly)}catch(e){try{console.warn("book design fallback",e)}catch(_){}return _bkOrig(plant,indexOnly)}};
 
 var _ck0=contentKey;
 contentKey=function(p){window.__bkLean=1;try{return _ck0.apply(this,arguments)}finally{window.__bkLean=0}};
