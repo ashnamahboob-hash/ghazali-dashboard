@@ -173,7 +173,7 @@ function render(){
   }else if(view==="lib"){
     var p=H[cur];
     if(p.publicIndexOnly){
-      app.innerHTML=bar(esc(herbDisplay(p)))+'<div class="sec"><p dir="ltr">'+esc(p.s||"")+'</p></div>'+librarySource(p);
+      app.innerHTML=wordOrderedPlantDetails(p, true);
       return;
     }
     if(true){
@@ -227,11 +227,12 @@ try{
  if(Array.isArray(savedRecent))recentHerbs=savedRecent.filter(function(i,j){return Number.isInteger(i)&&H[i]&&savedRecent.indexOf(i)===j}).slice(0,3);
 }catch(e){}
 /* Public entries require explicit dashboard approval and complete core content. */
-function publicTajIndex(h){return !!(h&&/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||"")&&["index","reviewed","approved"].includes(h.status)&&typeof h.names?.ur==="string"&&h.names.ur.trim()&&/^\d+$/.test(String(h.pages||""))&&Number(h.pages)>=1&&Number(h.pages)<=767);}
+function publicTajIndex(h){return !!(h&&/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||"")&&["index","reviewed","approved"].includes(h.status)&&typeof h.names?.ur==="string"&&h.names.ur.trim()&&/^[1-9]\d{0,2}(?:\s*[-–—]\s*[1-9]\d{0,2})?$/.test(String(h.pages||""))&&String(h.pages).split(/[-–—]/).every(n=>Number(n)>=1&&Number(n)<=767));}
 function publicEntryComplete(h){
  const text=v=>Array.isArray(v)?v.some(x=>text(typeof x==='string'?x:x&&x.text)):typeof v==='string'&&v.trim().length>0;
  const legacy=['mzj','mhy','khs','use','mzr'], modern=["mhy","part","use","mzr","refs"], langs=['ps','fa','ur','en'];
  const complete=keys=>langs.every(l=>text(h.names?.[l])&&keys.every(k=>text(h.fields?.[l]?.[k])));
+ if(h&&/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||""))return h.status==="approved"&&publicTajIndex(h)&&langs.every(l=>legacy.every(k=>text(h.fields?.[l]?.[k])));
  if(h&&/^IB\d{4,}$/.test(h.code||'')&&langs.some(l=>text(h.fields?.[l]?.full_text)))return h.status==='approved'&&text(String(h.pages||''))&&complete(['full_text']);
  return !!(h&&h.status==='approved'&&text(String(h.pages||''))&&( (/^MD\d{4,}$/.test(h.code||'')&&complete(modern))||complete(legacy)));
 }
@@ -694,19 +695,19 @@ function detailChemistry(record){
  const latin=['Morphine','Codeine','Thebaine','Papaverine','Noscapine'];
  return '<p>'+esc(c.intro)+'</p><table class="chem-table"><thead><tr>'+c.heads.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+latin.map((name,i)=>'<tr><th scope="row">'+esc(c.names[i])+(lang==='en'?'':'<span class="compound-latin" dir="ltr" lang="en">'+name+'</span>')+'</th><td>'+esc(c.groups[i<3?0:1])+'</td></tr>').join('')+'</tbody></table><p class="chem-note">'+esc(c.note)+'</p><div class="chem-sources">'+esc(c.source)+': <a href="https://www.unodc.org/pdf/publications/st-nar-29-rev1.pdf" target="_blank" rel="noopener" dir="ltr">UNODC · ST/NAR/29/Rev.1, p. 4</a><br><a href="https://pubmed.ncbi.nlm.nih.gov/18816533/" target="_blank" rel="noopener" dir="ltr">Remberg et al. (2008) · PMID 18816533</a></div>';
 }
-function wordOrderedPlantDetails(plant) {
- const record=wordDetailLayout.records[plant.taj[0]],copy=wordDetailLayout.meta[lang],fields=record.fields[lang],direction=lang==='en'?'ltr':'rtl';
+function wordOrderedPlantDetails(plant, indexOnly=false) {
+ const record=indexOnly?{scientific:plant.s||"",family:"",names:{[lang]:[]},name_notes:{},fields:{[lang]:{}},tables:{},identity_note:{}}:wordDetailLayout.records[plant.taj[0]],copy=wordDetailLayout.meta[lang],fields=record.fields[lang]||{},direction=lang==='en'?'ltr':'rtl';
  const head=(key,body)=>'<div class="detail-identity-block" data-field="'+key+'"><h3>'+esc(copy[key])+'</h3>'+body+'</div>';
  let html=bar(esc(herbDisplay(plant)))+stagePhotoSlots();
  html+='<section class="sec word-detail-field detail-identity-card" data-card="identity">'+
- head('scientific','<p class="scientific-name" dir="ltr" lang="la"><i>'+esc(record.scientific||copy.absent)+'</i></p>')+
- head('family','<p'+(record.family?' dir="ltr" lang="la"':'')+'>'+esc(record.family||copy.absent)+'</p>')+
- head('names',(gkEntryNameRows(record.names[lang],lang).length?'<div class="other-names"><dl>'+gkEntryNameRows(record.names[lang],lang).map(([label,name])=>'<div><dt>'+esc(label)+'</dt><dd dir="auto">'+esc(name)+'</dd></div>').join('')+'</dl></div>':'<p>'+esc(copy.absent)+'</p>')+(record.name_notes[lang]?'<p>'+esc(record.name_notes[lang])+'</p>':''))+'</section>';
+ head('scientific','<p class="scientific-name" dir="ltr" lang="la"><i>'+esc(record.scientific||(indexOnly?"":copy.absent))+'</i></p>')+
+ head('family','<p'+(record.family?' dir="ltr" lang="la"':'')+'>'+esc(record.family||(indexOnly?"":copy.absent))+'</p>')+
+ head('names',(gkEntryNameRows(record.names[lang],lang).length?'<div class="other-names"><dl>'+gkEntryNameRows(record.names[lang],lang).map(([label,name])=>'<div><dt>'+esc(label)+'</dt><dd dir="auto">'+esc(name)+'</dd></div>').join('')+'</dl></div>':'<p>'+esc(indexOnly?(plant.nm.ur||""):copy.absent)+'</p>')+(record.name_notes[lang]?'<p>'+esc(record.name_notes[lang])+'</p>':''))+'</section>';
  const labels=wordDetailLayout.labels[lang];
  for(const [id,keys] of DETAIL_CARD_GROUPS){
   let body='';
-  for(const key of keys){const items=fields[key],table=key==='chem'?record.tables[lang]:null,identity=key==='source_note'?record.identity_note[lang]:null;
-   if(!items.length&&!table&&!identity)continue;
+  for(const key of keys){const items=fields[key]||[],table=key==='chem'?record.tables[lang]:null,identity=key==='source_note'?record.identity_note[lang]:null;
+   if(!indexOnly&&!items.length&&!table&&!identity)continue;
    let text=identity?'<p>'+esc(identity)+'</p>':'';
    text+=key==='chem'&&record.chemistry_science?detailChemistry(record):detailParagraphs(items,direction);
    if(table)text+='<h4>'+esc(table.title)+'</h4><p>'+esc(table.note)+'</p><div class="detail-table-wrap"><table class="detail-source-table"><tbody>'+table.rows.map(([name,value])=>'<tr><th scope="row">'+esc(name)+'</th><td dir="ltr">'+esc(value)+'</td></tr>').join('')+'</tbody></table></div>';
@@ -714,7 +715,7 @@ function wordOrderedPlantDetails(plant) {
   }
   if(body)html+='<section class="sec word-detail-field" data-card="'+id+'">'+body+'</section>';
  }
- return html+'<div class="note">'+t().disc+'</div>'+librarySource(plant);
+ return html+(indexOnly?'':'<div class="note">'+t().disc+'</div>')+librarySource(plant);
 }
 
 /* WORD_DETAIL_LAYOUT_END */
