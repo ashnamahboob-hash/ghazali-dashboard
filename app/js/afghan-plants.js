@@ -29,32 +29,7 @@ var AF_UI = {
 
 /* Data source: Firestore collection "afghan_plants" (managed from the dashboard). Falls back to the JSON file. */
 var afSource = "json", afFS = null, afPhotos = {}, afPhotoLoading = {};
-function afWaitDb(ms) {
-  return new Promise(function(res) {
-    if (window.gkFirebase && window.gkFirebase.db) return res(window.gkFirebase.db);
-    function ready() {
-      clearTimeout(t);
-      window.removeEventListener("gk-firebase-ready", ready);
-      res(window.gkFirebase ? window.gkFirebase.db : null);
-    }
-    var t = setTimeout(function() {
-      window.removeEventListener("gk-firebase-ready", ready);
-      res(null);
-    }, ms);
-    window.addEventListener("gk-firebase-ready", ready);
-  });
-}
-function afLoadFirestore() {
-  return afWaitDb(6000).then(function(db) {
-    if (!db) return null;
-    return import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js").then(function(m) {
-      afFS = m;
-      return m.getDocs(m.collection(db, "afghan_plants")).then(function(snap) {
-        var a = []; snap.forEach(function(d) { var x = d.data(); x.id = d.id; a.push(x); }); return a;
-      });
-    });
-  });
-}
+function afLoadFirestore(){return Promise.resolve(null)}
 function afLoadJson() {
   afLoadCredits();
   return fetch("ghazali_all_100_plants_final.json").then(function(r) {
@@ -85,23 +60,7 @@ function afScrollingNow() {
   return view === "regions" && afSelectedId === null &&
     (window.scrollY > 140 || Date.now() - afLastScrollTime < 1200);
 }
-function afRefreshLiveData() {
-  if (afSource === "fs" || afLoading || afRefreshLoading || afPendingLiveList || !afPlants ||
-      !window.gkFirebase || !window.gkFirebase.db) return;
-  afRefreshLoading = true;
-  afLoadFirestore().then(function(list) {
-    if (!Array.isArray(list) || !list.length) return;
-    // Keep the current card list stable during scrolling. The pending live
-    // catalogue is installed when the user next returns to this screen.
-    if (afScrollingNow()) { afPendingLiveList = list; return; }
-    afInstallLiveList(list);
-    if (view === "regions") render();
-  }).catch(function() {
-    // Keep the existing offline list until live data becomes available.
-  }).then(function() { afRefreshLoading = false; });
-}
-window.addEventListener("gk-firebase-ready", afRefreshLiveData);
-window.addEventListener("online", afRefreshLiveData);
+function afRefreshLiveData(){}
 function afLoadData() {
   if (afPlants || afLoading) return;
   // The bundled catalogue is available offline: show it without waiting for
@@ -114,19 +73,7 @@ function afLoadData() {
   // Avoid replacing the visible scroll position during an active swipe.
   afRefreshLiveData();
 }
-function afLoadPhotos(id) {
-  if (afPhotos[id] || afPhotoLoading[id] || !afFS || !window.gkFirebase || !window.gkFirebase.db) return;
-  afPhotoLoading[id] = true;
-  afFS.getDocs(afFS.collection(window.gkFirebase.db, "afghan_plants", String(id), "photos")).then(function(snap) {
-    var a = []; snap.forEach(function(d) { var x = d.data(); x._n = Number(d.id) || 0; if (/^data:image\//.test(x.data || "")) a.push(x); });
-    a.sort(function(x, y) { return x._n - y._n; });
-    afPhotos[id] = a; afPhotoLoading[id] = false;
-    if (String(afSelectedId) === String(id) && view === "regions") render();
-  }).catch(function() {
-    // A failed request is not an empty gallery: allow another attempt after reconnect.
-    afPhotoLoading[id] = false;
-  });
-}
+function afLoadPhotos(){}
 function afGalleryHtml(p) {
   if (afSource === "fs") {
     if (!(p.photoCount > 0)) return "";
