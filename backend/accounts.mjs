@@ -11,7 +11,7 @@ const random = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 const hash = async s => hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
 const now = () => Math.floor(Date.now()/1000);
 const validEmail = e => typeof e==='string'&&e.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
-const validPassword = p => typeof p==='string'&&p.length>=12&&p.length<=128;
+const validPassword = p => typeof p==='string'&&p.length>=8&&p.length<=128;
 const clean = (s,n) => typeof s==='string'?s.trim().slice(0,n):'';
 const decode64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const parse64 = s => JSON.parse(decoder.decode(decode64(s)));

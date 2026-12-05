@@ -4,10 +4,10 @@ let A,F,auth,db,cfUser=null,user=null,generation=0,dirty=0,ready=false,queue=Pro
 const personal=new Set(['gk_fav','gk_recent','gk_feedback']);
 const syncCopy={ps:'معلومات په دې وسیله کي خوندي دي؛ آنلاین ساتنه بیا وازمویئ.',fa:'اطلاعات در این دستگاه محفوظ است؛ همگام‌سازی را دوباره امتحان کنید.',ur:'معلومات اس آلے پر محفوظ ہیں؛ دوبارہ کوشش کریں۔',en:'Data is saved on this device. Please retry online sync.'};
 const extra={
- ps:{independent:'مستقل غزالي حساب فعال دئ',activate:'مستقل حساب فعال کړه',password:'نوی پاسورډ (لږ تر لږه ۱۲ توري)',confirm:'پاسورډ بیا ولیکئ',verify:'لومړی ایمیل تایید او بیا ننوتل وکړئ.',photo:'د مستقل حساب له لارې د عکس لېږل لا فعال نه دي. متن لېږلای سئ.',reset:'د مستقل پاسورډ بیا ترلاسه کول لا فعال نه دي.',close:'لغوه'},
- fa:{independent:'حساب مستقل غزالی فعال است',activate:'فعال‌سازی حساب مستقل',password:'رمز جدید (حداقل ۱۲ نویسه)',confirm:'تکرار رمز',verify:'ابتدا ایمیل را تایید و دوباره وارد شوید.',photo:'ارسال عکس از حساب مستقل هنوز فعال نیست.',reset:'بازیابی رمز مستقل هنوز فعال نیست.',close:'لغو'},
- ur:{independent:'آزاد غزالی اکاؤنٹ فعال ہے',activate:'آزاد اکاؤنٹ فعال کریں',password:'نیا پاس ورڈ (کم از کم ۱۲ حروف)',confirm:'پاس ورڈ دوبارہ لکھیں',verify:'پہلے ای میل کی تصدیق کرکے دوبارہ داخل ہوں۔',photo:'آزاد اکاؤنٹ سے تصویر بھیجنا ابھی دستیاب نہیں۔',reset:'آزاد پاس ورڈ کی بازیابی ابھی فعال نہیں۔',close:'منسوخ'},
- en:{independent:'Independent Ghazali account active',activate:'Activate independent account',password:'New password (at least 12 characters)',confirm:'Repeat password',verify:'Verify your email and sign in again first.',photo:'Photo upload for independent accounts is not yet enabled.',reset:'Independent password recovery is not yet enabled.',close:'Cancel'}
+ ps:{independent:'مستقل غزالي حساب فعال دئ',activate:'مستقل حساب فعال کړه',password:'نوی پاسورډ (لږ تر لږه ۸ توري)',confirm:'پاسورډ بیا ولیکئ',verify:'لومړی ایمیل تایید او بیا ننوتل وکړئ.',photo:'د مستقل حساب له لارې د عکس لېږل لا فعال نه دي. متن لېږلای سئ.',reset:'د مستقل پاسورډ بیا ترلاسه کول لا فعال نه دي.',close:'لغوه'},
+ fa:{independent:'حساب مستقل غزالی فعال است',activate:'فعال‌سازی حساب مستقل',password:'رمز جدید (حداقل ۸ نویسه)',confirm:'تکرار رمز',verify:'ابتدا ایمیل را تایید و دوباره وارد شوید.',photo:'ارسال عکس از حساب مستقل هنوز فعال نیست.',reset:'بازیابی رمز مستقل هنوز فعال نیست.',close:'لغو'},
+ ur:{independent:'آزاد غزالی اکاؤنٹ فعال ہے',activate:'آزاد اکاؤنٹ فعال کریں',password:'نیا پاس ورڈ (کم از کم ۸ حروف)',confirm:'پاس ورڈ دوبارہ لکھیں',verify:'پہلے ای میل کی تصدیق کرکے دوبارہ داخل ہوں۔',photo:'آزاد اکاؤنٹ سے تصویر بھیجنا ابھی دستیاب نہیں۔',reset:'آزاد پاس ورڈ کی بازیابی ابھی فعال نہیں۔',close:'منسوخ'},
+ en:{independent:'Independent Ghazali account active',activate:'Activate independent account',password:'New password (at least 8 characters)',confirm:'Repeat password',verify:'Verify your email and sign in again first.',photo:'Photo upload for independent accounts is not yet enabled.',reset:'Independent password recovery is not yet enabled.',close:'Cancel'}
 };
 const tx=()=>extra[lang]||extra.en;
 const api=async(path,body)=>{
@@ -117,7 +117,7 @@ window.WebAccount={
    catch(e){if(e.status!==401)throw e}
    await startLegacy();const result=await A.signInWithEmailAndPassword(auth,email,password);
    // A recent verified Firebase sign-in can bootstrap an independent account.
-   if(result.user.emailVerified&&password.length>=12){try{await legacyMigrate(password)}catch(e){if(e.status!==409&&e.status!==401)syncError()}}
+   if(result.user.emailVerified&&password.length>=8){try{await legacyMigrate(password)}catch(e){if(e.status!==409&&e.status!==401)syncError()}}
    return;
   }
   // Temporary email verification bridge, until independent mail is configured.
@@ -146,7 +146,7 @@ window.gkActivateIndependent=function(){
  if(!auth.currentUser.emailVerified){toast(tx().verify);return}
  const t=tx(),dlg=document.createElement('dialog');dlg.className='a2-card';dlg.style.cssText='max-width:90vw;width:340px;padding:20px;border-radius:18px';
  const form=document.createElement('form');form.className='a2-form';
- for(const [name,label] of [['password',t.password],['confirm',t.confirm]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='password';input.name=name;input.minLength=12;input.maxLength=128;input.required=true;input.autocomplete='new-password';l.append(input);form.append(l)}
+ for(const [name,label] of [['password',t.password],['confirm',t.confirm]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='password';input.name=name;input.minLength=8;input.maxLength=128;input.required=true;input.autocomplete='new-password';l.append(input);form.append(l)}
  const submit=document.createElement('button');submit.type='submit';submit.className='a2-cta';submit.textContent=t.activate;form.append(submit);
  const cancel=document.createElement('button');cancel.type='button';cancel.className='a2-ghost';cancel.textContent=t.close;cancel.onclick=()=>dlg.close();form.append(cancel);
  const note=document.createElement('p');note.setAttribute('role','status');form.append(note);

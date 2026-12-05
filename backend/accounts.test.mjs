@@ -32,6 +32,8 @@ r=await req('/v1/account/professional','POST',{name:'Test',specialty:'Research',
 r=await req('/v1/account/professional','POST',{name:'Test',specialty:'Research',license:'TEST-ONLY',status:'approved'});assert.equal((await r.json()).status,'pending');
 r=await req('/v1/account/signup','POST',{});assert.equal(r.status,503);
 r=await req('/v1/account/migrate','POST',{idToken:'invalid',password});assert.equal(r.status,401);
+r=await req('/v1/account/migrate','POST',{idToken:'invalid',password:'1234567'});assert.equal(r.status,400);assert.equal((await r.json()).error,'weak_password');
+r=await req('/v1/account/migrate','POST',{idToken:'invalid',password:'Aa12bc34'});assert.equal(r.status,401);
 assert.equal(await legacyIdentity('invalid'),null);
 r=await req('/v1/account/logout','POST',{});assert.equal(r.status,200);
 r=await req('/v1/account/me');assert.equal((await r.json()).user,null);
