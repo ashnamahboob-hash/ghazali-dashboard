@@ -96,7 +96,22 @@ const okF=(c,f)=>!!f&&!(is45(c)&&/^Plant Family/i.test(f));
         reasons:window.GKPublication.reasons(h).length?window.GKPublication.reasons(h):
           H.some(p=>p.taj?.[0]===h.code&&p.hiddenDuplicate)?['hiddenDuplicate']:['not-rendered']
       }));
-      window.gkPublicationAudit={source:snapshot.metadata.fromCache?'cache':'server',received:current.length,
+      // Retain the previous production filter for a read-only before/after comparison.
+      const oldIndex=h=>!!(h&&/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||"")&&
+        ["index","reviewed","approved"].includes(h.status)&&typeof h.names?.ur==="string"&&h.names.ur.trim()&&
+        /^[1-9]\d{0,2}(?:\s*[-–—]\s*[1-9]\d{0,2})?$/.test(String(h.pages||""))&&
+        String(h.pages).split(/[-–—]/).every(n=>Number(n)>=1&&Number(n)<=767));
+      const oldText=v=>Array.isArray(v)?v.some(x=>oldText(typeof x==='string'?x:x&&x.text)):typeof v==='string'&&v.trim().length>0;
+      const oldComplete=h=>{
+        const legacy=['mzj','mhy','khs','use','mzr'],modern=['mhy','part','use','mzr','refs'];
+        const complete=keys=>LG.every(l=>oldText(h.names?.[l])&&keys.every(k=>oldText(h.fields?.[l]?.[k])));
+        if(/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||''))return h.status==='approved'&&oldIndex(h)&&LG.every(l=>legacy.every(k=>oldText(h.fields?.[l]?.[k])));
+        if(/^IB\d{4,}$/.test(h.code||'')&&LG.some(l=>oldText(h.fields?.[l]?.full_text)))return h.status==='approved'&&oldText(String(h.pages||''))&&complete(['full_text']);
+        return h.status==='approved'&&oldText(String(h.pages||''))&&((/^MD\d{4,}$/.test(h.code||'')&&complete(modern))||complete(legacy));
+      };
+      const previousFilterExcluded=current.filter(h=>!oldIndex(h)&&!oldComplete(h)).map(h=>({code:h.code,status:h.status,pages:String(h.pages??''),nowShown:shown.has(h.code)}));
+      const possibleRegressions=current.filter(h=>(oldIndex(h)||oldComplete(h))&&!publicTajIndex(h)&&!publicEntryComplete(h)).map(h=>({code:h.code,reasons:window.GKPublication.reasons(h)}));
+      window.gkPublicationAudit={source:snapshot.metadata.fromCache?'cache':'server',received:current.length,previousFilterExcluded,possibleRegressions,
         shown:shown.size,indexOnly:H.filter(p=>isPublished(p)&&p.publicIndexOnly).length,
         full:H.filter(p=>isPublished(p)&&!p.publicIndexOnly).length,rejected};
       console.info('Ghazali publication audit',window.gkPublicationAudit);

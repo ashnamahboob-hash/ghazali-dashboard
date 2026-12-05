@@ -17,7 +17,7 @@ window.GKPublication = (function createPolicy(){
     const per={}, missing=[];
     if(!h)return {red:1,per,missing:['record']};
     if(tm(h.code)?!validTajPages(h.pages):!text(String(h.pages??'')))missing.push('pages');
-    if(tm(h.code)&&!text(h.names?.ur))missing.push('names.ur');
+    if(tm(h.code)&&(typeof h.names?.ur!=='string'||!text(h.names.ur)))missing.push('names.ur');
     for(const l of langs){
       let n=0;
       if(!tm(h.code)&&!text(h.names?.[l])){missing.push('names.'+l);n++;}
