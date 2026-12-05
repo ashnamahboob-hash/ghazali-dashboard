@@ -36,7 +36,7 @@ function clientBulkEditorial(){
    const name=tr.cells[0];if(vigente(h)){
     const badge=make('small','✓ داخلي تایید');badge.className='pl-status pl-reviewed';name?.append(' ',badge);
    }
-   const td=make('td'),box=make('input');td.hidden=!active;
+   const td=make('td'),box=make('input');td.hidden=!active;td.setAttribute('data-pl-select','');
    box.type='checkbox';box.style.width='auto';
    box.setAttribute('aria-label','دا مدخل وټاکه: '+(nm(h)||code));
    box.disabled=busy||!canWrite()||!['draft','reviewed'].includes(h?.status);

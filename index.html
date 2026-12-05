@@ -557,6 +557,91 @@ aside{background:var(--pro-card)}.it{background:var(--pro-card);border-color:var
 #app.ed #ed>.pe-status #save:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){#app.ed #ed>.pe-status .pe-status-actions{gap:5px}#app.ed #ed>.pe-status #save{padding:5px 9px}}
 </style>
+<style id="gk-mobile-layout">
+/* Narrow-window layout for the authenticated dashboard. Desktop rules are unchanged. */
+@media (max-width:760px){
+ #app,#app.ed,#app.pro-library{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;height:auto!important;min-height:100dvh;align-content:start}
+ #top{padding:10px max(10px,env(safe-area-inset-left)) 10px max(10px,env(safe-area-inset-right));gap:7px;position:static;min-height:0}
+ #top .brand{order:0;flex:1 1 60%;width:auto;gap:7px}
+ #top .brand b{font-size:15px;white-space:normal;overflow-wrap:anywhere}
+ #top .brand span{font-size:11px;overflow-wrap:anywhere}
+ #pro-nav-toggle{order:0;min-width:44px;min-height:44px}
+ #pro-home,#pro-theme-toggle{order:1;min-height:44px}
+ #top .tools{order:2;flex:1 1 120px;width:auto;min-width:0;gap:5px;justify-content:flex-end}
+ #top #admin-profile-toggle,#top .tools button,#maintenance summary{min-height:44px}
+ #top #admin-profile-toggle{max-width:145px}
+ #top #admin-email-short{max-width:82px}
+ #gsw{order:4;flex:1 1 100%;width:100%;max-width:none;min-width:0;margin:0}
+ #gs{min-height:44px;font-size:16px}
+ #sec{order:3;flex:1 1 100%;max-height:none;overflow:visible;min-width:0;max-width:100%;gap:8px;padding:8px}
+ #sec,.pro-compact #sec{display:none}
+ html.gk-mobile-menu-open #app #sec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ #sec .nav-group,#sec .nav-dev{min-width:0;max-width:100%}
+ #sec .navtext{min-width:0;overflow-wrap:anywhere}
+ #sec button{min-height:44px;gap:5px;padding:6px;font-size:12px}
+ #sec .nav-icon{min-width:16px}
+ #sec #gk-user-nav{grid-column:1/-1}
+ #top #admin-profile-menu:not([hidden]),#top .maintenance-panel{
+  position:fixed!important;inset:auto 10px auto 10px!important;top:110px!important;
+  width:auto!important;max-width:none!important;max-height:calc(100dvh - 125px)!important;overflow:auto;z-index:10001}
+ #app.pro-library>aside{padding:12px 10px;min-width:0;overflow:visible}
+ #app.pro-library aside .t{gap:9px}
+ .pl-heading{align-items:flex-start;flex-wrap:wrap;gap:6px}
+ .pl-heading h1{font-size:20px;overflow-wrap:anywhere}
+ .pl-heading .row2 .p{min-width:0;padding:7px 10px}
+ #app.pro-library #pl-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .pl-stats button{padding:7px 8px;min-width:0;min-height:48px;gap:2px}
+ .pl-stats button span{font-size:11px;overflow-wrap:anywhere}
+ .pl-stats button b{font-size:18px}
+ #app.pro-library #sidebar-filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:7px;padding:9px}
+ #app.pro-library #sidebar-filters>label,#app.pro-library #book-select,#app.pro-library .pl-searchbox{grid-column:1/-1;grid-row:auto}
+ #app.pro-library #sidebar-filters :is(#pl-status,#pl-category){min-width:0;max-width:100%;min-height:44px}
+ #app.pro-library #sidebar-filters :is(#fs,#ft){display:none!important}
+ #app.pro-library #list{max-height:none;overflow:visible;padding:8px}
+ #list>.pl-page-controls{padding:4px 0 8px!important}
+ #list>.pl-page-controls button,#pl-pages .pl-page-controls :is(button,select){min-height:44px}
+ #pl-pages{padding:8px;align-items:stretch}
+ #pl-pages .pl-page-controls{width:100%;gap:4px}
+ #pl-pages select{max-width:62px}
+ #list .pl-table,.pa-recent .pl-table{display:block;min-width:0;width:100%;max-width:100%}
+ #list .pl-table thead,.pa-recent .pl-table thead{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #list .pl-table tbody,.pa-recent .pl-table tbody{display:grid;gap:8px}
+ #list .pl-table tr.it,.pa-recent .pl-table tr.it{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:9px;margin:0;min-width:0;border:1px solid var(--pro-edge);border-radius:11px}
+ .pl-table tr.it>td{display:block;min-width:0;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+ .pl-table tr.it>td[hidden]{display:none!important}
+ .pl-table tr.it>td[data-pl-cell="name"]{grid-area:1 / 1 / 2 / -1}
+ .pl-table tr.it:has(>td[data-pl-select]:not([hidden]))>td[data-pl-cell="name"]{grid-column:1}
+ .pl-table tr.it>td[data-pl-select]{grid-area:1 / 2;justify-self:end}
+ .pl-table td[data-pl-select] input{width:44px!important;height:44px;min-height:44px;margin:0;accent-color:var(--pro-accent);cursor:pointer}
+ .pl-table tr.it>td[data-pl-cell="latin"]{grid-area:2 / 1 / 3 / -1;text-align:start;min-width:0}
+ .pl-table tr.it>td[data-pl-cell="category"]{grid-area:3 / 1}
+ .pl-table tr.it>td[data-pl-cell="source"]{grid-area:3 / 2}
+ .pl-table tr.it>td[data-pl-cell="status"]{grid-area:4 / 1;align-self:center}
+ .pl-table tr.it>td[data-pl-cell="action"]{grid-area:4 / 2;justify-self:end;max-width:100%}
+ .pl-table td[data-pl-label]::before{content:attr(data-pl-label);display:block;color:var(--soft);font-size:10px}
+ .pl-table .pl-edit{min-height:44px;min-width:52px;max-width:100%;white-space:normal}
+ .pl-table .pl-status{white-space:normal;overflow-wrap:anywhere}
+ #app.ed #ed,#app.pro-module #ed{padding-inline:10px;overflow:visible;min-width:0}
+ #app.ed #ed>.pe-status{position:static;min-width:0}
+ #app.ed #ed>.pe-status .pe-head,#app.ed #ed>.pe-status .pe-status-actions,#app.ed #ed>.pe-status #chips{min-width:0;max-width:100%;flex-wrap:wrap}
+ #app.ed #ed>.pe-status :is(#save,#stseg button,.tabs button,#ref){min-height:44px;white-space:normal}
+ #app.ed .pe-work{grid-template-columns:minmax(0,1fr)}
+ #app.ed .pe-work :is(.pe-side,.pe-stack,.box,.cmp,.grid){min-width:0;max-width:100%}
+ #app.ed :is(input,select,textarea){font-size:16px}
+ dialog.gk-notice{width:calc(100vw - 20px)!important;max-width:460px!important;max-height:calc(100dvh - 20px)!important;overflow:auto;padding:14px!important;border-radius:16px;box-sizing:border-box}
+ .gk-notice .gkn-head,.gk-notice .gkn-labels{min-width:0}
+ .gk-notice .gkn-labels h2{font-size:19px;overflow-wrap:anywhere}
+ .gk-notice .gkn-detail{max-height:26dvh;overflow:auto;overflow-wrap:anywhere}
+ .gk-notice .gkn-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+ .gk-notice .gkn-actions button{width:100%;min-height:44px;white-space:normal}
+}
+@media (max-width:360px){
+ #app.pro-library #pl-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #top .brand{flex-basis:58%}
+ #top .tools{flex-basis:100%;justify-content:flex-start}
+ #pl-pages .pl-page-controls #pl-page-number{min-width:32px}
+}
+</style>
 </head>
 <body>
 <div id="small">دا ډیشبورډ یوازې په کمپیوټر کې خلاصېږي.</div>
@@ -722,8 +807,24 @@ const proThemeKey='ghazali-admin-pro-theme',proNavKey='ghazali-admin-pro-compact
 function proSetTheme(dark){document.documentElement.classList.toggle('pro-dark',dark);$('#pro-theme-toggle').setAttribute('aria-pressed',String(dark));try{localStorage.setItem(proThemeKey,dark?'dark':'light')}catch{}}
 function proSetNav(compact){document.documentElement.classList.toggle('pro-compact',compact);$('#pro-nav-toggle').setAttribute('aria-expanded',String(!compact));try{localStorage.setItem(proNavKey,compact?'1':'0')}catch{}}
 $('#pro-theme-toggle').onclick=()=>proSetTheme(!document.documentElement.classList.contains('pro-dark'));
-$('#pro-nav-toggle').onclick=()=>proSetNav(!document.documentElement.classList.contains('pro-compact'));
+const gkMobileNav=matchMedia('(max-width:760px)');
+function gkSyncMobileNav(open){
+ const root=document.documentElement,button=$('#pro-nav-toggle');
+ root.classList.toggle('gk-mobile-menu-open',gkMobileNav.matches&&open);
+ button.setAttribute('aria-expanded',String(gkMobileNav.matches?open:!root.classList.contains('pro-compact')));
+ button.setAttribute('aria-controls','sec');
+ if(gkMobileNav.matches){
+  const label=open?'مېنو وتړه':'مېنو پرانیزه';button.setAttribute('aria-label',label);button.title=label;
+ }else{button.setAttribute('aria-label','مېنو راټول کړه');button.title='مېنو راټول کړه';}
+}
+$('#pro-nav-toggle').onclick=()=>{
+ if(gkMobileNav.matches){gkSyncMobileNav(!document.documentElement.classList.contains('gk-mobile-menu-open'));return;}
+ proSetNav(!document.documentElement.classList.contains('pro-compact'));
+};
+gkMobileNav.addEventListener('change',()=>gkSyncMobileNav(false));
+$('#sec').addEventListener('click',e=>{if(gkMobileNav.matches&&e.target.closest('button'))gkSyncMobileNav(false);});
 try{proSetTheme(localStorage.getItem(proThemeKey)==='dark');proSetNav(localStorage.getItem(proNavKey)==='1')}catch{}
+gkSyncMobileNav(false);
 const NAV_GROUPS=[['عمومي',['lib']],['تخصصي مدیریت',['regions','qanun']],['کارونکي او اړیکې',['users','feedback']],['د سیسټم مدیریت',['api']],['د پراختیا په حال کې',['farming','health','compounds','pharm']]];
 let proScreen='home';
 const proPaths={home:'M3 10 12 3l9 7v11H3z M9 21v-7h6v7',leaf:'M20 4C9 3 3 8 5 16c3 7 15 2 15-12ZM4 21 15 10',book:'M12 5v16M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1Z',layers:'m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5',check:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0m5 0 3 3 5-6',data:'M4 5h16v14H4zM4 10h16M9 5v14',users:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m-6 9v-3a6 6 0 0 1 12 0v3m3-16a4 4 0 0 1 0 8m1 2a5 5 0 0 1 4 5',chart:'M3 3v18h18M7 17v-5m5 5V8m5 9V4',gear:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',plus:'M12 4v16M4 12h16',upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6'};
@@ -934,7 +1035,7 @@ let sidebarFiltersVisible=false;
 $('#pro-home').onclick=()=>{if(dirty&&!confirm('بدلونونه ذخیره نه دي. عمومي مخ ته ځئ؟'))return;proScreen='home';dirty=false;sec='lib';$('#book-select').value='';$('#book-select').onchange();$('#maintenance').open=false;};
 function plTable(rows){
 const category={T:'نباتي',A:'حیواني',M:'معدني',O:'روغنیات',F:'مصنوعات'};
-return '<table class="pl-table"><thead><tr><th>مفرد / کوډ</th><th>علمي نوم</th><th>طبقه</th><th>سرچینه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'"><td><strong>'+esc(nm(h)||c)+'</strong><small class="pl-code">'+esc(c)+'</small></td><td class="pl-latin" dir="ltr">'+esc(h.scientific||'—')+'</td><td>'+esc(category[entryCategory(c,h)]||'نامعلومه')+'</td><td>'+esc(({taj:'تاج المفردات',ibn:'ابن البیطار',modern:'عصري طبي بوټي'})[codeBook(c)]||'—')+'</td><td><span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>'+badges(h)+'</td><td><button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button></td></tr>').join('')+(rows.length?'':'<tr><td colspan="6" class="pl-empty">د دې فلټر مطابق مفرد ونه موندل سو.</td></tr>')+'</tbody></table>';
+return '<table class="pl-table"><thead><tr><th>مفرد / کوډ</th><th>علمي نوم</th><th>طبقه</th><th>سرچینه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'"><td data-pl-cell="name"><strong>'+esc(nm(h)||c)+'</strong><small class="pl-code">'+esc(c)+'</small></td><td data-pl-cell="latin" class="pl-latin" dir="ltr">'+esc(h.scientific||'—')+'</td><td data-pl-cell="category" data-pl-label="طبقه">'+esc(category[entryCategory(c,h)]||'نامعلومه')+'</td><td data-pl-cell="source" data-pl-label="سرچینه">'+esc(({taj:'تاج المفردات',ibn:'ابن البیطار',modern:'عصري طبي بوټي'})[codeBook(c)]||'—')+'</td><td data-pl-cell="status"><span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>'+badges(h)+'</td><td data-pl-cell="action"><button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button></td></tr>').join('')+(rows.length?'':'<tr><td colspan="6" class="pl-empty">د دې فلټر مطابق مفرد ونه موندل سو.</td></tr>')+'</tbody></table>';
 }
 function plUpdate(){
 if(!$('#app').classList.contains('pro-library'))return;
