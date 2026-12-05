@@ -11,7 +11,7 @@ async function readJson(request,max=600000){
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
 export default {async fetch(request,env){
- const actor=await authenticate(request,env);if(!actor)return json({error:'unauthorized'},401);
+ const diagnostic={};const actor=await authenticate(request,env,diagnostic);if(!actor)return json({error:'unauthorized',stage:diagnostic.stage||'unknown'},401);
  const url=new URL(request.url);
  try{
  if(request.method==='GET'&&(url.pathname==='/'||url.pathname==='/v1/admin/status')){
