@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS section_records(section TEXT NOT NULL CHECK(section IN ('afghan_plants','mufrad_aza_recipes')),id TEXT NOT NULL,record_json TEXT NOT NULL CHECK(json_valid(record_json)),version INTEGER NOT NULL DEFAULT 1,archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1)),updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(section,id));
+INSERT OR IGNORE INTO schema_migrations(version) VALUES(3);
