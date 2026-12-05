@@ -28,3 +28,6 @@ export const writeBatch=()=>({set:fail,update:fail,delete:fail,commit:async()=>f
 export const archiveDraft=(code,expectedVersion)=>{if(!writable)return fail();return post('archive-draft',{code,expectedVersion})};
 
 export const changePublication=(code,expectedVersion,status)=>{if(!writable)return fail();return post('publication',{code,expectedVersion,status})};
+
+export const previewCompletion=rows=>post('complete-preview',rows);
+export const importCompletion=rows=>{if(!writable)return fail();return post('complete-import',rows)};
