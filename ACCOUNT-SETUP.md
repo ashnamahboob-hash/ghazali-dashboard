@@ -6,14 +6,17 @@ The public app is deployed at https://ghazali-herbs.ghazalikhazana.workers.dev/a
 
 The existing **Ghazali Admin Staging** Access application allows only the owner's verified email. Open https://ghazali-admin-staging.ghazalikhazana.workers.dev/owner-account to create or reset the independent password. The owner enters the password directly on that protected page; only a PBKDF2-SHA256 hash and a random salt are stored in D1. Reset revokes all owner sessions and service tokens. The Access policy must stay enabled.
 
+The same Access-protected page supports the second owner email at `/owner-account?secondary=1`; it verifies the primary owner's Access identity before recording the second account's password hash. The second address is not added to the Access allow policy.
+
 The Access-protected /users page lists accounts, feedback, and professional requests. The owner account cannot be disabled there. The professional gate only serves approved, verified, enabled accounts.
 
 ## Verification
 
 - Local account isolation, preference sync, logout, backend authorization, publication, and PWA shell tests pass.
 - Live D1 owner record is verified, and the account has approved professional access.
-- Public Worker health reports schema 6 and R2 available; one existing WebP object matches its D1 byte count.
-- Live authenticated sign-in, Gemini answer, and PlantNet image identification require the owner to enter their own password in the app. Do not mark these tests passed until observed.
+- Public Worker health reports schema 6 and R2 available; one existing WebP object matches its D1 byte count. No draft has been published, so the public entry media route currently has no published entry to expose.
+- Live sign-in for the second owner email was observed on the Cloudflare app; D1 recorded an active session and a service token. The owner reported a real Gemini answer and a PlantNet image result (a tentative 56% match). The first owner's app sign-in has not been separately observed.
+- The former GitHub Pages app bookmark redirects to the Cloudflare origin so same-origin session cookies and account requests work. The retired Firebase migration verifier and route were removed.
 
 ## Email delivery prerequisite
 
