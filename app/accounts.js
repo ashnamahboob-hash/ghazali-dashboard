@@ -73,15 +73,29 @@ async function startLegacy(){
  })();
  try{return await legacyStart}finally{legacyStart=null}
 }
-async function legacyMigrate(password){
- const u=requireLegacy();if(!u.emailVerified)throw {code:'verified_recent_login_required'};
- const idToken=await u.getIdToken(true);
+async function legacyMigrate(password,currentPassword=''){
+ let u=requireLegacy();
+ await A.reload(u);u=requireLegacy();
+ if(!u.emailVerified)throw {code:'email_verification_required'};
+ let tokenResult=await u.getIdTokenResult(true);
+ if(Date.now()-new Date(tokenResult.authTime).getTime()>480000){
+  const originalUid=u.uid;
+  if(u.providerData.some(p=>p.providerId==='google.com')){
+   const provider=new A.GoogleAuthProvider();provider.setCustomParameters({login_hint:u.email||''});
+   await A.reauthenticateWithPopup(u,provider);
+  }else if(u.providerData.some(p=>p.providerId==='password')&&currentPassword){
+   await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,currentPassword));
+  }else throw {code:'auth/requires-recent-login'};
+  u=requireLegacy();if(u.uid!==originalUid)throw {code:'auth/user-mismatch'};
+  tokenResult=await u.getIdTokenResult(true);
+ }
+ const idToken=tokenResult.token;
  // Capture existing private data, but do not remove or overwrite the source.
  let profile={},preferences=null;
  try{const [p,r]=await Promise.all([F.getDoc(F.doc(db,'users',u.uid,'private','profile')),F.getDoc(F.doc(db,'users',u.uid,'private','preferences'))]);profile=p.exists()?p.data():{};preferences=r.exists()?r.data():null}catch{}
  const result=await api('account/migrate',{idToken,password});
  cfUser=normalized(result.user);
- try{if(profile.displayName||u.displayName)await api('account/profile',{displayName:profile.displayName||u.displayName||u.email,...profile});if(preferences)await api('account/preferences',{favorites:preferences.favorites||[],recent:preferences.recent||[]})}catch{syncError()}
+ try{if(profile.displayName||u.displayName)await api('account/profile',{...profile,displayName:profile.displayName||u.displayName||u.email});if(preferences)await api('account/preferences',{favorites:preferences.favorites||[],recent:preferences.recent||[]})}catch{syncError()}
  await changed(cfUser);
 }
 let serviceToken=null,serviceTokenPending=null;
@@ -117,11 +131,15 @@ window.WebAccount={
    catch(e){if(e.status!==401)throw e}
    await startLegacy();const result=await A.signInWithEmailAndPassword(auth,email,password);
    // A recent verified Firebase sign-in can bootstrap an independent account.
-   if(result.user.emailVerified&&password.length>=8){try{await legacyMigrate(password)}catch(e){if(e.status!==409&&e.status!==401)syncError()}}
+   if(result.user.emailVerified&&password.length>=8){try{await legacyMigrate(password,password)}catch(e){if(e.status!==409&&e.status!==401)syncError()}}
    return;
   }
   // Temporary email verification bridge, until independent mail is configured.
-  await startLegacy();const result=await A.createUserWithEmailAndPassword(auth,email,password);
+  await startLegacy();let result;
+  try{result=await A.createUserWithEmailAndPassword(auth,email,password)}catch(e){
+   if(e.code==='auth/email-already-in-use'){accountMode='login';authDraftEmail=email;throw e}
+   throw e;
+  }
   try{await A.updateProfile(result.user,{displayName:name})}catch{throw {code:'app/profile_incomplete'}}
   try{await A.sendEmailVerification(result.user)}catch{throw {code:'app/verification_failed'}}
  },signup?'verification_sent':'signed_in')},
@@ -144,13 +162,17 @@ window.gkIndependentAccountCard=function(){
 window.gkActivateIndependent=function(){
  if(cfUser||!auth?.currentUser)return;
  if(!auth.currentUser.emailVerified){toast(tx().verify);return}
- const t=tx(),dlg=document.createElement('dialog');dlg.className='a2-card';dlg.style.cssText='max-width:90vw;width:340px;padding:20px;border-radius:18px';
+ const t=tx(),dlg=document.createElement('dialog');dlg.className='a2-card';dlg.style.cssText='box-sizing:border-box;max-width:90vw;width:380px;padding:24px;border-radius:18px;background:#214f40;color:#fff;border:1px solid #597969;max-height:85vh;overflow:auto';
  const form=document.createElement('form');form.className='a2-form';
- for(const [name,label] of [['password',t.password],['confirm',t.confirm]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='password';input.name=name;input.minLength=8;input.maxLength=128;input.required=true;input.autocomplete='new-password';l.append(input);form.append(l)}
+ const local=({ps:{old:'د پخواني حساب پاسورډ (که اړتیا وي)',recent:'د حساب د امنیت لپاره د پخواني پاسورډ تصدیق اړین دی. که په Google ننوتلي یاست، د Google کړکۍ به خلاصه سي.',busy:'د حساب خوندي انتقال روان دی…',exists:'مستقل حساب له مخکي موجود دی؛ په خپل مستقل پاسورډ ننوځئ.'},fa:{old:'رمز حساب قبلی (در صورت نیاز)',recent:'برای انتقال، رمز قبلی را تایید کنید یا دوباره با Google وارد شوید.',busy:'انتقال امن حساب…',exists:'حساب مستقل موجود است؛ با رمز مستقل وارد شوید.'},ur:{old:'پرانے اکاؤنٹ کا پاس ورڈ (اگر ضروری ہو)',recent:'منتقلی کے لیے پرانا پاس ورڈ یا Google کی تصدیق ضروری ہے۔',busy:'اکاؤنٹ محفوظ طریقے سے منتقل ہو رہا ہے…',exists:'آزاد اکاؤنٹ پہلے سے موجود ہے؛ اس کے پاس ورڈ سے داخل ہوں۔'},en:{old:'Previous account password (if needed)',recent:'Confirm your previous password or reauthenticate with Google.',busy:'Securely transferring your account…',exists:'Independent account already exists; sign in with its password.'}})[lang]||{old:'Previous account password (if needed)',recent:'Please reauthenticate.',busy:'Transferring account…',exists:'Independent account already exists.'};
+ if(!auth.currentUser.providerData.some(p=>p.providerId==='google.com')&&auth.currentUser.providerData.some(p=>p.providerId==='password')){
+  const label=document.createElement('label');label.textContent=local.old;label.style.display='block';const old=document.createElement('input');old.type='password';old.name='currentPassword';old.autocomplete='current-password';old.maxLength=128;old.style.cssText='display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #597969;background:#153b30;color:white';label.append(old);form.append(label);
+ }
+ for(const [name,label] of [['password',t.password],['confirm',t.confirm]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='password';input.name=name;input.minLength=8;input.maxLength=128;input.required=true;input.autocomplete='new-password';l.style.display='block';input.style.cssText='display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #597969;background:#153b30;color:white';l.append(input);form.append(l)}
  const submit=document.createElement('button');submit.type='submit';submit.className='a2-cta';submit.textContent=t.activate;form.append(submit);
  const cancel=document.createElement('button');cancel.type='button';cancel.className='a2-ghost';cancel.textContent=t.close;cancel.onclick=()=>dlg.close();form.append(cancel);
  const note=document.createElement('p');note.setAttribute('role','status');form.append(note);
- form.onsubmit=async e=>{e.preventDefault();if(form.elements.password.value!==form.elements.confirm.value){note.textContent=authText().mismatch;return}submit.disabled=true;try{await legacyMigrate(form.elements.password.value);dlg.close()}catch(e){note.textContent=e.status===401?t.verify:authText().failed;submit.disabled=false}};
+ form.onsubmit=async e=>{e.preventDefault();if(form.elements.password.value!==form.elements.confirm.value){note.textContent=authText().mismatch;return}submit.disabled=true;note.textContent=local.busy;try{await legacyMigrate(form.elements.password.value,form.elements.currentPassword?.value||'');dlg.close()}catch(e){note.textContent=e.code==='email_verification_required'?t.verify:e.status===409?local.exists:e.status===401||e.code==='auth/requires-recent-login'?local.recent:e.code?.startsWith('auth/')?(authText()[authError(e.code)]||local.recent):authText().failed;submit.disabled=false}};
  dlg.append(form);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal();
 };
 async function boot(){
