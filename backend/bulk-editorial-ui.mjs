@@ -28,7 +28,7 @@ function clientBulkEditorial(){
    all.hidden=clear.hidden=prepare.hidden=count.hidden=!active;
    all.disabled=busy||selected.size>=25||!boxes.some(x=>!x.disabled&&!x.checked);
    clear.disabled=prepare.disabled=busy||!selected.size;
-   count.textContent=selected.size+' / 25 ټاکل سوي · یوازې داخلي تایید';
+   count.textContent=selected.size+' / 25 ټاکل سوي';
   };
   const th=make('th','ټاکنه');th.hidden=!active;table.tHead?.rows[0]?.prepend(th);
   for(const tr of table.querySelectorAll('tbody tr[data-c]')){
@@ -39,7 +39,7 @@ function clientBulkEditorial(){
    const td=make('td'),box=make('input');td.hidden=!active;
    box.type='checkbox';box.style.width='auto';
    box.setAttribute('aria-label','دا مدخل وټاکه: '+(nm(h)||code));
-   box.disabled=busy||!canWrite()||vigente(h)||!['draft','reviewed'].includes(h?.status);
+   box.disabled=busy||!canWrite()||!['draft','reviewed'].includes(h?.status);
    box.checked=selected.has(code)&&!box.disabled;
    box.addEventListener('click',e=>e.stopPropagation());
    box.addEventListener('change',()=>{
@@ -62,8 +62,27 @@ function clientBulkEditorial(){
     const preview=await request('preview',items);
     const eligible=new Set(preview.rows.filter(x=>x.state==='eligible').map(x=>x.code));
     const ready=items.filter(x=>eligible.has(x.code));
-    const ok=await gkNotice({title:'د ډله‌ییز تایید کتنه',description:'دا تایید یوازې په ډشبورډ کې ثبتېږي. هېڅ مدخل په عامه اپ کې نه خپرېږي.',stats:[['د تایید وړ',ready.length,'good'],['پرېښودل سوي',items.length-ready.length,'warn']],detail:describe(preview.rows),kind:ready.length?'info':'warning',action:ready.length?'یوازې داخلي تایید ثبت کړه':'بندول',cancel:ready.length?'لغوه کول':''}).result;
-    if(!ok||!ready.length)return;
+    const choice=await gkNotice({title:'د ډله‌ییز تایید کتنه',description:'داخلي تایید یوازې په ډشبورډ کې ثبتېږي. د ټولو کاروونکو د لیدلو لپاره «عامه اپ ته خپرول» وټاکه.',stats:[['د داخلي تایید وړ',ready.length,'good'],['پرېښودل سوي',items.length-ready.length,'warn']],detail:describe(preview.rows),kind:'info',action:ready.length?'یوازې داخلي تایید ثبت کړه':'بندول',alternate:'عامه اپ ته خپرول',cancel:'لغوه کول'}).result;
+    if(choice==='alternate'){
+     const publicPreview=await request('public-preview',items);
+     const publicCodes=new Set(publicPreview.rows.filter(x=>x.state==='eligible').map(x=>x.code));
+     const publicReady=items.filter(x=>publicCodes.has(x.code));
+     const names=publicReady.map(({code})=>code+' · '+(DB[code]?nm(DB[code])||code:code)).join('\n');
+     const detail=[names,describe(publicPreview.rows)].filter(Boolean).join('\n\n');
+     const confirmed=await gkNotice({title:'په ژوندي اپ کې د خپرولو وروستی تایید',description:'دا مدخلونه به د ژوندي اپ په عامه کتابتون کې د ټولو کاروونکو لپاره ښکاره سي.',stats:[['خپرېدو ته چمتو',publicReady.length,'good'],['پرېښودل سوي',items.length-publicReady.length,'warn']],detail,kind:'warning',action:publicReady.length?'هو، په ژوندي اپ کې یې خپاره کړه':'بندول',cancel:publicReady.length?'لغوه کول':''}).result;
+     if(!confirmed||!publicReady.length)return;
+     const out=await request('publish',{confirm:true,items:publicReady});
+     for(const row of out.rows)if(row.state==='published'&&DB[row.code]){
+      const change={status:'approved',version:row.version,approvedAt:row.at,approvedBy:auth.currentUser?.email??''};
+      Object.assign(DB[row.code],change);
+      if(cur?.code===row.code)Object.assign(cur,change);
+     }
+     selected.clear();
+     await gkNotice({title:'د عامه خپرولو پایله',description:out.published?'خپاره سوي مدخلونه د ژوندي اپ په کتابتون کې ښکاري.':'هېڅ نوی مدخل نه دی خپور سوی.',stats:[['خپاره سوي',out.published,'good'],['پرېښودل سوي',items.length-out.published,'warn']],detail:describe(out.rows),kind:out.published?'success':'warning'}).result;
+     if(cur&&out.rows.some(row=>row.code===cur.code&&row.state==='published'))openHerb(cur.code);
+     return;
+    }
+    if(!choice||!ready.length)return;
     const res=await request('approve',ready);
     for(const row of res.rows)if(row.state==='approved'&&DB[row.code]){
      Object.assign(DB[row.code],{version:row.version,editorialApproval:row.approval});
@@ -82,7 +101,10 @@ function clientBulkEditorial(){
 
 export function withBulkEditorial(markup){
  const table='function plTable(rows){',hook=' plUpdate();if(!cur)';
- if(markup.split(table).length!==2||markup.split(hook).length!==2||!markup.includes('function gkNotice('))throw Error('Bulk editorial dashboard boundary changed');
- return markup.replace(table,'const gkBulkEditorial=('+clientBulkEditorial.toString()+')();\n'+table)
+ const args="action='بندول',cancel='',progress=null",button="yes.onclick=()=>finish(true);foot.append(yes);";
+ if([table,hook,args,button].some(anchor=>markup.split(anchor).length!==2)||!markup.includes('function gkNotice('))throw Error('Bulk editorial dashboard boundary changed');
+ return markup.replace(args,"action='بندول',cancel='',alternate='',progress=null")
+  .replace(button,"yes.onclick=()=>finish(true);if(alternate){const other=make('button','gkn-cancel',alternate);other.type='button';other.onclick=()=>finish('alternate');foot.append(other)}foot.append(yes);")
+  .replace(table,'const gkBulkEditorial=('+clientBulkEditorial.toString()+')();\n'+table)
   .replace(hook,' plUpdate();gkBulkEditorial.draw();if(!cur)');
 }

@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import worker from '../backend/admin-worker.mjs';
+import publicWorker from '../backend/worker.js';
 import {withBulkEditorial} from '../backend/bulk-editorial-ui.mjs';
 
 test('bulk editorial: private preview, protected commit and audit',async()=>{
  const sql=new DatabaseSync(':memory:');
  for(const f of ['0001_library.sql','0002_archive.sql'])sql.exec(readFileSync(new URL('../backend/migrations/'+f,import.meta.url),'utf8'));
- const stmt=(s,a=[])=>({bind(...b){return stmt(s,b)},exec(){
+ const stmt=(s,a=[])=>({bind(...b){return stmt(s,b)},async all(){return this.exec()},async first(){return this.exec().results?.[0]??null},exec(){
   const prepared=sql.prepare(s);
   return /^SELECT\b/i.test(s)?{results:prepared.all(...a)}:{meta:{changes:Number(prepared.run(...a).changes)}};
  }});
@@ -51,15 +52,51 @@ test('bulk editorial: private preview, protected commit and audit',async()=>{
  assert.equal(sql.prepare("SELECT count(*) n FROM audit_events WHERE event_type='editorial_approved'").get().n,2);
  assert.equal((await send('approve',[{code:'IB0001',expectedVersion:1}]))[1].rows[0].state,'already');
  assert.deepEqual(snap(),before);
+ // Fresh synthetic selection: a private approval, a reviewed record with an
+ // existing public index, an incomplete draft, and an already public full row.
+ sql.exec("INSERT INTO public_entries(code,publication_kind,payload_json) VALUES('IB0006','index','{}')");
+ const selectPublic=[{code:'IB0001',expectedVersion:1},{code:'IB0006',expectedVersion:1},row('IB0002'),row('IB0003'),row('IB0004')];
+ const beforePublic=snap();
+ const [pubCode,pubPreview]=await send('public-preview',selectPublic);
+ assert.equal(pubCode,200);
+ assert.deepEqual(pubPreview.rows.map(x=>x.state),['eligible','eligible','incomplete','unavailable','changed']);
+ assert.deepEqual(snap(),beforePublic);
+ assert.equal((await send('publish',selectPublic))[0],400);
+ assert.equal((await send('publish',{confirm:true,items:selectPublic},base,{}))[0],401);
+ assert.equal((await send('publish',{confirm:true,items:selectPublic},'https://other.invalid'))[0],403);
+ const [pubCommit,pub]=await send('publish',{confirm:true,items:selectPublic});
+ assert.equal(pubCommit,200);assert.equal(pub.published,2);
+ assert.deepEqual(pub.rows.map(x=>x.state),['published','published','incomplete','unavailable','changed']);
+ for(const code of ['IB0001','IB0006']){
+  const result=sql.prepare("SELECT * FROM public_entries WHERE code=?").get(code);
+  assert.equal(result.publication_kind,'full');
+  const payload=JSON.parse(result.payload_json);
+  assert.equal(payload.status,'approved');
+  assert.equal(payload.fields.ps.full_text,'sample');
+  assert.equal('editorialApproval' in payload,false);
+  assert.equal('approvedBy' in payload,false);
+  assert.equal(state(code).status,'approved');
+ }
+ assert.deepEqual(sql.prepare("SELECT * FROM public_entries WHERE code='IB0003'").get(),beforePublic.find(x=>x.code==='IB0003'));
+ assert.equal(sql.prepare("SELECT count(*) n FROM audit_events WHERE event_type='bulk_published'").get().n,2);
+ assert.equal((await send('publish',{confirm:true,items:selectPublic}))[1].published,0);
+ const fetched=await publicWorker.fetch(new Request('https://public.example.invalid/v1/entries?limit=20'),env);
+ assert.equal(fetched.status,200);
+ const catalog=(await fetched.json()).entries;
+ assert.equal(catalog.find(x=>x.code==='IB0001').data.fields.ps.full_text,'sample');
+ assert.equal(catalog.some(x=>x.code==='IB0002'),false);
  sql.close();
 });
 
 test('dashboard adds one selection hook only inside the book editor',()=>{
  const raw=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.throws(()=>withBulkEditorial(raw),/boundary changed/);
- const mock=raw.replace('function plTable(rows){','function gkNotice(){}\nfunction plTable(rows){');
+ const dialog="function gkNotice({action='بندول',cancel='',progress=null}){yes.onclick=()=>finish(true);foot.append(yes);}";
+ const mock=raw.replace('function plTable(rows){',dialog+'\nfunction plTable(rows){');
  const html=withBulkEditorial(mock);
  assert.equal((html.match(/gkBulkEditorial\.draw\(\)/g)||[]).length,1);
  assert.match(html,/یوازې داخلي تایید ثبت کړه/);
+ assert.match(html,/عامه اپ ته خپرول/);
+ assert.match(html,/هو، په ژوندي اپ کې یې خپاره کړه/);
  assert.throws(()=>withBulkEditorial('function gkNotice(){}'),/boundary changed/);
 });
