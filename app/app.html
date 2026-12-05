@@ -37,7 +37,7 @@
 </style>
 </head>
 <body>
-<div class="app" id="app"></div>
+<div class="app" id="app"></div><div id="cf-preview-note" style="position:fixed;z-index:1000;bottom:76px;inset-inline:12px;padding:9px 14px;border:1px solid #c6dccd;border-radius:12px;background:#f1f8f3;color:#174a38;font:13px system-ui;text-align:center">Cloudflare آزمایښتي نسخه · حسابونه او مسلکي فارماکوپیا لا نه دي فعال سوي. <button type="button" onclick="this.parentElement.remove()" style="margin-inline-start:8px">×</button></div>
 <script>
 /* Compatibility: bypass an older cached Qanun tile's JS-only handler. */
 document.addEventListener('click', function(event){
@@ -61,12 +61,12 @@ document.addEventListener('click', function(event){
 <script src="js/improvements-v2.js?v=3"></script>
 <script src="js/plantnet-id.js"></script>
 <script src="js/entry-names.js"></script>
-<script type="module" src="js/firebase-dashboard.js?v=18"></script>
+<script type="module" src="js/cloudflare-library.js?v=1"></script>
 
 <link rel="stylesheet" href="css/settings.css">
 <script id="settings-modern" src="js/settings-modern.js"></script>
-<script type="module" src="./accounts.js"></script>
-<script type="module" src="./ghazali-gemini.js?v=7"></script>
+
+
 
 <script id="ghazali-hardware-back" src="js/hardware-back.js"></script>
 <script src="data/afghan-embed.js"></script>
