@@ -27,9 +27,9 @@ var AF_UI = {
   en: { allProv: "All Provinces", search: "Search plant name or benefit...", found: "plants found", allCat: "All", mizaj: "Temperament", ben: "Medicinal Benefits", loc: "Native Regions", warn: "Caution & Warning", src: "Sources & Scientific Links", backList: "Back to list", loading: "Loading..." }
 };
 
-/* Data source: Firestore collection "afghan_plants" (managed from the dashboard). Falls back to the JSON file. */
+/* Cloudflare approved records overlay the independent bundled catalogue. */
 var afSource = "json", afFS = null, afPhotos = {}, afPhotoLoading = {};
-function afLoadFirestore(){return Promise.resolve(null)}
+
 function afLoadJson() {
   afLoadCredits();
   return fetch("ghazali_all_100_plants_final.json").then(function(r) {
@@ -51,7 +51,7 @@ var afRefreshLoading = false, afPendingLiveList = null, afLastScrollTime = 0;
 window.addEventListener("scroll", function() { afLastScrollTime = Date.now(); }, {passive:true, capture:true});
 function afInstallLiveList(list) {
   afPlants = afSort(list);
-  afSource = "fs";
+  afSource = "cloudflare";
   afPhotos = {};
   afPhotoLoading = {};
   if (afSelectedId !== null && !afPlants.some(function(p) { return String(p.id) === String(afSelectedId); })) afSelectedId = null;
@@ -60,13 +60,32 @@ function afScrollingNow() {
   return view === "regions" && afSelectedId === null &&
     (window.scrollY > 140 || Date.now() - afLastScrollTime < 1200);
 }
-function afRefreshLiveData(){}
+async function afRefreshLiveData(){
+ if(!afPlants||afRefreshLoading)return;
+ afRefreshLoading=true;
+ try{
+  const records=[],removed=[];let after='';
+  for(;;){const r=await fetch('/v1/afghan-plants?after='+encodeURIComponent(after),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Afghan catalogue HTTP '+r.status);const p=await r.json();if(!Array.isArray(p.plants)||!Array.isArray(p.removed))throw Error('Invalid catalogue');records.push(...p.plants);removed.push(...p.removed);if(!p.next)break;if(p.next<=after)throw Error('Invalid cursor');after=p.next;}
+  const overlay=afMergePublic(records,removed);
+  try{localStorage.setItem('gk_afghan_public_v1',JSON.stringify({records,removed}))}catch(e){}
+  if(afScrollingNow()){afPendingLiveList=overlay;return}
+  afInstallLiveList(overlay);if(view==='regions')render();
+ }catch(e){console.warn('Cloudflare Afghan catalogue',e)}finally{afRefreshLoading=false}
+}
+function afMergePublic(records,removed){
+ const map=new Map((Array.isArray(AF_EMBED)?AF_EMBED:[]).map(p=>[String(p.id),p]));
+ for(const id of removed)map.delete(String(id));
+ for(const p of records)if(p&&p.id&&typeof p.name_ps==='string')map.set(String(p.id),p);
+ return [...map.values()];
+}
+window.addEventListener('online',afRefreshLiveData);
 function afLoadData() {
   if (afPlants || afLoading) return;
   // The bundled catalogue is available offline: show it without waiting for
   // a Firebase connection (which previously held the screen for up to 6s).
   afPlants = afSort(Array.isArray(AF_EMBED) ? AF_EMBED : []);
   afSource = "json";
+  try{const cache=JSON.parse(localStorage.getItem("gk_afghan_public_v1")||"null");if(Array.isArray(cache?.records)&&Array.isArray(cache?.removed))afInstallLiveList(afMergePublic(cache.records,cache.removed))}catch(e){}
   afLoading = false;
   afLoadCredits();
   // Refresh using Firestore in the background; it remains the live source.
