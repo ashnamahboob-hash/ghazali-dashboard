@@ -16,6 +16,7 @@ The Access-protected /users page lists accounts, feedback, and professional requ
 - Live D1 owner record is verified, and the account has approved professional access.
 - Public Worker health reports schema 6 and R2 available; one existing WebP object matches its D1 byte count. No draft has been published, so the public entry media route currently has no published entry to expose.
 - Live sign-in for the second owner email was observed on the Cloudflare app; D1 recorded an active session and a service token. The owner reported a real Gemini answer and a PlantNet image result (a tentative 56% match). The first owner's app sign-in was then reported successful and D1 recorded its active session after the second owner signed out.
+- Live feedback submission was confirmed by a new D1 row. The Afghan plants endpoint returned all 260 records across six pages. The main library has zero approved public entries, so favorites and recent-history writes cannot yet be exercised there without publishing records; drafts remain untouched.
 - The former GitHub Pages app bookmark redirects to the Cloudflare origin so same-origin session cookies and account requests work. The retired Firebase migration verifier and route were removed.
 
 ## Email delivery prerequisite
