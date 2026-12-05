@@ -1,12 +1,12 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v62';
+const VERSION = 'gk-shell-v63';
 const SHELL = [
   './',
   'index.html',
   'app.html',
-  'accounts.js?v=6',
+  'accounts.js?v=7',
   'account-utils.mjs',
-  'ghazali-gemini.js?v=7',
+  'ghazali-gemini.js?v=8',
   'ghazali_all_100_plants_final.json',
   'manifest.webmanifest',
   'icon-192.png',
@@ -28,7 +28,7 @@ const SHELL = [
   'js/improvements-v2.js?v=3',
   'js/plantnet-id.js',
   'js/entry-names.js',
-  'js/firebase-dashboard.js?v=19',
+  'js/firebase-dashboard.js?v=20',
   'js/settings-modern.js',
   'js/hardware-back.js',
   'js/afghan-plants.js?v=6',
@@ -66,7 +66,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Leave Firebase, Pl@ntNet, Google, and other external requests to the network.
+  // Leave authenticated API and external requests to the network.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/v1/')) return;
 
   // Network first: use fresh files when online, cached files when offline.
