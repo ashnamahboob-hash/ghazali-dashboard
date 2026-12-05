@@ -1,3 +1,4 @@
+import {correctionImport} from './correction-import.mjs';
 import {bulkEditorial} from './bulk-editorial.mjs';
 // Workers-native Access context is populated only for requests authenticated by Cloudflare.
 async function authenticateNative(ctx,env){
@@ -82,6 +83,7 @@ export default {async fetch(request,env,ctx){
  const editorial=url.pathname;
  if(editorial==='/v1/admin/editorial-preview'||editorial==='/v1/admin/editorial-approve')return await bulkEditorial(request,env,actor,readJson,editorial.endsWith('-approve'));
  if(editorial==='/v1/admin/editorial-public-preview'||editorial==='/v1/admin/editorial-publish')return await bulkEditorial(request,env,actor,readJson,editorial.endsWith('-publish'),true);
+ if(url.pathname==='/v1/admin/correction-preview'||url.pathname==='/v1/admin/correction-import')return await correctionImport(request,env,actor,readJson,url.pathname.endsWith('-import'));
  if(url.pathname==='/v1/admin/validate'){
  let rows;try{rows=inspectImport(await readJson(request));}catch{return json({error:'invalid_import'},400);}
  return json({rows,valid:rows.filter(r=>!r.error).length,invalid:rows.filter(r=>r.error).length,writes:0});
