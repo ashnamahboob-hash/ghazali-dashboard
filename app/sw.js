@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v54';
+const VERSION = 'gk-shell-v55';
 const SHELL = [
   './',
   'index.html',
@@ -22,18 +22,21 @@ const SHELL = [
   'css/account-v2.css',
   'css/settings.css',
   'css/book-design.css?v=21',
+  'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
-  'js/core.js?v=30',
+  'js/publication-policy.js?v=1',
+  'js/core.js?v=31',
   'js/account-v2.js',
   'js/improvements-v2.js?v=3',
   'js/plantnet-id.js',
   'js/entry-names.js',
-  'js/firebase-dashboard.js?v=17',
+  'js/firebase-dashboard.js?v=18',
   'js/settings-modern.js',
   'js/hardware-back.js',
   'js/afghan-plants.js?v=5',
   'data/molecules.js?v=2',
   'js/book-design.js?v=28',
+  'js/taj-chem-sheet.js?v=1',
   // Cache this independent section for direct home-screen navigation.
   'mufrad-aza/index.html',
   'mufrad-aza/styles.css',
@@ -79,7 +82,7 @@ self.addEventListener('fetch', event => {
       return response;
     }).catch(() =>
       caches.match(request).then(cached =>
-        cached || (request.mode === 'navigate' ? caches.match('app.html') : undefined)
+        cached || (request.mode === 'navigate' ? caches.match('app.html').then(r=>r||Response.error()) : Response.error())
       )
     )
   );

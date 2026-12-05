@@ -227,15 +227,8 @@ try{
  if(Array.isArray(savedRecent))recentHerbs=savedRecent.filter(function(i,j){return Number.isInteger(i)&&H[i]&&savedRecent.indexOf(i)===j}).slice(0,3);
 }catch(e){}
 /* Public entries require explicit dashboard approval and complete core content. */
-function publicTajIndex(h){return !!(h&&/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||"")&&["index","reviewed","approved"].includes(h.status)&&typeof h.names?.ur==="string"&&h.names.ur.trim()&&/^[1-9]\d{0,2}(?:\s*[-–—]\s*[1-9]\d{0,2})?$/.test(String(h.pages||""))&&String(h.pages).split(/[-–—]/).every(n=>Number(n)>=1&&Number(n)<=767));}
-function publicEntryComplete(h){
- const text=v=>Array.isArray(v)?v.some(x=>text(typeof x==='string'?x:x&&x.text)):typeof v==='string'&&v.trim().length>0;
- const legacy=['mzj','mhy','khs','use','mzr'], modern=["mhy","part","use","mzr","refs"], langs=['ps','fa','ur','en'];
- const complete=keys=>langs.every(l=>text(h.names?.[l])&&keys.every(k=>text(h.fields?.[l]?.[k])));
- if(h&&/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||""))return h.status==="approved"&&publicTajIndex(h)&&langs.every(l=>legacy.every(k=>text(h.fields?.[l]?.[k])));
- if(h&&/^IB\d{4,}$/.test(h.code||'')&&langs.some(l=>text(h.fields?.[l]?.full_text)))return h.status==='approved'&&text(String(h.pages||''))&&complete(['full_text']);
- return !!(h&&h.status==='approved'&&text(String(h.pages||''))&&( (/^MD\d{4,}$/.test(h.code||'')&&complete(modern))||complete(legacy)));
-}
+function publicTajIndex(h){return window.GKPublication.publicTajIndex(h);}
+function publicEntryComplete(h){return window.GKPublication.complete(h);}
 function isPublished(p){return !!(p&&!p.hiddenDuplicate&&p.publicationApproved===true);}
 function openHerb(i){
  if(!isPublished(H[i]))return;

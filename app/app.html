@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
+
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="غزالي">
@@ -51,7 +51,8 @@ document.addEventListener('click', function(event){
 <nav id="nav"></nav>
 <script src="data/images.js"></script>
 <script src="data/book-shell.js"></script>
-<script src="js/core.js?v=30"></script>
+<script src="js/publication-policy.js?v=1"></script>
+<script src="js/core.js?v=31"></script>
 <link rel="stylesheet" href="css/account-v2.css">
 <script src="js/account-v2.js"></script>
 
@@ -60,7 +61,7 @@ document.addEventListener('click', function(event){
 <script src="js/improvements-v2.js?v=3"></script>
 <script src="js/plantnet-id.js"></script>
 <script src="js/entry-names.js"></script>
-<script type="module" src="js/firebase-dashboard.js?v=17"></script>
+<script type="module" src="js/firebase-dashboard.js?v=18"></script>
 
 <link rel="stylesheet" href="css/settings.css">
 <script id="settings-modern" src="js/settings-modern.js"></script>
@@ -74,5 +75,12 @@ document.addEventListener('click', function(event){
 <script id="ghazali-book-design-js" src="js/book-design.js?v=28"></script>
 
 <script src="js/taj-chem-sheet.js?v=1"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(function(e){console.warn('PWA registration',e);});
+  });
+}
+</script>
 </body>
 </html>

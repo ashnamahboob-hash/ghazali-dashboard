@@ -14,7 +14,7 @@ function applyHerbs(list){
   for(const h of list){
     const code=h&&h.code;if(!code||(!publicEntryComplete(h)&&!publicTajIndex(h)))continue;
     const KEYS=/^IB\d{4,}$/.test(code)?[...new Set([...legacyKeys,...LG.flatMap(l=>Object.keys(h.fields?.[l]||{}))])]:/^MD\d{4,}$/.test(code)?[...new Set([...legacyKeys,...["mhy","origin","part","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","use","dose","mzr","contraindications","interactions","safety","quality","storage","refs"]])]:legacyKeys;
-    const nm=h.names;if(h.fields)delete h.fields.ar;
+    const nm=h.names;
     let p=H.find(x=>x.taj&&x.taj[0]===code),rec=wordDetailLayout.records[code];
     if(!p){
       const row=[code,nm.ur||nm.ps||code,nm.en||'',String(h.pages||''),''];tajRecords.push(row);
@@ -68,7 +68,7 @@ const okF=(c,f)=>!!f&&!(is45(c)&&/^Plant Family/i.test(f));
  const sOk=okS(c,p&&p.s,x.s),fOk=okF(c,x.f);if(p){if(sOk&&p.s!==x.s){p.s=x.s;ch=1}if(fOk)p.fam=x.f;if(x.l)p.link=x.l}if(rec){if(sOk)rec.scientific=x.s;if(fOk)rec.family=x.f}}
  if(ch&&view!=="regions"){try{render()}catch(e){}}})();
 (async()=>{
-  try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.length)applyHerbs(c)}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(Array.isArray(c))applyHerbs(c)}catch(e){}
   try{
     const [{initializeApp},{getFirestore,collection,query,where,getDocs,onSnapshot,addDoc,serverTimestamp}]=await Promise.all([
       import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
@@ -88,15 +88,31 @@ const okF=(c,f)=>!!f&&!(is45(c)&&/^Plant Family/i.test(f));
     };
     window.gkSendFb=x=>{if(x&&!x.sent)window.gkUpload(x,null)};
     const publishedQuery=query(collection(db,'herbs'),where('status','in',['index','reviewed','approved']));
+    // Only a server-confirmed snapshot can replace the last known good offline cache.
+    const audit=(current,snapshot)=>{
+      const shown=new Set(H.filter(isPublished).map(p=>p.taj?.[0]).filter(Boolean));
+      const rejected=current.filter(h=>!shown.has(h.code)).map(h=>({
+        code:h.code,status:h.status,pages:String(h.pages??''),
+        reasons:window.GKPublication.reasons(h).length?window.GKPublication.reasons(h):
+          H.some(p=>p.taj?.[0]===h.code&&p.hiddenDuplicate)?['hiddenDuplicate']:['not-rendered']
+      }));
+      window.gkPublicationAudit={source:snapshot.metadata.fromCache?'cache':'server',received:current.length,
+        shown:shown.size,indexOnly:H.filter(p=>isPublished(p)&&p.publicIndexOnly).length,
+        full:H.filter(p=>isPublished(p)&&!p.publicIndexOnly).length,rejected};
+      console.info('Ghazali publication audit',window.gkPublicationAudit);
+    };
+    onSnapshot(publishedQuery,{includeMetadataChanges:true},snapshot=>{
+      if(snapshot.metadata.fromCache)return;
+      const current=snapshot.docs.map(d=>({...d.data(),code:d.id}));
+      try{
+        applyHerbs(current);audit(current,snapshot);
+        localStorage.setItem(CK,JSON.stringify(current));
+        localStorage.setItem("gk_last_sync",new Date().toISOString());
+      }catch(e){console.warn('published entries apply/cache',e)}
+    },error=>console.warn('published entries sync',error));
+    // Image loading is separate; the snapshot listener owns publication and cache state.
     const snap=await getDocs(publishedQuery);
     const list=snap.docs.map(d=>({...d.data(),code:d.id}));
-    applyHerbs(list);
-    try{localStorage.setItem(CK,JSON.stringify(list));localStorage.setItem("gk_last_sync",new Date().toISOString())}catch(e){}
-    onSnapshot(publishedQuery,snapshot=>{
-      const current=snapshot.docs.map(d=>({...d.data(),code:d.id}));
-      applyHerbs(current);
-      try{localStorage.setItem(CK,JSON.stringify(current));localStorage.setItem("gk_last_sync",new Date().toISOString())}catch(e){}
-    },error=>console.warn('published entries sync',error));
     try{
       let any=false;
       // A large dashboard import can have many image subcollections with

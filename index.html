@@ -583,6 +583,7 @@ aside{background:var(--pro-card)}.it{background:var(--pro-card);border-color:var
 <input type="file" id="imgf" accept="image/*" multiple hidden>
 <div id="lb"><img alt=""></div>
 <div id="toast"></div>
+<script src="app/js/publication-policy.js?v=1"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signInWithPopup,signInWithRedirect,getRedirectResult,GoogleAuthProvider,onAuthStateChanged,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -610,7 +611,7 @@ const isIbn=h=>/^IB\d{4,}$/.test(h?.code||'');
 const IBN_FIELDS={name_explanation:['د نوم لغوي تشریح او تلفظ','شرح لغوی و تلفظ نام','نام کی لغوی تشریح اور تلفظ','Name and pronunciation'],mhy:['ماهیت او پېژندنه','ماهیت و شناسایی','ماہیت اور شناخت','Description and identification'],origin:['د پیدا کېدو ځای','محل پیدایش','مقام پیدائش','Habitat'],mzj:['مزاج او قوتونه','مزاج و قوا','مزاج اور قوتیں','Temperament and powers'],dioscorides:['د دیوسقوریدوس قول','قول دیوسقوریدوس','قول دیوسقوریدوس','Dioscorides'],galen:['د جالینوس قول','قول جالینوس','قول جالینوس','Galen'],democritus:['د دیمقراطیس قول','قول دیمقراطیس','قول دیمقراطیس','Democritus'],ghafiqi:['د غافقي قول','قول غافقی','قول غافقی','Al-Ghafiqi'],ibn_baytar:['د ابن البیطار نظر','نظر ابن بیطار','ابن البیطار کی رائے','Ibn al-Baytar'],other_scholars:['د نورو حکیمانو اقوال','اقوال دیگر حکما','دیگر حکما کے اقوال','Other scholars'],use:['تاریخي استعمال','کاربرد تاریخی','تاریخی استعمال','Historical uses'],dose:['تاریخي خوراک مقدار','مقدار تاریخی','تاریخی مقدار','Historical quantities'],disagreements:['د حکیمانو اختلافات','اختلاف حکما','حکما کے اختلافات','Scholarly disagreements'],cross_references:['نورو مدخلونو ته ارجاع','ارجاعات','دیگر اندراجات کے حوالے','Cross-references'],identity:['معاصر علمي هویت','هویت علمی معاصر','جدید علمی شناخت','Modern identity'],safety:['معاصر طبي احتیاط','احتیاط پزشکی معاصر','جدید طبی احتیاط','Modern safety'],refs:['سرچینې','منابع','ماخذ','References'],full_text:['بشپړ متن','متن کامل','مکمل متن','Full text']};
 const ibnGroups=h=>[['بشپړ متن',['full_text']],['سرچینې',['refs']]];
 const groupsFor=h=>isModern(h)?MODERN_GROUPS.map(([t,k])=>[t[0],k]):isIbn(h)?ibnGroups(h):GROUPS;
-const coreFor=h=>isModern(h)?[]:isIbn(h)?['full_text']:CORE,softFor=h=>isModern(h)||isIbn(h)?[]:SOFT;
+const coreFor=h=>window.GKPublication.keys(h),softFor=h=>isModern(h)||isIbn(h)?[]:SOFT;
 const labelFor=(h,l,k)=>isIbn(h)&&(IBN_FIELDS[k]||h.scholarLabels?.[k])? (IBN_FIELDS[k]?.[L.indexOf(l)]||esc(h.scholarLabels[k])):isModern(h)&&MODERN_FIELDS[k]?MODERN_FIELDS[k][L.indexOf(l)]:(tajEditor(h)?.fields[k]||LAB[l][k]||k);
 const ST={index:'یوازې فهرست',draft:'مسوده',reviewed:'بیاکتل سوی',approved:'تایید سوی'};
 const FS={all:'ټول',index:'فهرست',draft:'مسوده',reviewed:'بیاکتل',approved:'تایید',inc:'نیمګړي'},FT={all:'ټولي طبقې',T:'T بوټي',M:'M معدني',A:'A حیواني',O:'O روغنیات',F:'مصنوعات'};
@@ -691,7 +692,7 @@ const nm=h=>h.names?.ps||h.names?.ur||h.names?.en||'';
 const ok=v=>String(v??'').trim().length>0;
 /* بشپړتیا: سور = اړین ځایونه خالي (مزاج، ماهیت، خواص، استعمال، زیانونه + د کتاب مخ)، ژېړ = مصلح/بدل خالي.
    که کتاب نه وي لیکلی، «په کتاب کې نه دی لیکل شوی» ولیکئ، هغه بشپړ شمېرل کېږي. */
-function Q(h){let red=(isModern(h)||h.pages)?0:1,yel=0;const per={};L.forEach(l=>{const f=h.fields?.[l]||{};per[l]=coreFor(h).filter(k=>!ok(f[k])).length;red+=per[l];yel+=softFor(h).filter(k=>!ok(f[k])).length});return{red,yel,per}}
+function Q(h){const q=window.GKPublication.quality(h);let yel=0;L.forEach(l=>{const f=h.fields?.[l]||{};yel+=softFor(h).filter(k=>!ok(f[k])).length});return {...q,yel};}
 /* مدخل د کتاب متن لري؟ (د لیست معلومات: نوم، علمي نوم، کورنۍ، مخ، لینک، یادونه — متن نه شمېرل کېږي) */
 const hasBody=h=>{const f=h.fields||{},o=h.otherNames||{};return L.some(l=>Object.values(f[l]||{}).some(ok)||ok(sv(o[l])))};
 function badges(h){if(h.status==='index')return '';const q=Q(h);return (q.red?`<span class="b r">${q.red} سور</span>`:'')+(q.yel?`<span class="b y">${q.yel} ژېړ</span>`:'')}
@@ -1231,8 +1232,7 @@ async function bulkDel(o){
  closeDlg();renderList();if(!cur)home();
  if(err)alert('ړنګول یو ځای ودرېد: '+err+'\nهغه مدخلونه چې ړنګ سوي وو لیست نه دي؛ پاتې دي نه ړنګ سوي.');else toast(codes.length+' مدخلونه ړنګ سول ✓')}
 async function save(){const h=cur;
- if(h.status==='approved'&&isIbn(h)&&L.some(l=>!String(h.names?.[l]||'').trim()||!String(h.fields?.[l]?.full_text||'').trim()))return alert('د څلورو ژبو نومونه او بشپړ متن باید ثبت سي.');
- if(h.status==='approved'&&Q(h).red){return alert('تایید نه سي کېدای: لا سره (سور) نیمګړتیاوې شته. که کتاب نه وي لیکلی، «په کتاب کې نه دی لیکل شوی» ولیکئ.')}
+ if(h.status==='approved'&&!window.GKPublication.complete(h)){return alert('تایید نه سي کېدای: لا سره (سور) نیمګړتیاوې شته. که کتاب نه وي لیکلی، «په کتاب کې نه دی لیکل شوی» ولیکئ.')}
  const sv=await getDoc(doc(db,'herbs',h.code));
  if(sv.exists()&&(sv.data().updatedAt||0)!==baseAt&&!confirm('دا بوټی وروسته له خلاصولو بل چا بدل کړی دی. ستاسو نسخه دې پر هغه ولیکل سي؟'))return;
  const note=($('#vnote')?.value||'').trim();
