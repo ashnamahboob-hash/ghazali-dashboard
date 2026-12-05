@@ -1,0 +1,25 @@
+export async function render(root,kind,active){
+ const isFeedback=kind==='feedback';
+ let mode=isFeedback?'feedback':'accounts',serial=0;
+ const make=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e};
+ const labels={new:'نوی',reviewed:'کتل سوی',approved:'تایید سوی',rejected:'رد سوی',pending:'منتظر',revoked:'اجازه لغوه'};
+ const head=make('div','home');head.append(make('h2','',isFeedback?'نظرونه':'کارونکي او مسلکي حسابونه'),make('p','',isFeedback?'د اپ څخه رالېږل سوي نظرونه او وړاندیزونه.':'د مستقل حسابونو او مسلکي غوښتنلیکونو مدیریت.'));
+ const tools=make('div','tb');const list=make('div','gkua-list');const status=make('p','hint');status.setAttribute('role','status');const search=make('input','');search.type='search';search.placeholder='نوم، ایمیل یا متن ولټوئ';search.setAttribute('aria-label','لټون');let records=[];
+ const tabs=[];const tab=(m,t)=>{const b=make('button','',t);b.type='button';b.onclick=()=>{mode=m;search.value='';load()};tabs.push([m,b]);tools.append(b)};
+ if(!isFeedback){tab('accounts','حسابونه');tab('professionals','مسلکي غوښتنلیکونه')}
+ const refresh=make('button','','تازه کول');refresh.type='button';refresh.onclick=()=>load();tools.append(refresh,search);head.append(tools,status);root.replaceChildren(head,list);
+ const alive=()=>active()&&root.contains(list);
+ const draw=()=>{if(!alive())return;list.replaceChildren();const term=search.value.trim().toLowerCase();const rows=records.filter(x=>!term||JSON.stringify(x).toLowerCase().includes(term));status.textContent=rows.length+' / '+records.length+' ثبتونه';if(!rows.length){list.append(make('div','box','هیڅ ثبت نسته.'));return}
+ for(const x of rows){const card=make('article','box gkua-card');const h=make('div','gkua-head');const identity=make('div','');identity.append(make('h3','',x.display_name||'بې نومه'),make('p','hint',x.email||''));h.append(identity,make('span','gkua-state',mode==='accounts'?(x.disabled?'بند':'فعال'):(labels[x.status]||x.status||'')));card.append(h);
+ const details=make('div','gkua-details');const row=(k,v)=>{if(v===null||v===undefined||v==='')return;const e=make('div','');e.append(make('span','hint',k),make('div','',v));details.append(e)};
+ if(mode==='accounts'){row('د ایمیل تایید',x.email_verified?'تایید سوی':'ناتایید');row('ډول',x.owner?'مالک':'کارونکی')}
+ else if(mode==='feedback'){row('د ثبت کوډ',x.entry_code);row('ډول',x.kind);row('نظر',x.body)}
+ else {for(const [k,v] of Object.entries(x.details||{}))row(({occupation:'دنده',organization:'اداره',province:'ولایت',phone:'ټیلیفون',qualification:'تحصیلات',specialty:'تخصص'})[k]||k,typeof v==='object'?JSON.stringify(v):v)}
+ card.append(details);const actions=make('div','tb');const current=mode;
+ const action=(title,body)=>{const b=make('button','',title);b.type='button';b.onclick=async()=>{if(!alive()||mode!==current||!confirm(title+'؟'))return;for(const el of actions.querySelectorAll('button'))el.disabled=true;try{const res=await fetch('/v1/admin/'+current,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok)throw Error(res.status);if(alive()&&mode===current)await load()}catch(e){if(alive()&&mode===current){status.textContent='بدلون خوندي نه سو ('+e.message+')';for(const el of actions.querySelectorAll('button'))el.disabled=false}}};actions.append(b)};
+ if(current==='accounts'){if(!x.owner)action(x.disabled?'حساب فعال کړه':'حساب بند کړه',{id:x.id,disabled:!x.disabled,expected:!!x.disabled})}
+ else for(const s of current==='feedback'?['reviewed','approved','rejected']:['approved','rejected','revoked'])if(s!==x.status)action(({reviewed:'وکتل سو',approved:'تایید',rejected:'رد',revoked:'اجازه لغوه'})[s],{id:x.id||x.account_id,status:s,expected:x.status});
+ card.append(actions);list.append(card)}};
+ async function load(){const token=++serial;const current=mode;for(const [m,b] of tabs){b.classList.toggle('p',m===current);b.setAttribute('aria-pressed',String(m===current))}status.textContent='لوستل کېږي…';list.replaceChildren();records=[];try{const r=await fetch('/v1/admin/'+current,{cache:'no-store',redirect:'error'});if(!r.ok)throw Error(r.status);const j=await r.json();if(!Array.isArray(j.records))throw Error('invalid response');if(token!==serial||!alive())return;records=j.records;draw()}catch(e){if(token===serial&&alive())status.textContent='معلومات ونه لوستل سول: '+e.message}}
+ search.oninput=draw;await load();
+}
