@@ -1,10 +1,10 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v58';
+const VERSION = 'gk-shell-v59';
 const SHELL = [
   './',
   'index.html',
   'app.html',
-  'accounts.js?v=2',
+  'accounts.js?v=3',
   'account-utils.mjs',
   'ghazali-gemini.js?v=7',
   'ghazali_all_100_plants_final.json',

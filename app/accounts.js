@@ -84,7 +84,20 @@ async function legacyMigrate(password){
  try{if(profile.displayName||u.displayName)await api('account/profile',{displayName:profile.displayName||u.displayName||u.email,...profile});if(preferences)await api('account/preferences',{favorites:preferences.favorites||[],recent:preferences.recent||[]})}catch{syncError()}
  await changed(cfUser);
 }
+let serviceToken=null,serviceTokenPending=null;
 window.gkGeminiAuthToken=async()=>{
+ if(cfUser){
+  const id=cfUser.id;
+  if(serviceToken?.id===id&&serviceToken.expiresAt>Date.now()/1000+30)return serviceToken.token;
+  if(!serviceTokenPending||serviceTokenPending.id!==id){
+   const promise=api('account/service-token',{}).then(r=>{
+    if(cfUser?.id!==id||!/^gk\.[a-f0-9]{64}$/.test(r.token))throw Error('sign_in_required');
+    serviceToken={id,token:r.token,expiresAt:r.expiresAt};return r.token;
+   }).finally(()=>{if(serviceTokenPending?.promise===promise)serviceTokenPending=null});
+   serviceTokenPending={id,promise};
+  }
+  return serviceTokenPending.promise;
+ }
  const current=auth?.currentUser;
  if(!current||current.isAnonymous||(cfUser&&cfUser.email.toLowerCase()!==current.email?.toLowerCase()))throw Error('sign_in_required');
  return current.getIdToken();
@@ -122,7 +135,7 @@ window.WebAccount={
  updateName(name){return action(async()=>{if(cfUser){const r=await api('account/profile',{...(window.gkProfile||{}),displayName:name});cfUser={...cfUser,displayName:r.profile.displayName};user=cfUser;window.gkWebUser=cfUser;if(window.receiveProfile)window.receiveProfile(r.profile)}else await A.updateProfile(requireLegacy(),{displayName:name})},'profile_saved')},
  verifyEmail(){return action(async()=>{if(!cfUser)await A.sendEmailVerification(requireLegacy())},'verification_sent')},
  refresh(){return action(async()=>{if(cfUser){const r=await api('account/me');cfUser=normalized(r.user);await changed(cfUser)}else await A.reload(requireLegacy())},'refreshed')},
- signOut(){return action(async()=>{if(cfUser)await api('account/logout',{});if(auth?.currentUser)await A.signOut(auth);cfUser=null;await changed(null)},'signed_out')}
+ signOut(){return action(async()=>{if(cfUser)await api('account/logout',{});if(auth?.currentUser)await A.signOut(auth);cfUser=null;serviceToken=null;serviceTokenPending=null;await changed(null)},'signed_out')}
 };
 window.gkIndependentAccountCard=function(){
  if(window.NativeAccount||!user)return '';

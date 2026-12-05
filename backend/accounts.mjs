@@ -102,6 +102,16 @@ export async function accountRequest(request,env){
  }
  if(path==='/v1/account/signup'||path==='/v1/account/reset')return reply({error:'email_delivery_not_configured'},503);
  const u=await session(env,request);if(!u)return reply({error:'sign_in_required'},401);
+ if(path==='/v1/account/service-token'&&method==='POST'){
+  if(!u.email_verified)return reply({error:'email_verification_required'},403);
+  if(!await throttle(env,request,'service-token',u.id,20,900))return reply({error:'too_many_requests'},429);
+  const token=random(32),expires=now()+300,sessionHash=await hash(readCookie(request));
+  await env.DB.batch([
+   env.DB.prepare('DELETE FROM app_service_tokens WHERE expires_at<=?').bind(now()),
+   env.DB.prepare('INSERT INTO app_service_tokens(token_hash,session_hash,account_id,expires_at) VALUES (?,?,?,?)').bind(await hash(token),sessionHash,u.id,expires)
+  ]);
+  return reply({token:'gk.'+token,expiresAt:expires});
+ }
  if(path==='/v1/account/profile'&&method==='GET'){
   const r=await env.DB.prepare('SELECT profile_json,preferences_json FROM app_profiles WHERE account_id=?').bind(u.id).first();
   return reply({profile:JSON.parse(r?.profile_json||'{}'),preferences:JSON.parse(r?.preferences_json||'{}')});
