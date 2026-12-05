@@ -1,3 +1,4 @@
+import {withBulkEditorial} from './bulk-editorial-ui.mjs';
 import admin from './admin-worker.mjs';
 import original from './dashboard.html';
 import adapter from './staging-adapter.txt';
@@ -60,7 +61,7 @@ export default {async fetch(request,env,ctx){
  try{if(!env.ACCESS_AUD||!env.ADMIN_EMAIL||!ctx?.access||ctx.access.aud!==env.ACCESS_AUD)return json({error:'unauthorized'},401);const identity=await ctx.access.getIdentity();if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())return json({error:'unauthorized'},401);
  if(request.method!=='GET')return json({error:'method_not_allowed'},405);
  if(!['disabled','enabled'].includes(env.DRAFT_WRITES))return json({error:'invalid_write_configuration'},503);
- if(p==='/dashboard')return html(dashboardTemplate(original).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل'));
+ if(p==='/dashboard')return html(withBulkEditorial(dashboardTemplate(original)).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل'));
  if(p==='/security-check')return html(checkPage);
  if(p==='/archive')return html(archivePage);
  if(p==='/v1/admin/archived'){const r=await env.DB.prepare("SELECT e.code,json_extract(e.record_json,'$.version') AS version,a.archived_at FROM archived_entries a JOIN entries e ON e.code=a.code ORDER BY a.archived_at DESC LIMIT 100").all();return json({records:r.results});}

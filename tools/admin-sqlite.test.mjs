@@ -6,6 +6,7 @@ import worker from '../backend/admin-worker.mjs';
 test('actual SQLite schema and guarded admin API workflow',async()=>{
  const sqlite=new DatabaseSync(':memory:');
  sqlite.exec(readFileSync(new URL('../backend/migrations/0001_library.sql',import.meta.url),'utf8'));
+ sqlite.exec(readFileSync(new URL('../backend/migrations/0002_archive.sql',import.meta.url),'utf8'));
  const stmt=(sql,args=[])=>({bind(...a){return stmt(sql,a)},first:async()=>sqlite.prepare(sql).get(...args)||null,run(){return sqlite.prepare(sql).run(...args)}});
  const DB={prepare:stmt,async batch(list){sqlite.exec('BEGIN');try{const results=list.map(s=>({meta:{changes:Number(s.run().changes)}}));sqlite.exec('COMMIT');return results}catch(e){sqlite.exec('ROLLBACK');throw e}}};
  const env={DB,ACCESS_AUD:'test',ADMIN_EMAIL:'owner@example.invalid',DRAFT_WRITES:'disabled'};

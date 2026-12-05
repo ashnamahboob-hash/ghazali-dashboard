@@ -1,3 +1,4 @@
+import {bulkEditorial} from './bulk-editorial.mjs';
 // Workers-native Access context is populated only for requests authenticated by Cloudflare.
 async function authenticateNative(ctx,env){
  try{
@@ -78,6 +79,8 @@ export default {async fetch(request,env,ctx){
  }
  if(request.method==='POST'){
  if(request.headers.get('Origin')!==url.origin)return json({error:'origin_not_allowed'},403);
+ const editorial=url.pathname;
+ if(editorial==='/v1/admin/editorial-preview'||editorial==='/v1/admin/editorial-approve')return await bulkEditorial(request,env,actor,readJson,editorial.endsWith('-approve'));
  if(url.pathname==='/v1/admin/validate'){
  let rows;try{rows=inspectImport(await readJson(request));}catch{return json({error:'invalid_import'},400);}
  return json({rows,valid:rows.filter(r=>!r.error).length,invalid:rows.filter(r=>r.error).length,writes:0});
