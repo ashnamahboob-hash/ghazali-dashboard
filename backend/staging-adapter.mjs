@@ -31,3 +31,6 @@ export const changePublication=(code,expectedVersion,status)=>{if(!writable)retu
 
 export const previewCompletion=rows=>post('complete-preview',rows);
 export const importCompletion=rows=>{if(!writable)return fail();return post('complete-import',rows)};
+
+export const previewIndex=rows=>post('index-preview',rows);
+export const publishIndex=rows=>{if(!writable)return fail();return post('index-publish',rows)};
