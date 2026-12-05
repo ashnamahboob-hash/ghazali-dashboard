@@ -20,7 +20,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}};
  context.window={receiveAccountState(){},addEventListener(){}};
  vm.createContext(context);
- const source=fs.readFileSync('app/accounts.js','utf8').replace(/^import .*;\n/gm,'');
+ const source=fs.readFileSync('app/accounts.js','utf8').replace(/^import .*;\r?\n/gm,'');
  assert.doesNotMatch(source,/firebasejs|accounts\/migrate|legacyMigrate/);
  vm.runInContext(source,context);
  await new Promise(r=>setImmediate(r));
