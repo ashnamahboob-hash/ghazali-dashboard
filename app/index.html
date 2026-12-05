@@ -25,8 +25,13 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <script>
+    /* Legacy GitHub landing page forwards to the canonical installation origin. */
+    if (location.hostname === 'ashnamahboob-hash.github.io') {
+      location.replace('https://ghazali-herbs.ghazalikhazana.workers.dev/' + location.search + location.hash);
+    } else {
     /* Opened from the home screen: go straight to the app. */
     if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true) { location.replace('app.html'); }
+    }
   </script>
 
   <!-- Google Fonts: Vazirmatn for crisp, legible Pashto/Arabic typography -->
@@ -137,7 +142,7 @@
         <!-- Action CTA + Mobile Menu Toggle -->
         <div class="flex items-center gap-2 sm:gap-3">
           <a
-            href="app.html"
+            href="https://ghazali-herbs.ghazalikhazana.workers.dev/app.html"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-forest-900 text-white text-sm font-semibold hover:bg-forest-700 transition-all shadow-sm"
@@ -204,7 +209,7 @@
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5 mb-7">
               <a
                 id="installBtn"
-                href="app.html"
+                href="https://ghazali-herbs.ghazalikhazana.workers.dev/app.html"
                 class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-forest-900 text-white font-bold text-base hover:bg-forest-700 transition-all shadow-soft hover:-translate-y-0.5"
               >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -213,7 +218,7 @@
                 <span>ایپ نصب کړئ</span>
               </a>
               <a
-                href="app.html"
+                href="https://ghazali-herbs.ghazalikhazana.workers.dev/app.html"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white text-forest-900 font-bold text-base border border-forest-900/20 hover:border-forest-700 hover:bg-forest-50 transition-all"
@@ -944,7 +949,7 @@
 
       <div class="pt-4 border-t border-forest-900/10 flex flex-col sm:flex-row gap-3">
         <a
-          href="app.html"
+          href="https://ghazali-herbs.ghazalikhazana.workers.dev/app.html"
           target="_blank"
           rel="noopener noreferrer"
           class="flex-1 inline-flex items-center justify-center px-5 py-3 rounded-xl bg-forest-900 text-white text-sm font-bold hover:bg-forest-700 transition-colors"
@@ -1190,7 +1195,7 @@
         // 4. WhatsApp Share Button Properly URI-Encoded Link
         const whatsappShareBtn = document.getElementById('whatsappShareBtn');
         if (whatsappShareBtn) {
-          const shareMessage = 'غزالي خزانه — د دودیز او عصري طب پر بنسټ د طبي بوټو د پېژندنې وړیا پښتو ایپ دلته وګورئ: ' + new URL('./', location.href).href;
+          const shareMessage = 'غزالي خزانه — د دودیز او عصري طب پر بنسټ د طبي بوټو د پېژندنې وړیا پښتو ایپ دلته وګورئ: ' + 'https://ghazali-herbs.ghazalikhazana.workers.dev/';
           whatsappShareBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareMessage);
         }
       } catch (err) {
@@ -1202,6 +1207,7 @@
   <script>
   (function(){
     /* ---- PWA: service worker + install button (same logic as before) ---- */
+    if (location.hostname === 'ashnamahboob-hash.github.io') return;
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
     }
@@ -1229,7 +1235,7 @@
     if (btn) btn.addEventListener('click', function(e) {
       e.preventDefault();
       if (installed) {
-        window.location.href = 'app.html';
+        window.location.href = 'https://ghazali-herbs.ghazalikhazana.workers.dev/app.html';
         return;
       }
       if (deferred) {

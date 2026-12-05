@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v65';
+const VERSION = 'gk-shell-v66';
 const SHELL = [
   './',
   'index.html',
@@ -64,6 +64,14 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
+  if (self.location.hostname === 'ashnamahboob-hash.github.io' && request.mode === 'navigate') {
+    const old = new URL(request.url);
+    if (old.origin === self.location.origin && ['/ghazali-dashboard/app/', '/ghazali-dashboard/app/index.html', '/ghazali-dashboard/app/app.html'].includes(old.pathname)) {
+      const target = new URL(old.pathname.endsWith('/app.html') ? 'app.html' : '/', 'https://ghazali-herbs.ghazalikhazana.workers.dev/');
+      target.search = old.search; target.hash = old.hash;
+      event.respondWith(Response.redirect(target.href, 302)); return;
+    }
+  }
 
   const url = new URL(request.url);
   // Leave authenticated API and external requests to the network.
