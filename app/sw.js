@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v54';
+const VERSION = 'gk-shell-v55';
 const SHELL = [
   './',
   'index.html',
@@ -31,7 +31,7 @@ const SHELL = [
   'js/firebase-dashboard.js?v=17',
   'js/settings-modern.js',
   'js/hardware-back.js',
-  'js/afghan-plants.js?v=5',
+  'js/afghan-plants.js?v=6',
   'data/molecules.js?v=2',
   'js/book-design.js?v=28',
   // Cache this independent section for direct home-screen navigation.
@@ -67,7 +67,7 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
   // Leave Firebase, Pl@ntNet, Google, and other external requests to the network.
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/v1/')) return;
 
   // Network first: use fresh files when online, cached files when offline.
   event.respondWith(

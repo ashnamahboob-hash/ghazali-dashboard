@@ -27,34 +27,9 @@ var AF_UI = {
   en: { allProv: "All Provinces", search: "Search plant name or benefit...", found: "plants found", allCat: "All", mizaj: "Temperament", ben: "Medicinal Benefits", loc: "Native Regions", warn: "Caution & Warning", src: "Sources & Scientific Links", backList: "Back to list", loading: "Loading..." }
 };
 
-/* Data source: Firestore collection "afghan_plants" (managed from the dashboard). Falls back to the JSON file. */
+/* Cloudflare approved records overlay the independent bundled catalogue. */
 var afSource = "json", afFS = null, afPhotos = {}, afPhotoLoading = {};
-function afWaitDb(ms) {
-  return new Promise(function(res) {
-    if (window.gkFirebase && window.gkFirebase.db) return res(window.gkFirebase.db);
-    function ready() {
-      clearTimeout(t);
-      window.removeEventListener("gk-firebase-ready", ready);
-      res(window.gkFirebase ? window.gkFirebase.db : null);
-    }
-    var t = setTimeout(function() {
-      window.removeEventListener("gk-firebase-ready", ready);
-      res(null);
-    }, ms);
-    window.addEventListener("gk-firebase-ready", ready);
-  });
-}
-function afLoadFirestore() {
-  return afWaitDb(6000).then(function(db) {
-    if (!db) return null;
-    return import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js").then(function(m) {
-      afFS = m;
-      return m.getDocs(m.collection(db, "afghan_plants")).then(function(snap) {
-        var a = []; snap.forEach(function(d) { var x = d.data(); x.id = d.id; a.push(x); }); return a;
-      });
-    });
-  });
-}
+
 function afLoadJson() {
   afLoadCredits();
   return fetch("ghazali_all_100_plants_final.json").then(function(r) {
@@ -76,7 +51,7 @@ var afRefreshLoading = false, afPendingLiveList = null, afLastScrollTime = 0;
 window.addEventListener("scroll", function() { afLastScrollTime = Date.now(); }, {passive:true, capture:true});
 function afInstallLiveList(list) {
   afPlants = afSort(list);
-  afSource = "fs";
+  afSource = "cloudflare";
   afPhotos = {};
   afPhotoLoading = {};
   if (afSelectedId !== null && !afPlants.some(function(p) { return String(p.id) === String(afSelectedId); })) afSelectedId = null;
@@ -85,48 +60,39 @@ function afScrollingNow() {
   return view === "regions" && afSelectedId === null &&
     (window.scrollY > 140 || Date.now() - afLastScrollTime < 1200);
 }
-function afRefreshLiveData() {
-  if (afSource === "fs" || afLoading || afRefreshLoading || afPendingLiveList || !afPlants ||
-      !window.gkFirebase || !window.gkFirebase.db) return;
-  afRefreshLoading = true;
-  afLoadFirestore().then(function(list) {
-    if (!Array.isArray(list) || !list.length) return;
-    // Keep the current card list stable during scrolling. The pending live
-    // catalogue is installed when the user next returns to this screen.
-    if (afScrollingNow()) { afPendingLiveList = list; return; }
-    afInstallLiveList(list);
-    if (view === "regions") render();
-  }).catch(function() {
-    // Keep the existing offline list until live data becomes available.
-  }).then(function() { afRefreshLoading = false; });
+async function afRefreshLiveData(){
+ if(!afPlants||afRefreshLoading)return;
+ afRefreshLoading=true;
+ try{
+  const records=[],removed=[];let after='';
+  for(;;){const r=await fetch('/v1/afghan-plants?after='+encodeURIComponent(after),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Afghan catalogue HTTP '+r.status);const p=await r.json();if(!Array.isArray(p.plants)||!Array.isArray(p.removed))throw Error('Invalid catalogue');records.push(...p.plants);removed.push(...p.removed);if(!p.next)break;if(p.next<=after)throw Error('Invalid cursor');after=p.next;}
+  const overlay=afMergePublic(records,removed);
+  try{localStorage.setItem('gk_afghan_public_v1',JSON.stringify({records,removed}))}catch(e){}
+  if(afScrollingNow()){afPendingLiveList=overlay;return}
+  afInstallLiveList(overlay);if(view==='regions')render();
+ }catch(e){console.warn('Cloudflare Afghan catalogue',e)}finally{afRefreshLoading=false}
 }
-window.addEventListener("gk-firebase-ready", afRefreshLiveData);
-window.addEventListener("online", afRefreshLiveData);
+function afMergePublic(records,removed){
+ const map=new Map((Array.isArray(AF_EMBED)?AF_EMBED:[]).map(p=>[String(p.id),p]));
+ for(const id of removed)map.delete(String(id));
+ for(const p of records)if(p&&p.id&&typeof p.name_ps==='string')map.set(String(p.id),p);
+ return [...map.values()];
+}
+window.addEventListener('online',afRefreshLiveData);
 function afLoadData() {
   if (afPlants || afLoading) return;
   // The bundled catalogue is available offline: show it without waiting for
   // a Firebase connection (which previously held the screen for up to 6s).
   afPlants = afSort(Array.isArray(AF_EMBED) ? AF_EMBED : []);
   afSource = "json";
+  try{const cache=JSON.parse(localStorage.getItem("gk_afghan_public_v1")||"null");if(Array.isArray(cache?.records)&&Array.isArray(cache?.removed))afInstallLiveList(afMergePublic(cache.records,cache.removed))}catch(e){}
   afLoading = false;
   afLoadCredits();
-  // Refresh using Firestore in the background; it remains the live source.
+  // Refresh the approved Cloudflare catalogue without blocking the offline list.
   // Avoid replacing the visible scroll position during an active swipe.
   afRefreshLiveData();
 }
-function afLoadPhotos(id) {
-  if (afPhotos[id] || afPhotoLoading[id] || !afFS || !window.gkFirebase || !window.gkFirebase.db) return;
-  afPhotoLoading[id] = true;
-  afFS.getDocs(afFS.collection(window.gkFirebase.db, "afghan_plants", String(id), "photos")).then(function(snap) {
-    var a = []; snap.forEach(function(d) { var x = d.data(); x._n = Number(d.id) || 0; if (/^data:image\//.test(x.data || "")) a.push(x); });
-    a.sort(function(x, y) { return x._n - y._n; });
-    afPhotos[id] = a; afPhotoLoading[id] = false;
-    if (String(afSelectedId) === String(id) && view === "regions") render();
-  }).catch(function() {
-    // A failed request is not an empty gallery: allow another attempt after reconnect.
-    afPhotoLoading[id] = false;
-  });
-}
+function afLoadPhotos(){}
 function afGalleryHtml(p) {
   if (afSource === "fs") {
     if (!(p.photoCount > 0)) return "";
