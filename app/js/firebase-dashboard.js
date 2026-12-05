@@ -79,14 +79,14 @@ async function readLibrary(){
    if(x.kind==='index'?!publicTajIndex(h):!publicEntryComplete(h))continue;
    list.push(h);
    if(x.kind==='full'){
-    const slots=['plant','leaf','flower','fruit','used'],labels={'Ø¨Ø´Ù¾Ú“ Ø¨ÙˆÙ¼ÛŒ':'plant','Ù¾Ø§Ú¼Ù‡':'leaf','Ú«Ù„':'flower','Ù…ÛÙˆÙ‡':'fruit','ØªØ®Ù…':'used','Ø±ÛŒÚšÙ‡':'used','ÙˆÚ† Ø¨ÙˆÙ¼ÙŠ':'used','Ú©Ø§Ø±ÛØ¯ÙˆÙ†Ú©Û Ø¨Ø±Ø®Ù‡':'used'};
+    const slots=['plant','leaf','flower','fruit','used'],labels={'بشپړ بوټی':'plant','پاڼه':'leaf','ګل':'flower','مېوه':'fruit','تخم':'used','ریښه':'used','وچ بوټی':'used','کارېدونکې برخه':'used'};
     const entry={lic:{}};
     for(const im of Array.isArray(x.images)?x.images:[]){
      if(!im||typeof im.url!=='string'||!im.url.startsWith('/v1/media?')||!im.license)continue;
      const k=labels[im.label]&&!entry[labels[im.label]]?labels[im.label]:slots.find(v=>!entry[v]);if(!k)break;
-     entry[k]=im.url;entry.lic[k]=[im.author,im.license].filter(Boolean).join(' â€” ');
+     entry[k]=im.url;entry.lic[k]=[im.author,im.license].filter(Boolean).join(' — ');
     }
-    entry.licCredit=[...new Set(Object.values(entry.lic))].join(' Â· ');images[x.code]=entry;
+    entry.licCredit=[...new Set(Object.values(entry.lic))].join(' · ');images[x.code]=entry;
    }
   }
   if(!page.next)break;
