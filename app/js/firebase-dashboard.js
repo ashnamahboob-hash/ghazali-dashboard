@@ -1,5 +1,4 @@
-/* ===== Firebase: د ډیشبورډ ډاټا لوستل + نظرونه لېږل ===== */
-const CFG={apiKey:"AIzaSyAhBekjZhte7rhP2Tbu7h4cEcIsCk5nigY",authDomain:"ghazali-herbs.firebaseapp.com",projectId:"ghazali-herbs"};
+/* Cloudflare published catalogue and R2 image loading. */
 const LG=['ps','fa','ur','en'],CK='gk_cloudflare_library_v1';
 const norm=x=>String(x==null?'':x).replace(/\s+/g,'');
 const flat=bl=>(bl||[]).map(b=>(b.subtitle?b.subtitle+': ':'')+(b.text||'')).join('\n');
@@ -113,26 +112,3 @@ try{const cached=JSON.parse(localStorage.getItem(CK)||'null');if(cached&&Array.i
 refreshLibrary();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLibrary()});
 setInterval(()=>{if(!document.hidden)refreshLibrary()},120000);
-// Firebase retained temporarily for legacy authentication and legacy feedback only.
-(async()=>{
-
-  try{
-    const [{initializeApp},{getFirestore,collection,query,where,getDocs,onSnapshot,addDoc,serverTimestamp}]=await Promise.all([
-      import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js')]);
-    const firebaseApp=initializeApp(CFG);
-    const db=getFirestore(firebaseApp);
-    window.gkFirebase={app:firebaseApp,db};window.dispatchEvent(new Event("gk-firebase-ready"));
-    const photoUrl=file=>new Promise(res=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{let m=1000,q=.7,out='';for(let k=0;k<5;k++){const r=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);c.getContext('2d').drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<700000)break;m*=.8;q-=.08}URL.revokeObjectURL(u);res(out.length<900000?out:'')};i.onerror=()=>{URL.revokeObjectURL(u);res('')};i.src=u});
-    window.gkUpload=async(x,file)=>{ if(window.gkCloudflareUser)return window.gkCloudflareUpload(x,file);
-      try{
-        if(!window.gkWebUser&&!window.NativeAccount)throw new Error('sign_in_required');
-        const d={herbId:String(x.id||'').slice(0,20),type:String(x.type||'').slice(0,40),text:String(x.text||'').slice(0,2000),name:String(x.name||'').slice(0,60),lang:String(lang||'').slice(0,5),ts:Number(x.ts)||Date.now(),status:'new',createdAt:serverTimestamp()};
-        if(file){const ph=await photoUrl(file);if(ph)d.photo=ph}
-        if(window.gkWebUser)d.uid=window.gkWebUser.uid;
-        await addDoc(collection(db,window.gkWebUser?'suggestions':'feedback'),d);return true;
-      }catch(e){console.warn('feedback',e);return false}
-    };
-    window.gkSendFb=x=>{if(x&&!x.sent)window.gkUpload(x,null)};
-  }catch(e){console.warn('Legacy account bridge',e)}
-})();
