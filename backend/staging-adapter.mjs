@@ -26,3 +26,5 @@ export const addDoc=async(r,image)=>{if(!writable||!imageRef(r,3))return fail();
 export const writeBatch=()=>({set:fail,update:fail,delete:fail,commit:async()=>fail()});
 
 export const archiveDraft=(code,expectedVersion)=>{if(!writable)return fail();return post('archive-draft',{code,expectedVersion})};
+
+export const changePublication=(code,expectedVersion,status)=>{if(!writable)return fail();return post('publication',{code,expectedVersion,status})};
