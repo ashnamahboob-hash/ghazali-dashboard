@@ -32,6 +32,33 @@ export default {async fetch(request,env,ctx){
  let rows;try{rows=inspectImport(await readJson(request));}catch{return json({error:'invalid_import'},400);}
  return json({rows,valid:rows.filter(r=>!r.error).length,invalid:rows.filter(r=>r.error).length,writes:0});
  }
+ if(['/v1/admin/import','/v1/admin/draft-update'].includes(url.pathname)){
+ if(env.DRAFT_WRITES!=='enabled')return json({error:'writes_disabled'},403);
+ if(url.pathname==='/v1/admin/import'){
+ let list,rows;try{list=await readJson(request);rows=inspectImport(list);if(!list.length||list.length>25)throw Error('batch_size');}catch{return json({error:'invalid_import'},400);}
+ if(rows.some(r=>r.error)||list.some(r=>!['draft','index'].includes(r.status)))return json({error:'invalid_batch',rows},422);
+ const prepared=list.map(prepareRecord);
+ for(const p of prepared)if(await env.DB.prepare('SELECT code FROM entries WHERE code=?').bind(p.code).first())return json({error:'duplicate_code',code:p.code},409);
+ const statements=prepared.flatMap(p=>[
+ env.DB.prepare('INSERT INTO entries(code,pages,status,record_json) VALUES(?,?,?,?)').bind(p.code,p.pages,p.status,p.raw),
+ env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id) VALUES(?,?,'import_created',?)").bind(crypto.randomUUID(),p.code,actor.id)]);
+ try{await env.DB.batch(statements)}catch(e){if(/unique|constraint/i.test(String(e)))return json({error:'import_conflict'},409);throw e}
+ return json({created:prepared.length,published:0},201);
+ }
+ let data,p;try{data=await readJson(request);p=prepareRecord(data.record);if(!Number.isSafeInteger(data.expectedVersion)||data.expectedVersion<0)throw Error('version');}catch{return json({error:'invalid_record'},400)}
+ if(p.status!=='draft')return json({error:'draft_only'},422);
+ const old=await env.DB.prepare('SELECT code,status,record_json FROM entries WHERE code=?').bind(p.code).first();
+ if(!old)return json({error:'not_found'},404);
+ if(!['draft','index'].includes(old.status))return json({error:'protected_status'},409);
+ const prev=JSON.parse(old.record_json);if((prev.version??0)!==data.expectedVersion)return json({error:'version_conflict'},409);
+ const next=prepareRecord({...data.record,code:old.code,status:'draft',version:data.expectedVersion+1});
+ const result=await env.DB.batch([
+ env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,code,'draft_updated',?,? FROM entries WHERE code=? AND record_json=? AND status IN ('draft','index')").bind(crypto.randomUUID(),actor.id,JSON.stringify({previous:prev}),p.code,old.record_json),
+ env.DB.prepare("UPDATE entries SET pages=?,status='draft',record_json=?,updated_at=CURRENT_TIMESTAMP WHERE code=? AND record_json=? AND status IN ('draft','index')").bind(next.pages,next.raw,p.code,old.record_json)
+ ]);
+ if(result[1].meta.changes!==1)return json({error:'version_conflict'},409);
+ return json({code:p.code,status:'draft',version:data.expectedVersion+1,published:false});
+ }
  if(url.pathname==='/v1/admin/drafts'){
  if(env.DRAFT_WRITES!=='enabled')return json({error:'writes_disabled'},403);
  let p;try{p=prepareRecord(await readJson(request));}catch{return json({error:'invalid_record'},400);}
