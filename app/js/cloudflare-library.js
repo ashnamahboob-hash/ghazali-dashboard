@@ -1,4 +1,4 @@
-/* ===== Firebase: د ډیشبورډ ډاټا لوستل + نظرونه لېږل ===== */
+/* Cloudflare-only published library */
 const LG=['ps','fa','ur','en'],CK='gk_cloudflare_public_v1';
 const norm=x=>String(x==null?'':x).replace(/\s+/g,'');
 const flat=bl=>(bl||[]).map(b=>(b.subtitle?b.subtitle+': ':'')+(b.text||'')).join('\n');
@@ -68,10 +68,15 @@ const okF=(c,f)=>!!f&&!(is45(c)&&/^Plant Family/i.test(f));
  if(ch&&view!=="regions"){try{render()}catch(e){}}})();
 
 const API='/v1/entries';
-async function syncPublic(){
+let syncInFlight=null;
+async function syncPublic(){if(syncInFlight)return syncInFlight;syncInFlight=loadPublic().finally(()=>{syncInFlight=null});return syncInFlight}
+async function loadPublic(){
  const list=[];let after='';const seen=new Set();
- for(;;){const r=await fetch(API+'?limit=50&after='+encodeURIComponent(after),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Library HTTP '+r.status);const page=await r.json();if(!Array.isArray(page.entries))throw Error('Invalid response');for(const e of page.entries){if(!e?.data||e.data.code!==e.code||seen.has(e.code)||!['index','full'].includes(e.kind))throw Error('Invalid entry');seen.add(e.code);if(e.kind==='full'?publicEntryComplete(e.data):publicTajIndex(e.data))list.push(e.data)}if(!page.next)break;if(page.next<=after)throw Error('Invalid cursor');after=page.next;}
- applyHerbs(list);window.gkPublicationAudit={source:'cloudflare',received:list.length,shown:H.filter(isPublished).length};try{localStorage.setItem(CK,JSON.stringify(list));localStorage.setItem('gk_last_sync',new Date().toISOString())}catch(e){}
+ for(;;){const r=await fetch(API+'?limit=50&after='+encodeURIComponent(after),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Library HTTP '+r.status);const page=await r.json();if(!Array.isArray(page.entries))throw Error('Invalid response');for(const e of page.entries){if(!e?.data||e.data.code!==e.code||seen.has(e.code)||!['index','full'].includes(e.kind))throw Error('Invalid entry');seen.add(e.code);if(e.kind==='full'?publicEntryComplete(e.data):publicTajIndex(e.data))list.push({...e.data,publicImages:Array.isArray(e.images)?e.images:[]})}if(!page.next)break;if(page.next<=after)throw Error('Invalid cursor');after=page.next;}
+ applyHerbs(list);
+ const labels={'بشپړ بوټی':'plant','پاڼه':'leaf','ګل':'flower','مېوه':'fruit','تخم':'used','ریښه':'used','وچ بوټي':'used','کارېدونکې برخه':'used'};
+ if(window.HERB_PHOTOS){for(const h of list){if(!publicEntryComplete(h))continue;const photos={lic:{}};for(const x of h.publicImages||[]){if(!x||typeof x.url!=='string'||!x.url.startsWith('/v1/media?')||!x.license)continue;const key=labels[x.label]||['plant','leaf','flower','fruit','used'].find(k=>!photos[k]);if(!key||photos[key])continue;photos[key]=x.url;photos.lic[key]=[x.author,x.license].filter(Boolean).join(' — ')}photos.licCredit=[...new Set(Object.values(photos.lic))].join(' · ');window.HERB_PHOTOS[h.code]=photos;}try{applyPhotos();if(view!=='regions')render()}catch(e){}}
+ window.gkPublicationAudit={source:'cloudflare',received:list.length,shown:H.filter(isPublished).length};try{localStorage.setItem(CK,JSON.stringify(list));localStorage.setItem('gk_last_sync',new Date().toISOString())}catch(e){}
 }
 (async()=>{try{const cached=JSON.parse(localStorage.getItem(CK)||'null');if(Array.isArray(cached))applyHerbs(cached)}catch(e){}try{await syncPublic()}catch(e){console.warn('Cloudflare library sync',e)}})();
 window.addEventListener('online',()=>syncPublic().catch(console.warn));
