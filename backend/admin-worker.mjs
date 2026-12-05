@@ -1,4 +1,12 @@
-import {authenticate} from './admin-auth.mjs';
+// Workers-native Access context is populated only for requests authenticated by Cloudflare.
+async function authenticateNative(ctx,env){
+ try{
+  if(!env.ACCESS_AUD||!env.ADMIN_EMAIL||!ctx?.access||ctx.access.aud!==env.ACCESS_AUD)return null;
+  const identity=await ctx.access.getIdentity();
+  if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())return null;
+  return {id:identity.email.toLowerCase()};
+ }catch{return null;}
+}
 import {prepareRecord,inspectImport} from './import-validation.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 async function readJson(request,max=600000){
@@ -10,13 +18,13 @@ async function readJson(request,max=600000){
  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
-export default {async fetch(request,env){
- const diagnostic={};const actor=await authenticate(request,env,diagnostic);if(!actor)return json({error:'unauthorized',stage:diagnostic.stage||'unknown'},401);
+export default {async fetch(request,env,ctx){
+ const actor=await authenticateNative(ctx,env);if(!actor)return json({error:'unauthorized'},401);
  const url=new URL(request.url);
  try{
  if(request.method==='GET'&&(url.pathname==='/'||url.pathname==='/v1/admin/status')){
  const result=await env.DB.prepare('SELECT (SELECT COUNT(*) FROM entries) AS entries, (SELECT COUNT(*) FROM public_entries) AS published, (SELECT MAX(version) FROM schema_migrations) AS schema').first();
- return json({ok:true,environment:'staging',authentication:'jwt_verified',draftWrites:env.DRAFT_WRITES==='enabled',...result});
+ return json({ok:true,environment:'staging',authentication:'access_verified',draftWrites:env.DRAFT_WRITES==='enabled',...result});
  }
  if(request.method==='POST'){
  if(request.headers.get('Origin')!==url.origin)return json({error:'origin_not_allowed'},403);
