@@ -37,20 +37,46 @@ async function throttle(env,req,kind,subject='',max=8,seconds=900){
  return row.attempts<=max;
 }
 let keyCache=null,keyExpiry=0;
-async function legacyIdentity(token,fetcher=fetch){
- if(typeof token!=='string'||token.length>8192)return null;
+async function legacyIdentity(token,fetcher=fetch,report=()=>{}){
+ const fail=reason=>{report(reason);return null};
+ if(typeof token!=='string'||token.length>8192)return fail('invalid_legacy_token');
+ let h,p,s,head,c,t=now();
  try{
- const parts=token.split('.');if(parts.length!==3)return null;const [h,p,s]=parts,head=parse64(h),c=parse64(p),t=now();
- if(head.alg!=='RS256'||typeof head.kid!=='string'||c.aud!==PROJECT||c.iss!=='https://securetoken.google.com/'+PROJECT||typeof c.sub!=='string'||!c.sub||c.sub.length>128||!Number.isFinite(c.exp)||c.exp<=t||!Number.isFinite(c.iat)||c.iat>t+60||!Number.isFinite(c.auth_time)||c.auth_time>t+60||t-c.auth_time>600||c.email_verified!==true||!validEmail(c.email))return null;
- if(!keyCache||keyExpiry<=t||!keyCache.some(k=>k.kid===head.kid)){
- const res=await fetcher('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com',{redirect:'error',signal:AbortSignal.timeout(5000)});if(!res.ok)return null;
- const data=await res.json();if(!Array.isArray(data.keys))return null;keyCache=data.keys;keyExpiry=t+600;
+  const parts=token.split('.');if(parts.length!==3)return fail('invalid_legacy_token');
+  [h,p,s]=parts;head=parse64(h);c=parse64(p);
+ }catch{return fail('invalid_legacy_token')}
+ if(head.alg!=='RS256'||typeof head.kid!=='string'||c.aud!==PROJECT||c.iss!=='https://securetoken.google.com/'+PROJECT||typeof c.sub!=='string'||!c.sub||c.sub.length>128||!validEmail(c.email))return fail('invalid_legacy_token');
+ if(!Number.isFinite(c.exp)||c.exp<=t||!Number.isFinite(c.iat)||c.iat>t+60||!Number.isFinite(c.auth_time)||c.auth_time>t+60||t-c.auth_time>600)return fail('legacy_recent_login_required');
+ if(c.email_verified!==true)return fail('email_verification_required');
+ // Verify the very same token against the project's official account lookup
+ // when the public signing key endpoint is temporarily unavailable.
+ let jwk;
+ try{
+  if(!keyCache||keyExpiry<=t||!keyCache.some(k=>k.kid===head.kid)){
+   const res=await fetcher('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com',{redirect:'error',signal:AbortSignal.timeout(4000)});
+   if(!res.ok)throw Error('key service unavailable');
+   const data=await res.json();if(!Array.isArray(data.keys))throw Error('invalid key set');
+   keyCache=data.keys;keyExpiry=t+600;
+  }
+  jwk=keyCache.find(k=>k.kid===head.kid&&k.kty==='RSA');
+ }catch{}
+ if(jwk){
+  try{
+   const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+   if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode64(s),enc.encode(h+'.'+p)))return fail('invalid_legacy_token');
+   return {uid:c.sub,email:c.email.toLowerCase(),name:clean(c.name,60)};
+  }catch{}
  }
- const jwk=keyCache.find(k=>k.kid===head.kid&&k.kty==='RSA');if(!jwk)return null;
- const k=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
- if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',k,decode64(s),enc.encode(h+'.'+p)))return null;
- return {uid:c.sub,email:c.email.toLowerCase(),name:clean(c.name,60)};
- }catch{return null}
+ try{
+  const response=await fetcher('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyAhBekjZhte7rhP2Tbu7h4cEcIsCk5nigY',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token}),redirect:'error',signal:AbortSignal.timeout(7000)});
+  if(response.status===400||response.status===401)return fail('invalid_legacy_token');
+  if(!response.ok)return fail('legacy_verifier_unavailable');
+  const data=await response.json(),u=Array.isArray(data.users)&&data.users.length===1?data.users[0]:null;
+  if(!u||u.disabled===true||u.localId!==c.sub||typeof u.email!=='string'||u.email.toLowerCase()!==c.email.toLowerCase())return fail('invalid_legacy_token');
+  if(u.emailVerified!==true)return fail('email_verification_required');
+  if(u.validSince&&(!Number.isFinite(Number(u.validSince))||c.auth_time<Number(u.validSince)))return fail('legacy_recent_login_required');
+  return {uid:u.localId,email:u.email.toLowerCase(),name:clean(u.displayName||c.name,60)};
+ }catch{return fail('legacy_verifier_unavailable')}
 }
 async function session(env,request){
  const token=readCookie(request);if(!token)return null;
@@ -73,7 +99,7 @@ export async function accountRequest(request,env){
  if(path==='/v1/account/migrate'&&method==='POST'){
   if(!await throttle(env,request,'migrate','',8,900))return reply({error:'too_many_requests'},429);
   const b=await readBody(request);if(!validPassword(b.password))return reply({error:'weak_password'},400);
-  const identity=await legacyIdentity(b.idToken);if(!identity)return reply({error:'verified_recent_login_required'},401);
+  let reason='invalid_legacy_token';const identity=await legacyIdentity(b.idToken,fetch,r=>{reason=r});if(!identity)return reply({error:reason},reason==='legacy_verifier_unavailable'?503:401);
   const salt=random(16),passwordHash=await derive(b.password,salt);
   const id=crypto.randomUUID();
   const r=await env.DB.prepare('INSERT INTO app_accounts(id,email,display_name,password_hash,password_salt,password_iterations,email_verified,legacy_uid) VALUES (?,?,?,?,?,?,1,?) ON CONFLICT DO NOTHING').bind(id,identity.email,identity.name,passwordHash,salt,ITERATIONS,identity.uid).run();

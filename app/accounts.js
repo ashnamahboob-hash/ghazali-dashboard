@@ -73,12 +73,12 @@ async function startLegacy(){
  })();
  try{return await legacyStart}finally{legacyStart=null}
 }
-async function legacyMigrate(password,currentPassword=''){
+async function legacyMigrate(password,currentPassword='',forceReauth=false){
  let u=requireLegacy();
  await A.reload(u);u=requireLegacy();
  if(!u.emailVerified)throw {code:'email_verification_required'};
  let tokenResult=await u.getIdTokenResult(true);
- if(Date.now()-new Date(tokenResult.authTime).getTime()>480000){
+ if(forceReauth||Date.now()-new Date(tokenResult.authTime).getTime()>480000){
   const originalUid=u.uid;
   if(u.providerData.some(p=>p.providerId==='google.com')){
    const provider=new A.GoogleAuthProvider();provider.setCustomParameters({login_hint:u.email||''});
@@ -171,8 +171,8 @@ window.gkActivateIndependent=function(){
  for(const [name,label] of [['password',t.password],['confirm',t.confirm]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='password';input.name=name;input.minLength=8;input.maxLength=128;input.required=true;input.autocomplete='new-password';l.style.display='block';input.style.cssText='display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #597969;background:#153b30;color:white';l.append(input);form.append(l)}
  const submit=document.createElement('button');submit.type='submit';submit.className='a2-cta';submit.textContent=t.activate;form.append(submit);
  const cancel=document.createElement('button');cancel.type='button';cancel.className='a2-ghost';cancel.textContent=t.close;cancel.onclick=()=>dlg.close();form.append(cancel);
- const note=document.createElement('p');note.setAttribute('role','status');form.append(note);
- form.onsubmit=async e=>{e.preventDefault();if(form.elements.password.value!==form.elements.confirm.value){note.textContent=authText().mismatch;return}submit.disabled=true;note.textContent=local.busy;try{await legacyMigrate(form.elements.password.value,form.elements.currentPassword?.value||'');dlg.close()}catch(e){note.textContent=e.code==='email_verification_required'?t.verify:e.status===409?local.exists:e.status===401||e.code==='auth/requires-recent-login'?local.recent:e.code?.startsWith('auth/')?(authText()[authError(e.code)]||local.recent):authText().failed;submit.disabled=false}};
+ const note=document.createElement('p');note.setAttribute('role','status');form.append(note);let forceReauth=false;
+ form.onsubmit=async e=>{e.preventDefault();if(form.elements.password.value!==form.elements.confirm.value){note.textContent=authText().mismatch;return}submit.disabled=true;note.textContent=local.busy;try{await legacyMigrate(form.elements.password.value,form.elements.currentPassword?.value||'',forceReauth);dlg.close()}catch(e){forceReauth=e.code==='legacy_recent_login_required'||e.code==='invalid_legacy_token'||e.code==='auth/requires-recent-login';note.textContent=(e.code==='email_verification_required'?t.verify:e.status===409?local.exists:e.code==='legacy_verifier_unavailable'?({ps:'د Google تصدیق خدمت ته اتصال ونه سو؛ بیا هڅه وکړئ.',fa:'ارتباط با سرویس تایید Google برقرار نشد.',ur:'Google تصدیق سروس سے رابطہ نہیں ہوا۔',en:'Google verification service could not be reached.'}[lang]||'Verification unavailable'):forceReauth?local.recent:e.code?.startsWith('auth/')?(authText()[authError(e.code)]||local.recent):authText().failed)+' ('+(e.code||'unknown')+')';submit.disabled=false}};
  dlg.append(form);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal();
 };
 async function boot(){

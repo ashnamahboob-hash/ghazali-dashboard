@@ -35,6 +35,12 @@ r=await req('/v1/account/migrate','POST',{idToken:'invalid',password});assert.eq
 r=await req('/v1/account/migrate','POST',{idToken:'invalid',password:'1234567'});assert.equal(r.status,400);assert.equal((await r.json()).error,'weak_password');
 r=await req('/v1/account/migrate','POST',{idToken:'invalid',password:'Aa12bc34'});assert.equal(r.status,401);
 assert.equal(await legacyIdentity('invalid'),null);
+// Verify the fallback only accepts a provider-verified matching identity.
+const t=Math.floor(Date.now()/1000),b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+const mockToken=b64({alg:'RS256',kid:'mock-test'})+'.'+b64({aud:'ghazali-herbs',iss:'https://securetoken.google.com/ghazali-herbs',sub:'mock-uid',email:'mock@example.invalid',email_verified:true,iat:t,auth_time:t,exp:t+300})+'.signature';
+const mockLookup=async(url,opts)=>{if(url.includes('/jwk/'))throw Error('unavailable');assert.equal(JSON.parse(opts.body).idToken,mockToken);return Response.json({users:[{localId:'mock-uid',email:'mock@example.invalid',emailVerified:true,validSince:String(t)}]})};
+assert.equal((await legacyIdentity(mockToken,mockLookup)).uid,'mock-uid');
+assert.equal(await legacyIdentity(mockToken,async(url)=>{if(url.includes('/jwk/'))throw Error();return Response.json({users:[{localId:'wrong-uid',email:'mock@example.invalid',emailVerified:true}]})}),null);
 r=await req('/v1/account/logout','POST',{});assert.equal(r.status,200);
 r=await req('/v1/account/me');assert.equal((await r.json()).user,null);
 console.log('PASS: account login, session, CSRF, private feedback, profile, preferences, professional pending, logout and rejection tests');
