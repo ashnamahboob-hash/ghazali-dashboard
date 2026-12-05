@@ -80,6 +80,33 @@ export default {async fetch(request,env,ctx){
  let rows;try{rows=inspectImport(await readJson(request));}catch{return json({error:'invalid_import'},400);}
  return json({rows,valid:rows.filter(r=>!r.error).length,invalid:rows.filter(r=>r.error).length,writes:0});
  }
+ if(url.pathname==='/v1/admin/publication'){
+ if(env.DRAFT_WRITES!=='enabled')return json({error:'writes_disabled'},403);
+ let d;try{d=await readJson(request);if(!validCode(d?.code)||!Number.isSafeInteger(d.expectedVersion)||d.expectedVersion<0||!['index','approved','reviewed','draft'].includes(d.status))throw Error('invalid')}catch{return json({error:'invalid_record'},400)}
+ const old=await env.DB.prepare('SELECT code,status,record_json FROM entries WHERE code=? AND code NOT IN (SELECT code FROM archived_entries)').bind(d.code).first();if(!old)return json({error:'not_found'},404);
+ const previous=JSON.parse(old.record_json);if((previous.version??0)!==d.expectedVersion)return json({error:'version_conflict'},409);
+ const record={...previous,status:d.status,version:d.expectedVersion+1,updatedAt:Date.now(),updatedBy:actor.id};
+ const p=prepareRecord(record);
+ if(d.status==='approved'&&p.eligible!=='full')return json({error:'incomplete_record',missing:p.quality.missing},422);
+ if(d.status==='index'&&p.eligible!=='index')return json({error:'invalid_index',missing:p.quality.missing},422);
+ const kind=d.status==='draft'?null:p.eligible;
+ const str=(v)=>typeof v==='string'?v:'';
+ const names=Object.fromEntries(['ps','fa','ur','en'].map(l=>[l,str(record.names?.[l])]));
+ const payload={code:d.code,status:d.status,sourceBook:str(record.sourceBook),category:str(record.category),pages:p.pages,names:kind==='index'?{ur:names.ur}:names};
+ if(kind==='full'){
+  for(const k of ['scientific','family','type','link'])payload[k]=str(record[k]);
+  const cleanValue=v=>typeof v==='string'?v:Array.isArray(v)?v.map(x=>typeof x==='string'?x:{text:str(x?.text)}):'';
+  payload.fields=Object.fromEntries(['ps','fa','ur','en'].map(l=>[l,Object.fromEntries(Object.entries(record.fields?.[l]||{}).filter(([k])=>/^[a-zA-Z0-9_]{1,80}$/.test(k)).map(([k,v])=>[k,cleanValue(v)]))]));
+  payload.otherNames=Object.fromEntries(['ps','fa','ur','en'].map(l=>[l,str(record.otherNames?.[l])]));
+ }
+ const guard='code=? AND record_json=? AND code NOT IN (SELECT code FROM archived_entries)';
+ const nextGuard='code=? AND record_json=?';
+ const statements=[env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,code,'publication_changed',?,? FROM entries WHERE "+guard).bind(crypto.randomUUID(),actor.id,JSON.stringify({previous,kind}),d.code,old.record_json),env.DB.prepare('UPDATE entries SET status=?,record_json=?,updated_at=CURRENT_TIMESTAMP WHERE '+guard).bind(d.status,p.raw,d.code,old.record_json)];
+ if(kind)statements.push(env.DB.prepare('INSERT INTO public_entries(code,publication_kind,payload_json) SELECT code,?,? FROM entries WHERE '+nextGuard+' ON CONFLICT(code) DO UPDATE SET publication_kind=excluded.publication_kind,payload_json=excluded.payload_json,published_at=CURRENT_TIMESTAMP').bind(kind,JSON.stringify(payload),d.code,p.raw));
+ else statements.push(env.DB.prepare('DELETE FROM public_entries WHERE code=? AND EXISTS(SELECT 1 FROM entries WHERE '+nextGuard+')').bind(d.code,d.code,p.raw));
+ const result=await env.DB.batch(statements);if(result[1].meta.changes!==1)return json({error:'version_conflict'},409);
+ return json({record,kind,published:!!kind});
+ }
  if(url.pathname==='/v1/admin/archive-draft'||url.pathname==='/v1/admin/restore-draft'){
  if(env.DRAFT_WRITES!=='enabled')return json({error:'writes_disabled'},403);
  let d;try{d=await readJson(request);if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(d.code)||!Number.isSafeInteger(d.expectedVersion)||d.expectedVersion<0)throw Error('input')}catch{return json({error:'invalid_record'},400)}
@@ -117,7 +144,8 @@ export default {async fetch(request,env,ctx){
  const next=prepareRecord({...data.record,code:old.code,status:'draft',version:data.expectedVersion+1});
  const result=await env.DB.batch([
  env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,code,'draft_updated',?,? FROM entries WHERE code=? AND record_json=? AND status IN ('draft','index') AND code NOT IN (SELECT code FROM archived_entries)").bind(crypto.randomUUID(),actor.id,JSON.stringify({previous:prev}),p.code,old.record_json),
- env.DB.prepare("UPDATE entries SET pages=?,status='draft',record_json=?,updated_at=CURRENT_TIMESTAMP WHERE code=? AND record_json=? AND status IN ('draft','index') AND code NOT IN (SELECT code FROM archived_entries)").bind(next.pages,next.raw,p.code,old.record_json)
+ env.DB.prepare("UPDATE entries SET pages=?,status='draft',record_json=?,updated_at=CURRENT_TIMESTAMP WHERE code=? AND record_json=? AND status IN ('draft','index') AND code NOT IN (SELECT code FROM archived_entries)").bind(next.pages,next.raw,p.code,old.record_json),
+ env.DB.prepare("DELETE FROM public_entries WHERE code=? AND EXISTS(SELECT 1 FROM entries WHERE code=? AND record_json=?)").bind(p.code,p.code,next.raw)
  ]);
  if(result[1].meta.changes!==1)return json({error:'version_conflict'},409);
  return json({code:p.code,status:'draft',version:data.expectedVersion+1,published:false});
