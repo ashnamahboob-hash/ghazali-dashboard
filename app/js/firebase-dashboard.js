@@ -1,9 +1,9 @@
 /* ===== Firebase: د ډیشبورډ ډاټا لوستل + نظرونه لېږل ===== */
 const CFG={apiKey:"AIzaSyAhBekjZhte7rhP2Tbu7h4cEcIsCk5nigY",authDomain:"ghazali-herbs.firebaseapp.com",projectId:"ghazali-herbs"};
-const LG=['ps','fa','ur','en'],CK='gk_herbs_cache_v2';
+const LG=['ps','fa','ur','en'],CK='gk_cloudflare_library_v1';
 const norm=x=>String(x==null?'':x).replace(/\s+/g,'');
 const flat=bl=>(bl||[]).map(b=>(b.subtitle?b.subtitle+': ':'')+(b.text||'')).join('\n');
-const blocks=t=>String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>({text:x,subtitle:'',source_ref:'dashboard'}));
+const blocks=t=>(Array.isArray(t)?t.map(v=>typeof v==='string'?v:v?.text||'').join(String.fromCharCode(10)):String(t||'')).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>({text:x,subtitle:'',source_ref:'dashboard'}));
 const parseOther=(t,l)=>gkEntryNameRows(t,l);
 const otherFlat=a=>(a||[]).map(x=>x[0]+': '+x[1]).join('\n');
 function applyHerbs(list){
@@ -67,8 +67,55 @@ const okF=(c,f)=>!!f&&!(is45(c)&&/^Plant Family/i.test(f));
  const t=tajRecords.find(r=>r[0]===c);if(t){t[1]=x.ur;t[2]=x.en}
  const sOk=okS(c,p&&p.s,x.s),fOk=okF(c,x.f);if(p){if(sOk&&p.s!==x.s){p.s=x.s;ch=1}if(fOk)p.fam=x.f;if(x.l)p.link=x.l}if(rec){if(sOk)rec.scientific=x.s;if(fOk)rec.family=x.f}}
  if(ch&&view!=="regions"){try{render()}catch(e){}}})();
+async function readLibrary(){
+ const list=[],images={},seen=new Set();let after='';
+ for(;;){
+  const r=await fetch('/v1/entries?limit=50&after='+encodeURIComponent(after),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw Error('library '+r.status);
+  const page=await r.json();if(!Array.isArray(page.entries))throw Error('invalid library response');
+  for(const x of page.entries){
+   if(!x||typeof x.code!=='string'||seen.has(x.code)||!x.data||!['index','full'].includes(x.kind))throw Error('invalid publication record');
+   seen.add(x.code);
+   const h={...x.data,code:x.code,status:x.kind==='index'?'index':'approved'};
+   if(x.kind==='index'?!publicTajIndex(h):!publicEntryComplete(h))continue;
+   list.push(h);
+   if(x.kind==='full'){
+    const slots=['plant','leaf','flower','fruit','used'],labels={'Ø¨Ø´Ù¾Ú“ Ø¨ÙˆÙ¼ÛŒ':'plant','Ù¾Ø§Ú¼Ù‡':'leaf','Ú«Ù„':'flower','Ù…ÛÙˆÙ‡':'fruit','ØªØ®Ù…':'used','Ø±ÛŒÚšÙ‡':'used','ÙˆÚ† Ø¨ÙˆÙ¼ÙŠ':'used','Ú©Ø§Ø±ÛØ¯ÙˆÙ†Ú©Û Ø¨Ø±Ø®Ù‡':'used'};
+    const entry={lic:{}};
+    for(const im of Array.isArray(x.images)?x.images:[]){
+     if(!im||typeof im.url!=='string'||!im.url.startsWith('/v1/media?')||!im.license)continue;
+     const k=labels[im.label]&&!entry[labels[im.label]]?labels[im.label]:slots.find(v=>!entry[v]);if(!k)break;
+     entry[k]=im.url;entry.lic[k]=[im.author,im.license].filter(Boolean).join(' â€” ');
+    }
+    entry.licCredit=[...new Set(Object.values(entry.lic))].join(' Â· ');images[x.code]=entry;
+   }
+  }
+  if(!page.next)break;
+  if(typeof page.next!=='string'||page.next<=after)throw Error('invalid cursor');after=page.next;
+ }
+ return {list,images};
+}
+let loading=false;
+function useCatalogue(data){
+ window.HERB_PHOTOS=data.images||{};
+ for(const p of H){if(p.taj)p.img='';}
+ applyHerbs(data.list);
+ try{applyPhotos();if(view!=='regions')render()}catch(e){console.warn(e)}
+}
+async function refreshLibrary(){
+ if(loading)return;loading=true;
+ try{
+  const data=await readLibrary();useCatalogue(data);
+  try{localStorage.setItem(CK,JSON.stringify(data));localStorage.removeItem('gk_herbs_cache_v2');localStorage.setItem('gk_last_sync',new Date().toISOString())}catch{}
+ }catch(e){console.warn('Cloudflare catalogue unavailable',e)}finally{loading=false}
+}
+try{const cached=JSON.parse(localStorage.getItem(CK)||'null');if(cached&&Array.isArray(cached.list))useCatalogue(cached)}catch{}
+refreshLibrary();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLibrary()});
+setInterval(()=>{if(!document.hidden)refreshLibrary()},120000);
+// Firebase retained temporarily for legacy authentication and legacy feedback only.
 (async()=>{
-  try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.length)applyHerbs(c)}catch(e){}
+
   try{
     const [{initializeApp},{getFirestore,collection,query,where,getDocs,onSnapshot,addDoc,serverTimestamp}]=await Promise.all([
       import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
@@ -87,43 +134,5 @@ const okF=(c,f)=>!!f&&!(is45(c)&&/^Plant Family/i.test(f));
       }catch(e){console.warn('feedback',e);return false}
     };
     window.gkSendFb=x=>{if(x&&!x.sent)window.gkUpload(x,null)};
-    const publishedQuery=query(collection(db,'herbs'),where('status','in',['index','reviewed','approved']));
-    const snap=await getDocs(publishedQuery);
-    const list=snap.docs.map(d=>({...d.data(),code:d.id}));
-    applyHerbs(list);
-    try{localStorage.setItem(CK,JSON.stringify(list));localStorage.setItem("gk_last_sync",new Date().toISOString())}catch(e){}
-    onSnapshot(publishedQuery,snapshot=>{
-      const current=snapshot.docs.map(d=>({...d.data(),code:d.id}));
-      applyHerbs(current);
-      try{localStorage.setItem(CK,JSON.stringify(current));localStorage.setItem("gk_last_sync",new Date().toISOString())}catch(e){}
-    },error=>console.warn('published entries sync',error));
-    try{
-      let any=false;
-      // A large dashboard import can have many image subcollections with
-      // base64 data. Fetch at most two at once and pause completely while
-      // the user is scrolling the independent Afghan plants catalogue.
-      const photoEntries=list.filter(publicEntryComplete);
-      for(let offset=0;offset<photoEntries.length;offset+=2){
-        while(view==="regions") await new Promise(resolve=>setTimeout(resolve,700));
-        await Promise.all(photoEntries.slice(offset,offset+2).map(async h=>{
-        try{
-          const s=await getDocs(collection(db,'herbs',h.code,'images'));
-          const im=s.docs.map(d=>d.data()).filter(x=>x&&!x.hide&&typeof x.data==='string'&&/^data:image\//.test(x.data)).sort((x,y)=>(x.order||0)-(y.order||0));
-          const SL={'بشپړ بوټی':'plant','پاڼه':'leaf','ګل':'flower','مېوه':'fruit','تخم':'used','ریښه':'used','وچ بوټي':'used','کارېدونکې برخه':'used'};
-          const old=window.HERB_PHOTOS[h.code];
-          const e=window.HERB_PHOTOS[h.code]={},seen={};
-          if(old&&old.credit&&im.length)e.credit=old.credit;
-          if(old||im.length)any=true;
-          const p=H.find(x=>x.taj&&x.taj[0]===h.code);if(p&&!im.length)p.img='';
-          const left=[];e.lic={};const ln=x=>x&&x.lic&&x.lic.name?(x.lic.author?x.lic.author+' — ':'')+x.lic.name:'';
-          im.forEach(x=>{const k=SL[x.label];if(k&&!seen[k]){seen[k]=1;e[k]=x.data;e.lic[k]=ln(x)}else left.push(x)});
-          ['plant','leaf','flower','fruit','used'].forEach(k=>{if(!e[k]&&left.length){const y=left.shift();e[k]=y.data;e.lic[k]=ln(y)}});
-          e.licCredit=[...new Set(Object.values(e.lic).filter(Boolean))].join(' · ');
-        }catch(e){}
-        }));
-        if(offset+2<photoEntries.length) await new Promise(resolve=>setTimeout(resolve,160));
-      }
-      if(any){try{applyPhotos()}catch(e){}if(view!=="regions"){try{render()}catch(e){}}}
-    }catch(e){console.warn('images',e)}
-  }catch(e){console.warn('Firebase',e)}
+  }catch(e){console.warn('Legacy account bridge',e)}
 })();

@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v57';
+const VERSION = 'gk-shell-v58';
 const SHELL = [
   './',
   'index.html',
@@ -28,7 +28,7 @@ const SHELL = [
   'js/improvements-v2.js?v=3',
   'js/plantnet-id.js',
   'js/entry-names.js',
-  'js/firebase-dashboard.js?v=18',
+  'js/firebase-dashboard.js?v=19',
   'js/settings-modern.js',
   'js/hardware-back.js',
   'js/afghan-plants.js?v=6',
