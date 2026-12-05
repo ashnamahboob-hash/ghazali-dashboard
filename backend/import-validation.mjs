@@ -51,3 +51,23 @@ export function inspectImport(records) {
  return records.map((r,i)=>{try{const p=prepareRecord(r);if(seen.has(p.code))throw new Error('duplicate_code');seen.add(p.code);return {row:i+1,code:p.code,status:p.status,eligible:p.eligible,missing:p.quality.missing};}catch(e){return {row:i+1,error:e.message};}});
 }
 export {policy};
+
+export function normalizeIndex(x){
+ const book=/^TM-/.test(x.code)||/^[TMAO]\d{3,}$/.test(x.code)?'taj':/^IB/.test(x.code)?'ibn':/^MD/.test(x.code)?'modern':'';
+ return {...x,pages:String(x.pages||x.book_page||''),names:{ps:'',fa:'',ur:x.urdu_name??'',en:'',...(x.names||{})},scientific:x.scientific??x.scientific_name??'',family:x.family??'',sourceBook:x.sourceBook??book,otherNames:{ps:'',fa:'',ur:'',en:'',...(x.otherNames||{})},fields:{ps:{},fa:{},ur:{},en:{},...(x.fields||{})},version:x.version??0};
+}
+export function completeExisting(original,incoming){
+ const base=normalizeIndex(original),source=normalizeIndex(incoming),conflicts=[],filled=[];
+ const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ const blank=v=>v==null||(typeof v==='string'&&!v.trim())||(Array.isArray(v)&&!v.length);
+ const merge=(old,next,path)=>{
+  if(blank(next))return old;
+  if(plain(next)){const out=plain(old)?{...old}:{};if(!plain(old)&&!blank(old)){conflicts.push(path);return old;}for(const [k,v] of Object.entries(next)){if(['__proto__','constructor','prototype'].includes(k))throw Error('unsafe_key');out[k]=merge(out[k],v,path+'.'+k)}return out;}
+  if(blank(old)){filled.push(path);return next;}
+  if(JSON.stringify(old)!==JSON.stringify(next))conflicts.push(path);
+  return old;
+ };
+ for(const key of ['names','otherNames','fields','scientific','family','pages','category','type','link','note','scholarLabels'])base[key]=merge(base[key],source[key],key);
+ if(!filled.length&&!conflicts.length)return {record:base,filled,conflicts};
+ return {record:base,filled,conflicts};
+}
