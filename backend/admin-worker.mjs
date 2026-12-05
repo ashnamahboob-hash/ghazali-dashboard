@@ -73,7 +73,7 @@ export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(url.pathname==='/owner-account'||url.pathname==='/v1/admin/owner-account')return ownerAccount(request,env,actor);
  try{
- if(['/v1/admin/feedback','/v1/admin/professionals'].includes(url.pathname))return await manage(request,env,actor);
+ if(['/v1/admin/feedback','/v1/admin/professionals','/v1/admin/accounts'].includes(url.pathname))return await manage(request,env,actor);
  if(url.pathname==='/v1/admin/sections')return await sectionRequest(request,env,actor,readJson);
  if(['/v1/admin/images','/v1/admin/image','/v1/admin/image-upload','/v1/admin/image-update','/v1/admin/image-archive'].includes(url.pathname))return await mediaRequest(request,env,actor,url);
  if(request.method==='GET'&&(url.pathname==='/'||url.pathname==='/v1/admin/status')){
