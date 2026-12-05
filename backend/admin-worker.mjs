@@ -7,7 +7,7 @@ async function authenticateNative(ctx,env){
   return {id:identity.email.toLowerCase()};
  }catch{return null;}
 }
-import {prepareRecord,inspectImport} from './import-validation.mjs';
+import {prepareRecord,inspectImport,normalizeIndex,completeExisting} from './import-validation.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 async function readJson(request,max=600000){
  if(request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')throw new Error('invalid_content_type');
@@ -80,12 +80,44 @@ export default {async fetch(request,env,ctx){
  let rows;try{rows=inspectImport(await readJson(request));}catch{return json({error:'invalid_import'},400);}
  return json({rows,valid:rows.filter(r=>!r.error).length,invalid:rows.filter(r=>r.error).length,writes:0});
  }
+ if(['/v1/admin/complete-preview','/v1/admin/complete-import'].includes(url.pathname)){
+ const write=url.pathname.endsWith('complete-import');
+ if(write&&env.DRAFT_WRITES!=='enabled')return json({error:'writes_disabled'},403);
+ let list;try{list=await readJson(request);if(!Array.isArray(list)||!list.length||list.length>25)throw Error('batch_size')}catch{return json({error:'invalid_batch'},400)}
+ const rows=[],plans=[],seen=new Set();
+ for(const item of list){
+  const incoming=item?.record,code=incoming?.code;
+  if(!validCode(code)||seen.has(code)||!Number.isSafeInteger(item?.expectedVersion)||item.expectedVersion<0){rows.push({code,error:'invalid_or_duplicate_code'});continue}
+  seen.add(code);
+  const old=await env.DB.prepare("SELECT code,status,record_json FROM entries WHERE code=? AND code NOT IN (SELECT code FROM archived_entries) AND code NOT IN (SELECT code FROM public_entries)").bind(code).first();
+  if(!old||!['index','draft'].includes(old.status)){rows.push({code,error:'not_editable_or_published'});continue}
+  const previous=JSON.parse(old.record_json);
+  if((previous.version??0)!==item.expectedVersion){rows.push({code,error:'version_conflict'});continue}
+  try{
+   if(incoming.sourceBook&&incoming.sourceBook!==normalizeIndex(previous).sourceBook)throw Error('book_mismatch');
+   const m=completeExisting(previous,incoming);
+   if(!m.filled.length&&!m.conflicts.length){rows.push({code,filled:[],conflicts:[],unchanged:true});continue}
+   if(!m.filled.length){rows.push({code,filled:[],conflicts:m.conflicts,unchanged:true});continue}
+   const next=prepareRecord({...m.record,code,status:'draft',version:item.expectedVersion+1,updatedAt:Date.now(),updatedBy:actor.id});
+   rows.push({code,filled:m.filled,conflicts:m.conflicts});plans.push({old,next,previous,conflicts:m.conflicts});
+  }catch(e){rows.push({code,error:e.message})}
+ }
+ if(rows.some(r=>r.error))return json({error:'batch_rejected',rows},422);
+ if(!write)return json({rows,updated:0,wouldUpdate:plans.length});
+ const guard="code=? AND record_json=? AND status IN ('index','draft') AND code NOT IN (SELECT code FROM archived_entries) AND code NOT IN (SELECT code FROM public_entries)";
+ const statements=plans.flatMap(({old,next,previous,conflicts})=>[
+ env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,code,'completion_imported',?,? FROM entries WHERE "+guard).bind(crypto.randomUUID(),actor.id,JSON.stringify({previous,conflicts}),old.code,old.record_json),
+ env.DB.prepare("UPDATE entries SET status='draft',pages=?,record_json=?,updated_at=CURRENT_TIMESTAMP WHERE "+guard).bind(next.pages,next.raw,old.code,old.record_json)]);
+ const result=statements.length?await env.DB.batch(statements):[];
+ let updated=0;for(let i=0;i<plans.length;i++){if(result[i*2+1].meta.changes===1)updated++;else rows.find(r=>r.code===plans[i].old.code).error='version_conflict'}
+ return json({rows,updated,published:0,conflicts:rows.filter(r=>r.conflicts?.length).length});
+ }
  if(url.pathname==='/v1/admin/publication'){
  if(env.DRAFT_WRITES!=='enabled')return json({error:'writes_disabled'},403);
  let d;try{d=await readJson(request);if(!validCode(d?.code)||!Number.isSafeInteger(d.expectedVersion)||d.expectedVersion<0||!['index','approved','reviewed','draft'].includes(d.status))throw Error('invalid')}catch{return json({error:'invalid_record'},400)}
  const old=await env.DB.prepare('SELECT code,status,record_json FROM entries WHERE code=? AND code NOT IN (SELECT code FROM archived_entries)').bind(d.code).first();if(!old)return json({error:'not_found'},404);
  const previous=JSON.parse(old.record_json);if((previous.version??0)!==d.expectedVersion)return json({error:'version_conflict'},409);
- const record={...previous,status:d.status,version:d.expectedVersion+1,updatedAt:Date.now(),updatedBy:actor.id};
+ const record={...normalizeIndex(previous),status:d.status,version:d.expectedVersion+1,updatedAt:Date.now(),updatedBy:actor.id};
  const p=prepareRecord(record);
  if(d.status==='approved'&&p.eligible!=='full')return json({error:'incomplete_record',missing:p.quality.missing},422);
  if(d.status==='index'&&p.eligible!=='index')return json({error:'invalid_index',missing:p.quality.missing},422);
