@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS archived_entries(code TEXT PRIMARY KEY REFERENCES entries(code), actor_id TEXT NOT NULL, archived_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+INSERT OR IGNORE INTO schema_migrations(version) VALUES(2);
