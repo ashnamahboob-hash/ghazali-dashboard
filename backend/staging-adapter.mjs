@@ -20,3 +20,5 @@ const snapshot=rows=>{const docs=rows.map(r=>({id:r.code,ref:{path:'herbs/'+r.co
 export async function getDocs(ref){if(ref?.path?.length===3&&ref.path[0]==='herbs'&&ref.path[2]==='images')return snapshot([]);if(ref?.path?.join('/')!=='herbs')return fail();const rows=[];let after='';for(;;){const x=await api('/v1/admin/entries?after='+encodeURIComponent(after));rows.push(...x.records);if(!x.next)break;if(x.next<=after)throw Error('Invalid cursor');after=x.next;}return snapshot(rows)}
 export async function getDoc(ref){if(ref?.path?.length!==2||ref.path[0]!=='herbs')return fail();const x=await api('/v1/admin/entry?code='+encodeURIComponent(ref.path[1]));return {id:ref.path[1],exists:()=>!!x.record,data:()=>x.record}}
 export const setDoc=async()=>fail(),deleteDoc=async()=>fail(),addDoc=async()=>fail(),writeBatch=()=>({set:fail,update:fail,delete:fail,commit:async()=>fail()});
+
+export const archiveDraft=(code,expectedVersion)=>{if(!writable)return fail();return post('archive-draft',{code,expectedVersion})};
