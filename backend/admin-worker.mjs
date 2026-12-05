@@ -1,3 +1,4 @@
+import {bulkUnpublish} from './bulk-unpublish.mjs';
 import {correctionImport} from './correction-import.mjs';
 import {bulkEditorial} from './bulk-editorial.mjs';
 // Workers-native Access context is populated only for requests authenticated by Cloudflare.
@@ -83,6 +84,8 @@ export default {async fetch(request,env,ctx){
  const editorial=url.pathname;
  if(editorial==='/v1/admin/editorial-preview'||editorial==='/v1/admin/editorial-approve')return await bulkEditorial(request,env,actor,readJson,editorial.endsWith('-approve'));
  if(editorial==='/v1/admin/editorial-public-preview'||editorial==='/v1/admin/editorial-publish')return await bulkEditorial(request,env,actor,readJson,editorial.endsWith('-publish'),true);
+ const unpublishRoute={'/v1/admin/editorial-unpublish-list':'list','/v1/admin/editorial-unpublish-preview':'preview','/v1/admin/editorial-unpublish':'commit'}[url.pathname];
+ if(unpublishRoute)return await bulkUnpublish(request,env,actor,readJson,unpublishRoute);
  if(url.pathname==='/v1/admin/correction-preview'||url.pathname==='/v1/admin/correction-import')return await correctionImport(request,env,actor,readJson,url.pathname.endsWith('-import'));
  if(url.pathname==='/v1/admin/validate'){
  let rows;try{rows=inspectImport(await readJson(request));}catch{return json({error:'invalid_import'},400);}
