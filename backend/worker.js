@@ -1,3 +1,4 @@
+import {professionalRequest} from './professional.mjs';
 import {accountRequest} from './accounts.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export default {async fetch(request,env){
@@ -6,6 +7,7 @@ export default {async fetch(request,env){
  if(url.pathname.startsWith('/v1/account/')||url.pathname==='/v1/feedback')return accountRequest(request,env);
  if(request.method!=='GET')return json({error:'method_not_allowed'},405);
  try{
+ if(url.pathname==='/v1/professional/recipes')return await professionalRequest(request,env);
  if(url.pathname==='/v1/health'){const db=await env.DB.prepare('SELECT MAX(version) AS version FROM schema_migrations').first(); await env.MEDIA.list({limit:1});return json({ok:true,environment:'production',schema:db.version,storage:'ok'});}
 
  if(url.pathname==='/v1/afghan-plants'){

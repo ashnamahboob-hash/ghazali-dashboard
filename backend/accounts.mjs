@@ -78,6 +78,10 @@ export async function accountRequest(request,env){
   const id=crypto.randomUUID();
   const r=await env.DB.prepare('INSERT INTO app_accounts(id,email,display_name,password_hash,password_salt,password_iterations,email_verified,legacy_uid) VALUES (?,?,?,?,?,?,1,?) ON CONFLICT DO NOTHING').bind(id,identity.email,identity.name,passwordHash,salt,ITERATIONS,identity.uid).run();
   if(r.meta.changes!==1)return reply({error:'account_exists_use_login_or_recovery'},409);
+  // Preserve only existing owner privileges from the previous professional gate.
+  if(['qIQhtAaHJveMzMYPW7w0lWeeywo1','9eZnG5jrvmfrXiVPUYwOaDVI1E82'].includes(identity.uid)){
+   await env.DB.prepare("INSERT INTO app_professional_access(account_id,status,approved_by) VALUES (?,'approved','legacy-owner-migration') ON CONFLICT(account_id) DO NOTHING").bind(id).run();
+  }
   return newSession(env,{id,email:identity.email,display_name:identity.name,email_verified:1,legacy_uid:identity.uid},request);
  }
  if(path==='/v1/account/login'&&method==='POST'){
@@ -123,7 +127,12 @@ export async function accountRequest(request,env){
  }
  if(path==='/v1/account/professional'&&method==='POST'){
   if(!u.email_verified)return reply({error:'email_verification_required'},403);
-  await env.DB.prepare("INSERT INTO app_professional_access(account_id,status) VALUES (?,'pending') ON CONFLICT(account_id) DO NOTHING").bind(u.id).run();
+  const b=await readBody(request),details={name:clean(b.name,80),specialty:clean(b.specialty,80),license:clean(b.license,80),organization:clean(b.organization,120)};
+  if(!details.name||!details.specialty||!details.license)return reply({error:'professional_details_required'},400);
+  await env.DB.batch([
+   env.DB.prepare("INSERT INTO app_professional_details(account_id,details_json) SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM app_professional_access WHERE account_id=?) ON CONFLICT(account_id) DO NOTHING").bind(u.id,JSON.stringify(details),u.id),
+   env.DB.prepare("INSERT INTO app_professional_access(account_id,status) VALUES (?,'pending') ON CONFLICT(account_id) DO NOTHING").bind(u.id)
+  ]);
   const r=await env.DB.prepare('SELECT status FROM app_professional_access WHERE account_id=?').bind(u.id).first();return reply({status:r.status});
  }
  return reply({error:'not_found'},404);

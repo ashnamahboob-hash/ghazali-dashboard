@@ -331,22 +331,16 @@
   /* Load ONLY approved records; the original index remains available offline. */
   (async()=>{
     try{
-      const [{initializeApp,getApps,getApp},{getFirestore,collection,query,where,getDocs}]=await Promise.all([
-        import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js")
-      ]);
-      const config={apiKey:"AIzaSyAhBekjZhte7rhP2Tbu7h4cEcIsCk5nigY",authDomain:"ghazali-herbs.firebaseapp.com",projectId:"ghazali-herbs"};
-      const firebase=getApps().find(x=>x.name==="ghazali-mufrad")||initializeApp(config,"ghazali-mufrad");
-      const q=query(collection(getFirestore(firebase),"mufrad_aza_recipes"),where("status","==","approved"));
-      const snap=await getDocs(q);
       const overrides={qanun:[],sabir:[]};
-      snap.forEach(doc=>{
-        const r=doc.data();
-        if(!overrides[r.book]||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>6)return;
-        overrides[r.book].push({
-          ...r,id:doc.id,cloudApproved:true,printedPage:r.page||undefined
-        });
-      });
+      let after='';
+      for(;;){
+        const response=await fetch('/v1/professional/recipes?after='+encodeURIComponent(after),{credentials:'same-origin',cache:'no-store'});
+        if(response.status===401||response.status===403)return;
+        if(!response.ok)throw Error('Professional catalogue '+response.status);
+        const result=await response.json();if(!Array.isArray(result.records))throw Error('Invalid catalogue');
+        for(const r of result.records){if(!overrides[r.book]||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>6)continue;overrides[r.book].push({...r,cloudApproved:true,printedPage:r.page||undefined});}
+        if(!result.next)break;if(result.next<=after)throw Error('Invalid cursor');after=result.next;
+      }
       for(const b of Object.keys(overrides)){
         const old=books[b];
         const combined=[...old.records];

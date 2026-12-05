@@ -116,21 +116,20 @@
     </main>
   </div>
 <script type="module">
-import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore,doc,onSnapshot,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-const app=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp({apiKey:"AIzaSyAhBekjZhte7rhP2Tbu7h4cEcIsCk5nigY",authDomain:"ghazali-herbs.firebaseapp.com",projectId:"ghazali-herbs"});
-const auth=getAuth(app),db=getFirestore(app),gate=document.getElementById("professional-gate"),library=document.getElementById("professional-library"),status=document.getElementById("professional-status"),form=document.getElementById("professional-form"),login=document.getElementById("professional-login");
-let stop=null,loaded=false,allowed=false;
-const show=(yes)=>{allowed=yes;library.hidden=!yes;gate.hidden=yes;if(!yes&&loaded){library.inert=true;}else library.inert=false;if(yes&&!loaded){loaded=true;const script=document.createElement("script");script.src="./app.js?v=28";document.body.append(script);}};
-function message(x){status.textContent=x;}
-onAuthStateChanged(auth,u=>{if(stop)stop();stop=null;show(false);form.hidden=true;login.hidden=!!u; if(!u){message("د خپل موجود غزالي حساب سره ننوځه.");return;}if(u.isAnonymous){message("مسلکي غوښتنلیک لپاره بشپړ حساب ته اړتیا ده.");login.hidden=false;return;}
- if(['qIQhtAaHJveMzMYPW7w0lWeeywo1', '9eZnG5jrvmfrXiVPUYwOaDVI1E82'].includes(u.uid)){show(true);return;}
- message("د مسلکي حساب حالت کتل کېږي…");
- stop=onSnapshot(doc(db,"professional_accounts",u.uid),{includeMetadataChanges:true},snap=>{if(auth.currentUser?.uid!==u.uid)return;if(snap.metadata.fromCache){show(false);message("د آنلاین تصدیق انتظار…");return;}if(!snap.exists()){show(false);form.hidden=false;message("د حکیم مسلکي حساب غوښتنه ثبت کړه.");return;}form.hidden=true;const state=snap.data().status;show(state==="approved");message(({pending:"غوښتنلیک د مدیر د تایید په انتظار دی.",rejected:"غوښتنلیک رد سوی؛ د مدیر سره اړیکه ونیسه.",suspended:"مسلکي لاسرسی بند سوی.",approved:"مسلکي حساب تایید سوی."})[state]||"مسلکي لاسرسی نه دی تایید سوی.");},err=>{show(false);form.hidden=true;message("د مسلکي حساب کتنه ناکامه سوه: "+(err.code||"network"));});
-});
-login.addEventListener("submit",async e=>{e.preventDefault();const b=login.querySelector("button");b.disabled=true;try{await signInWithEmailAndPassword(auth,login.elements.email.value.trim(),login.elements.password.value);login.reset();}catch(err){message("ننوتل ناکام سول: "+(err.code||"error"));}finally{b.disabled=false;}});
-form.addEventListener("submit",async e=>{e.preventDefault();const u=auth.currentUser;if(!u||u.isAnonymous)return;const b=form.querySelector("button");b.disabled=true;try{const data={};for(const key of ["name","specialty","license","organization"])data[key]=form.elements[key].value.trim();if(!data.name||!data.specialty||!data.license)throw Error("ضروري معلومات ډک کړه.");await setDoc(doc(db,"professional_accounts",u.uid),{...data,status:"pending",updatedAt:serverTimestamp()});form.hidden=true;message("غوښتنلیک ثبت سو؛ د مدیر تایید ته انتظار.");}catch(err){message("غوښتنلیک ثبت نه سو: "+(err.code||err.message));}finally{b.disabled=false;}});
+const gate=document.getElementById("professional-gate"),library=document.getElementById("professional-library"),status=document.getElementById("professional-status"),form=document.getElementById("professional-form"),login=document.getElementById("professional-login");
+let loaded=false,allowed=false,busy=false;
+const show=yes=>{if(!yes&&loaded&&allowed){location.reload();return;}allowed=yes;library.hidden=!yes;gate.hidden=yes;library.inert=!yes;if(yes&&!loaded){loaded=true;const script=document.createElement("script");script.src="./app.js?v=29";document.body.append(script);}};
+const message=x=>status.textContent=x;
+async function api(path,data){const options={credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(12000)};if(data!==undefined)Object.assign(options,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const r=await fetch("/v1/account/"+path,options);const j=await r.json();if(!r.ok)throw Object.assign(Error(j.error||"error"),{status:r.status});return j;}
+async function check(){
+ if(busy)return;busy=true;
+ try{const {user}=await api("me");if(!user){show(false);form.hidden=true;login.hidden=false;message("لومړی خپل مستقل غزالي حساب فعال یا پکې ننوځه.");return;}login.hidden=true;
+ const r=await api("professional");show(r.status==="approved");form.hidden=r.status!=="not_requested";message(({not_requested:"د حکیم مسلکي حساب غوښتنه ثبت کړه.",pending:"غوښتنلیک د مدیر د تایید په انتظار دی.",rejected:"غوښتنلیک رد سوی؛ له مدیر سره اړیکه ونیسه.",revoked:"مسلکي لاسرسی بند سوی.",approved:"مسلکي حساب تایید سوی."})[r.status]||"مسلکي لاسرسی نه دی تایید سوی.");
+ }catch{show(false);form.hidden=true;message("آنلاین تصدیق ونه سو. له انټرنټ سره بیا ونښله.");}finally{busy=false;}
+}
+login.addEventListener("submit",async e=>{e.preventDefault();const b=login.querySelector("button");b.disabled=true;try{await api("login",{email:login.elements.email.value.trim(),password:login.elements.password.value});login.reset();await check();}catch{message("ننوتل ناکام سول. خپل مستقل حساب یا اصلي غزالي پاڼه وګوره.");}finally{b.disabled=false;}});
+form.addEventListener("submit",async e=>{e.preventDefault();const b=form.querySelector("button");b.disabled=true;try{const data={};for(const k of ["name","specialty","license","organization"])data[k]=form.elements[k].value.trim();await api("professional",data);await check();}catch{message("غوښتنلیک ثبت نه سو؛ معلومات او اتصال وګوره.");}finally{b.disabled=false;}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});window.addEventListener("focus",check);setInterval(()=>{if(!document.hidden)check()},60000);check();
 </script>
 </body>
 </html>

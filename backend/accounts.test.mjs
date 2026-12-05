@@ -5,6 +5,7 @@ import {accountRequest,derive,legacyIdentity} from './accounts.mjs';
 const db=new DatabaseSync(':memory:');
 db.exec('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY)');
 db.exec(readFileSync(new URL('./migrations/0004_accounts.sql',import.meta.url),'utf8'));
+db.exec(readFileSync(new URL('./migrations/0005_professional.sql',import.meta.url),'utf8'));
 const DB={prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}}}},async batch(ss){for(const s of ss)await s.run()}};
 const env={DB};
 const base='https://test.invalid',password='Test-only-Password-2026!',salt='11111111111111111111111111111111';
@@ -27,8 +28,8 @@ r=await req('/v1/account/preferences','POST',{favorites:['T001','T001'],recent:[
 r=await req('/v1/account/profile');assert.deepEqual((await r.json()).preferences.favorites,['T001']);
 r=await req('/v1/feedback','POST',{text:'Local test only',herbId:'p001',type:'correction',lang:'ps'});assert.equal(r.status,201);
 assert.equal(db.prepare('SELECT status FROM app_feedback').get().status,'new');
-r=await req('/v1/account/professional','POST',{});assert.equal((await r.json()).status,'pending');
-r=await req('/v1/account/professional','POST',{status:'approved'});assert.equal((await r.json()).status,'pending');
+r=await req('/v1/account/professional','POST',{name:'Test',specialty:'Research',license:'TEST-ONLY'});assert.equal((await r.json()).status,'pending');
+r=await req('/v1/account/professional','POST',{name:'Test',specialty:'Research',license:'TEST-ONLY',status:'approved'});assert.equal((await r.json()).status,'pending');
 r=await req('/v1/account/signup','POST',{});assert.equal(r.status,503);
 r=await req('/v1/account/migrate','POST',{idToken:'invalid',password});assert.equal(r.status,401);
 assert.equal(await legacyIdentity('invalid'),null);
