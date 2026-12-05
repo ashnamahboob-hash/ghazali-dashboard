@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const core=fs.readFileSync('app/js/core.js','utf8'),firebase=fs.readFileSync('app/js/firebase-dashboard.js','utf8');
-const helper=core.slice(core.indexOf('function publicEntryComplete('),core.indexOf('function openHerb('));
+const helper=core.slice(core.indexOf('function publicTajIndex('),core.indexOf('function openHerb('));
 const apply=firebase.slice(firebase.indexOf('function applyHerbs(list)'),firebase.indexOf('/* moved to data/lst45.js */'));
 const context={H:[],view:'lib',wordDetailLayout:{order:['mhy','mzj','khs','use','mzr'],records:{}},tajRecords:[],LG:['ps','fa','ur','en'],norm:x=>String(x??'').replace(/\s+/g,''),blocks:x=>x?[{text:x}]:[],flat:xs=>(xs||[]).map(x=>x.text).join('\n'),parseOther:()=>[],otherFlat:()=>'',pickFt(){},build(){},render(){},console};
 vm.createContext(context);vm.runInContext(helper+apply,context);
