@@ -53,7 +53,7 @@ async function changed(u){
   ready=true;if(dirty||!preferences)save();
  }catch{if(epoch===generation){ready=true;syncError()}}
 }
-async function action(fn,success){try{await fn();state(success)}catch(e){window.gkAuthCode=e?.code||'';const c=e?.code||'';state(c==='signup_unavailable'?tx().signup:c==='reset_unavailable'?tx().reset:c==='verify_unavailable'?tx().verify:c.startsWith('auth/')||c.startsWith('app/')?authError(c):authText()[c]?c:'failed',true);if(view==='usr'||view==='set')render()}}
+async function action(fn,success){try{await fn();state(success)}catch(e){const c=e?.code||'';window.gkAuthCode=['signup_unavailable','reset_unavailable','verify_unavailable'].includes(c)?'':c;state(['signup_unavailable','reset_unavailable','verify_unavailable'].includes(c)?c:c.startsWith('auth/')||c.startsWith('app/')?authError(c):authText()[c]?c:'failed',true);if(view==='usr'||view==='set')render()}}
 let serviceToken=null,serviceTokenPending=null;
 window.gkGeminiAuthToken=async()=>{
  if(cfUser){
