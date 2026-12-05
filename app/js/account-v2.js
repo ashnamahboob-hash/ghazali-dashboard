@@ -106,6 +106,7 @@ function accountPage(){
    (window.NativeAccount
      ?'<section class="a2-card"><form class="a2-form" onsubmit="saveOnlineProfile(event)">'+a2field('account-name','displayName',c.name,'user','dir="auto" autocomplete="name" maxlength="60" required value="'+esc(accountDisplayName)+'"'+disabled)+'<button type="submit" class="a2-cta"'+offline+'>'+c.save+'</button>'+a2status()+'</form></section>'
      :a2profileCard(offline))+
+   (typeof window.gkIndependentAccountCard==='function'?window.gkIndependentAccountCard():'')+
    accountBenefits()+
    '<button type="button" class="a2-ghost a2-out" onclick="beginAccountAction(\'signOut\')"'+offline+'>'+c.logout+'</button></div>';
  }

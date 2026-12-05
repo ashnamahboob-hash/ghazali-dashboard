@@ -54,7 +54,7 @@ async function legacyIdentity(token,fetcher=fetch){
 }
 async function session(env,request){
  const token=readCookie(request);if(!token)return null;
- return env.DB.prepare('SELECT a.id,a.email,a.display_name,a.email_verified FROM app_sessions s JOIN app_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND a.disabled=0').bind(await hash(token),now()).first();
+ return env.DB.prepare('SELECT a.id,a.email,a.display_name,a.email_verified,a.legacy_uid FROM app_sessions s JOIN app_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND a.disabled=0').bind(await hash(token),now()).first();
 }
 async function newSession(env,user,request){
  const token=random(32),prior=readCookie(request);
@@ -62,7 +62,7 @@ async function newSession(env,user,request){
  await env.DB.prepare('INSERT INTO app_sessions(token_hash,account_id,expires_at) VALUES (?,?,?)').bind(await hash(token),user.id,now()+TTL).run();
  return reply({user:publicUser(user)},200,{'Set-Cookie':cookie(token,TTL)});
 }
-function publicUser(u){return {id:u.id,email:u.email,displayName:u.display_name,emailVerified:!!u.email_verified}}
+function publicUser(u){return {id:u.id,email:u.email,displayName:u.display_name,emailVerified:!!u.email_verified,legacyUid:u.legacy_uid||null}}
 export async function accountRequest(request,env){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  try{
@@ -78,13 +78,13 @@ export async function accountRequest(request,env){
   const id=crypto.randomUUID();
   const r=await env.DB.prepare('INSERT INTO app_accounts(id,email,display_name,password_hash,password_salt,password_iterations,email_verified,legacy_uid) VALUES (?,?,?,?,?,?,1,?) ON CONFLICT DO NOTHING').bind(id,identity.email,identity.name,passwordHash,salt,ITERATIONS,identity.uid).run();
   if(r.meta.changes!==1)return reply({error:'account_exists_use_login_or_recovery'},409);
-  return newSession(env,{id,email:identity.email,display_name:identity.name,email_verified:1},request);
+  return newSession(env,{id,email:identity.email,display_name:identity.name,email_verified:1,legacy_uid:identity.uid},request);
  }
  if(path==='/v1/account/login'&&method==='POST'){
   const b=await readBody(request),email=clean(b.email,254).toLowerCase();
   if(!validEmail(email)||typeof b.password!=='string'||b.password.length>128)return reply({error:'credentials'},401);
   if(!await throttle(env,request,'login-ip','',20,900)||!await throttle(env,request,'login-account',email,8,900))return reply({error:'too_many_requests'},429);
-  const u=await env.DB.prepare('SELECT id,email,display_name,email_verified,password_hash,password_salt,password_iterations,disabled FROM app_accounts WHERE email=?').bind(email).first();
+  const u=await env.DB.prepare('SELECT id,email,display_name,email_verified,password_hash,password_salt,password_iterations,disabled,legacy_uid FROM app_accounts WHERE email=?').bind(email).first();
   const trial=await derive(b.password,u?.password_salt||'00000000000000000000000000000000',ITERATIONS);
   if(!u||u.disabled||!u.email_verified||u.password_iterations!==ITERATIONS||!equal(trial,u.password_hash))return reply({error:'credentials'},401);
   return newSession(env,u,request);
