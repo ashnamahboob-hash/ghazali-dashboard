@@ -112,6 +112,31 @@ export default {async fetch(request,env,ctx){
  let updated=0;for(let i=0;i<plans.length;i++){if(result[i*2+1].meta.changes===1)updated++;else rows.find(r=>r.code===plans[i].old.code).error='version_conflict'}
  return json({rows,updated,published:0,conflicts:rows.filter(r=>r.conflicts?.length).length});
  }
+ if(['/v1/admin/index-preview','/v1/admin/index-publish'].includes(url.pathname)){
+ const write=url.pathname.endsWith('index-publish');
+ if(write&&env.DRAFT_WRITES!=='enabled')return json({error:'writes_disabled'},403);
+ let list;try{list=await readJson(request);if(!Array.isArray(list)||!list.length||list.length>25||new Set(list.map(x=>x.code)).size!==list.length||list.some(x=>!/^TM-(PL|AN|MN|OL|MF)-[0-9]{4}$/.test(x.code)||!Number.isSafeInteger(x.expectedVersion)||x.expectedVersion<0))throw Error('invalid')}catch{return json({error:'invalid_batch'},400)}
+ const rows=[],plans=[];
+ const guard="code=? AND status='index' AND record_json=? AND NOT EXISTS(SELECT 1 FROM archived_entries a WHERE a.code=entries.code) AND NOT EXISTS(SELECT 1 FROM public_entries p WHERE p.code=entries.code)";
+ for(const item of list){
+ const old=await env.DB.prepare("SELECT e.code,e.status,e.record_json,p.code AS published FROM entries e LEFT JOIN public_entries p ON p.code=e.code WHERE e.code=? AND NOT EXISTS(SELECT 1 FROM archived_entries a WHERE a.code=e.code)").bind(item.code).first();
+ if(!old||old.status!=='index'){rows.push({code:item.code,state:'protected'});continue}
+ const raw=JSON.parse(old.record_json);
+ if((raw.version??0)!==item.expectedVersion){rows.push({code:item.code,state:'changed'});continue}
+ if(old.published){rows.push({code:item.code,state:'already_published'});continue}
+ const record=normalizeIndex(raw),p=prepareRecord({...record,status:'index'});
+ if(p.eligible!=='index'){rows.push({code:item.code,state:'invalid_index'});continue}
+ const payload={code:item.code,status:'index',sourceBook:'taj',pages:p.pages,names:{ur:record.names.ur}};
+ rows.push({code:item.code,state:'eligible'});plans.push({old,payload});
+ }
+ if(!write)return json({rows,eligible:plans.length,published:0});
+ const statements=plans.flatMap(({old,payload})=>[
+ env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,code,'index_published',?,? FROM entries WHERE "+guard).bind(crypto.randomUUID(),actor.id,JSON.stringify({kind:'index'}),old.code,old.record_json),
+ env.DB.prepare("INSERT INTO public_entries(code,publication_kind,payload_json) SELECT code,'index',? FROM entries WHERE "+guard).bind(JSON.stringify(payload),old.code,old.record_json)]);
+ const results=statements.length?await env.DB.batch(statements):[];
+ let published=0;plans.forEach(({old},i)=>{const row=rows.find(x=>x.code===old.code);if(results[i*2+1].meta.changes===1){published++;row.state='published'}else row.state='changed'});
+ return json({rows,published});
+ }
  if(url.pathname==='/v1/admin/publication'){
  if(env.DRAFT_WRITES!=='enabled')return json({error:'writes_disabled'},403);
  let d;try{d=await readJson(request);if(!validCode(d?.code)||!Number.isSafeInteger(d.expectedVersion)||d.expectedVersion<0||!['index','approved','reviewed','draft'].includes(d.status))throw Error('invalid')}catch{return json({error:'invalid_record'},400)}
