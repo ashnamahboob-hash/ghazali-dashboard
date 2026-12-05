@@ -7,6 +7,7 @@ async function authenticateNative(ctx,env){
   return {id:identity.email.toLowerCase()};
  }catch{return null;}
 }
+import {sectionRequest} from './section-admin.mjs';
 import {prepareRecord,inspectImport,normalizeIndex,completeExisting} from './import-validation.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 async function readJson(request,max=600000){
@@ -69,6 +70,7 @@ export default {async fetch(request,env,ctx){
  const actor=await authenticateNative(ctx,env);if(!actor)return json({error:'unauthorized'},401);
  const url=new URL(request.url);
  try{
+ if(url.pathname==='/v1/admin/sections')return await sectionRequest(request,env,actor,readJson);
  if(['/v1/admin/images','/v1/admin/image','/v1/admin/image-upload','/v1/admin/image-update','/v1/admin/image-archive'].includes(url.pathname))return await mediaRequest(request,env,actor,url);
  if(request.method==='GET'&&(url.pathname==='/'||url.pathname==='/v1/admin/status')){
  const result=await env.DB.prepare('SELECT (SELECT COUNT(*) FROM entries WHERE code NOT IN (SELECT code FROM archived_entries)) AS entries, (SELECT COUNT(*) FROM public_entries) AS published, (SELECT MAX(version) FROM schema_migrations) AS schema').first();
