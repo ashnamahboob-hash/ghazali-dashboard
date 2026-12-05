@@ -1,12 +1,9 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v55';
+const VERSION = 'gk-cloudflare-shell-v1';
 const SHELL = [
   './',
   'index.html',
   'app.html',
-  'accounts.js',
-  'account-utils.mjs',
-  'ghazali-gemini.js?v=7',
   'ghazali_all_100_plants_final.json',
   'manifest.webmanifest',
   'icon-192.png',
@@ -30,19 +27,14 @@ const SHELL = [
   'js/improvements-v2.js?v=3',
   'js/plantnet-id.js',
   'js/entry-names.js',
-  'js/firebase-dashboard.js?v=18',
+  'js/cloudflare-library.js?v=1',
   'js/settings-modern.js',
   'js/hardware-back.js',
   'js/afghan-plants.js?v=5',
   'data/molecules.js?v=2',
   'js/book-design.js?v=28',
   'js/taj-chem-sheet.js?v=1',
-  // Cache this independent section for direct home-screen navigation.
-  'mufrad-aza/index.html',
-  'mufrad-aza/styles.css',
-  'mufrad-aza/data.js',
-  'mufrad-aza/sabir-data.js',
-  'mufrad-aza/app.js'
+  'mufrad-aza/index.html'
 ];
 
 self.addEventListener('install', event => {
@@ -57,7 +49,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith('gk-shell-') && key !== VERSION)
+        keys.filter(key => key.startsWith('gk-cloudflare-shell-') && key !== VERSION)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -70,7 +62,7 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
   // Leave Firebase, Pl@ntNet, Google, and other external requests to the network.
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/v1/')) return;
 
   // Network first: use fresh files when online, cached files when offline.
   event.respondWith(
