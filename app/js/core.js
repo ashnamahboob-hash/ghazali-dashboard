@@ -227,7 +227,8 @@ try{
  if(Array.isArray(savedRecent))recentHerbs=savedRecent.filter(function(i,j){return Number.isInteger(i)&&H[i]&&savedRecent.indexOf(i)===j}).slice(0,3);
 }catch(e){}
 /* Public entries require explicit dashboard approval and complete core content. */
-function publicTajIndex(h){return !!(h&&/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||"")&&["index","reviewed","approved"].includes(h.status)&&typeof h.names?.ur==="string"&&h.names.ur.trim()&&/^[1-9]\d{0,2}(?:\s*[-–—]\s*[1-9]\d{0,2})?$/.test(String(h.pages||""))&&String(h.pages).split(/[-–—]/).every(n=>Number(n)>=1&&Number(n)<=767));}
+function publicTajPages(value){const v=String(value??'').trim().replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632)));if(!v)return false;return v.split(/[,،;؛]/).every(part=>{const m=part.trim().match(/^([1-9]\d{0,2})(?:\s*[-–—]\s*([1-9]\d{0,2}))?$/);return !!m&&+m[1]<=767&&(!m[2]||(+m[2]>=+m[1]&&+m[2]<=767));});}
+function publicTajIndex(h){return !!(h&&/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||"")&&["index","reviewed","approved"].includes(h.status)&&typeof h.names?.ur==="string"&&h.names.ur.trim()&&publicTajPages(h.pages));}
 function publicEntryComplete(h){
  const text=v=>Array.isArray(v)?v.some(x=>text(typeof x==='string'?x:x&&x.text)):typeof v==='string'&&v.trim().length>0;
  const legacy=['mzj','mhy','khs','use','mzr'], modern=["mhy","part","use","mzr","refs"], langs=['ps','fa','ur','en'];
