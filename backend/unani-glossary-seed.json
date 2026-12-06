@@ -1,0 +1,1400 @@
+{
+  "schema": 1,
+  "sourceReferences": [
+    "https://www.who.int/publications/i/item/9789240064959",
+    "https://namaste.ayush.gov.in/unani"
+  ],
+  "note": "Original provisional editorial equivalents; not an extraction or endorsement of WHO. Context controls meaning.",
+  "rows": [
+    {
+      "id": "GK-U-0001",
+      "ur": "مزاج",
+      "ps": "مزاج",
+      "fa": "مزاج",
+      "en": "Temperament",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0002",
+      "ur": "اخلاط",
+      "ps": "اخلاط",
+      "fa": "اخلاط",
+      "en": "Humours",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0003",
+      "ur": "دم",
+      "ps": "وینه",
+      "fa": "خون",
+      "en": "Blood humour",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0004",
+      "ur": "بلغم",
+      "ps": "بلغم",
+      "fa": "بلغم",
+      "en": "Phlegm",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0005",
+      "ur": "صفراء",
+      "ps": "صفرا",
+      "fa": "صفرا",
+      "en": "Yellow bile",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0006",
+      "ur": "سوداء",
+      "ps": "سودا",
+      "fa": "سودا",
+      "en": "Black bile",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0007",
+      "ur": "حرارت غریزی",
+      "ps": "غریزي تودوخه",
+      "fa": "حرارت غریزی",
+      "en": "Innate heat",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0008",
+      "ur": "قوت ہاضمہ",
+      "ps": "هاضمي ځواک",
+      "fa": "قوۀ هاضمه",
+      "en": "Digestive faculty",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0009",
+      "ur": "قوت جاذبہ",
+      "ps": "جاذبه قوه",
+      "fa": "قوۀ جاذبه",
+      "en": "Attractive faculty",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0010",
+      "ur": "قوت ماسکہ",
+      "ps": "ساتونکې قوه",
+      "fa": "قوۀ ماسکه",
+      "en": "Retentive faculty",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0011",
+      "ur": "قوت دافعہ",
+      "ps": "دفع کوونکې قوه",
+      "fa": "قوۀ دافعه",
+      "en": "Expulsive faculty",
+      "category": "اصول",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0012",
+      "ur": "مصلح",
+      "ps": "مصلح",
+      "fa": "مصلح",
+      "en": "Corrective",
+      "category": "ادویه",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0013",
+      "ur": "بدل",
+      "ps": "بدیل",
+      "fa": "بدیل",
+      "en": "Substitute",
+      "category": "ادویه",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0014",
+      "ur": "تریاق",
+      "ps": "تریاق",
+      "fa": "تریاق",
+      "en": "Antidote",
+      "category": "ادویه",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0015",
+      "ur": "ملطف",
+      "ps": "نری کوونکی",
+      "fa": "ملطف",
+      "en": "Attenuant",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0016",
+      "ur": "مجفف",
+      "ps": "وچوونکی",
+      "fa": "مجفف",
+      "en": "Desiccant",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0017",
+      "ur": "محلل",
+      "ps": "محلل",
+      "fa": "محلل",
+      "en": "Resolvent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0018",
+      "ur": "قابض",
+      "ps": "قابض",
+      "fa": "قابض",
+      "en": "Astringent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0019",
+      "ur": "جالی",
+      "ps": "پاکوونکی",
+      "fa": "جالی",
+      "en": "Cleansing agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0020",
+      "ur": "منضج",
+      "ps": "منضج",
+      "fa": "منضج",
+      "en": "Concoctive agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0021",
+      "ur": "مسہل",
+      "ps": "مسهل",
+      "fa": "مسهل",
+      "en": "Purgative",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0022",
+      "ur": "ملین",
+      "ps": "ملین",
+      "fa": "ملین",
+      "en": "Laxative",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0023",
+      "ur": "مدر بول",
+      "ps": "ادرار زیاتوونکی",
+      "fa": "مدر ادرار",
+      "en": "Diuretic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0024",
+      "ur": "مدر حیض",
+      "ps": "حیض جاري کوونکی",
+      "fa": "مدر حیض",
+      "en": "Emmenagogue",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0025",
+      "ur": "معرق",
+      "ps": "خوله راوستونکی",
+      "fa": "معرق",
+      "en": "Diaphoretic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0026",
+      "ur": "مفرح",
+      "ps": "فرحت ورکوونکی",
+      "fa": "مفرح",
+      "en": "Exhilarant",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0027",
+      "ur": "مقوی قلب",
+      "ps": "د زړه مقوي",
+      "fa": "مقوی قلب",
+      "en": "Cardiac tonic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0028",
+      "ur": "مقوی دماغ",
+      "ps": "د دماغ مقوي",
+      "fa": "مقوی دماغ",
+      "en": "Brain tonic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0029",
+      "ur": "مقوی معدہ",
+      "ps": "د معدې مقوي",
+      "fa": "مقوی معده",
+      "en": "Stomachic tonic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0030",
+      "ur": "مقوی حافظہ",
+      "ps": "د حافظې مقوي",
+      "fa": "مقوی حافظه",
+      "en": "Memory tonic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0031",
+      "ur": "مقوی اعصاب",
+      "ps": "د اعصابو مقوي",
+      "fa": "مقوی اعصاب",
+      "en": "Nerve tonic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0032",
+      "ur": "مسکن درد",
+      "ps": "د درد تسکین کوونکی",
+      "fa": "مسکن درد",
+      "en": "Analgesic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0033",
+      "ur": "مسکن",
+      "ps": "تسکین کوونکی",
+      "fa": "مسکن",
+      "en": "Soothing agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0034",
+      "ur": "منوم",
+      "ps": "خوب راوستونکی",
+      "fa": "خواب‌آور",
+      "en": "Hypnotic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0035",
+      "ur": "مخدر",
+      "ps": "مخدر",
+      "fa": "مخدر",
+      "en": "Narcotic agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0036",
+      "ur": "مفتح سدد",
+      "ps": "د بندښتونو خلاصوونکی",
+      "fa": "مفتح سدد",
+      "en": "Deobstruent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0037",
+      "ur": "کاسر ریاح",
+      "ps": "د باد دفع کوونکی",
+      "fa": "دافع ریاح",
+      "en": "Carminative",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0038",
+      "ur": "طارد ریاح",
+      "ps": "د باد دفع کوونکی",
+      "fa": "طارد ریاح",
+      "en": "Carminative",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0039",
+      "ur": "حابس الدم",
+      "ps": "وینه بندوونکی",
+      "fa": "حابس الدم",
+      "en": "Haemostatic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0040",
+      "ur": "حابس نزف الدم",
+      "ps": "د وینې بهېدني بندوونکی",
+      "fa": "بندآورندۀ خونریزی",
+      "en": "Haemostatic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0041",
+      "ur": "مصفی خون",
+      "ps": "د وینې تصفیه کوونکی",
+      "fa": "مصفی خون",
+      "en": "Blood purifier",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0042",
+      "ur": "مقیء",
+      "ps": "کانګې راوستونکی",
+      "fa": "قی‌آور",
+      "en": "Emetic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0043",
+      "ur": "مانع قی",
+      "ps": "د کانګو مخنیوونکی",
+      "fa": "مانع قی",
+      "en": "Antiemetic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0044",
+      "ur": "مقشع",
+      "ps": "بلغم ایستونکی",
+      "fa": "مقشع",
+      "en": "Expectorant",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0045",
+      "ur": "مبرد",
+      "ps": "یخوونکی",
+      "fa": "مبرد",
+      "en": "Cooling agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0046",
+      "ur": "مسخن",
+      "ps": "تودوونکی",
+      "fa": "مسخن",
+      "en": "Warming agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0047",
+      "ur": "مرطب",
+      "ps": "لندوونکی",
+      "fa": "مرطب",
+      "en": "Moistening agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0048",
+      "ur": "معفن",
+      "ps": "تعفن راوستونکی",
+      "fa": "معفن",
+      "en": "Putrefactive agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0049",
+      "ur": "دافع تعفن",
+      "ps": "د تعفن دفع کوونکی",
+      "fa": "دافع تعفن",
+      "en": "Anti-putrefactive agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0050",
+      "ur": "مضاد سم",
+      "ps": "د زهر ضد",
+      "fa": "ضد سم",
+      "en": "Antitoxic agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0051",
+      "ur": "مقوی باہ",
+      "ps": "د جنسي قوې مقوي",
+      "fa": "مقوی باه",
+      "en": "Sexual tonic",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0052",
+      "ur": "مولد منی",
+      "ps": "مني زیاتوونکی",
+      "fa": "مولد منی",
+      "en": "Semen-promoting agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0053",
+      "ur": "مغلظ منی",
+      "ps": "مني غلیظوونکی",
+      "fa": "مغلظ منی",
+      "en": "Semen-thickening agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0054",
+      "ur": "مشتہی",
+      "ps": "اشتها راوستونکی",
+      "fa": "اشتها‌آور",
+      "en": "Appetite stimulant",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0055",
+      "ur": "ہاضم",
+      "ps": "هضم کوونکی",
+      "fa": "هاضم",
+      "en": "Digestive aid",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0056",
+      "ur": "دافع درد",
+      "ps": "د درد دفع کوونکی",
+      "fa": "دافع درد",
+      "en": "Pain-relieving agent",
+      "category": "افعال",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0057",
+      "ur": "سفوف",
+      "ps": "سفوف (پوډر)",
+      "fa": "سفوف",
+      "en": "Medicinal powder",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0058",
+      "ur": "معجون",
+      "ps": "معجون",
+      "fa": "معجون",
+      "en": "Electuary",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0059",
+      "ur": "جوشاندہ",
+      "ps": "جوشانده",
+      "fa": "جوشانده",
+      "en": "Decoction",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0060",
+      "ur": "خمیرہ",
+      "ps": "خمیره",
+      "fa": "خمیره",
+      "en": "Khamira preparation",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0061",
+      "ur": "شربت",
+      "ps": "شربت",
+      "fa": "شربت",
+      "en": "Syrup",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0062",
+      "ur": "حب",
+      "ps": "حب (ګولۍ)",
+      "fa": "حب",
+      "en": "Pill",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0063",
+      "ur": "قرص",
+      "ps": "قرص",
+      "fa": "قرص",
+      "en": "Tablet",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0064",
+      "ur": "لعوق",
+      "ps": "لعوق",
+      "fa": "لعوق",
+      "en": "Linctus",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0065",
+      "ur": "ضماد",
+      "ps": "ضماد",
+      "fa": "ضماد",
+      "en": "Poultice",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0066",
+      "ur": "مرہم",
+      "ps": "مرهم",
+      "fa": "مرهم",
+      "en": "Ointment",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0067",
+      "ur": "طلا",
+      "ps": "طلا (مالیدونکی درمل)",
+      "fa": "طلا",
+      "en": "Topical application",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0068",
+      "ur": "سرمہ",
+      "ps": "رانجه",
+      "fa": "سرمه",
+      "en": "Kohl",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0069",
+      "ur": "عرق",
+      "ps": "عرق",
+      "fa": "عرق",
+      "en": "Distillate",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0070",
+      "ur": "روغن",
+      "ps": "غوړي",
+      "fa": "روغن",
+      "en": "Oil",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0071",
+      "ur": "کشید",
+      "ps": "تقطیر",
+      "fa": "تقطیر",
+      "en": "Distillation",
+      "category": "ترکیبات",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0072",
+      "ur": "تخم",
+      "ps": "تخم",
+      "fa": "تخم",
+      "en": "Seed",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0073",
+      "ur": "قشر",
+      "ps": "پوټکی",
+      "fa": "پوست",
+      "en": "Peel or bark",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0074",
+      "ur": "جڑ",
+      "ps": "ریښه",
+      "fa": "ریشه",
+      "en": "Root",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0075",
+      "ur": "پتہ",
+      "ps": "پاڼه",
+      "fa": "برگ",
+      "en": "Leaf",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0076",
+      "ur": "پھول",
+      "ps": "ګل",
+      "fa": "گل",
+      "en": "Flower",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0077",
+      "ur": "پھل",
+      "ps": "مېوه",
+      "fa": "میوه",
+      "en": "Fruit",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0078",
+      "ur": "چھال",
+      "ps": "د ونې پوټکی",
+      "fa": "پوست درخت",
+      "en": "Bark",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0079",
+      "ur": "برادہ",
+      "ps": "براده",
+      "fa": "براده",
+      "en": "Shavings or sawdust",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0080",
+      "ur": "لعاب",
+      "ps": "لعاب",
+      "fa": "لعاب",
+      "en": "Mucilage",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0081",
+      "ur": "صمغ",
+      "ps": "صمغ",
+      "fa": "صمغ",
+      "en": "Gum",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0082",
+      "ur": "راتنج",
+      "ps": "راتنج",
+      "fa": "راتنج",
+      "en": "Resin",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0083",
+      "ur": "لبن",
+      "ps": "شیدې",
+      "fa": "شیر",
+      "en": "Milk",
+      "category": "اجزا",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0084",
+      "ur": "کسیلا",
+      "ps": "خوله راټولوونکی",
+      "fa": "گس",
+      "en": "Astringent taste",
+      "category": "حواس",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0085",
+      "ur": "تلخ",
+      "ps": "تریخ",
+      "fa": "تلخ",
+      "en": "Bitter",
+      "category": "حواس",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0086",
+      "ur": "شیریں",
+      "ps": "خوږ",
+      "fa": "شیرین",
+      "en": "Sweet",
+      "category": "حواس",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0087",
+      "ur": "ترش",
+      "ps": "تروه",
+      "fa": "ترش",
+      "en": "Sour",
+      "category": "حواس",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0088",
+      "ur": "شور",
+      "ps": "مالګین",
+      "fa": "شور",
+      "en": "Salty",
+      "category": "حواس",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0089",
+      "ur": "پھیکا",
+      "ps": "بې خونده",
+      "fa": "بی‌مزه",
+      "en": "Bland",
+      "category": "حواس",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0090",
+      "ur": "مقدار خوراک",
+      "ps": "د خوراک مقدار",
+      "fa": "مقدار مصرف",
+      "en": "Dosage",
+      "category": "مقدار",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0091",
+      "ur": "ماشہ",
+      "ps": "ماشه",
+      "fa": "ماشه",
+      "en": "Masha",
+      "category": "مقدار",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0092",
+      "ur": "رتی",
+      "ps": "رتي",
+      "fa": "رتی",
+      "en": "Ratti",
+      "category": "مقدار",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0093",
+      "ur": "تولہ",
+      "ps": "توله",
+      "fa": "توله",
+      "en": "Tola",
+      "category": "مقدار",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0094",
+      "ur": "درہم",
+      "ps": "درهم",
+      "fa": "درهم",
+      "en": "Dirham",
+      "category": "مقدار",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0095",
+      "ur": "مثقال",
+      "ps": "مثقال",
+      "fa": "مثقال",
+      "en": "Mithqal",
+      "category": "مقدار",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0096",
+      "ur": "قروح",
+      "ps": "زخمونه",
+      "fa": "قروح",
+      "en": "Ulcers",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0097",
+      "ur": "قروح خبیثہ",
+      "ps": "خبیث زخمونه",
+      "fa": "قروح خبیثه",
+      "en": "Malignant or foul ulcers (classical)",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0098",
+      "ur": "نکسیر",
+      "ps": "د پوزې وینه بهېدنه",
+      "fa": "خونریزی بینی",
+      "en": "Epistaxis",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0099",
+      "ur": "شب کوری",
+      "ps": "د شپې ړوندوالی",
+      "fa": "شب‌کوری",
+      "en": "Night blindness",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0100",
+      "ur": "ظلمت بصر",
+      "ps": "د لید تیاره‌والی",
+      "fa": "تاریکی دید",
+      "en": "Dimness of vision",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0101",
+      "ur": "سلاق",
+      "ps": "سلاق",
+      "fa": "سلاق",
+      "en": "Eyelid disorder (classical)",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0102",
+      "ur": "خفقان",
+      "ps": "خفقان (د زړه درزا)",
+      "fa": "خفقان",
+      "en": "Palpitation",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0103",
+      "ur": "ضیق النفس",
+      "ps": "ساه لنډي",
+      "fa": "تنگی نفس",
+      "en": "Dyspnoea",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0104",
+      "ur": "سعال",
+      "ps": "ټوخی",
+      "fa": "سرفه",
+      "en": "Cough",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0105",
+      "ur": "زکام",
+      "ps": "زکام",
+      "fa": "زکام",
+      "en": "Coryza",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0106",
+      "ur": "نزلہ",
+      "ps": "نزله",
+      "fa": "نزله",
+      "en": "Catarrh",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0107",
+      "ur": "استسقاء",
+      "ps": "استسقاء",
+      "fa": "استسقاء",
+      "en": "Dropsy",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0108",
+      "ur": "یرقان",
+      "ps": "زېړی",
+      "fa": "یرقان",
+      "en": "Jaundice",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0109",
+      "ur": "اسہال",
+      "ps": "نس ناستی",
+      "fa": "اسهال",
+      "en": "Diarrhoea",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0110",
+      "ur": "قبض",
+      "ps": "قبض",
+      "fa": "قبض",
+      "en": "Constipation",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0111",
+      "ur": "قولنج",
+      "ps": "قولنج",
+      "fa": "قولنج",
+      "en": "Colic",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0112",
+      "ur": "بواسیر",
+      "ps": "بواسیر",
+      "fa": "بواسیر",
+      "en": "Haemorrhoids",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0113",
+      "ur": "صداع",
+      "ps": "د سر درد",
+      "fa": "سردرد",
+      "en": "Headache",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0114",
+      "ur": "دوار",
+      "ps": "سرګرځېدل",
+      "fa": "سرگیجه",
+      "en": "Vertigo",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0115",
+      "ur": "صرع",
+      "ps": "صرع",
+      "fa": "صرع",
+      "en": "Epilepsy",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0116",
+      "ur": "فالج",
+      "ps": "فلج",
+      "fa": "فلج",
+      "en": "Paralysis",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0117",
+      "ur": "لقوہ",
+      "ps": "د مخ فلج",
+      "fa": "فلج صورت",
+      "en": "Facial palsy",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0118",
+      "ur": "رعشہ",
+      "ps": "لړزه",
+      "fa": "رعشه",
+      "en": "Tremor",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0119",
+      "ur": "ورم",
+      "ps": "پړسوب",
+      "fa": "ورم",
+      "en": "Swelling",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0120",
+      "ur": "حمی",
+      "ps": "تبه",
+      "fa": "تب",
+      "en": "Fever",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0121",
+      "ur": "عسر البول",
+      "ps": "د ادرار ستونزه",
+      "fa": "عسر البول",
+      "en": "Dysuria",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0122",
+      "ur": "احتباس بول",
+      "ps": "د ادرار بندښت",
+      "fa": "احتباس ادرار",
+      "en": "Urinary retention",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0123",
+      "ur": "حصاۃ",
+      "ps": "تیږه",
+      "fa": "سنگ",
+      "en": "Calculus",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0124",
+      "ur": "التہاب",
+      "ps": "التهاب",
+      "fa": "التهاب",
+      "en": "Inflammation",
+      "category": "امراض",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0125",
+      "ur": "چاقو",
+      "ps": "چاقو",
+      "fa": "چاقو",
+      "en": "Knife",
+      "category": "عام",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0126",
+      "ur": "چھری",
+      "ps": "چاړه",
+      "fa": "کارد",
+      "en": "Knife or blade",
+      "category": "عام",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0127",
+      "ur": "سونف",
+      "ps": "بادیان",
+      "fa": "رازیانه",
+      "en": "Fennel",
+      "category": "ادویه",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0128",
+      "ur": "شہد",
+      "ps": "شات",
+      "fa": "عسل",
+      "en": "Honey",
+      "category": "ادویه",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0129",
+      "ur": "مندمل",
+      "ps": "رغېدلی",
+      "fa": "التیام‌یافته",
+      "en": "Healed",
+      "category": "عام",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0130",
+      "ur": "سیلان خون",
+      "ps": "د وینې بهېدنه",
+      "fa": "جریان خون",
+      "en": "Bleeding",
+      "category": "عام",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0131",
+      "ur": "پپوٹے",
+      "ps": "د سترګو پټي",
+      "fa": "پلک‌ها",
+      "en": "Eyelids",
+      "category": "تشریح",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0132",
+      "ur": "آنکھ",
+      "ps": "سترګه",
+      "fa": "چشم",
+      "en": "Eye",
+      "category": "تشریح",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0133",
+      "ur": "معدہ",
+      "ps": "معده",
+      "fa": "معده",
+      "en": "Stomach",
+      "category": "تشریح",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0134",
+      "ur": "جگر",
+      "ps": "ځیګر",
+      "fa": "جگر",
+      "en": "Liver",
+      "category": "تشریح",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0135",
+      "ur": "طحال",
+      "ps": "توری",
+      "fa": "طحال",
+      "en": "Spleen",
+      "category": "تشریح",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0136",
+      "ur": "گردہ",
+      "ps": "پښتورګی",
+      "fa": "گرده",
+      "en": "Kidney",
+      "category": "تشریح",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0137",
+      "ur": "مثانہ",
+      "ps": "مثانه",
+      "fa": "مثانه",
+      "en": "Urinary bladder",
+      "category": "تشریح",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0138",
+      "ur": "رحم",
+      "ps": "رحم",
+      "fa": "رحم",
+      "en": "Uterus",
+      "category": "تشریح",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    },
+    {
+      "id": "GK-U-0139",
+      "ur": "پھیپھڑے",
+      "ps": "سږي",
+      "fa": "شش‌ها",
+      "en": "Lungs",
+      "category": "تشریح",
+      "status": "provisional",
+      "source": "Ghazali editorial working equivalents; expert review pending"
+    }
+  ]
+}
