@@ -23,8 +23,34 @@ function plan(r,langs,onlyMissing){const s=source(r);return Object.fromEntries(l
 const versionOf=(a,r)=>a.kind==='recipe'?a.version:r.version??0;
 async function listRows(env){const [a,b]=await Promise.all([env.DB.prepare('SELECT code,record_json FROM entries WHERE '+eligible+' ORDER BY code').all(),env.DB.prepare('SELECT id AS code,version,record_json FROM section_records WHERE '+recipeEligible+' ORDER BY id').all()]);return [...a.results.map(x=>({...x,kind:'entry'})),...b.results.map(x=>({...x,kind:'recipe'}))].filter(x=>allowedCode(x.code)&&bookOf(x,JSON.parse(x.record_json)))}
 function rowGuard(a){return a.kind==='recipe'?{table:'section_records',where:'id=? AND version=? AND record_json=? AND '+recipeEligible,args:[a.code,a.version,a.record_json]}:{table:'entries',where:'code=? AND record_json=? AND '+eligible,args:[a.code,a.record_json]}}
-function digits(v){return (v.replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632))).match(/\d+(?:[.,٫]\d+)?/g)||[]).map(x=>x.replace('٫','.')).sort().join('|')}
-export function validateTranslation(src,expected,translations){const issues=[];if(!translations||typeof translations!=='object'||Array.isArray(translations))return ['invalid_translation'];if(Object.keys(translations).sort().join('|')!==Object.keys(expected).sort().join('|'))issues.push('language_mismatch');for(const [l,keys] of Object.entries(expected)){const t=translations[l];if(!t||typeof t!=='object'||Array.isArray(t)){issues.push(l+':missing_language');continue}if(Object.keys(t).sort().join('|')!==keys.slice().sort().join('|'))issues.push(l+':field_mismatch');for(const k of keys){const v=t[k];if(!filled(v)||v.length>Math.max(2000,src[k].length*8))issues.push(l+':'+k+':empty_or_invalid');else if(digits(src[k])!==digits(v))issues.push(l+':'+k+':number_mismatch');else if((src[k].match(/[%٪]/g)||[]).length!==(v.match(/[%٪]/g)||[]).length)issues.push(l+':'+k+':percentage_mismatch');else if(l==='ps'&&/چھری/.test(src[k])&&!/ہیلی\s*کاپٹر|ہیلیکوپٹر/.test(src[k])&&/چورلک/.test(v))issues.push(l+':'+k+':medical_term_mismatch')}}return issues}
+// Compare equivalent written and numeric quantities in explicitly recognized contexts.
+const quantityWords=[
+ [110,['ایک سو دس','صد و ده','یکصد و ده','یک صد و ده','سل او لس','یو سل او لس','one hundred and ten','one hundred ten']],
+ [100,['ایک سو','سو','صد','یکصد','یک صد','سل','یو سل','one hundred','a hundred']],
+ [80,['اسی','هشتاد','اتیا','eighty']],
+ [70,['ستر','هفتاد','اویا','seventy']],
+ [60,['ساٹھ','شصت','شپېته','شپیته','sixty']],
+ [14,['چودہ','چهارده','څوارلس','fourteen']],
+ [11,['گیارہ','یازده','یوولس','eleven']],
+ [5,['پانچ','پنج','پنځه','five']],
+ [1,['ایک','یک','یو','یوه','one','an','a']]
+];
+const unitPattern="(?:کلوریز|کیلوریز|کالوریز|کیلوری|کلوری|کالوری|کالوري|کالورۍ|کالوریو|calories|calorie|kcal|فیصد|فی صد|درصد|سلنه|سلنې|سلنو|percent|per cent|[%٪]|اونس|اونص|اونسونه|ounce|ounces|oz\\.?|گرام|ګرام|ګرامه|grams|gram)";
+function numericBase(v){return String(v).normalize('NFKC').replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632))).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[يی]/g,'ی').replace(/[كک]/g,'ک').replace(/[\u200C\u200D]/g,' ').replace(/[ \t]+/g,' ')}
+function escNumRe(v){return v.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')}
+function numericNormalized(v){
+ let t=numericBase(v);
+ const phrases=quantityWords.flatMap(([n,ws])=>ws.map(w=>[numericBase(w),n])).sort((a,b)=>b[0].length-a[0].length);
+ const precedingNumber=/(?:^|[^\p{L}\p{N}])(?:\d+|ایک|دو|تین|چار|پانچ|چھ|سات|آٹھ|نو|دس|یک|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یو|دوه|درې|څلور|پنځه|شپږ|اووه|اته|نهه|لس|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|سو|صد|سل|هزار|زر)\s+$/iu;
+ for(const [w,n] of phrases){const re=new RegExp('(?<![\\p{L}\\p{N}])'+escNumRe(w)+'(?=\\s*'+unitPattern+'(?![\\p{L}\\p{N}]))','giu');t=t.replace(re,(match,offset,whole)=>precedingNumber.test(whole.slice(0,offset))?match:String(n))}
+ const fractions=[[2,['دو تہائی','دو سوم','دوه پر درې','دوه درېیمه برخه','دوه درېیمې برخې','دوه ثلثه','two thirds','two-thirds']],[1,['ایک تہائی','یک سوم','یو پر درې','یوه درېیمه برخه','یو ثلث','one third','one-third','a third']]];
+ for(const [n,forms] of fractions)for(const form of forms){const w=numericBase(form);t=t.replace(new RegExp('(?<![\\p{L}\\p{N}])'+escNumRe(w)+'(?![\\p{L}\\p{N}])','giu'),n+'/3')}
+ return t;
+}
+function digits(v){return (numericNormalized(v).match(/\d+(?:[.,٫]\d+)?(?:\s*\/\s*\d+)?/g)||[]).map(x=>x.replace('٫','.').replace(/\s/g,'')).sort().join('|')}
+function percentCount(v){return (numericNormalized(v).match(/\d+(?:[.,٫]\d+)?\s*(?:[%٪]|فیصد|فی صد|درصد|سلنه|سلنې|سلنو|percent|per cent)(?![\p{L}\p{N}])/giu)||[]).map(x=>x.match(/^\d+(?:[.,٫]\d+)?/)[0].replace('٫','.')).sort().join('|')}
+
+export function validateTranslation(src,expected,translations){const issues=[];if(!translations||typeof translations!=='object'||Array.isArray(translations))return ['invalid_translation'];if(Object.keys(translations).sort().join('|')!==Object.keys(expected).sort().join('|'))issues.push('language_mismatch');for(const [l,keys] of Object.entries(expected)){const t=translations[l];if(!t||typeof t!=='object'||Array.isArray(t)){issues.push(l+':missing_language');continue}if(Object.keys(t).sort().join('|')!==keys.slice().sort().join('|'))issues.push(l+':field_mismatch');for(const k of keys){const v=t[k];if(!filled(v)||v.length>Math.max(2000,src[k].length*8))issues.push(l+':'+k+':empty_or_invalid');else if(digits(src[k])!==digits(v))issues.push(l+':'+k+':number_mismatch');else if(percentCount(src[k])!==percentCount(v))issues.push(l+':'+k+':percentage_mismatch');else if(l==='ps'&&/چھری/.test(src[k])&&!/ہیلی\s*کاپٹر|ہیلیکوپٹر/.test(src[k])&&/چورلک/.test(v))issues.push(l+':'+k+':medical_term_mismatch')}}return issues}
 function langList(v){if(!Array.isArray(v)||!v.length||v.some(l=>!Object.hasOwn(LANG,l))||new Set(v).size!==v.length)throw Error('invalid_languages');return v}
 function key(env,model){return MODELS[model]?.[0]==='gemini'?(env.GEMINI_API_KEY||env.TAJ_GEMINI):env.OPENAI_API_KEY}
 function limits(env){const bounded=(v,d,max)=>{const n=Number(v);return Number.isFinite(n)&&n>0?Math.min(n,max):d};return {total:bounded(env.TRANSLATION_BUDGET_USD,5,5),daily:bounded(env.TRANSLATION_DAILY_USD,0.5,5),calls:Math.floor(bounded(env.TRANSLATION_DAILY_CALLS,40,500)),bulk:env.TRANSLATION_BULK==='enabled'}}
