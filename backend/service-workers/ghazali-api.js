@@ -108,3 +108,5 @@ var ghazali_api_worker_default = { async fetch(request, env) {
 export {
   ghazali_api_worker_default as default
 };
+
+export {TajGemini} from './taj-gemini-rpc.mjs';
