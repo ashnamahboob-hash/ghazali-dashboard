@@ -1,6 +1,38 @@
 import {professionalRequest} from './professional.mjs';
 import {accountRequest} from './accounts.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+// Public presentation only: the app already renders field headings.
+const tajFieldHeadings={
+ mhy:['ماهیت','ماہیت','پېژندنه','پېژندنه او ماهیت','Description','Nature','Identity'],
+ origin:['د پیدایښت ځای','د پیدا کېدو ځای','د پیدا کیدو ځای','مبدأ پیدایش','مبدا پیدایش','محل پیدایش','مقام پیدائش','مقامِ پیدائش','Origin','Habitat','Geographical origin'],
+ mzj:['مزاج','Temperament'],
+ khs:['افعال','افعال و خواص','افعال او خواص','دودیز افعال','خواص','Actions','Properties','Actions and properties','Traditional actions'],
+ use:['استعمال','د کتاب له مخې استعمال','دودیز استعمال','کارونه','Uses','Use','Usage','Traditional uses'],
+ benefit:['ځانګړې ګټه','نفع خاص','نفعِ خاص','Specific benefit','Special benefit'],
+ dose:['د خوړلو اندازه','د خوراک اندازه','د خوراک مقدار','مقدار خوراک','مقدارِ خوراک','مقدار مصرف','Dosage','Dose'],
+ mzr:['زیان','زیانونه','مضر','مضر اثرات','Adverse effects','Harmful effects'],
+ msl:['مصلح','مصلح (اصلاح کوونکی)','Corrective','Corrective (Muslih)'],
+ bdl:['بدل','بدیل','بدل (بدیل)','Substitute','Substitute (Badal)'],
+ color:['رنګ او خوند','رنگ و مزه','رنگ و ذائقہ','رنگ','رنګ','Color and taste','Colour and taste'],
+ chem:['کیمیاوي اجزا','اجزای کیمیایی','کیمیائی اجزاء','Chemical constituents','Chemical composition'],
+ compounds:['مشهور مرکبات','مرکبات مشہور','Compound preparations'],
+ experience:['د حکیم تجربه','تجربہ','تجربه','Experience'],
+ notes:['نورې یادونې','یادښتونه','یادداشت','Notes'],
+ extraction:['استخراج','Extraction'],preparation:['د تیارولو طریقه','ترکیب تیاری','Preparation'],
+ chart:['جدول','Table']
+};
+function tajHeadingKey(s){return s.normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640\u200C\u200D]/g,'').replace(/[يی]/g,'ی').replace(/[كک]/g,'ک').trim().replace(/\s+/g,' ').toLowerCase()}
+function tajDisplayField(k,v){
+ if(typeof v!=='string'||!tajFieldHeadings[k])return v;
+ const m=v.match(/^\s*([^:\n：]{1,100})[:：]\s*([\s\S]+)$/);
+ if(!m||!m[2].trim())return v;
+ return tajFieldHeadings[k].some(h=>tajHeadingKey(h)===tajHeadingKey(m[1]))?m[2]:v;
+}
+function publicEntryDisplay(d){
+ if(!d||!/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(d.code||'')||!d.fields)return d;
+ return {...d,fields:Object.fromEntries(Object.entries(d.fields).map(([l,f])=>[l,f&&typeof f==='object'&&!Array.isArray(f)?Object.fromEntries(Object.entries(f).map(([k,v])=>[k,tajDisplayField(k,v)])):f]))};
+}
+
 export default {async fetch(request,env){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/v1/'))return env.ASSETS.fetch(request);
@@ -22,7 +54,7 @@ export default {async fetch(request,env){
   return json({plants,removed,next:result.results.length>50?rows.at(-1).id:null});
  }
  if(url.pathname==='/v1/entries'){const raw=url.searchParams.get('limit')||'50';if(!/^\d+$/.test(raw)||+raw<1||+raw>100)return json({error:'invalid_limit'},400);const after=url.searchParams.get('after')||'';if(after.length>128)return json({error:'invalid_cursor'},400);const result=await env.DB.prepare('SELECT code,publication_kind,payload_json FROM public_entries WHERE code > ? ORDER BY code LIMIT ?').bind(after,+raw+1).all();const rows=result.results.slice(0,+raw);const imagesByCode=new Map();const full=rows.filter(r=>r.publication_kind==='full').map(r=>r.code);if(full.length){const ims=await env.DB.prepare("SELECT id,entry_code,metadata_json FROM entry_images WHERE entry_code IN ("+full.map(()=>'?').join(',')+") AND COALESCE(json_extract(metadata_json,'$.archived'),0)=0 AND json_extract(metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(metadata_json,'$.lic.name'),''))>0 ORDER BY sort_order,id").bind(...full).all();for(const x of ims.results){const m=JSON.parse(x.metadata_json);const v=imagesByCode.get(x.entry_code)||[];v.push({url:'/v1/media?code='+encodeURIComponent(x.entry_code)+'&id='+encodeURIComponent(x.id),label:m.label||'',license:m.lic?.name||'',author:m.lic?.author||''});imagesByCode.set(x.entry_code,v);}}
- return json({entries:rows.map(r=>({code:r.code,kind:r.publication_kind,data:JSON.parse(r.payload_json),images:imagesByCode.get(r.code)||[]})),next:result.results.length>+raw?rows[rows.length-1].code:null});}
+ return json({entries:rows.map(r=>({code:r.code,kind:r.publication_kind,data:publicEntryDisplay(JSON.parse(r.payload_json)),images:imagesByCode.get(r.code)||[]})),next:result.results.length>+raw?rows[rows.length-1].code:null});}
  if(url.pathname==='/v1/media'){const code=url.searchParams.get('code')||'',id=url.searchParams.get('id')||'';if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(code)||!/^([a-f0-9-]{36})$/.test(id))return json({error:'invalid_id'},400);const row=await env.DB.prepare("SELECT i.object_key,i.media_type FROM entry_images i JOIN public_entries p ON p.code=i.entry_code AND p.publication_kind='full' WHERE i.entry_code=? AND i.id=? AND COALESCE(json_extract(i.metadata_json,'$.archived'),0)=0 AND json_extract(i.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(i.metadata_json,'$.lic.name'),''))>0").bind(code,id).first();if(!row)return json({error:'not_found'},404);const o=await env.MEDIA.get(row.object_key);if(!o)return json({error:'not_found'},404);return new Response(o.body,{headers:{'Content-Type':'image/webp','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 
  return json({error:'not_found'},404);
