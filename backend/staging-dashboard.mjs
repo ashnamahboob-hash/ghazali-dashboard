@@ -1,3 +1,4 @@
+import {translationRequest,withTranslator,translatorPage} from './taj-translator.mjs';
 import userAdminPanel from './user-admin-panel.txt';
 import admin from './admin-worker.mjs';
 import original from './dashboard.html';
@@ -57,13 +58,15 @@ const archivePage=`<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8
 const checkPage=`<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8"><title>Ghazali security check</title><h2>د غزالي امنیتي ازموینه</h2><pre id="out" dir="ltr">Testing…</pre><a href="/dashboard">ډشبورډ خلاص کړه</a><script type="module">const out=document.querySelector('#out');try{const read=async()=>{const r=await fetch('/v1/admin/status',{cache:'no-store',redirect:'error'});if(!r.ok)throw Error('status '+r.status);return r.json()};const before=await read();if(before.authentication!=='access_verified'||before.draftWrites!==false)throw Error('security precondition failed');const r=await fetch('/v1/admin/drafts',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});const body=await r.json();const after=await read();const pass=r.status===403&&body.error==='writes_disabled'&&before.entries===after.entries&&before.published===after.published;out.textContent=JSON.stringify({pass,http:r.status,error:body.error,before,after},null,2)}catch(e){out.textContent=String(e)}</script></html>`;
 export default {async fetch(request,env,ctx){
  const u=new URL(request.url),p=u.pathname;
+ if(p==='/v1/admin/translator')return translationRequest(request,env,ctx);
+ if(p==='/translator'){const check=await translationRequest(new Request(u.origin+'/v1/admin/translator?action=selftest'),env,ctx);return check.ok?html(translatorPage):check;}
  if(!['/users','/user-admin-panel.mjs','/dashboard','/security-check','/staging-adapter.mjs','/app/js/publication-policy.js','/qanun-admin.css','/qanun-admin.js','/app/ghazali_all_100_plants_final.json','/v1/admin/session','/v1/admin/entries','/v1/admin/entry','/v1/admin/history','/v1/admin/archived','/archive'].includes(p))return admin.fetch(request,env,ctx);
  try{if(!env.ACCESS_AUD||!env.ADMIN_EMAIL||!ctx?.access||ctx.access.aud!==env.ACCESS_AUD)return json({error:'unauthorized'},401);const identity=await ctx.access.getIdentity();if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())return json({error:'unauthorized'},401);
  if(request.method!=='GET')return json({error:'method_not_allowed'},405);
  if(!['disabled','enabled'].includes(env.DRAFT_WRITES))return json({error:'invalid_write_configuration'},503);
  if(p==='/users')return Response.redirect(u.origin+'/dashboard?section=users',302);
  if(p==='/user-admin-panel.mjs')return content(userAdminPanel,'text/javascript; charset=utf-8');
- if(p==='/dashboard')return html(dashboardTemplate(original).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل'));
+ if(p==='/dashboard')return html(withTranslator(dashboardTemplate(original).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل')));
  if(p==='/security-check')return html(checkPage);
  if(p==='/archive')return html(archivePage);
  if(p==='/v1/admin/archived'){const r=await env.DB.prepare("SELECT e.code,json_extract(e.record_json,'$.version') AS version,a.archived_at FROM archived_entries a JOIN entries e ON e.code=a.code ORDER BY a.archived_at DESC LIMIT 100").all();return json({records:r.results});}
