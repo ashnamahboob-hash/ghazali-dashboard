@@ -1,10 +1,9 @@
 {
   "schema": 1,
   "sourceReferences": [
-    "https://www.who.int/publications/i/item/9789240064959",
     "https://namaste.ayush.gov.in/unani"
   ],
-  "note": "Original provisional editorial equivalents; not an extraction or endorsement of WHO. Context controls meaning.",
+  "note": "Original provisional Ghazali editorial equivalents; independent of external terminology standards. Context controls meaning. Expert review pending.",
   "rows": [
     {
       "id": "GK-U-0001",
