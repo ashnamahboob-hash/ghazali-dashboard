@@ -478,3 +478,9 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 
 .home-hero .brand .home-brand-copy{flex:1;min-width:0;text-align:center;padding-inline:4px 12px}
 .home-hero .brand .home-brand-tag{font-size:clamp(18px,5.2vw,24px);line-height:1.55;text-align:center;max-width:15ch;margin-inline:auto;text-wrap:balance}
+
+/* Compact home brand lockup */
+.ho .home-hero .brand{display:flex;justify-content:flex-start;align-items:center;gap:12px;direction:rtl}
+.home-hero .brand .home-brand-copy{flex:0 1 auto;padding:0;min-width:0}
+.home-hero .brand .home-brand-tag{font-size:clamp(17px,4.8vw,23px);line-height:1.55;text-align:right;max-width:none;margin:0;white-space:normal}
+.home-hero .brand .app-emblem{flex-shrink:0}
