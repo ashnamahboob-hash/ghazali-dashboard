@@ -642,6 +642,30 @@ aside{background:var(--pro-card)}.it{background:var(--pro-card);border-color:var
  #pl-pages .pl-page-controls #pl-page-number{min-width:32px}
 }
 </style>
+<style id="gk-compact-mufradat-mobile">
+@media(max-width:700px){
+ #list .pl-table tbody,.pa-recent .pl-table tbody{gap:5px}
+ #list .pl-table tr.it,.pa-recent .pl-table tr.it{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,auto);gap:3px 6px;padding:5px 8px;min-height:0;border-radius:9px;align-items:center}
+ #list .pl-table tr.it>td,.pa-recent .pl-table tr.it>td{padding:0;line-height:1.35;min-height:0}
+ #list .pl-table tr.it>td[data-pl-cell="name"],.pa-recent .pl-table tr.it>td[data-pl-cell="name"]{grid-area:1 / 1 / 2 / 3;align-self:center}
+ #list .pl-table tr.it:has(>td[data-pl-select]:not([hidden]))>td[data-pl-cell="name"]{grid-column:1}
+ #list .pl-table tr.it>td[data-pl-select]{grid-area:1 / 2;justify-self:start}
+ #list .pl-table tr.it>td[data-pl-cell="action"],.pa-recent .pl-table tr.it>td[data-pl-cell="action"]{grid-area:1 / 3;justify-self:end}
+ #list .pl-table tr.it>td[data-pl-cell="latin"],.pa-recent .pl-table tr.it>td[data-pl-cell="latin"]{grid-area:2 / 1 / 3 / -1;font-size:12px;line-height:1.3}
+ #list .pl-table tr.it>td[data-pl-cell="category"],.pa-recent .pl-table tr.it>td[data-pl-cell="category"]{grid-area:3 / 1}
+ #list .pl-table tr.it>td[data-pl-cell="source"],.pa-recent .pl-table tr.it>td[data-pl-cell="source"]{grid-area:3 / 2}
+ #list .pl-table tr.it>td[data-pl-cell="status"],.pa-recent .pl-table tr.it>td[data-pl-cell="status"]{grid-area:3 / 3;justify-self:end;text-align:end}
+ .pl-table tr.it>td[data-pl-empty]{display:none!important}
+ .pl-table tr.it:has(>td[data-pl-empty])>td[data-pl-cell="category"]{grid-row:2!important}
+ .pl-table tr.it:has(>td[data-pl-empty])>td[data-pl-cell="source"]{grid-row:2!important}
+ .pl-table tr.it:has(>td[data-pl-empty])>td[data-pl-cell="status"]{grid-row:2!important}
+ .pl-table tr.it>td[data-pl-label]::before{display:inline;content:attr(data-pl-label) " · ";font-size:10px}
+ #list .pl-table .pl-code,.pa-recent .pl-table .pl-code{font-size:10px;line-height:1.2}
+ .pl-table td strong{font-size:13px;line-height:1.35}
+ .pl-table .pl-edit{min-height:44px;min-width:52px;padding:2px 6px!important;font-size:11px;white-space:nowrap}
+ .pl-table .pl-status{padding:2px 6px;font-size:10px;line-height:1.5}
+}
+</style>
 </head>
 <body>
 <div id="small">دا ډیشبورډ یوازې په کمپیوټر کې خلاصېږي.</div>
@@ -1035,7 +1059,7 @@ let sidebarFiltersVisible=false;
 $('#pro-home').onclick=()=>{if(dirty&&!confirm('بدلونونه ذخیره نه دي. عمومي مخ ته ځئ؟'))return;proScreen='home';dirty=false;sec='lib';$('#book-select').value='';$('#book-select').onchange();$('#maintenance').open=false;};
 function plTable(rows){
 const category={T:'نباتي',A:'حیواني',M:'معدني',O:'روغنیات',F:'مصنوعات'};
-return '<table class="pl-table"><thead><tr><th>مفرد / کوډ</th><th>علمي نوم</th><th>طبقه</th><th>سرچینه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'"><td data-pl-cell="name"><strong>'+esc(nm(h)||c)+'</strong><small class="pl-code">'+esc(c)+'</small></td><td data-pl-cell="latin" class="pl-latin" dir="ltr">'+esc(h.scientific||'—')+'</td><td data-pl-cell="category" data-pl-label="طبقه">'+esc(category[entryCategory(c,h)]||'نامعلومه')+'</td><td data-pl-cell="source" data-pl-label="سرچینه">'+esc(({taj:'تاج المفردات',ibn:'ابن البیطار',modern:'عصري طبي بوټي'})[codeBook(c)]||'—')+'</td><td data-pl-cell="status"><span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>'+badges(h)+'</td><td data-pl-cell="action"><button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button></td></tr>').join('')+(rows.length?'':'<tr><td colspan="6" class="pl-empty">د دې فلټر مطابق مفرد ونه موندل سو.</td></tr>')+'</tbody></table>';
+return '<table class="pl-table"><thead><tr><th>مفرد / کوډ</th><th>علمي نوم</th><th>طبقه</th><th>سرچینه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'"><td data-pl-cell="name"><strong>'+esc(nm(h)||c)+'</strong><small class="pl-code">'+esc(c)+'</small></td><td data-pl-cell="latin" class="pl-latin" dir="ltr"'+(String(h.scientific||'').trim()&&String(h.scientific).trim()!=='—'?'':' data-pl-empty')+'>'+esc(h.scientific||'—')+'</td><td data-pl-cell="category" data-pl-label="طبقه">'+esc(category[entryCategory(c,h)]||'نامعلومه')+'</td><td data-pl-cell="source" data-pl-label="سرچینه">'+esc(({taj:'تاج المفردات',ibn:'ابن البیطار',modern:'عصري طبي بوټي'})[codeBook(c)]||'—')+'</td><td data-pl-cell="status"><span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>'+badges(h)+'</td><td data-pl-cell="action"><button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button></td></tr>').join('')+(rows.length?'':'<tr><td colspan="6" class="pl-empty">د دې فلټر مطابق مفرد ونه موندل سو.</td></tr>')+'</tbody></table>';
 }
 function plUpdate(){
 if(!$('#app').classList.contains('pro-library'))return;
