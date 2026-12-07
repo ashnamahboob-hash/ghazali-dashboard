@@ -470,3 +470,8 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 /* Preserve the full approved logo, including its lower wordmark. */
 .app-emblem{display:flex;align-items:center;justify-content:center;aspect-ratio:auto;height:auto;overflow:visible;background:transparent;border:0;border-radius:0}
 .app-emblem img{width:100%;height:auto;max-height:none;object-fit:contain;flex:none}
+
+/* Home header: single descriptive heading alongside the official logo. */
+.ho .home-hero .brand{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+.home-hero .brand .home-brand-tag{font-size:clamp(16px,4.5vw,22px);font-weight:700;line-height:1.65;margin:0;text-wrap:balance;text-align:start}
+.home-brand-copy{min-width:0}
