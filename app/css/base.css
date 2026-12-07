@@ -475,3 +475,6 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 .ho .home-hero .brand{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
 .home-hero .brand .home-brand-tag{font-size:clamp(16px,4.5vw,22px);font-weight:700;line-height:1.65;margin:0;text-wrap:balance;text-align:start}
 .home-brand-copy{min-width:0}
+
+.home-hero .brand .home-brand-copy{flex:1;min-width:0;text-align:center;padding-inline:4px 12px}
+.home-hero .brand .home-brand-tag{font-size:clamp(18px,5.2vw,24px);line-height:1.55;text-align:center;max-width:15ch;margin-inline:auto;text-wrap:balance}
