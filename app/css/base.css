@@ -466,3 +466,7 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 .ho .tile-icon svg{display:block;box-sizing:border-box;width:25px;height:25px;padding:0;flex:none;border:0;border-radius:0;background:none;color:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ho .tile>span:last-child{min-width:0;max-width:100%;font-weight:650;overflow-wrap:anywhere;text-align:start}
 @media(max-width:360px){.ho .tile{min-height:66px;padding:7px 6px;gap:6px;font-size:13px}.ho .tile-icon{width:42px;height:42px;flex-basis:42px}.ho .tile-icon svg{width:23px;height:23px;padding:0}}
+
+/* Preserve the full approved logo, including its lower wordmark. */
+.app-emblem{display:flex;align-items:center;justify-content:center;aspect-ratio:auto;height:auto;overflow:visible;background:transparent;border:0;border-radius:0}
+.app-emblem img{width:100%;height:auto;max-height:none;object-fit:contain;flex:none}
