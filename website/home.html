@@ -210,13 +210,13 @@
         <!-- Section Heading -->
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
           <span class="inline-block text-xs font-bold text-gold-500 bg-gold-100 px-3 py-1 rounded-full mb-3">
-            مصنوعي ځیرکتیا (AI)
+            د پېژندنې بېلګه
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900 mb-3">
-            یوازې عکس واخلئ، پاتې کار ایپ کوي
+            د بوټي د پایلې یوه بېلګه
           </h2>
           <p class="text-sm sm:text-base text-[#46574F]">
-            د مصنوعي ځیرکتیا (AI) له لارې د بوټو پېژندنه وازمویئ — لاندې یو بوټی وټاکئ:
+            دا یوازې بېلګه ده؛ دلته عکس نه اخیستل کېږي او نه تحلیل کېږي. د خپل عکس لپاره <a class="font-bold underline" href="https://app.ghazalikhazana.com/app">ایپ پرانیزئ</a>.
           </p>
         </div>
 
@@ -254,7 +254,7 @@
               <!-- AI Badge -->
               <div class="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-xs font-semibold text-gold-100">
                 <span class="w-2 h-2 rounded-full bg-whatsapp animate-pulse"></span>
-                <span>مصنوعي ځیرکتیا (AI)</span>
+                <span>د بېلګې کارت</span>
               </div>
 
               <!-- Viewfinder Frame -->
@@ -276,7 +276,7 @@
 
               <div class="mt-5 flex flex-col items-center gap-2.5">
                 <p id="aiScanStatus" class="text-xs text-forest-100/80 font-medium">
-                  بوټی په بریالیتوب سره وپېژندل شو
+                  د ټاکل سوي بوټي بېلګه
                 </p>
                 <button
                   id="rescanBtn"
@@ -286,7 +286,7 @@
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
                   </svg>
-                  <span>بیا سکین کړئ</span>
+                  <span>بېلګه بیا وګورئ</span>
                 </button>
               </div>
             </div>
@@ -900,7 +900,7 @@
             aiHerbScientific.textContent = herb.scientific;
             aiHerbTemp.textContent = herb.temp;
             aiHerbBenefit.textContent = herb.benefit;
-            aiScanStatus.textContent = 'بوټی په بریالیتوب سره وپېژندل شو';
+            aiScanStatus.textContent = 'د ټاکل سوي بوټي بېلګه';
 
             aiResultContent.style.opacity = '1';
             aiResultContent.classList.remove('fade-in-up');
@@ -911,7 +911,7 @@
           if (scanTimer) clearTimeout(scanTimer);
 
           if (withScanDelay) {
-            aiScanStatus.textContent = 'د بوټي عکس سکین کېږي...';
+            aiScanStatus.textContent = 'بېلګه ښکاره کېږي…';
             aiResultContent.style.opacity = '0.45';
             scanTimer = setTimeout(applyResult, 650);
           } else {
