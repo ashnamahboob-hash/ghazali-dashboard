@@ -10,7 +10,7 @@ var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
 // plantnet-proxy.js
-var ALLOWED = /* @__PURE__ */ new Set(["https://ashnamahboob-hash.github.io","https://ghazali-herbs.ghazalikhazana.workers.dev"]);
+var ALLOWED = /* @__PURE__ */ new Set(["https://ashnamahboob-hash.github.io","https://ghazali-herbs.ghazalikhazana.workers.dev","https://ghazalikhazana.com","https://www.ghazalikhazana.com","https://app.ghazalikhazana.com","https://admin.ghazalikhazana.com"]);
 function cors(origin) {
   return { ...ALLOWED.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}, "Vary": "Origin", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Authorization", "Access-Control-Max-Age": "600" };
 }

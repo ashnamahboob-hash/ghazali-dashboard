@@ -1,5 +1,5 @@
 // Use the same canonical logo as the public app; allow only this image path in the dashboard CSP.
-export const ADMIN_LOGO_URL = 'https://ghazali-herbs.ghazalikhazana.workers.dev/ghazali-logo.png?v=20261208';
+export const ADMIN_LOGO_URL = 'https://ghazalikhazana.com/ghazali-logo.png?v=20261208';
 
 export function brandAdminHtml(markup) {
   // Keep SVG and IMG alternatives separate: an IMG must never consume a later SVG.

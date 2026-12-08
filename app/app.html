@@ -4,7 +4,7 @@
 <script>
 // Keep the existing GitHub Pages bookmark on the independent Cloudflare app.
 if (location.hostname === 'ashnamahboob-hash.github.io' && location.pathname === '/ghazali-dashboard/app/app.html') {
-  location.replace('https://ghazali-herbs.ghazalikhazana.workers.dev/app.html' + location.search + location.hash);
+  location.replace('https://app.ghazalikhazana.com/app' + location.search + location.hash);
 }
 </script>
 <script src="js/mint-lens-init.js"></script>
@@ -13,6 +13,7 @@ if (location.hostname === 'ashnamahboob-hash.github.io' && location.pathname ===
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>غزالي خزانه</title>
 <meta name="theme-color" content="#174a38">
+<link rel="canonical" href="https://app.ghazalikhazana.com/app">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="ghazali-logo.png">
 <link rel="apple-touch-icon" href="ghazali-logo.png">
@@ -83,7 +84,7 @@ document.addEventListener('click', function(event){
 
 <script src="js/taj-chem-sheet.js?v=1"></script>
 <script>
-if (location.hostname === 'ghazali-herbs.ghazalikhazana.workers.dev' && 'serviceWorker' in navigator) {
+if (['ghazali-herbs.ghazalikhazana.workers.dev','ghazalikhazana.com','www.ghazalikhazana.com','app.ghazalikhazana.com'].includes(location.hostname) && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 </script>

@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v85-home-resume';
+const VERSION = 'gk-shell-v87-official-domains';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -81,7 +81,7 @@ self.addEventListener('fetch', event => {
   if (self.location.hostname === 'ashnamahboob-hash.github.io' && request.mode === 'navigate') {
     const old = new URL(request.url);
     if (old.origin === self.location.origin && ['/ghazali-dashboard/app/', '/ghazali-dashboard/app/index.html', '/ghazali-dashboard/app/app.html'].includes(old.pathname)) {
-      const target = new URL(old.pathname.endsWith('/app.html') ? 'app.html' : '/', 'https://ghazali-herbs.ghazalikhazana.workers.dev/');
+      const target = new URL(old.pathname.endsWith('/app.html') ? 'https://app.ghazalikhazana.com/app' : 'https://ghazalikhazana.com/');
       target.search = old.search; target.hash = old.hash;
       event.respondWith(Response.redirect(target.href, 302)); return;
     }

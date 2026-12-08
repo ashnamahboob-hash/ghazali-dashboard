@@ -13,7 +13,7 @@ import afghan from './afghan-catalogue.txt';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
 const json=(data,status=200)=>Response.json(data,{status,headers});
 const content=(body,type)=>new Response(body,{headers:{...headers,'Content-Type':type}});
-const html=(body)=>new Response(body,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://commons.wikimedia.org; img-src 'self' data: blob: https://ghazali-herbs.ghazalikhazana.workers.dev/ghazali-logo.png; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"}});
+const html=(body)=>new Response(body,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://commons.wikimedia.org; img-src 'self' data: blob: https://ghazalikhazana.com/ghazali-logo.png; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"}});
 
 // Shared administrative dialogs. No record or API mutation logic is changed.
 function ghAdminDialogClient(){
