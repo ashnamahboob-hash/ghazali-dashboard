@@ -28,7 +28,7 @@ assert.equal(ids[0],ids[3]);
 assert.equal(ids[3],ids[6]);
 assert.equal(vm.runInContext("currentHomeScene(new Date(2026,11,7,0)).id === currentHomeScene(new Date(2026,11,7,23,59)).id",ctx),true);
 update();
-assert(hero.style['--hero-img'].includes('hero-scenes/'));
+assert(hero.style['background-image'].includes('hero-scenes/'));
 assert.equal(timerCount,1);
 assert(credit.href.includes(hero.dataset.scene));
 
@@ -36,7 +36,7 @@ for (const lang of langs) {
   ctx.lang = lang;
   const html = ctx.homePage();
   assert.doesNotMatch(html, /<form|type="search"|id="hs"/);
-  assert.match(html, /class="home-hero" data-scene="(?:paryan|bamyan|parun)"/);
+  assert.match(html, /class="home-hero" data-scene="(?:paryan|bamyan|parun)" style="background-image:url\(hero-scenes\//);
   assert.match(html, /class="home-scene-credit" href="hero-scenes\/credits.html#/);
   const title = {"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"}[lang].replace(/&/g, "&amp;");
   assert(html.includes('<h1 class="home-brand-tag">'+title+'</h1>'), lang + ' home title');
@@ -64,7 +64,7 @@ assert.match(core, /id="category-search" type="search"/);
 assert.match(core, /id="ls" type="search"/);
 assert.doesNotMatch(load('app/js/improvements-v2.js'), /homeLive|homeQuery|hs-res/);
 const app = load('app/app.html'), sw = load('app/sw.js');
-for (const asset of ['css/base.css?v=10', 'js/core.js?v=37', 'js/improvements-v2.js?v=4'])
+for (const asset of ['css/base.css?v=10', 'js/core.js?v=38', 'js/improvements-v2.js?v=4'])
   assert(app.includes(asset) && sw.includes(asset), asset + ' must match the offline cache');
 console.log('Passed in four languages: home has no search, library comes first, links and section search remain, offline asset references match.');
 

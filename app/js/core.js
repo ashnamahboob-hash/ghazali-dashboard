@@ -425,7 +425,7 @@ function refreshHomeScene(){
  const scene=currentHomeScene(),credit=hero.querySelector(".home-scene-credit");
  if(hero.dataset.scene!==scene.id){
   hero.dataset.scene=scene.id;
-  hero.style.setProperty("--hero-img","url("+scene.url+")");
+  hero.style.setProperty("background-image","url("+scene.url+")");
   if(credit){
    credit.href="hero-scenes/credits.html#"+scene.id;
    credit.textContent=scene.name[lang]||scene.name.ps;
@@ -441,7 +441,7 @@ function homePage(){
  var homeTitle={"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"};
  var T=t(), u=ui[lang], a=regionText[lang], labels=homeLabels[lang];
  var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]]];
- return '<section class="home-hero" data-scene="'+scene.id+'" style="--hero-img:url('+scene.url+')">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div></header><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a></section>'+
+ return '<section class="home-hero" data-scene="'+scene.id+'" style="background-image:url('+scene.url+')">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div></header><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a></section>'+
  '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
  '<div class="grid">'+tiles.map(function(x){
