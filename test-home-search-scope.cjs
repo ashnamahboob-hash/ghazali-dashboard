@@ -60,7 +60,7 @@ for (const lang of langs) {
   assert.doesNotMatch(html, /<form|type="search"|id="hs"/);
   assert.match(html, /class="home-hero" data-scene="(?:paryan|bamyan|parun|arghandab|wakhan)">/);
   assert.match(html, /class="home-scene-photo" src="hero-scenes\//);
-  assert.match(html, /class="home-scene-credit" href="hero-scenes\/credits.html#/);
+  assert.match(html, /class="hdr brand"><img alt=""><\/header><div class="home-scene-info"><h1 class="home-brand-tag">[^<]+<\/h1><a class="home-scene-credit" href="hero-scenes\/credits.html#/);
   assert.match(html, /class="home-scene-toggle" aria-label="[^"]+"/);
   const title = {"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"}[lang].replace(/&/g, "&amp;");
   assert(html.includes('<h1 class="home-brand-tag">'+title+'</h1>'), lang + ' home title');
@@ -88,8 +88,9 @@ assert.match(core, /id="category-search" type="search"/);
 assert.match(core, /id="ls" type="search"/);
 assert.doesNotMatch(load('app/js/improvements-v2.js'), /homeLive|homeQuery|hs-res/);
 const app = load('app/app.html'), sw = load('app/sw.js');
-for (const asset of ['css/base.css?v=11', 'js/core.js?v=39', 'js/improvements-v2.js?v=4'])
+for (const asset of ['css/base.css?v=12', 'js/core.js?v=40', 'js/improvements-v2.js?v=4'])
   assert(app.includes(asset) && sw.includes(asset), asset + ' must match the offline cache');
 console.log('Passed in four languages: home has no search, library comes first, links and section search remain, offline asset references match.');
 
-assert.match(load("app/css/base.css"), /\.ho \.home-hero \.brand\{grid-template-columns:minmax\(0,1fr\);justify-items:center/);
+assert.match(load("app/css/base.css"), /\.home-scene-info\{[^}]*align-items:baseline/);
+assert.match(load("app/css/base.css"), /\.home-scene-credit\{[^}]*font-size:10px/);

@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v73-minute-scenes';
+const VERSION = 'gk-shell-v74-corner-brand';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -24,14 +24,14 @@ const SHELL = [
   'hero-scenes/credits.html',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=11',
+  'css/base.css?v=12',
   'css/mint-lens.css',
   'css/afghan-plants.css?v=4',
   'css/account-v2.css',
   'css/settings.css',
   'css/book-design.css?v=21',
   'js/mint-lens-init.js',
-  'js/core.js?v=39',
+  'js/core.js?v=40',
   'js/account-v2.js?v=3',
   'js/improvements-v2.js?v=4',
   'js/plantnet-id.js',

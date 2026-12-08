@@ -508,14 +508,15 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 #nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 @media(max-width:360px){.ho .home-hero .brand .home-brand-tag{font-size:18px}}
 
-/* Daily landscape: a light center behind the existing brand, clear edges for the photo. */
-.ho .home-hero[data-scene]{isolation:isolate;background-image:none}
+/* Home landscape: logo in the leading corner, title and photo credit on one row. */
+.ho .home-hero[data-scene]{--scene-logo-side:12%;isolation:isolate;background-image:none;min-height:194px;padding:11px 15px 12px;display:grid;grid-template-rows:1fr auto;gap:8px}
+html[dir=rtl] .ho .home-hero[data-scene]{--scene-logo-side:88%}
 .ho .home-hero .home-scene-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0}
-.ho .home-hero[data-scene] .brand{z-index:2}
-.ho .home-hero[data-scene]::before{z-index:1;background:radial-gradient(ellipse at 50% 44%,rgba(251,251,235,.86) 0%,rgba(251,251,235,.71) 31%,rgba(251,251,235,.30) 64%,rgba(251,251,235,.08) 100%)}
-.ho .home-hero .home-scene-tools{position:absolute;z-index:3;inset-inline:12px;inset-block-end:3px;display:flex;align-items:center;justify-content:space-between;gap:4px;pointer-events:none}
-.ho .home-hero .home-scene-credit{pointer-events:auto;padding:1px 8px;border:1px solid #ffffff66;border-radius:20px;background:#142e25ec;color:#fff;font-size:.70rem;font-weight:600;line-height:1.5;text-decoration:none}
-.ho .home-hero .home-scene-credit:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-
-.ho .home-hero .home-scene-toggle{pointer-events:auto;cursor:pointer;display:grid;place-items:center;width:36px;height:30px;padding:0;border:1px solid #ffffff66;border-radius:12px;background:#142e25ec;color:#fff}
-.ho .home-hero .home-scene-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ho .home-hero[data-scene]::before{z-index:1;background:linear-gradient(to top,rgba(252,251,237,.97),rgba(252,251,237,.84) 21%,rgba(252,251,237,0) 54%),radial-gradient(ellipse at var(--scene-logo-side) 22%,rgba(251,251,235,.78),rgba(251,251,235,.37) 31%,transparent 62%)}
+.ho .home-hero[data-scene] .brand{z-index:2;align-self:start;justify-items:start}
+.ho .home-hero .home-scene-info{z-index:2;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ho .home-hero .home-scene-info .home-brand-tag{flex:1 1 auto;min-width:0;margin:0;color:#113426;text-align:start;text-wrap:balance;font-size:clamp(16px,4.7vw,22px);line-height:1.36;font-weight:750}
+.ho .home-hero .home-scene-credit{flex:0 1 auto;min-width:0;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:12px;background:#142e25ec;color:#fff;font-size:10px;font-weight:600;line-height:1.45;text-decoration:none}
+.ho .home-hero .home-scene-toggle{position:absolute;inset-inline-end:9px;inset-block-start:10px;z-index:3;cursor:pointer;display:grid;place-items:center;width:36px;height:30px;padding:0;border:1px solid #ffffff66;border-radius:12px;background:#142e25ec;color:#fff}
+.ho .home-hero :is(.home-scene-toggle,.home-scene-credit):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:360px){.ho .home-hero[data-scene]{padding-inline:11px}.ho .home-hero .home-scene-info{gap:5px}}
