@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v70-stacked-header';
+const VERSION = 'gk-shell-v71-daily-scenes';
 const SHELL = [
   './',
   'index.html',
@@ -15,16 +15,20 @@ const SHELL = [
   'icon-maskable-512.png',
   // Split app shell: styles, data chunks, and JavaScript modules.
   'data/images.js',
+  'hero-scenes/paryan.webp',
+  'hero-scenes/bamyan.webp',
+  'hero-scenes/parun.webp',
+  'hero-scenes/credits.html',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=9',
+  'css/base.css?v=10',
   'css/mint-lens.css',
   'css/afghan-plants.css?v=4',
   'css/account-v2.css',
   'css/settings.css',
   'css/book-design.css?v=21',
   'js/mint-lens-init.js',
-  'js/core.js?v=36',
+  'js/core.js?v=37',
   'js/account-v2.js?v=3',
   'js/improvements-v2.js?v=4',
   'js/plantnet-id.js',

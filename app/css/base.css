@@ -507,3 +507,9 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 #nav button.on .nav-icon{background:var(--bg2,var(--bg));color:var(--gold)}
 #nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 @media(max-width:360px){.ho .home-hero .brand .home-brand-tag{font-size:18px}}
+
+/* Daily landscape: a light center behind the existing brand, clear edges for the photo. */
+.ho .home-hero[data-scene]{background-position:center}
+.ho .home-hero[data-scene]::before{background:radial-gradient(ellipse at 50% 44%,rgba(251,251,235,.86) 0%,rgba(251,251,235,.71) 31%,rgba(251,251,235,.30) 64%,rgba(251,251,235,.08) 100%)}
+.ho .home-hero .home-scene-credit{position:absolute;inset-inline-start:16px;inset-block-end:7px;padding:1px 8px;border:1px solid #ffffff66;border-radius:20px;background:#142e25ec;color:#fff;font-size:.70rem;font-weight:600;line-height:1.5;text-decoration:none}
+.ho .home-hero .home-scene-credit:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
