@@ -416,7 +416,7 @@ const HOME_SCENES=[
 ];
 const HOME_SCENE_INTERVAL=60000;
 const homeSceneMotion=typeof matchMedia==="function"?matchMedia("(prefers-reduced-motion: reduce)"):null;
-let homeSceneIndex=null,homeSceneTimer=null,homeSceneEpoch=0,homeScenePaused=!!homeSceneMotion?.matches;
+let homeSceneIndex=null,homeSceneTimer=null,homeSceneAbort=null,homeSceneEpoch=0,homeScenePaused=!!homeSceneMotion?.matches;
 try{const saved=localStorage.getItem("gk_home_scene_paused");if(saved!==null)homeScenePaused=saved==="1"}catch(e){}
 function homeScenePreferenceMarkup(){
  const labels={ps:"د کورپاڼې عکسونه پخپله بدلول",fa:"تغییر خودکار عکس‌های صفحۀ اصلی",ur:"ہوم پیج کی تصاویر خودکار بدلیں",en:"Rotate home photos automatically"};
@@ -429,11 +429,12 @@ function currentHomeScene(){
  }
  return HOME_SCENES[homeSceneIndex];
 }
-function homeSceneCanRun(){return view==="home"&&document.visibilityState==="visible"&&!homeScenePaused}
+function homeSceneCanRun(){return view==="home"&&!document.hidden&&!homeScenePaused}
 function stopHomeScene(){
  if(homeSceneTimer!==null)clearTimeout(homeSceneTimer);
  homeSceneTimer=null;
  homeSceneEpoch++;
+ if(homeSceneAbort)homeSceneAbort();
 }
 function scheduleHomeScene(){
  if(homeSceneTimer===null&&homeSceneCanRun())homeSceneTimer=setTimeout(refreshHomeScene,HOME_SCENE_INTERVAL);
@@ -447,32 +448,47 @@ function refreshHomeScene(){
  homeSceneTimer=null;
  if(!homeSceneCanRun())return;
  scheduleHomeScene();
- const hero=document.querySelector(".home-hero[data-scene]");
- if(!hero)return;
- const credit=hero.querySelector(".home-scene-credit"),before=hero.querySelector(".home-scene-photo");
- if(!before||!credit||document.activeElement===credit)return;
  currentHomeScene();
- const next=(homeSceneIndex+1)%HOME_SCENES.length,scene=HOME_SCENES[next],epoch=++homeSceneEpoch,image=new Image();
- image.className="home-scene-photo";
- image.alt="";
- image.setAttribute("aria-hidden","true");
- image.onload=function(){
-  if(!hero.isConnected||epoch!==homeSceneEpoch||!homeSceneCanRun()||document.activeElement===credit)return;
-  homeSceneIndex=next;
-  hero.dataset.scene=scene.id;
-  credit.href="hero-scenes/credits.html#"+scene.id;
-  credit.textContent=scene.name[lang]||scene.name.ps;
-  before.after(image);
-  if(!homeSceneMotion?.matches&&typeof image.animate==="function"){
-   const ani=image.animate([{opacity:0},{opacity:1}],{duration:450,easing:"ease-out"});
-   ani.finished.then(()=>before.remove(),()=>before.remove());
-  }else before.remove();
- };
- image.src=scene.url;
+ const origin=homeSceneIndex,epoch=++homeSceneEpoch;
+ const active=()=>epoch===homeSceneEpoch&&homeSceneCanRun();
+ function tryPhoto(offset){
+  if(!active()||offset>=HOME_SCENES.length)return;
+  const next=(origin+offset)%HOME_SCENES.length,scene=HOME_SCENES[next],image=new Image();
+  const timeout=setTimeout(failed,7500);
+  function cleanup(){
+   clearTimeout(timeout);image.onload=image.onerror=null;homeSceneAbort=null;
+  }
+  function failed(){cleanup();tryPhoto(offset+1);}
+  homeSceneAbort=cleanup;
+  image.className="home-scene-photo";
+  image.alt="";
+  image.setAttribute("aria-hidden","true");
+  image.onerror=failed;
+  image.onload=function(){
+   cleanup();
+   if(!active())return;
+   // Home can re-render during a slow image load. Update the current header.
+   const hero=document.querySelector(".home-hero[data-scene]");
+   const credit=hero?.querySelector(".home-scene-credit"),before=hero?.querySelector(".home-scene-photo");
+   if(!before||!credit)return;
+   before.replaceWith(image);
+   homeSceneIndex=next;
+   hero.dataset.scene=scene.id;
+   credit.href="hero-scenes/credits.html#"+scene.id;
+   credit.textContent=scene.name[lang]||scene.name.ps;
+   if(!homeSceneMotion?.matches&&typeof image.animate==="function"){
+    image.animate([{opacity:.85},{opacity:1}],{duration:350,easing:"ease-out"});
+   }
+  };
+  image.src=scene.url;
+ }
+ tryPhoto(1);
 }
 document.addEventListener("visibilitychange",function(){
- if(document.visibilityState==="visible")scheduleHomeScene();else stopHomeScene();
+ if(document.hidden)stopHomeScene();else scheduleHomeScene();
 });
+window.addEventListener("pagehide",stopHomeScene);
+window.addEventListener("pageshow",scheduleHomeScene);
 function homePage(){
  var scene=currentHomeScene();scheduleHomeScene();
  var homeTitle={"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"};

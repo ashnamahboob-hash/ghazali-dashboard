@@ -4,15 +4,16 @@ const vm = require('node:vm');
 const load = (path) => fs.readFileSync(path, 'utf8');
 const core = load('app/js/core.js');
 const home = core.slice(core.indexOf('const HOME_SCENES='), core.indexOf('const settingsLabels='));
-let onVisibility, nextTimer=0;
+let onVisibility, nextTimer=0, holdNext=false, held;
+const broken=new Set(), lifecycle={};
 const pending=new Map(), credit={};
-let currentPhoto={after:function(el){currentPhoto=el},remove(){}};
+let currentPhoto={replaceWith:function(el){currentPhoto=el},remove(){}};
 const hero={dataset:{scene:''},isConnected:true,querySelector:s=>s==='.home-scene-credit'?credit:currentPhoto};
-const doc={addEventListener:(k,fn)=>{onVisibility=fn},querySelector:()=>hero,visibilityState:'visible',activeElement:null};
+const doc={addEventListener:(k,fn)=>{onVisibility=fn},querySelector:()=>hero,hidden:false,activeElement:null};
 class MockImage {
- set src(v){this.path=v;this.onload();}
+ set src(v){this.path=v;if(holdNext){holdNext=false;held=this;return;}if(broken.has(v))this.onerror();else this.onload();}
  setAttribute(){}
- after(el){currentPhoto=el;}
+ replaceWith(el){currentPhoto=el;}
  remove(){}
 }
 function tick(){
@@ -29,7 +30,7 @@ const ctx = vm.createContext({
   ui: Object.fromEntries(langs.map(l => [l, {health: ['Health']}])),
   regionText: local, homeLabels: local, feedbackLabels: local, identBannerTitle: local,
   referenceSections: Object.fromEntries(langs.map(l => [l, {pharmacopoeia:['Pharmacopoeia'], qanun:['Qanun']}])),
-  view:'home',document:doc,Image:MockImage,
+  view:'home',document:doc,Image:MockImage,window:{addEventListener:(k,fn)=>lifecycle[k]=fn},
   setTimeout:(fn,ms)=>{const id=++nextTimer;pending.set(id,{fn,ms});return id},
   clearTimeout:id=>pending.delete(id),
   esc: s => String(s).replace(/&/g, '&amp;'),
@@ -44,14 +45,30 @@ for(let i=0;i<5;i++){tick();ids.push(hero.dataset.scene);assert(credit.href.ends
 assert.equal(new Set(ids.slice(0,5)).size,5);
 assert.equal(ids.at(-1),initial);
 assert(currentPhoto.path.includes('hero-scenes/'));
-doc.activeElement=credit;const stable=credit.href;tick();assert.equal(credit.href,stable);
+doc.activeElement=credit;const stable=credit.href;tick();assert.notEqual(credit.href,stable);
+assert.equal(doc.activeElement,credit,'photo changes without taking keyboard focus');
 doc.activeElement=null;
+const prior=hero.dataset.scene;
+broken.add('hero-scenes/'+ids[2]+'.webp');
+tick();assert.equal(hero.dataset.scene,ids[3],'skips an unreadable photo immediately');
+assert.notEqual(prior,hero.dataset.scene);
+broken.clear();
+holdNext=true;tick();
+assert.equal(hero.dataset.scene,ids[3],'keeps the current photo while loading');
+const [deadline,wait]=Array.from(pending.entries()).find(([,t])=>t.ms===7500);
+pending.delete(deadline);wait.fn();
+assert.equal(held.onload,null,'ignores late arrivals after timeout');
+assert.equal(hero.dataset.scene,ids[0],'a slow photo cannot block subsequent scenes');
+holdNext=true;tick();lifecycle.pagehide();
+assert.equal(pending.size,0);assert.equal(held.onload,null,'abort load on departure');
+lifecycle.pageshow();assert.equal(pending.size,1);
+tick();assert.equal(hero.dataset.scene,ids[1],'resumes on returning to a cached page');
 ctx.setHomeSceneAuto(false);assert.equal(pending.size,0);
 assert.doesNotMatch(ctx.homeScenePreferenceMarkup(),/ checked/);
 ctx.setHomeSceneAuto(true);assert.equal(pending.size,1);
 assert.match(ctx.homeScenePreferenceMarkup(),/ checked/);
-doc.visibilityState='hidden';onVisibility();assert.equal(pending.size,0);
-doc.visibilityState='visible';onVisibility();assert.equal(pending.size,1);
+doc.hidden=true;onVisibility();assert.equal(pending.size,0);
+doc.hidden=false;onVisibility();assert.equal(pending.size,1);
 ctx.view='lib';ctx.stopHomeScene();onVisibility();assert.equal(pending.size,0);
 ctx.view='home';
 
@@ -89,7 +106,7 @@ assert.match(core, /id="category-search" type="search"/);
 assert.match(core, /id="ls" type="search"/);
 assert.doesNotMatch(load('app/js/improvements-v2.js'), /homeLive|homeQuery|hs-res/);
 const app = load('app/app.html'), sw = load('app/sw.js');
-for (const asset of ['css/base.css?v=18', 'js/core.js?v=43', 'js/improvements-v2.js?v=4'])
+for (const asset of ['css/base.css?v=18', 'js/core.js?v=44', 'js/improvements-v2.js?v=4'])
   assert(app.includes(asset) && sw.includes(asset), asset + ' must match the offline cache');
 console.log('Passed in four languages: home has no search, library comes first, links and section search remain, offline asset references match.');
 

@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v83-profile-edit';
+const VERSION = 'gk-shell-v84-home-rotation';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -34,7 +34,7 @@ const SHELL = [
   'css/settings.css?v=2',
   'css/book-design.css?v=21',
   'js/mint-lens-init.js',
-  'js/core.js?v=43',
+  'js/core.js?v=44',
   'js/account-v2.js?v=6',
   'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=4',
