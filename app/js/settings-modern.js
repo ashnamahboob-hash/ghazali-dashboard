@@ -8,38 +8,94 @@ ur:['میرا اکاؤنٹ','لاگ ان','رجسٹر','ایپ کی ترتیبا
 en:['My account','Log in','Register','App settings','Language','Appearance & text size','My area','Province','District — enter name','Save','Saved','Use my current location','Finding location…','Location unavailable. Check permission and GPS, or enter your area manually.','GPS is unavailable in this app. Enter your area manually.','Clear location','Your area stays on this device. GPS is optional, never tracks in the background and is not sent to the identification service.','Information & help','About & feedback','Photo guide','Take a well-lit photo with one plant in the frame. Show a leaf, flower or fruit close up. Avoid blur and direct glare.','Sources','Book and additional source links appear below each entry. Verified regional plant records are not complete yet.','Refresh information','Last successful refresh','Not recorded yet','Location privacy','Web version','Profile','You are offline. Saved information remains available.','Choosing an area is optional.','GPS coordinates','Could not save location.']
 };
 const text=()=>rows[lang]||rows.en;
-let region={},gpsRun=0;
+let region={},gpsRun=0,openFolds=new Set(["appearance"]),areaDraft=null;
 try{const r=JSON.parse(localStorage.getItem('gk_area')||'{}');if(r&&typeof r==='object')region=r}catch(e){}
 const safe=x=>esc(String(x||''));
 function note(s){const el=document.getElementById('area-status');if(el)el.textContent=s}
 function persist(){try{localStorage.setItem('gk_area',JSON.stringify(region));return true}catch(e){return false}}
-window.saveArea=function(){const p=document.getElementById('area-province'),d=document.getElementById('area-district');region.province=p.value;region.district=d.value.trim().slice(0,80);note(text()[persist()?10:32])};
-window.clearArea=function(){gpsRun++;region={};persist();render()};
+window.saveArea=function(){const p=document.getElementById('area-province'),d=document.getElementById('area-district');region.province=p.value;region.district=d.value.trim().slice(0,80);areaDraft=null;note(text()[persist()?10:32])};
+window.clearArea=function(){rememberFolds();gpsRun++;region={};areaDraft=null;persist();render()};
 window.locateArea=function(){
 const run=++gpsRun;note(text()[12]);
 if(!navigator.geolocation){note(text()[14]);return}
 navigator.geolocation.getCurrentPosition(function(p){
  if(run!==gpsRun)return;
  region.coords={latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy};
- const saved=persist();if(view==='set')render();note(text()[saved?10:32]);
+ const saved=persist();if(view==='set'){rememberFolds();rememberDraft();render()}note(text()[saved?10:32]);
 },function(){if(run===gpsRun)note(text()[13])},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
 };
 window.settingsAccount=function(mode){accountMode=mode;go('usr')};
-window.refreshSettingsData=function(){if(!navigator.onLine){note(text()[29]);return}location.reload()};
-function fold(title,body,open=false){return '<details class="setting-fold"'+(open?' open':'')+'><summary>'+safe(title)+'<span aria-hidden="true">⌄</span></summary><div class="setting-body">'+body+'</div></details>'}
-function button(label,action,icon){return '<button class="setting-link" onclick="'+action+'"><span class="setting-icon" aria-hidden="true">'+ic(icon)+'</span><span>'+safe(label)+'</span><span class="setting-arrow" aria-hidden="true">‹</span></button>'}
+window.refreshSettingsData=function(){if(!navigator.onLine){const el=document.getElementById('refresh-status');if(el)el.textContent=text()[29];return}location.reload()};
+Object.assign(I,{
+ settingPlace:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ settingLock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>',
+ settingMore:'<path d="m6 9 6 6 6-6"/>',
+ settingNext:'<path d="m9 6 6 6-6 6"/>',
+ settingCheck:'<path d="m5 12 4 4L19 6"/>',
+ settingLook:'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1 1 0 0 1 .5-1.9H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3Z"/><path d="M7 12h.01M9 7.5h.01M14 7h.01M17 10h.01"/>'
+});
+const introductions={
+ ps:['اپ د خپلې خوښې سره برابر کړئ','ژبه، رنګونه او د لیک اندازه دلته بدلولای سئ.'],
+ fa:['برنامه را به دلخواه تنظیم کنید','زبان، رنگ‌ها و اندازهٔ متن را اینجا تغییر دهید.'],
+ ur:['ایپ کو اپنی پسند کے مطابق بنائیں','زبان، رنگ اور متن کا سائز یہاں بدلیں۔'],
+ en:['Make the app yours','Change the language, colors and text size here.']
+};
+const palettes={
+ green:['#e9f0e4','#315c40','#dce8d7'],
+ night:['#101d18','#e6cd82','#21342a'],
+ light:['#e7f1f5','#22576b','#d8e9ef'],
+ sand:['#f5ead9','#77531e','#eddfc7']
+};
+function rememberFolds(){
+ const page=document.querySelector('.settings-modern');
+ if(page)openFolds=new Set([...page.querySelectorAll('.setting-fold[open]')].map(el=>el.id));
+}
+function rememberDraft(){
+ const p=document.getElementById('area-province'), d=document.getElementById('area-district');
+ if(p&&d)areaDraft={province:p.value,district:d.value};
+}
+window.settingsChoose=function(kind,value,id){
+ rememberFolds();
+ rememberDraft();
+ if(kind==='theme'&&TH[value])setTh(value);
+ else if(kind==='text'&&FZ[value])setFz(value);
+ else if(kind==='lang'&&['ps','fa','ur','en'].includes(value))setLang(value);
+ const replacement=document.getElementById(id);
+ if(replacement)replacement.focus({preventScroll:true});
+};
+function icon(name){return '<span class="setting-icon" aria-hidden="true">'+ic(name)+'</span>'}
+function copy(title,subtitle){return '<span class="setting-copy">'+safe(title)+(subtitle?'<small class="setting-meta" dir="auto">'+safe(subtitle)+'</small>':'')+'</span>'}
+function fold(key,title,body,symbol,subtitle){
+ return '<details id="'+key+'" class="setting-fold"'+(openFolds.has(key)?' open':'')+'><summary>'+icon(symbol)+copy(title,subtitle)+'<span class="setting-chevron" aria-hidden="true">'+ic('settingMore')+'</span></summary><div class="setting-body">'+body+'</div></details>';
+}
+function button(label,action,symbol){
+ return '<button type="button" class="setting-link" onclick="'+action+'">'+icon(symbol)+copy(label)+'<span class="setting-arrow" aria-hidden="true">'+ic('settingNext')+'</span></button>';
+}
 function card(title,body){return '<section class="setting-card"><h3>'+safe(title)+'</h3>'+body+'</section>'}
-const oldSettings=settingsPage;
+function choose(label,kind,value,active,preview=''){
+ const id='setting-'+kind+'-'+value;
+ const arg=kind==='lang'?"'"+value+"'":value;
+ return '<button type="button" id="'+id+'"'+(kind==='lang'?' lang="'+value+'"':'')+' class="'+(kind==='theme'?'setting-theme':'chip'+(active?' on':''))+'" aria-pressed="'+active+'" onclick="settingsChoose(\''+kind+'\','+arg+',\''+id+'\')">'+preview+(kind==='theme'?'<span class="setting-theme-name">'+safe(label)+'</span>':safe(label))+'</button>';
+}
 settingsPage=function(T){
-const a=text();let stamp='';try{stamp=localStorage.getItem('gk_last_sync')||''}catch(e){}
-const languages=['ps','fa','ur','en'].map(k=>'<button class="chip'+(k===lang?' on':'')+'" aria-pressed="'+(k===lang)+'" onclick="setLang(\''+k+'\')">'+safe(L[k].n)+'</button>').join('');
-const choices=(labels,action,index)=>labels.map((s,i)=>'<button class="chip'+(i===index?' on':'')+'" aria-pressed="'+(i===index)+'" onclick="'+action+'('+i+')">'+safe(s)+'</button>').join('');
-const area='<p>'+a[30]+'</p><label for="area-province">'+a[7]+'</label><select id="area-province" onchange="document.getElementById(\'area-district\').value=\'\'"><option value="">—</option>'+provinces.map(p=>'<option value="'+safe(p)+'"'+(p===region.province?' selected':'')+'>'+safe(p)+'</option>').join('')+'</select><label for="area-district">'+a[8]+'</label><input id="area-district" maxlength="80" dir="auto" value="'+safe(region.district)+'"><div class="row"><button class="chip on" onclick="saveArea()">'+a[9]+'</button><button class="chip" onclick="locateArea()">'+a[11]+'</button><button class="chip" onclick="clearArea()">'+a[15]+'</button></div>'+(region.coords?'<p>'+a[31]+': <b dir="ltr">'+Number(region.coords.latitude).toFixed(3)+', '+Number(region.coords.longitude).toFixed(3)+'</b></p>':'')+'<small>'+a[16]+'</small>';
-return bar(T.set)+'<div class="settings-modern">'+card(a[0],accountSignedIn?button(accountDisplayName||a[28],"go('usr')",'users'):button(a[1],"settingsAccount('login')",'users')+button(a[2],"settingsAccount('signup')",'users'))+
-card(a[3],fold(a[4],'<div class="row">'+languages+'</div>')+fold(a[5],'<h4>'+safe(T.thm)+'</h4><div class="row">'+choices(T.th,'setTh',TH.indexOf(th))+'</div><h4>'+safe(T.fs)+'</h4><div class="row">'+choices(T.fz,'setFz',FZ.indexOf(fz))+'</div><label class="settings-toggle">'+safe(settingsLabels[lang][2])+'<input type="checkbox" onchange="setRecent(this.checked)"'+(showRecent?' checked':'')+'></label>'+homeScenePreferenceMarkup())+fold(a[6]+(region.province?' · '+region.province:''),area))+
-'<p id="area-status" role="status" aria-live="polite"></p>'+
-card(a[17],button(a[18],"go('about')",'info')+fold(a[19],'<p>'+a[20]+'</p>')+fold(a[21],'<p>'+a[22]+'</p>')+fold(a[26],'<p>'+a[16]+'</p>')+button(a[23],'refreshSettingsData()','refresh'))+
-'<footer class="settings-version">'+a[27]+' <b dir="ltr">2.3 · 2026.11.16</b><br>'+a[24]+': '+(stamp?safe(new Date(stamp).toLocaleString(lang==='ps'?'en-GB':lang)):a[25])+'</footer></div>';
+ const a=text(),intro=introductions[lang]||introductions.en;
+ let stamp='';try{stamp=localStorage.getItem('gk_last_sync')||''}catch(e){}
+ const when=stamp?new Date(stamp):null;
+ const languages=['ps','fa','ur','en'].map(k=>choose(L[k].n,'lang',k,k===lang)).join('');
+ const themes=TH.map((key,i)=>{
+  const p=palettes[key];
+  const style='--sample-bg:'+p[0]+';--sample-ink:'+p[1]+';--sample-mid:'+p[2];
+  return choose(T.th[i],'theme',i,th===key,'<span class="setting-preview" aria-hidden="true" style="'+style+'"><i></i><i></i>'+ic('settingCheck')+'</span>');
+ }).join('');
+ const sizes=T.fz.map((s,i)=>choose(s,'text',i,FZ[i]===fz)).join('');
+ const draft=areaDraft||region;
+ const area='<p>'+safe(a[30])+'</p><label for="area-province">'+safe(a[7])+'</label><select id="area-province" onchange="document.getElementById(\'area-district\').value=\'\'"><option value="">—</option>'+provinces.map(p=>'<option value="'+safe(p)+'"'+(p===draft.province?' selected':'')+'>'+safe(p)+'</option>').join('')+'</select><label for="area-district">'+safe(a[8])+'</label><input id="area-district" maxlength="80" dir="auto" value="'+safe(draft.district)+'"><div class="row"><button type="button" class="chip on" onclick="saveArea()">'+safe(a[9])+'</button><button type="button" class="chip" onclick="locateArea()">'+safe(a[11])+'</button><button type="button" class="chip" onclick="clearArea()">'+safe(a[15])+'</button></div>'+(region.coords?'<p>'+safe(a[31])+': <b dir="ltr">'+Number(region.coords.latitude).toFixed(3)+', '+Number(region.coords.longitude).toFixed(3)+'</b></p>':'')+'<p class="settings-status" id="area-status" role="status"></p><small>'+safe(a[16])+'</small>';
+ const appearance='<h4>'+safe(T.thm)+'</h4><div class="setting-palettes">'+themes+'</div><h4>'+safe(T.fs)+'</h4><div class="row">'+sizes+'</div><label class="settings-toggle"><span>'+safe(settingsLabels[lang][2])+'</span><input type="checkbox" onchange="setRecent(this.checked)"'+(showRecent?' checked':'')+'></label>'+homeScenePreferenceMarkup();
+ return bar(T.set)+'<div class="settings-modern"><div class="settings-intro">'+icon('sliders')+'<div><strong>'+safe(intro[0])+'</strong><p>'+safe(intro[1])+'</p></div></div>'+
+  card(a[3],fold('appearance',a[5],appearance,'settingLook',T.th[TH.indexOf(th)])+fold('language',a[4],'<div class="row">'+languages+'</div>','lang',L[lang].n)+fold('area',a[6],area,'settingPlace',region.province))+
+  card(a[0],accountSignedIn?button(accountDisplayName||a[28],"go('usr')",'users'):button(a[1],"settingsAccount('login')",'users')+button(a[2],"settingsAccount('signup')",'users'))+
+  card(a[17],button(a[18],"go('about')",'info')+fold('photo-guide',a[19],'<p>'+safe(a[20])+'</p>','cam')+fold('sources',a[21],'<p>'+safe(a[22])+'</p>','book')+fold('privacy',a[26],'<p>'+safe(a[16])+'</p>','settingLock')+button(a[23],'refreshSettingsData()','refresh')+'<p class="settings-status" id="refresh-status" role="status"></p>')+
+  '<footer class="settings-version">'+icon('info')+'<div>'+safe(a[27])+' <b dir="ltr">2.3</b><br>'+safe(a[24])+': '+(when&&!isNaN(when)?safe(when.toLocaleString(lang==='ps'?'en-GB':lang)):safe(a[25]))+'</div></footer></div>';
 };
 if(view==='set')render();
 })();

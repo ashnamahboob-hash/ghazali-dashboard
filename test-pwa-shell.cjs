@@ -7,7 +7,7 @@ const shell = fs.readFileSync(path.join(appDir, 'sw.js'), 'utf8');
 const appHtml = fs.readFileSync(path.join(appDir, 'app.html'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(appDir, 'manifest.webmanifest'), 'utf8'));
 
-assert.match(shell, /const VERSION = 'gk-shell-v\d+';/);
+assert.match(shell, /const VERSION = 'gk-shell-v\d+(?:-[a-z0-9-]+)?';/);
 const precache = shell.match(/const SHELL = \[([\s\S]*?)\];/);
 assert.ok(precache, 'service-worker shell list exists');
 for (const asset of [
