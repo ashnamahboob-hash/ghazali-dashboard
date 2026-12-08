@@ -349,20 +349,6 @@ libraryMatches=function(p,q){
 // typing mode (hide fixed nav while keyboard is open)
 document.addEventListener("focusin",function(e){var t=e.target;if(t&&t.matches&&t.matches(".fb textarea,.fb input")){document.body.classList.add("typing");setTimeout(function(){try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}},350)}});
 document.addEventListener("focusout",function(e){var t=e.target;if(t&&t.matches&&t.matches(".fb textarea,.fb input"))setTimeout(function(){if(!document.activeElement||!document.activeElement.matches||!document.activeElement.matches(".fb textarea,.fb input"))document.body.classList.remove("typing")},150)});
-// live home search
-var HSL={ps:"ټول پایلې په کتابتون کې",fa:"همه نتایج در کتابخانه",ur:"تمام نتائج لائبریری میں",en:"All results in library"};
-function homeLive(){
- var inp=document.getElementById("hs");if(!inp)return;
- var host=document.getElementById("hs-res");
- var q=librarySearchKey(inp.value);
- if(!q){if(host)host.remove();return}
- if(!host){host=document.createElement("div");host.id="hs-res";var row=document.querySelector(".home-hero")||document.querySelector(".search-row");row.after(host)}
- var res=[];H.forEach(function(p,i){if(isPublished(p)&&res.length<7&&libraryMatches(p,q))res.push(i)});
- host.innerHTML="";
- res.forEach(function(i){var p=H[i],b=document.createElement("button");b.type="button";var n=document.createElement("span");n.textContent=herbDisplay(p);b.appendChild(n);if(p.taj){var c=document.createElement("small");c.textContent=p.taj[0];b.appendChild(c)}b.onclick=function(){openHerb(i)};host.appendChild(b)});
- var all=document.createElement("button");all.type="button";all.className="hs-all";all.textContent=res.length?(HSL[lang]||HSL.en):"—";all.onclick=function(){go("lib",inp.value)};host.appendChild(all);
-}
-document.addEventListener("input",function(e){if(e.target&&e.target.id==="hs")homeLive()});
 // photo attach in feedback card
 FB.photo={ps:"عکس ورزیات کړئ",fa:"افزودن عکس",ur:"تصویر شامل کریں",en:"Add a photo"};
 FB.rm={ps:"لرې کړه",fa:"حذف",ur:"ہٹائیں",en:"Remove"};
@@ -415,10 +401,6 @@ buildFeedback=function(p){
  };
  return box;
 };
-// keep live results after re-render
-var _render4=render;
-render=function(){_render4.apply(this,arguments);if(view==="home"&&homeQuery)homeLive()};
-
 /* ===== v5: About page (replaces account button) ===== */
 window.ABOUT={
  ps:{title:"د ایپ په اړه",link:"د ایپ په اړه، نظر او شریکول",prog:"د ثبت پرمختګ",share:"ایپ شریک کړئ",fbT:"نظر او وړاندیز",fbH:"د ایپ یا کوم بوټي په اړه نظر، سمون، نوي معلومات یا عکس ولیکئ. که د یو ځانګړي بوټي په اړه وي، لاندې یې وټاکئ.",pick:"د کوم بوټي په اړه؟ (اختیاري)",pph:"بوټی یا کوډ ولټوئ…",gen:"عمومي نظر",src:"سرچینه او اخطار",ver:"نسخه",shareTxt:"غزالي خزانه — د طبي بوټو علمي کتابتون"},

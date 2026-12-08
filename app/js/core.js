@@ -103,7 +103,6 @@ function librarySourceMenu(T){
  app.querySelectorAll("[data-library-book]").forEach(b=>b.onclick=()=>chooseLibraryBook(b.dataset.libraryBook));
 }
 const pageTrail = [];
-let homeQuery = "";
 let photoPreview = "";
 function pagePosition() {
  const alphabet = document.getElementById("library-letters");
@@ -406,10 +405,9 @@ function homeHeroImage(){return HOME_HERO[homeHeroIndex()]}
 function homePage(){
  var T=t(), u=ui[lang], a=regionText[lang], labels=homeLabels[lang];
  var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]]];
- return '<section class="home-hero" style="--hero-img:url('+homeHeroImage()+')">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+(T.tag==='د طبي بوټو نړیوال علمي کتابتون'?'د طبي بوټو نړیوال<br>علمي کتابتون':T.tag)+'</h1></div></header>'+
- '<div class="search-row"><form class="search" onsubmit="event.preventDefault();go(\'lib\',this.elements.hs.value)"><button class="search-go" aria-label="'+T.ph+'">'+ic("search")+'</button><input name="hs" id="hs" type="search" value="'+esc(homeQuery)+'" oninput="homeQuery=this.value" aria-label="'+T.ph+'" placeholder="'+T.ph+'"></form><button class="photo-shortcut" onclick="go(\'feedback\')" aria-label="'+feedbackLabels[lang]+'">'+ic("comment")+'<span>'+feedbackLabels[lang]+'</span></button></div></section>'+
- '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
+ return '<section class="home-hero" style="--hero-img:url('+homeHeroImage()+')">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+(T.tag==='د طبي بوټو نړیوال علمي کتابتون'?'د طبي بوټو نړیوال<br>علمي کتابتون':T.tag)+'</h1></div><button type="button" class="photo-shortcut home-feedback" onclick="go(\'feedback\')" aria-label="'+feedbackLabels[lang]+'">'+ic("comment")+'<span>'+feedbackLabels[lang]+'</span></button></header></section>'+
  '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
+ '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
  '<div class="grid">'+tiles.map(function(x){
   // A native link works even if a previously cached go() handler is out of date.
   if(x[0]==="qanun"){
