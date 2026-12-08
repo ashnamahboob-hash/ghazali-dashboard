@@ -89,7 +89,7 @@ assert.match(core, /id="category-search" type="search"/);
 assert.match(core, /id="ls" type="search"/);
 assert.doesNotMatch(load('app/js/improvements-v2.js'), /homeLive|homeQuery|hs-res/);
 const app = load('app/app.html'), sw = load('app/sw.js');
-for (const asset of ['css/base.css?v=17', 'js/core.js?v=43', 'js/improvements-v2.js?v=4'])
+for (const asset of ['css/base.css?v=18', 'js/core.js?v=43', 'js/improvements-v2.js?v=4'])
   assert(app.includes(asset) && sw.includes(asset), asset + ' must match the offline cache');
 console.log('Passed in four languages: home has no search, library comes first, links and section search remain, offline asset references match.');
 
@@ -97,3 +97,5 @@ assert.match(load("app/css/base.css"), /\.home-hero\[data-scene\]::before\{displ
 assert.match(load("app/js/settings-modern.js"), /homeScenePreferenceMarkup\(\)/);
 assert.match(load("app/css/base.css"), /\.home-scene-credit\{[^}]*font-size:10px/);
 assert.match(load("app/css/base.css"), /\.home-hero\[data-scene\] \.brand \.app-emblem::before\{[^}]*inset:-5px;[^}]*background:rgba\(255,255,255,\.82\)/);
+
+assert.match(load("app/css/base.css"), /\.home-hero\[data-scene\] \.brand \.app-emblem::before\{[^}]*border:1px solid rgba\(23,74,56,\.70\)/);

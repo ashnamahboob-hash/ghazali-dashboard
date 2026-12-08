@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v81-pharma-theme';
+const VERSION = 'gk-shell-v82-home-logo-stroke';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -24,7 +24,7 @@ const SHELL = [
   'hero-scenes/credits.html',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=17',
+  'css/base.css?v=18',
   'css/theme-palette.css?v=1',
   'css/brand-motion.css?v=2',
   'js/brand-motion.js?v=1',
