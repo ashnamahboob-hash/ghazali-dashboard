@@ -20,16 +20,31 @@ for (const lang of langs) {
   ctx.lang = lang;
   const html = ctx.homePage();
   assert.doesNotMatch(html, /<form|type="search"|id="hs"/);
-  assert.match(html, /class="home-hero".+class="photo-shortcut home-feedback"/);
+  assert.match(html, /class="home-hero"/);
+  assert.doesNotMatch(html, /home-feedback|photo-shortcut/);
   assert(html.indexOf('class="library-hero"') < html.indexOf('class="id-banner"'));
-  for (const control of ["go('feedback')", "go('lib')", "go('id')", "go('regions')", "go('health')", "go('pharmacopoeia')", 'mufrad-aza/index.html', 'recent entries'])
+  for (const control of ["go('lib')", "go('id')", "go('regions')", "go('health')", "go('pharmacopoeia')", 'mufrad-aza/index.html', 'recent entries'])
     assert(html.includes(control), lang + ' lost ' + control);
   assert.equal((html.match(/class="tile"/g) || []).length, 4);
+}
+const nav = {innerHTML:''};
+const navSource = core.slice(core.indexOf('var NV='), core.indexOf('var FT='));
+Object.assign(ctx, {esc: String, document:{getElementById:()=>nav}});
+vm.runInContext(navSource, ctx);
+for (const lang of langs) {
+  ctx.lang = lang;
+  ctx.view = 'feedback';
+  ctx.renderNav();
+  const order = Array.from(nav.innerHTML.matchAll(/go\('([^']+)'\)/g), m => m[1]);
+  assert.deepEqual(order, ['home','fav','feedback','set']);
+  assert.equal((nav.innerHTML.match(/aria-label="/g)||[]).length, 4);
+  assert.equal((nav.innerHTML.match(/aria-current="page"/g)||[]).length, 1);
+  assert.equal((nav.innerHTML.match(/<span aria-hidden="true" class="nav-icon"><svg><\/svg><\/span>/g)||[]).length,4);
 }
 assert.match(core, /id="category-search" type="search"/);
 assert.match(core, /id="ls" type="search"/);
 assert.doesNotMatch(load('app/js/improvements-v2.js'), /homeLive|homeQuery|hs-res/);
 const app = load('app/app.html'), sw = load('app/sw.js');
-for (const asset of ['css/base.css?v=6', 'js/core.js?v=34', 'js/improvements-v2.js?v=4'])
+for (const asset of ['css/base.css?v=7', 'js/core.js?v=35', 'js/improvements-v2.js?v=4'])
   assert(app.includes(asset) && sw.includes(asset), asset + ' must match the offline cache');
 console.log('Passed in four languages: home has no search, library comes first, links and section search remain, offline asset references match.');

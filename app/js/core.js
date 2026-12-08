@@ -287,9 +287,10 @@ var WO=["plant","tree","flower","leaf","fruit","pods","seed","dried","root","ste
 function wg(p){var a=p.gal.map(function(g,i){return{g:g,k:(p.gl&&p.gl[i])||"",i:i}});a.sort(function(x,y){var u=WO.indexOf(x.k),v=WO.indexOf(y.k);return(u<0?99:u)-(v<0?99:v)||x.i-y.i});return '<div class="wg">'+a.map(function(o){return '<div class="wn"><img src="'+o.g+'" alt=""><span>'+lab(o.k)+'</span></div>'}).join("")+'</div>'}
 var NV={ps:["کور","کتابتون","","خوښ شوي","تنظیمات"],fa:["خانه","کتابخانه","","علاقه‌مندی","تنظیمات"],ur:["ہوم","لائبریری","","پسندیدہ","ترتیبات"],en:["Home","Library","","Favourites","Settings"]};
 function renderNav(){
- var labels=NV[lang], items=[["home","home",0],["fav","heart",3],["set","sliders",4]];
+ var labels=NV[lang], items=[["home","home",labels[0]],["fav","heart",labels[3]],["feedback","comment",feedbackLabels[lang]],["set","sliders",labels[4]]];
  document.getElementById("nav").innerHTML=items.map(function(item){
-   return '<button '+(view===item[0]?'class="on" aria-current="page" ':'')+'onclick="go(\''+item[0]+'\')">'+ic(item[1])+'<span>'+labels[item[2]]+'</span></button>';
+   var label=esc(item[2]);
+   return '<button type="button" aria-label="'+label+'" title="'+label+'" '+(view===item[0]?'class="on" aria-current="page" ':'')+'onclick="go(\''+item[0]+'\')"><span aria-hidden="true" class="nav-icon">'+ic(item[1])+'</span></button>';
  }).join("");
 }
 var FT=[];function pickFt(){var c=[];H.forEach(function(p,i){if(p.img&&isPublished(p))c.push(i)});for(var j=c.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=c[j];c[j]=c[k];c[k]=t}FT=c.slice(0,4)}
@@ -405,7 +406,7 @@ function homeHeroImage(){return HOME_HERO[homeHeroIndex()]}
 function homePage(){
  var T=t(), u=ui[lang], a=regionText[lang], labels=homeLabels[lang];
  var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]]];
- return '<section class="home-hero" style="--hero-img:url('+homeHeroImage()+')">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+(T.tag==='د طبي بوټو نړیوال علمي کتابتون'?'د طبي بوټو نړیوال<br>علمي کتابتون':T.tag)+'</h1></div><button type="button" class="photo-shortcut home-feedback" onclick="go(\'feedback\')" aria-label="'+feedbackLabels[lang]+'">'+ic("comment")+'<span>'+feedbackLabels[lang]+'</span></button></header></section>'+
+ return '<section class="home-hero" style="--hero-img:url('+homeHeroImage()+')">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+(T.tag==='د طبي بوټو نړیوال علمي کتابتون'?'د طبي بوټو نړیوال<br>علمي کتابتون':T.tag)+'</h1></div></header></section>'+
  '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
  '<div class="grid">'+tiles.map(function(x){

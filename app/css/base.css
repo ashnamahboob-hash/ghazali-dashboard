@@ -486,11 +486,22 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 .home-hero .brand .app-emblem{flex-shrink:0}
 
 /* Keep the landscape and brand compact without a repeated home search. */
-.ho .home-hero .brand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;direction:inherit;margin:0}
+.ho .home-hero .brand{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;direction:inherit;margin:0}
 .ho .home-hero .brand .home-brand-tag{text-align:start}
-.ho .home-hero .home-feedback{justify-self:end;padding:4px 7px;min-width:52px;min-height:44px}
 .ho .library-hero,.ho .id-banner{margin-bottom:10px}
 @media(max-width:360px){
   .ho .home-hero .brand{gap:7px}
   .ho .home-hero .brand .home-brand-tag{font-size:16px}
 }
+
+/* Taller home header, compact bottom navigation with accessible names. */
+.ho .home-hero{padding-block:27px 26px;flex-shrink:0}
+.ho .home-hero .brand .app-emblem{width:clamp(66px,19vw,80px)}
+.ho .home-hero .brand .home-brand-tag{font-size:clamp(17px,4.9vw,24px);line-height:1.49}
+#nav{max-width:352px;gap:2px;padding:3px 7px;border-radius:20px;box-shadow:0 8px 26px rgba(0,0,0,.19)}
+#nav button{flex:1 1 0;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:14px}
+#nav .nav-icon{width:36px;height:32px;border-radius:11px;display:grid;place-items:center}
+#nav .nav-icon svg{width:21px;height:21px;display:block}
+#nav button.on .nav-icon{background:var(--bg2,var(--bg));color:var(--gold)}
+#nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(max-width:360px){.ho .home-hero .brand .home-brand-tag{font-size:17px}}
