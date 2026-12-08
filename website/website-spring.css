@@ -1,0 +1,71 @@
+
+/* Spring editorial concept. One palette, navigation and footer for the entire public site. */
+:root{color-scheme:light;--ink:#23412a;--paper:#fffefa;--outer:#f5f7ed;--soft:#edf3df;--line:#dce7d3;--muted:#47604a;--accent:#366427;--dark:#244d2d;--forest:#244d2d;--green:#315f36;--gold:#f5e6b7}
+body{background:var(--paper);color:var(--ink)}
+body>.site{width:100%;margin:0;border:0;border-radius:0;box-shadow:none;min-height:100vh;background:var(--paper);display:flex;flex-direction:column}
+.site>main{flex:1}
+header{background:#fffffc;border-block-end:1px solid var(--line)}
+.top{min-height:67px;justify-content:space-between}
+.brand img{background:#f6f9ed;border-color:var(--line)}
+.desktop a:hover,.menu nav a:hover,[aria-current=page]:not(.brand){background:#ecf2e4;color:var(--dark)}
+.menu summary{background:var(--soft)}
+.spring-home.shell{width:min(1240px,calc(100% - 52px));margin-inline:auto}
+.spring-hero{display:grid;grid-template-columns:1fr 1.24fr;align-items:center;min-height:365px;background:#f0f5e4;border-radius:19px;overflow:hidden;margin-block:20px 13px;position:relative}
+.spring-copy{padding:clamp(20px,4vw,52px);position:relative;z-index:1}
+.spring-eyebrow{display:flex;align-items:center;gap:7px;margin:0 0 7px;color:#396b29;font-weight:800;font-size:14px}
+.spring-eyebrow svg{width:20px;height:20px}
+.spring-copy h1{margin:0;color:#204829;font-size:clamp(36px,5.1vw,66px);line-height:1.17;letter-spacing:-.02em;font-weight:800}
+.spring-copy h1 span{display:block}
+.spring-copy p:not(.spring-eyebrow){max-width:36ch;margin:13px 0 18px;color:#435744;font-size:clamp(14px,1.4vw,17px)}
+.spring-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#346133;color:white;border-radius:9px;min-height:46px;padding:7px 15px;font-size:14px;font-weight:800}
+.spring-btn svg{width:17px;height:17px}
+.spring-btn:hover{background:#244c2a}
+.spring-art{min-width:0;margin:0;align-self:stretch;position:relative;background:#e2edcd;overflow:hidden}
+.spring-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:53% 50%}
+.spring-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,#f0f5e4 0%,transparent 23%)}
+.spring-ribbon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-radius:12px;padding:3px 5px;background:#315f36;color:#fff;margin:0 0 21px}
+.spring-ribbon a{padding:10px 15px;min-height:60px;display:flex;align-items:center;justify-content:center;gap:9px;border-inline-start:1px solid #ffffff55;font-size:15px;font-weight:800;text-align:center}
+.spring-ribbon a:first-child{border-inline-start:0}.spring-ribbon a:hover{background:#ffffff19}.spring-ribbon a:focus-visible{outline:2px solid #fffad2;outline-offset:-4px}
+.spring-ribbon svg{width:22px;height:22px;color:#e5f1c8}
+.spring-features{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:0 24px}
+.spring-feature{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;overflow:hidden;min-height:125px;border-radius:14px;background:#f2e7c4}
+.spring-feature:nth-child(2){background:#e7f1d7}
+.spring-feature-copy{padding:14px}
+.spring-feature-copy strong{display:block;font-size:clamp(15px,2vw,23px);font-weight:800}
+.spring-feature-copy small{display:block;color:#435744;font-size:13px}
+.spring-feature-copy .spring-feature-link{display:inline-flex;align-items:center;gap:6px;color:#275633;margin-top:4px;font-size:13px;font-weight:800;min-height:32px}
+.spring-feature-link svg{width:14px;height:14px}
+.spring-feature img{width:100%;height:100%;min-height:125px;object-fit:cover;mask-image:linear-gradient(to left,transparent,#000 22%)}
+.spring-samples{margin:0 0 23px}
+.spring-section-head{display:flex;justify-content:center;align-items:center;gap:11px;margin:0 0 12px;font-size:clamp(22px,3vw,34px);font-weight:800}
+.spring-section-head svg{width:19px;height:19px;color:#739b59}
+.spring-sample-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.spring-card{display:block;min-width:0;border:1px solid #d7e5cd;background:#f2f7e9;border-radius:12px;overflow:hidden;text-align:center}
+.spring-card:hover{border-color:#6b9a64;background:#e8f2df}
+.spring-card img{width:100%;aspect-ratio:13/8;object-fit:cover}
+.spring-card strong,.spring-card bdi{display:block;padding-inline:6px}
+.spring-card strong{margin-top:7px;color:#23472d;font-weight:800;font-size:15px}
+.spring-card bdi{font-size:12px;color:#4a644d}
+.spring-card .spring-card-link{display:inline-block;margin:5px 5px 8px;text-decoration:underline;text-underline-offset:3px;color:#376a3e;font-size:13px;font-weight:800}
+.spring-credit{margin:7px 0 0;text-align:center;color:var(--muted);font-size:12px}
+.spring-credit a{text-decoration:underline;text-underline-offset:3px}
+.spring-about{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;overflow:hidden;margin-bottom:22px;border:1px solid #d5e3cd;background:#edf4e4;border-radius:14px}
+.spring-about .spring-copy{padding:clamp(15px,3.5vw,40px)}
+.spring-about h2{margin:0 0 5px;font-size:clamp(22px,3vw,35px);line-height:1.35}
+.spring-about p:not(.spring-eyebrow){margin:7px 0 11px}
+.spring-about figure{margin:0;position:relative;min-height:190px}
+.spring-about figure img{width:100%;height:100%;object-fit:cover}
+.spring-about figcaption{position:absolute;bottom:8px;inset-inline-start:8px;background:#24452ae8;color:white;padding:2px 6px;border-radius:6px;font-size:11px}
+.spring-site-footer{display:block;margin-block-start:15px;background:#edf3e3;border:0;border-block-start:1px solid #d7e5ce;color:#274a31;padding:0}
+.spring-foot-wrap{width:min(1220px,calc(100% - 52px));margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.45fr) 1fr 1fr;gap:12px 27px;padding:20px 0}
+.spring-foot-brand strong,.spring-foot-brand small{display:block}.spring-foot-brand strong{font-size:19px}.spring-foot-brand small{color:#506a52;font-size:13px}
+.spring-foot-nav{display:grid;justify-content:start;gap:0;align-content:start;font-size:14px;font-weight:700}
+.spring-foot-nav a{display:inline-flex;align-items:center;min-height:36px;text-decoration:none}
+.spring-foot-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.spring-foot-bottom{border-block-start:1px solid #d6e4ce;background:#315f36;color:#fff;padding:7px 0;text-align:center;font-size:12px}
+.hero:not(.spring-hero){background:#eef5e5;border-color:#d9e8d1}
+.hero-mark{background:radial-gradient(circle,#bad1ac64 1px,transparent 1.5px) 8px 8px/16px 16px,#3a6841;color:#e9f3dc;box-shadow:inset 0 0 0 4px #3a6841,inset 0 0 0 5px #7ca578;border-color:#31593a}
+.preview-controls{background:#edf4e7;border-color:#d5e6d3}
+.cards>.entry,.cards>section{border-color:#dce7d4}
+@media(max-width:900px){.desktop{display:none}.menu{display:block;margin-inline-start:auto}}
+@media(max-width:740px){body>.site{width:100%;margin:0;border-radius:0}.spring-home.shell,.spring-foot-wrap{width:calc(100% - 24px)}.top{min-height:57px}.spring-hero{grid-template-columns:1fr;min-height:0;margin:9px 0 9px;border-radius:14px}.spring-copy{padding:17px 14px 13px}.spring-copy h1{font-size:clamp(34px,8.2vw,52px)}.spring-copy p:not(.spring-eyebrow){margin:8px 0 11px}.spring-eyebrow{font-size:12px}.spring-art{min-block-size:clamp(150px,50vw,240px)}.spring-art::after{background:linear-gradient(to bottom,#f0f5e4,transparent 18%)}.spring-ribbon{margin-bottom:13px}.spring-ribbon a{flex-direction:column;gap:4px;padding:6px 3px;min-height:58px;font-size:11px}.spring-ribbon svg{width:17px;height:17px}.spring-features{gap:7px;margin-bottom:15px}.spring-feature{grid-template-columns:1fr}.spring-feature-copy{padding:7px 8px}.spring-feature-copy small{font-size:11px}.spring-feature img{min-height:0;height:72px;grid-row:1;mask-image:linear-gradient(to top,transparent,#000 38%)}.spring-sample-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.spring-about{grid-template-columns:1fr}.spring-about figure{min-height:0}.spring-about figure img{height:auto;aspect-ratio:2/1}.spring-foot-wrap{grid-template-columns:1fr 1fr;gap:7px 12px;padding:12px 0}.spring-foot-brand{grid-column:1/-1}.spring-foot-nav{font-size:13px}}
