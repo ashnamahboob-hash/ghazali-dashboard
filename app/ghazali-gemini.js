@@ -63,7 +63,7 @@ function followChat(s){
  s.scrollFrame=requestAnimationFrame(step);
 }
 
-const GHAZALI_API='https://ghazali-api.ghazalikhazana.workers.dev/chat';
+const GHAZALI_API='https://api.ghazalikhazana.com/chat';
 async function ghazaliWorkerRequest(question,language='ps',photoSource='',history=[]){
  const tokenProvider=window.gkGeminiAuthToken;
  if(typeof tokenProvider!=='function')throw new Error('sign_in_required');

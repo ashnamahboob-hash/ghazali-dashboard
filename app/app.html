@@ -2,8 +2,10 @@
 <html lang="ps" dir="rtl">
 <head>
 <script>
-// Keep the existing GitHub Pages bookmark on the independent Cloudflare app.
-if (location.hostname === 'ashnamahboob-hash.github.io' && location.pathname === '/ghazali-dashboard/app/app.html') {
+// Move browser bookmarks to the official app; preserve old standalone sessions during migration.
+const ghazaliStandalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+if ((location.hostname === 'ashnamahboob-hash.github.io' && location.pathname === '/ghazali-dashboard/app/app.html') ||
+    (!ghazaliStandalone && ['ghazalikhazana.com','www.ghazalikhazana.com','ghazali-herbs.ghazalikhazana.workers.dev'].includes(location.hostname))) {
   location.replace('https://app.ghazalikhazana.com/app' + location.search + location.hash);
 }
 </script>
@@ -67,14 +69,14 @@ document.addEventListener('click', function(event){
 
 <script>window.HERB_PHOTOS = {};</script>
 <script src="js/improvements-v2.js?v=4"></script>
-<script src="js/plantnet-id.js?v=2"></script>
+<script src="js/plantnet-id.js?v=3"></script>
 <script src="js/entry-names.js"></script>
 <script type="module" src="js/firebase-dashboard.js?v=21"></script>
 
 <link rel="stylesheet" href="css/settings.css?v=2">
 <script id="settings-modern" src="js/settings-modern.js?v=5"></script>
 <script type="module" src="./accounts.js?v=10"></script>
-<script type="module" src="./ghazali-gemini.js?v=9"></script>
+<script type="module" src="./ghazali-gemini.js?v=10"></script>
 
 <script id="ghazali-hardware-back" src="js/hardware-back.js"></script>
 <script src="data/afghan-embed.js"></script>

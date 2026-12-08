@@ -1,6 +1,6 @@
 /* ===== photo identification (Pl@ntNet) ===== */
 (function(){
-var PLANTNET_PROXY='https://ghazali-plantnet.ghazalikhazana.workers.dev';
+var PLANTNET_PROXY='https://plantnet.ghazalikhazana.com';
 function plantnetToken(){if(typeof window.gkGeminiAuthToken!=='function')return Promise.reject(new Error('sign_in_required'));return window.gkGeminiAuthToken()}
 function plantnetFetch(url,options){return plantnetToken().then(function(token){var o=Object.assign({},options||{});o.headers=Object.assign({},o.headers||{},{Authorization:'Bearer '+token});return fetch(url,o).catch(function(err){if(err&&err.name==='AbortError')throw err;return fetch(PLANTNET_PROXY+'/health',{cache:'no-store'}).then(function(r){throw new Error('PlantNet request failed; proxy health HTTP '+r.status+'; check mobile connection or Worker logs')},function(){throw new Error('PlantNet proxy unreachable from this device; check DNS/VPN/network')})})})}
 var TX={

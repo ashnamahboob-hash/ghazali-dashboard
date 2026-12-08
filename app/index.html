@@ -26,13 +26,18 @@
   <link rel="icon" type="image/png" href="ghazali-logo.png">
   <link rel="apple-touch-icon" href="ghazali-logo.png">
   <script>
-    /* Legacy GitHub landing page forwards to the canonical installation origin. */
-    if (location.hostname === 'ashnamahboob-hash.github.io') {
-      location.replace('https://ghazalikhazana.com/' + location.search + location.hash);
-    } else {
-    /* Opened from the home screen: go straight to the app. */
-    if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true) { location.replace('app.html'); }
-    }
+    /* Official-domain routing. Keep the old installed PWA usable during migration. */
+    (function () {
+      const h = location.hostname;
+      const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      if (h === 'ashnamahboob-hash.github.io' || h === 'www.ghazalikhazana.com' || (h === 'ghazali-herbs.ghazalikhazana.workers.dev' && !standalone)) {
+        location.replace('https://ghazalikhazana.com/' + location.search + location.hash);
+        return;
+      }
+      if (standalone || (h === 'app.ghazalikhazana.com' && location.hash !== '#install')) {
+        location.replace('app.html' + location.search + location.hash);
+      }
+    })();
   </script>
 
   <!-- Google Fonts: Vazirmatn for crisp, legible Pashto/Arabic typography -->
