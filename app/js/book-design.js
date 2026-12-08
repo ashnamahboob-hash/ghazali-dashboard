@@ -326,10 +326,14 @@ function build(plant,previewRecord,indexOnly){
   if(h||isTaj)chapters.push({id:"bk-c1",t:x.c1,html:h||blank});
  })();
 
- /* chapter 2: temperament, corrective, substitute, dose */
+ /* chapter 2: temperament, harms, corrective, substitute, dose */
  (function(){
   var rows="";
-  ["mzj","msl","bdl","dose"].forEach(function(k){
+  ["mzj","mzr","msl","bdl","dose"].forEach(function(k){
+   if(k==="mzr"){
+    if(has(k))rows+='<div class="bk-row" data-field="'+k+'"><span class="bk-k">'+esc(LB[k])+'</span><div class="bk-v">'+paras(F[k],dir)+'</div></div>';
+    return;
+   }
    if(has(k)||isTaj)rows+='<div class="bk-row" data-field="'+k+'"><span class="bk-k">'+esc(LB[k])+'</span><span class="bk-v">'+(has(k)?rowVal(F[k]):"")+'</span></div>';
   });
   if(rows)chapters.push({id:"bk-c2",t:x.c2,html:'<p class="bk-ed bk-muted">'+esc(x.intro2)+'</p><div class="bk-rows">'+rows+'</div>'});
@@ -362,7 +366,7 @@ function build(plant,previewRecord,indexOnly){
  /* chapter 5: cautions (always present, carries the general disclaimer) */
  (function(){
   var li="";
-  ["mzr","poison_signs","poison_treatment","excretion","safety"].forEach(function(k){li+=lead(LB[k],paras(F[k],dir))});
+  ["poison_signs","poison_treatment","excretion","safety"].forEach(function(k){li+=lead(LB[k],paras(F[k],dir))});
   li+="<li><p><strong>"+esc(x.pro)+":</strong> "+esc(t().disc)+"</p></li>";
   chapters.push({id:"bk-c5",t:x.c5,html:'<div class="bk-warn"><div class="bk-warn-h">'+svg("warn")+'<span>'+esc(x.warn)+'</span></div><ul class="bk-list">'+li+'</ul></div>'});
  })();
