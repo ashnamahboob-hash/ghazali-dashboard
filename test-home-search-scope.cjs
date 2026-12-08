@@ -46,9 +46,10 @@ assert.equal(ids.at(-1),initial);
 assert(currentPhoto.path.includes('hero-scenes/'));
 doc.activeElement=credit;const stable=credit.href;tick();assert.equal(credit.href,stable);
 doc.activeElement=null;
-const control={setAttribute(k,v){this[k]=v}};
-ctx.toggleHomeScene(control);assert.equal(pending.size,0);assert.equal(control['aria-label'],'منظره بیا پیلول');
-ctx.toggleHomeScene(control);assert.equal(pending.size,1);assert.equal(control['aria-label'],'منظره ودرول');
+ctx.setHomeSceneAuto(false);assert.equal(pending.size,0);
+assert.doesNotMatch(ctx.homeScenePreferenceMarkup(),/ checked/);
+ctx.setHomeSceneAuto(true);assert.equal(pending.size,1);
+assert.match(ctx.homeScenePreferenceMarkup(),/ checked/);
 doc.visibilityState='hidden';onVisibility();assert.equal(pending.size,0);
 doc.visibilityState='visible';onVisibility();assert.equal(pending.size,1);
 ctx.view='lib';ctx.stopHomeScene();onVisibility();assert.equal(pending.size,0);
@@ -60,8 +61,8 @@ for (const lang of langs) {
   assert.doesNotMatch(html, /<form|type="search"|id="hs"/);
   assert.match(html, /class="home-hero" data-scene="(?:paryan|bamyan|parun|arghandab|wakhan)">/);
   assert.match(html, /class="home-scene-photo" src="hero-scenes\//);
-  assert.match(html, /class="hdr brand"><img alt=""><\/header><div class="home-scene-info"><h1 class="home-brand-tag">[^<]+<\/h1><a class="home-scene-credit" href="hero-scenes\/credits.html#/);
-  assert.match(html, /class="home-scene-toggle" aria-label="[^"]+"/);
+  assert.match(html, /class="home-scene-info"><h1 class="home-brand-tag">[^<]+<\/h1><\/div><a class="home-scene-credit" href="hero-scenes\/credits.html#/);
+  assert.doesNotMatch(html, /home-scene-toggle/);
   const title = {"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"}[lang].replace(/&/g, "&amp;");
   assert(html.includes('<h1 class="home-brand-tag">'+title+'</h1>'), lang + ' home title');
   assert.doesNotMatch(html, /home-feedback|photo-shortcut/);
@@ -88,9 +89,10 @@ assert.match(core, /id="category-search" type="search"/);
 assert.match(core, /id="ls" type="search"/);
 assert.doesNotMatch(load('app/js/improvements-v2.js'), /homeLive|homeQuery|hs-res/);
 const app = load('app/app.html'), sw = load('app/sw.js');
-for (const asset of ['css/base.css?v=12', 'js/core.js?v=40', 'js/improvements-v2.js?v=4'])
+for (const asset of ['css/base.css?v=13', 'js/core.js?v=41', 'js/improvements-v2.js?v=4'])
   assert(app.includes(asset) && sw.includes(asset), asset + ' must match the offline cache');
 console.log('Passed in four languages: home has no search, library comes first, links and section search remain, offline asset references match.');
 
-assert.match(load("app/css/base.css"), /\.home-scene-info\{[^}]*align-items:baseline/);
+assert.match(load("app/css/base.css"), /\.home-hero\[data-scene\]::before\{display:none\}/);
+assert.match(load("app/js/settings-modern.js"), /homeScenePreferenceMarkup\(\)/);
 assert.match(load("app/css/base.css"), /\.home-scene-credit\{[^}]*font-size:10px/);

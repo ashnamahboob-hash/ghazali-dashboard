@@ -415,21 +415,17 @@ const HOME_SCENES=[
 const HOME_SCENE_INTERVAL=60000;
 const homeSceneMotion=typeof matchMedia==="function"?matchMedia("(prefers-reduced-motion: reduce)"):null;
 let homeSceneIndex=null,homeSceneTimer=null,homeSceneEpoch=0,homeScenePaused=!!homeSceneMotion?.matches;
-const homeSceneControls={
- ps:["منظره ودرول","منظره بیا پیلول"],fa:["توقف منظره","ادامۀ تغییر منظره"],
- ur:["منظر روکیں","منظر دوبارہ چلائیں"],en:["Pause landscapes","Resume landscapes"]
-};
+try{const saved=localStorage.getItem("gk_home_scene_paused");if(saved!==null)homeScenePaused=saved==="1"}catch(e){}
+function homeScenePreferenceMarkup(){
+ const labels={ps:"د کورپاڼې عکسونه پخپله بدلول",fa:"تغییر خودکار عکس‌های صفحۀ اصلی",ur:"ہوم پیج کی تصاویر خودکار بدلیں",en:"Rotate home photos automatically"};
+ return '<label class="settings-toggle"><span>'+esc(labels[lang]||labels.ps)+'</span><input id="home-scene-auto" type="checkbox" onchange="setHomeSceneAuto(this.checked)"'+(homeScenePaused?'':' checked')+'></label>';
+}
 function currentHomeScene(){
  if(homeSceneIndex===null){
   const n=new Date(),d=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000);
   homeSceneIndex=(d%HOME_SCENES.length+HOME_SCENES.length)%HOME_SCENES.length;
  }
  return HOME_SCENES[homeSceneIndex];
-}
-function homeSceneToggleLabel(){return (homeSceneControls[lang]||homeSceneControls.ps)[homeScenePaused?1:0]}
-function homeSceneToggleIcon(){
- return '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'+
- (homeScenePaused?'<path d="M5 3.5 12 8l-7 4.5Z"/>':'<path d="M5.5 3.5v9m5-9v9"/>')+'</svg>';
 }
 function homeSceneCanRun(){return view==="home"&&document.visibilityState==="visible"&&!homeScenePaused}
 function stopHomeScene(){
@@ -440,11 +436,9 @@ function stopHomeScene(){
 function scheduleHomeScene(){
  if(homeSceneTimer===null&&homeSceneCanRun())homeSceneTimer=setTimeout(refreshHomeScene,HOME_SCENE_INTERVAL);
 }
-function toggleHomeScene(button){
- homeScenePaused=!homeScenePaused;
- button.setAttribute("aria-label",homeSceneToggleLabel());
- button.title=homeSceneToggleLabel();
- button.innerHTML=homeSceneToggleIcon();
+function setHomeSceneAuto(on){
+ homeScenePaused=!on;
+ try{localStorage.setItem("gk_home_scene_paused",homeScenePaused?"1":"0")}catch(e){}
  if(homeScenePaused)stopHomeScene();else scheduleHomeScene();
 }
 function refreshHomeScene(){
@@ -482,7 +476,7 @@ function homePage(){
  var homeTitle={"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"};
  var T=t(), u=ui[lang], a=regionText[lang], labels=homeLabels[lang];
  var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]]];
- return '<section class="home-hero" data-scene="'+scene.id+'"><img class="home-scene-photo" src="'+scene.url+'" alt="" aria-hidden="true" fetchpriority="high">'+'<header class="hdr brand">'+appEmblem()+'</header><div class="home-scene-info"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a></div><button type="button" class="home-scene-toggle" aria-label="'+esc(homeSceneToggleLabel())+'" title="'+esc(homeSceneToggleLabel())+'" onclick="toggleHomeScene(this)">'+homeSceneToggleIcon()+'</button></section>'+
+ return '<section class="home-hero" data-scene="'+scene.id+'"><img class="home-scene-photo" src="'+scene.url+'" alt="" aria-hidden="true" fetchpriority="high">'+'<header class="hdr brand">'+appEmblem()+'</header><div class="home-scene-info"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a></section>'+
  '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
  '<div class="grid">'+tiles.map(function(x){
@@ -515,7 +509,7 @@ function settingsPage(T){
  return bar(T.set)+group(u.lang,"lang",'<div class="row">'+languages+'</div>')+
   group(T.thm,"sliders",choices(T.th,"setTh",TH.indexOf(th)))+
   group(a[0],"book",'<h4>'+T.fs+'</h4>'+choices(T.fz,"setFz",FZ.indexOf(fz)))+
-  group(a[1],"book",'<label class="settings-toggle"><span>'+a[2]+'</span><input type="checkbox" onchange="setRecent(this.checked)"'+(showRecent?' checked':'')+'></label>')
+  group(a[1],"book",'<label class="settings-toggle"><span>'+a[2]+'</span><input type="checkbox" onchange="setRecent(this.checked)"'+(showRecent?' checked':'')+'></label>'+homeScenePreferenceMarkup())
 }
 function regionPage(page){
  var a=regionText[lang];
