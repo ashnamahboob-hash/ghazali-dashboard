@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v80-account-clarity';
+const VERSION = 'gk-shell-v81-pharma-theme';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -24,7 +24,8 @@ const SHELL = [
   'hero-scenes/credits.html',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=16',
+  'css/base.css?v=17',
+  'css/theme-palette.css?v=1',
   'css/brand-motion.css?v=2',
   'js/brand-motion.js?v=1',
   'css/mint-lens.css',
@@ -47,10 +48,12 @@ const SHELL = [
   'js/book-design.js?v=28',
   // Cache this independent section for direct home-screen navigation.
   'mufrad-aza/index.html',
-  'mufrad-aza/styles.css',
+  'mufrad-aza/styles.css?v=8',
+  'mufrad-aza/theme-init.js?v=1',
+  'mufrad-aza/gate.js?v=1',
   'mufrad-aza/data.js',
   'mufrad-aza/sabir-data.js',
-  'mufrad-aza/app.js'
+  'mufrad-aza/app.js?v=30'
 ];
 
 self.addEventListener('install', event => {

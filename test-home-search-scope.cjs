@@ -89,7 +89,7 @@ assert.match(core, /id="category-search" type="search"/);
 assert.match(core, /id="ls" type="search"/);
 assert.doesNotMatch(load('app/js/improvements-v2.js'), /homeLive|homeQuery|hs-res/);
 const app = load('app/app.html'), sw = load('app/sw.js');
-for (const asset of ['css/base.css?v=16', 'js/core.js?v=43', 'js/improvements-v2.js?v=4'])
+for (const asset of ['css/base.css?v=17', 'js/core.js?v=43', 'js/improvements-v2.js?v=4'])
   assert(app.includes(asset) && sw.includes(asset), asset + ' must match the offline cache');
 console.log('Passed in four languages: home has no search, library comes first, links and section search remain, offline asset references match.');
 

@@ -1,19 +1,42 @@
 <!doctype html>
-<html lang="ps" dir="rtl">
+<html lang="ps" dir="rtl" data-theme="green" data-pharma-loading>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#174a38">
+  <meta name="theme-color" content="#e9f0e4">
+  <script src="./theme-init.js?v=1"></script>
+  <link rel="stylesheet" href="../css/theme-palette.css?v=1">
   <meta name="description" content="د غزالي د طبیعت خزانې د قانون مفرداعضاء کتابونه او د نسخو فهرست">
   <title>فارماکوپیا قانون مفرداعضاء | غزالي خزانه</title>
-  <link rel="stylesheet" href="./styles.css?v=7">
+  <link rel="stylesheet" href="./styles.css?v=8">
   <link rel="stylesheet" href="../css/brand-motion.css?v=2">
   <script defer src="./data.js"></script>
   <script defer src="./sabir-data.js"></script>
   
 </head>
 <body>
-  <section id="professional-gate" style="max-width:520px;margin:24px auto;padding:20px;border:1px solid var(--bd,#aaa);border-radius:16px;background:var(--card,#fff);color:var(--ink,#174a38)"><h2>د حکیمانو مسلکي کتابتون</h2><p id="professional-status" role="status">د حساب حالت کتل کېږي…</p><form id="professional-login" hidden><label>برېښنالیک<input name="email" type="email" required autocomplete="username"></label><label>پټ نوم<input name="password" type="password" required autocomplete="current-password"></label><button type="submit">ننوتل</button></form><form id="professional-form" hidden><label>بشپړ نوم<input name="name" maxlength="80" required></label><label>طبي تخصص<input name="specialty" maxlength="80" required></label><label>د مسلکي جواز شمېره<input name="license" maxlength="80" required></label><label>اداره یا کلینیک<input name="organization" maxlength="120"></label><button type="submit">غوښتنلیک ثبت کړه</button></form><p><a href="../app.html">د غزالي اصلي حساب او کورپاڼه</a></p></section><style>#professional-library[hidden],#professional-gate[hidden],#professional-gate form[hidden]{display:none!important}#professional-gate label{display:block;margin:12px 0}#professional-gate input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd,#aaa);border-radius:8px;background:var(--tile,#eee);color:var(--ink,#174a38);font:inherit}#professional-gate button{width:100%;padding:10px;border-radius:9px;background:#174a38;color:white;border:0;font:inherit}</style><div class="shell" id="professional-library" hidden inert>
+  <div id="ph-wait" role="status" aria-label="د حساب حالت کتل کېږي…">
+    <img src="../ghazali-logo.png" width="92" height="102" fetchpriority="high" alt="">
+  </div>
+  <noscript><style>#ph-wait{display:none!important}</style><p>د فارماکوپیا د پرانیستو لپاره جاواسکرېپټ فعال کړئ.</p></noscript>
+  <section id="professional-gate" hidden inert>
+    <h2 data-ph-copy="title">د حکیمانو مسلکي کتابتون</h2>
+    <p id="professional-status" role="status"></p>
+    <form id="professional-login" hidden>
+      <label><span data-ph-copy="email">برېښنالیک</span><input name="email" type="email" required autocomplete="username"></label>
+      <label><span data-ph-copy="password">پټ نوم</span><input name="password" type="password" required autocomplete="current-password"></label>
+      <button type="submit" data-ph-copy="login">ننوتل</button>
+    </form>
+    <form id="professional-form" hidden>
+      <label><span data-ph-copy="name">بشپړ نوم</span><input name="name" maxlength="80" required autocomplete="name"></label>
+      <label><span data-ph-copy="specialty">طبي تخصص</span><input name="specialty" maxlength="80" required></label>
+      <label><span data-ph-copy="license">د مسلکي جواز شمېره</span><input name="license" maxlength="80" required></label>
+      <label><span data-ph-copy="organization">اداره یا کلینیک (اختیاري)</span><input name="organization" maxlength="120" autocomplete="organization"></label>
+      <button type="submit" data-ph-copy="submit">غوښتنلیک ولېږئ</button>
+    </form>
+    <p><a href="../app.html" data-ph-copy="back">د غزالي اصلي حساب او کورپاڼه</a></p>
+  </section>
+  <div class="shell" id="professional-library" hidden inert>
     <header class="topbar">
       <a class="back" href="../app.html" aria-label="د غزالي اپ کورپاڼې ته ستنېدل"><span aria-hidden="true">→</span></a>
       <div class="brand"><h1 data-i18n="brandTitle">فارماکوپیا قانون مفرداعضاء</h1><small data-i18n="brandSub">غزالي د طبیعت خزانه</small></div>
@@ -116,22 +139,6 @@
       </section>
     </main>
   </div>
-<script src="../js/brand-motion.js?v=1"></script>
-<script type="module">
-const gate=document.getElementById("professional-gate"),library=document.getElementById("professional-library"),status=document.getElementById("professional-status"),form=document.getElementById("professional-form"),login=document.getElementById("professional-login");
-let loaded=false,allowed=false,busy=false;
-const show=yes=>{if(!yes&&loaded&&allowed){location.reload();return;}allowed=yes;library.hidden=!yes;gate.hidden=yes;library.inert=!yes;if(yes&&!loaded){loaded=true;const script=document.createElement("script");script.src="./app.js?v=29";document.body.append(script);}};
-const message=(x,wait=false)=>{if(wait)status.innerHTML=gkLoadingMarkup(x,false);else status.textContent=x;};
-async function api(path,data){const options={credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(12000)};if(data!==undefined)Object.assign(options,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const r=await fetch("/v1/account/"+path,options);const j=await r.json();if(!r.ok)throw Object.assign(Error(j.error||"error"),{status:r.status});return j;}
-async function check(){
- if(busy)return;busy=true;
- try{const {user}=await api("me");if(!user){show(false);form.hidden=true;login.hidden=false;message("لومړی خپل غزالي حساب ته ننوځئ.");return;}login.hidden=true;
- const r=await api("professional");show(r.status==="approved");form.hidden=r.status!=="not_requested";message(({not_requested:"د حکیم مسلکي حساب غوښتنه ثبت کړه.",pending:"غوښتنلیک د مدیر د تایید په انتظار دی.",rejected:"غوښتنلیک رد سوی؛ له مدیر سره اړیکه ونیسه.",revoked:"مسلکي لاسرسی بند سوی.",approved:"مسلکي حساب تایید سوی."})[r.status]||"مسلکي لاسرسی نه دی تایید سوی.");
- }catch{show(false);form.hidden=true;message("آنلاین تصدیق ونه سو. له انټرنټ سره بیا ونښله.");}finally{busy=false;}
-}
-login.addEventListener("submit",async e=>{e.preventDefault();const b=login.querySelector("button");b.disabled=true;message("ننوتل روان دي…",true);try{await api("login",{email:login.elements.email.value.trim(),password:login.elements.password.value});login.reset();await check();}catch{message("ننوتل بریالي نه سول. ایمیل او پاسورډ وګورئ، یا د غزالي له اصلي پاڼې ننوځئ.");}finally{b.disabled=false;}});
-form.addEventListener("submit",async e=>{e.preventDefault();const b=form.querySelector("button");b.disabled=true;message("غوښتنلیک لېږل کېږي…",true);try{const data={};for(const k of ["name","specialty","license","organization"])data[k]=form.elements[k].value.trim();await api("professional",data);await check();}catch{message("غوښتنلیک ثبت نه سو؛ معلومات او اتصال وګوره.");}finally{b.disabled=false;}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});window.addEventListener("focus",check);setInterval(()=>{if(!document.hidden)check()},60000);message("د حساب حالت کتل کېږي…",true);check();
-</script>
+<script type="module" src="./gate.js?v=1"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(p,'utf8');
-const core=read('app/js/core.js'), modern=read('app/js/settings-modern.js'), base=read('app/css/base.css');
+const core=read('app/js/core.js'), modern=read('app/js/settings-modern.js'), base=read('app/css/theme-palette.css');
 const ctx={I:{},view:'home',lang:'ps',accountSignedIn:false,showRecent:true,window:{gkProTitle:()=> 'Professional',gkProDesc:()=> 'Apply for access'},provinces:['کابل'],
  localStorage:{getItem:()=>'',setItem:(k,v)=>{if(k==='gk_area')ctx.saved=v}}, ic:()=>'<svg></svg>', bar:t=>'<h2>'+t+'</h2>',render(){},
  navigator:{onLine:false}, location:{reload(){throw new Error('offline refresh must not reload')}},

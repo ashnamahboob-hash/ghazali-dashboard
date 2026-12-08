@@ -1,0 +1,6 @@
+/* Shared nature palettes for the main app and the Pharmacopoeia. */
+:root[data-theme=night]{--bg:#101d18;--paper:#192922;--tile:#21342a;--gold:#e6cd82;--ink:#f1f5f2;--soft:#b8cfc2;--card:rgba(255,255,255,.07);--bd:rgba(255,255,255,.11);--line:#b8cfc22e;--sh:0 10px 30px rgba(0,0,0,.22);--lib-glass:#101d18dd;color-scheme:dark}
+:root[data-theme=green]{--bg:#e9f0e4;--paper:#f8fbf4;--tile:#dce8d7;--gold:#315c40;--ink:#173627;--soft:#436150;--line:#466b5142;--lib-glass:#e9f0e4dd;color-scheme:light}
+:root[data-theme=light]{--bg:#e7f1f5;--paper:#f7fbfd;--tile:#d8e9ef;--gold:#22576b;--ink:#183744;--soft:#3b5e6a;--line:#345e7242;--lib-glass:#e7f1f5dd;color-scheme:light}
+:root[data-theme=sand]{--bg:#f5ead9;--paper:#fff9ee;--tile:#eddfc7;--gold:#77531e;--ink:#392d24;--soft:#61503b;--line:#77573142;--lib-glass:#f5ead9dd;color-scheme:light}
+:root:is([data-theme=green],[data-theme=light],[data-theme=sand]){--card:var(--paper);--bd:var(--line);--sh:0 6px 20px rgba(20,55,45,.09)}
