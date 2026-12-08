@@ -404,9 +404,10 @@ function homeHeroIndex(){
 }
 function homeHeroImage(){return HOME_HERO[homeHeroIndex()]}
 function homePage(){
+ var homeTitle={"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"};
  var T=t(), u=ui[lang], a=regionText[lang], labels=homeLabels[lang];
  var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]]];
- return '<section class="home-hero" style="--hero-img:url('+homeHeroImage()+')">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+(T.tag==='د طبي بوټو نړیوال علمي کتابتون'?'د طبي بوټو نړیوال<br>علمي کتابتون':T.tag)+'</h1></div></header></section>'+
+ return '<section class="home-hero" style="--hero-img:url('+homeHeroImage()+')">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div></header></section>'+
  '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
  '<div class="grid">'+tiles.map(function(x){

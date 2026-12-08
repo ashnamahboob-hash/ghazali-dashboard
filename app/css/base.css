@@ -495,13 +495,13 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 }
 
 /* Taller home header, compact bottom navigation with accessible names. */
-.ho .home-hero{padding-block:27px 26px;flex-shrink:0}
-.ho .home-hero .brand .app-emblem{width:clamp(66px,19vw,80px)}
-.ho .home-hero .brand .home-brand-tag{font-size:clamp(17px,4.9vw,24px);line-height:1.49}
+.ho .home-hero{padding-block:33px 32px;flex-shrink:0}
+.ho .home-hero .brand .app-emblem{width:clamp(70px,20vw,86px)}
+.ho .home-hero .brand .home-brand-tag{font-size:clamp(18px,5.1vw,25px);line-height:1.45}
 #nav{max-width:352px;gap:2px;padding:3px 7px;border-radius:20px;box-shadow:0 8px 26px rgba(0,0,0,.19)}
 #nav button{flex:1 1 0;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:14px}
 #nav .nav-icon{width:36px;height:32px;border-radius:11px;display:grid;place-items:center}
 #nav .nav-icon svg{width:21px;height:21px;display:block}
 #nav button.on .nav-icon{background:var(--bg2,var(--bg));color:var(--gold)}
 #nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-@media(max-width:360px){.ho .home-hero .brand .home-brand-tag{font-size:17px}}
+@media(max-width:360px){.ho .home-hero .brand .home-brand-tag{font-size:18px}}

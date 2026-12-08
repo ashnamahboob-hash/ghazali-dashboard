@@ -11,6 +11,7 @@ const ctx = vm.createContext({
   ui: Object.fromEntries(langs.map(l => [l, {health: ['Health']}])),
   regionText: local, homeLabels: local, feedbackLabels: local, identBannerTitle: local,
   referenceSections: Object.fromEntries(langs.map(l => [l, {pharmacopoeia:['Pharmacopoeia'], qanun:['Qanun']}])),
+  esc: s => String(s).replace(/&/g, '&amp;'),
   homeHeroImage: () => 'landscape.jpg', appEmblem: () => '<img alt="">',
   ic: () => '<svg></svg>', libraryCover: () => '<img alt="">',
   discoveryCards: () => '<aside>recent entries</aside>'
@@ -21,6 +22,8 @@ for (const lang of langs) {
   const html = ctx.homePage();
   assert.doesNotMatch(html, /<form|type="search"|id="hs"/);
   assert.match(html, /class="home-hero"/);
+  const title = {"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"}[lang].replace(/&/g, "&amp;");
+  assert(html.includes('<h1 class="home-brand-tag">'+title+'</h1>'), lang + ' home title');
   assert.doesNotMatch(html, /home-feedback|photo-shortcut/);
   assert(html.indexOf('class="library-hero"') < html.indexOf('class="id-banner"'));
   for (const control of ["go('lib')", "go('id')", "go('regions')", "go('health')", "go('pharmacopoeia')", 'mufrad-aza/index.html', 'recent entries'])
@@ -45,6 +48,6 @@ assert.match(core, /id="category-search" type="search"/);
 assert.match(core, /id="ls" type="search"/);
 assert.doesNotMatch(load('app/js/improvements-v2.js'), /homeLive|homeQuery|hs-res/);
 const app = load('app/app.html'), sw = load('app/sw.js');
-for (const asset of ['css/base.css?v=7', 'js/core.js?v=35', 'js/improvements-v2.js?v=4'])
+for (const asset of ['css/base.css?v=8', 'js/core.js?v=36', 'js/improvements-v2.js?v=4'])
   assert(app.includes(asset) && sw.includes(asset), asset + ' must match the offline cache');
 console.log('Passed in four languages: home has no search, library comes first, links and section search remain, offline asset references match.');
