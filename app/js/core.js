@@ -416,8 +416,24 @@ const HOME_SCENES=[
 ];
 const HOME_SCENE_INTERVAL=60000;
 const homeSceneMotion=typeof matchMedia==="function"?matchMedia("(prefers-reduced-motion: reduce)"):null;
-let homeSceneIndex=null,homeSceneTimer=null,homeSceneAbort=null,homeSceneEpoch=0,homeScenePaused=!!homeSceneMotion?.matches;
+const HOME_SCENE_SESSION="gk_home_rotation_v2";
+let homeSceneIndex=null,homeSceneTimer=null,homeSceneAbort=null,homeSceneEpoch=0,homeSceneNext=0,homeScenePaused=!!homeSceneMotion?.matches;
 try{const saved=localStorage.getItem("gk_home_scene_paused");if(saved!==null)homeScenePaused=saved==="1"}catch(e){}
+// The Android wrapper can reload its WebView on resume. Resume the same
+// photo and deadline instead of starting over with the day's first scene.
+try{
+ const saved=JSON.parse(sessionStorage.getItem(HOME_SCENE_SESSION)||"null");
+ const index=HOME_SCENES.findIndex(scene=>scene.id===saved?.id);
+ if(!homeScenePaused&&index>=0&&Number.isFinite(saved.next)&&Math.abs(Date.now()-saved.next)<86400000){
+  homeSceneIndex=index;homeSceneNext=saved.next;
+ }
+}catch(e){}
+function saveHomeScene(){
+ try{
+  if(homeSceneNext&&!homeScenePaused)sessionStorage.setItem(HOME_SCENE_SESSION,JSON.stringify({id:currentHomeScene().id,next:homeSceneNext}));
+  else sessionStorage.removeItem(HOME_SCENE_SESSION);
+ }catch(e){}
+}
 function homeScenePreferenceMarkup(){
  const labels={ps:"د کورپاڼې عکسونه پخپله بدلول",fa:"تغییر خودکار عکس‌های صفحۀ اصلی",ur:"ہوم پیج کی تصاویر خودکار بدلیں",en:"Rotate home photos automatically"};
  return '<label class="settings-toggle"><span>'+esc(labels[lang]||labels.ps)+'</span><input id="home-scene-auto" type="checkbox" onchange="setHomeSceneAuto(this.checked)"'+(homeScenePaused?'':' checked')+'></label>';
@@ -430,14 +446,20 @@ function currentHomeScene(){
  return HOME_SCENES[homeSceneIndex];
 }
 function homeSceneCanRun(){return view==="home"&&!document.hidden&&!homeScenePaused}
-function stopHomeScene(){
+function stopHomeScene(keepDeadline=false){
  if(homeSceneTimer!==null)clearTimeout(homeSceneTimer);
  homeSceneTimer=null;
  homeSceneEpoch++;
  if(homeSceneAbort)homeSceneAbort();
+ if(!keepDeadline){homeSceneNext=0;saveHomeScene();}
 }
 function scheduleHomeScene(){
- if(homeSceneTimer===null&&homeSceneCanRun())homeSceneTimer=setTimeout(refreshHomeScene,HOME_SCENE_INTERVAL);
+ if(homeSceneTimer!==null||!homeSceneCanRun())return;
+ const now=Date.now();
+ if(!homeSceneNext||homeSceneNext>now+HOME_SCENE_INTERVAL)homeSceneNext=now+HOME_SCENE_INTERVAL;
+ const remaining=Math.max(0,homeSceneNext-now);
+ homeSceneTimer=setTimeout(refreshHomeScene,remaining);
+ saveHomeScene();
 }
 function setHomeSceneAuto(on){
  homeScenePaused=!on;
@@ -447,7 +469,7 @@ function setHomeSceneAuto(on){
 function refreshHomeScene(){
  homeSceneTimer=null;
  if(!homeSceneCanRun())return;
- scheduleHomeScene();
+ homeSceneNext=0;scheduleHomeScene();
  currentHomeScene();
  const origin=homeSceneIndex,epoch=++homeSceneEpoch;
  const active=()=>epoch===homeSceneEpoch&&homeSceneCanRun();
@@ -472,7 +494,7 @@ function refreshHomeScene(){
    const credit=hero?.querySelector(".home-scene-credit"),before=hero?.querySelector(".home-scene-photo");
    if(!before||!credit)return;
    before.replaceWith(image);
-   homeSceneIndex=next;
+   homeSceneIndex=next;saveHomeScene();
    hero.dataset.scene=scene.id;
    credit.href="hero-scenes/credits.html#"+scene.id;
    credit.textContent=scene.name[lang]||scene.name.ps;
@@ -485,9 +507,9 @@ function refreshHomeScene(){
  tryPhoto(1);
 }
 document.addEventListener("visibilitychange",function(){
- if(document.hidden)stopHomeScene();else scheduleHomeScene();
+ if(document.hidden)stopHomeScene(true);else scheduleHomeScene();
 });
-window.addEventListener("pagehide",stopHomeScene);
+window.addEventListener("pagehide",()=>stopHomeScene(true));
 window.addEventListener("pageshow",scheduleHomeScene);
 function homePage(){
  var scene=currentHomeScene();scheduleHomeScene();

@@ -88,6 +88,36 @@ for (const lang of langs) {
     assert(html.includes(control), lang + ' lost ' + control);
   assert.equal((html.match(/class="tile"/g) || []).length, 4);
 }
+// Android WebView refresh creates a new JS context while keeping sessionStorage.
+let now=100000;
+class SceneClock extends Date { static now(){return now;} }
+const session=new Map();
+const reload=()=>{
+ const timers=new Map();let last=0;
+ const sandbox={...ctx,Date:SceneClock,document:doc,view:'home',
+  sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v),removeItem:k=>session.delete(k)},
+  matchMedia:()=>({matches:true}),
+  localStorage:{getItem:()=>'0',setItem(){}},
+  setTimeout:(fn,ms)=>{const id=++last;timers.set(id,{fn,ms});return id},
+  clearTimeout:id=>timers.delete(id)};
+ vm.runInNewContext(home,sandbox);
+ sandbox.homePage();
+ return {sandbox,timers};
+};
+const first=reload();
+const firstScene=first.sandbox.currentHomeScene().id;
+assert.equal([...first.timers.values()][0].ms,60000);
+now+=43000;
+const resumed=reload();
+assert.equal(resumed.sandbox.currentHomeScene().id,firstScene,'reload keeps the active photo');
+const [rid,rotate]=[...resumed.timers.entries()][0];
+assert.equal(rotate.ms,17000,'WebView reload does not restart the 60s interval');
+// Explicitly enabled rotation still works with the system reduced-motion preference.
+now+=17000;resumed.timers.delete(rid);rotate.fn();
+assert.notEqual(hero.dataset.scene,firstScene);
+assert.equal(reload().sandbox.currentHomeScene().id,hero.dataset.scene,'subsequent reload keeps the new photo');
+resumed.sandbox.setHomeSceneAuto(false);
+assert.equal(resumed.timers.size,0);assert.equal(session.size,0);
 const nav = {innerHTML:''};
 const navSource = core.slice(core.indexOf('var NV='), core.indexOf('var FT='));
 Object.assign(ctx, {esc: String, document:{getElementById:()=>nav}});
@@ -106,7 +136,7 @@ assert.match(core, /id="category-search" type="search"/);
 assert.match(core, /id="ls" type="search"/);
 assert.doesNotMatch(load('app/js/improvements-v2.js'), /homeLive|homeQuery|hs-res/);
 const app = load('app/app.html'), sw = load('app/sw.js');
-for (const asset of ['css/base.css?v=18', 'js/core.js?v=44', 'js/improvements-v2.js?v=4'])
+for (const asset of ['css/base.css?v=18', 'js/core.js?v=45', 'js/improvements-v2.js?v=4'])
   assert(app.includes(asset) && sw.includes(asset), asset + ' must match the offline cache');
 console.log('Passed in four languages: home has no search, library comes first, links and section search remain, offline asset references match.');
 
