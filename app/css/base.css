@@ -495,9 +495,11 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 }
 
 /* Taller home header, compact bottom navigation with accessible names. */
-.ho .home-hero{padding-block:33px 32px;flex-shrink:0}
+.ho .home-hero{padding-block:29px 31px;flex-shrink:0}
+.ho .home-hero .brand{grid-template-columns:minmax(0,1fr);justify-items:center;gap:7px}
+.ho .home-hero .brand .home-brand-copy{width:100%;padding-inline:0;text-align:center}
 .ho .home-hero .brand .app-emblem{width:clamp(70px,20vw,86px)}
-.ho .home-hero .brand .home-brand-tag{font-size:clamp(18px,5.1vw,25px);line-height:1.45}
+.ho .home-hero .brand .home-brand-tag{font-size:clamp(18px,5.1vw,25px);line-height:1.4;text-align:center;max-width:24ch;margin-inline:auto;text-wrap:balance}
 #nav{max-width:352px;gap:2px;padding:3px 7px;border-radius:20px;box-shadow:0 8px 26px rgba(0,0,0,.19)}
 #nav button{flex:1 1 0;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:14px}
 #nav .nav-icon{width:36px;height:32px;border-radius:11px;display:grid;place-items:center}

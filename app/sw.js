@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v69-nature-title';
+const VERSION = 'gk-shell-v70-stacked-header';
 const SHELL = [
   './',
   'index.html',
@@ -17,7 +17,7 @@ const SHELL = [
   'data/images.js',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=8',
+  'css/base.css?v=9',
   'css/mint-lens.css',
   'css/afghan-plants.css?v=4',
   'css/account-v2.css',
