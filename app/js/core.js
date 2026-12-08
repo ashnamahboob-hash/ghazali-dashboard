@@ -199,6 +199,8 @@ function render(){
     h=aboutPage();
   }else if(view==="usr"){
     h=accountPage();
+  }else if(view==="pro"){
+    h=window.gkProPage();
   }else if(view==="health"||view==="compounds"||view==="pharmacopoeia"||view==="qanun"){
     var section=ui[lang][view]||referenceSections[lang][view];
     if(view==="qanun"){

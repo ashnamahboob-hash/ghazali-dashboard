@@ -1,0 +1,28 @@
+/* Shared brand motion for the application shell and async status states. */
+.gk-wait{display:flex;align-items:center;justify-content:center;gap:.65rem;line-height:1.55}
+.gk-wait-label{min-inline-size:0;overflow-wrap:anywhere}
+.gk-wait-mark{--mark-size:36px;position:relative;isolation:isolate;display:grid;place-items:center;inline-size:var(--mark-size);block-size:var(--mark-size);flex:0 0 var(--mark-size);border-radius:30%;background:#f9f8ef;border:1px solid #d3c590}
+.gk-wait-mark img{display:block;inline-size:73%;block-size:73%;object-fit:contain;animation:gk-logo-breathe 1.8s ease-in-out infinite}
+.gk-wait-mark::after{content:"";position:absolute;inset:-4px;pointer-events:none;border-radius:36%;border:1.5px solid #ba9d48;border-inline-start-color:transparent;border-block-end-color:transparent;animation:gk-logo-orbit 1.65s linear infinite}
+@keyframes gk-logo-breathe{0%,100%{transform:scale(.94)}50%{transform:scale(1)}}
+@keyframes gk-logo-orbit{to{transform:rotate(1turn)}}
+.gk-boot{position:fixed;z-index:90;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#143d30;color:#fff;pointer-events:none;animation:gk-boot-fallback .18s ease 7s forwards}
+.gk-boot .gk-wait-mark{--mark-size:92px}
+.gk-boot .gk-wait-mark::after{inset:-10px;border-width:2px;border-block-start-color:#ebd790}
+.gk-boot .gk-wait{flex-direction:column;gap:20px}
+.gk-boot.gk-boot-ready{animation:gk-boot-fade .16s ease forwards}
+@keyframes gk-boot-fallback{to{opacity:0;visibility:hidden}}
+@keyframes gk-boot-fade{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){
+ .gk-wait-mark img,.gk-wait-mark::after{animation:none;transform:none}
+ .gk-boot.gk-boot-ready{animation:none;display:none}
+ .gk-boot{animation-duration:0s}
+}
+.gk-pro .a2-intro{margin-block:.2rem .9rem}
+.gk-pro .a2-status{padding:9px 0}
+.gk-pro .a2-card>a.a2-cta{display:block;text-align:center;text-decoration:none}
+.gk-pro .a2-in input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gk-pro .a2-ghost{min-block-size:44px}
+.a2 .gk-pro-entry{display:flex;width:100%;align-items:center;gap:10px;text-align:start}
+.gk-pro-entry svg{flex:none;inline-size:20px;block-size:20px}
+.idspin.gk-wait::before,.idspin:has(>.gk-wait)::before{display:none}

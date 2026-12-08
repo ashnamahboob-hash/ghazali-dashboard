@@ -1,7 +1,7 @@
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(p,'utf8');
 const core=read('app/js/core.js'), modern=read('app/js/settings-modern.js'), base=read('app/css/base.css');
-const ctx={I:{},view:'home',lang:'ps',accountSignedIn:false,showRecent:true,window:{},provinces:['کابل'],
+const ctx={I:{},view:'home',lang:'ps',accountSignedIn:false,showRecent:true,window:{gkProTitle:()=> 'Professional'},provinces:['کابل'],
  localStorage:{getItem:()=>'',setItem:(k,v)=>{if(k==='gk_area')ctx.saved=v}}, ic:()=>'<svg></svg>', bar:t=>'<h2>'+t+'</h2>',render(){},
  navigator:{onLine:false}, location:{reload(){throw new Error('offline refresh must not reload')}},
  document:{querySelector:()=>({querySelectorAll:()=>[{id:'appearance'},{id:'area'}]}),getElementById:id=>elements[id]},
@@ -20,6 +20,7 @@ for(const l of ['ps','fa','ur','en']){
  for(const label of ctx.L[l].th)assert.ok(html.includes(label));
  for(const id of ['language','area','photo-guide','sources','privacy','home-scene-auto','area-status','refresh-status'])assert.ok(html.includes('id="'+id+'"'),id);
  assert.equal(new Set(ctx.L[l].th).size,4);
+ assert.ok(html.indexOf("openProfessionalAccount")<html.indexOf("setting-theme-0"));
  assert.match(html,/settingsAccount\('login'\)/);
  assert.match(html,/settingsAccount\('signup'\)/);
  assert.match(html,/setRecent\(this.checked\)/);

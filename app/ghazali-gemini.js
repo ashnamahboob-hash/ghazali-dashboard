@@ -106,7 +106,7 @@ function mount(){
  if(!s.messages.length&&!s.busy){
   const explain=node('button','✦ '+c[1],'gkai-start');explain.type='button';explain.onclick=()=>ask(c[12],true);chat.append(explain);
  }
- if(s.busy||s.partial){const typing=node('div','','gkai-bubble model gkai-typing');s.outputNode=node('p',s.partial||c[4]);typing.append(node('small','Gemini','gkai-role'),s.outputNode);chat.append(typing);s.chatNode=chat;}
+ if(s.busy||s.partial){const typing=node('div','','gkai-bubble model gkai-typing');s.outputNode=node('div',s.partial);if(!s.partial)s.outputNode.innerHTML=gkLoadingMarkup(c[4]);typing.append(node('small','Gemini','gkai-role'),s.outputNode);chat.append(typing);s.chatNode=chat;}
  if(s.error){const e=node('p',s.error,'gkai-error');e.setAttribute('role','alert');chat.append(e);const retry=node('button',c[1],'gkai-start');retry.type='button';retry.onclick=()=>ask(s.draft||c[12],!s.draft);chat.append(retry);}
  const books=briefBooks(s.context);
  if(books.length){

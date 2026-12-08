@@ -17,6 +17,7 @@ const api=async(path,body)=>{
  let data;try{data=await response.json()}catch{throw Object.assign(Error('network'),{code:'network'})}
  if(!response.ok)throw Object.assign(Error(data.error||'failed'),{code:data.error||'failed',status:response.status});return data;
 };
+window.gkProfessionalRequest=body=>api('account/professional',body);
 const normalized=u=>u?{...u,uid:u.legacyUid||u.id,isAnonymous:false}:null;
 window.gkStorageKey=k=>personal.has(k)?accountKey(k,user?.uid):k;
 function localRead(k){try{return JSON.parse(localStorage.getItem(window.gkStorageKey(k))||'[]')}catch{return []}}

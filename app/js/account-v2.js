@@ -25,6 +25,7 @@ function gkGate(v){
  var orig=window.receiveAccountState;
  window.receiveAccountState=function(){
   orig.apply(this,arguments);
+  if(typeof window.gkProSessionChanged==='function')window.gkProSessionChanged();
   if(accountSignedIn&&pendingView){var v=pendingView;pendingView=null;accountNotice='';go(v);}
   if(arguments[7]==='profile_ok'&&!arguments[4])gkProfileDone();
  };
@@ -54,7 +55,7 @@ var A2={
  eyeOff:'<path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.1 7.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'
 };
 function authStatus(){const c=authText();if(accountBusy)return c.busy;const m=typeof c[accountMessage]==='string'?c[accountMessage]:accountFailed?c.failed:'';return m;}
-function a2status(){const t=authStatus(),code=accountFailed&&window.gkAuthCode?'<code>'+esc(window.gkAuthCode)+(window.gkAuthCode==='auth/unauthorized-domain'?' · '+esc(location.hostname||location.protocol):'')+'</code>':'';return '<p id="auth-status" role="status" aria-live="polite" class="a2-status'+(accountFailed?' auth-error':'')+'">'+(t?esc(t)+code:'')+'</p>';}
+function a2status(){const t=authStatus(),code=accountFailed&&window.gkAuthCode?'<code>'+esc(window.gkAuthCode)+(window.gkAuthCode==='auth/unauthorized-domain'?' · '+esc(location.hostname||location.protocol):'')+'</code>':'';return '<p id="auth-status" role="status" aria-live="polite" class="a2-status'+(accountFailed?' auth-error':'')+'">'+(t?(accountBusy?gkLoadingMarkup(t,false):esc(t)+code):'')+'</p>';}
 function authFormError(code){accountFailed=true;accountMessage=code;window.gkAuthCode='';const s=document.getElementById('auth-status');if(s){s.textContent=authStatus();s.classList.add('auth-error');}}
 function toggleAuthPassword(id,button){
  const input=document.getElementById(id);if(!input)return;
@@ -110,6 +111,7 @@ function accountPage(){
    (window.NativeAccount
      ?'<section class="a2-card"><form class="a2-form" onsubmit="saveOnlineProfile(event)">'+a2field('account-name','displayName',c.name,'user','dir="auto" autocomplete="name" maxlength="60" required value="'+esc(accountDisplayName)+'"'+disabled)+'<button type="submit" class="a2-cta"'+offline+'>'+c.save+'</button>'+a2status()+'</form></section>'
      :a2profileCard(offline))+
+   (window.gkProEntry?.()||'')+
    (typeof window.gkIndependentAccountCard==='function'?window.gkIndependentAccountCard():'')+
    accountBenefits()+
    '<button type="button" class="a2-ghost a2-out" onclick="beginAccountAction(\'signOut\')"'+offline+'>'+c.logout+'</button></div>';
@@ -128,5 +130,5 @@ function accountPage(){
   '<button type="submit" class="a2-cta"'+offline+'>'+c[reset?'sendReset':signup?'signup':'login']+'</button>'+a2status()+'</form>'+
   (!reset?'<div class="a2-or"><span>'+x.or+'</span></div><button type="button" class="a2-google" onclick="continueWithGoogle()"'+(!googleReady||accountBusy?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>'+c.google+'</span></button>':'')+
   '<button type="button" class="a2-link" onclick="changeAccountMode(\''+(reset?'login':'reset')+'\')"'+disabled+'>'+c[reset?'backLogin':'forgot']+'</button></section>'+
-  accountBenefits()+'</div>';
+  (window.gkProEntry?.()||'')+accountBenefits()+'</div>';
 }

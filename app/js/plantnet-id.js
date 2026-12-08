@@ -153,7 +153,7 @@ function bookSpeciesDetails(indices,l){
 function externalSpeciesDetails(sci,l){
  var copy=DETAIL_TEXT[l],record=speciesDetails[detailKey(sci,l)];
  var h='<section class="idexternal"><h3>'+esc(copy.external)+'</h3>';
- if(!record)return h+'<p role="status">'+esc(copy.loading)+'</p></section>';
+ if(!record)return h+gkLoadingMarkup(copy.loading)+'</section>';
  if(record.state!=='ready')return h+'<p>'+esc(record.state==='error'?copy.unavailable:copy.missing)+'</p></section>';
  h+='<div class="idtext"><h4>'+esc(copy.description)+'</h4>'+detailParagraphsHtml(record.description||copy.missing)+'</div>';
  h+='<div class="idtext"><h4>'+esc(copy.uses)+'</h4>'+detailParagraphsHtml(record.uses||copy.usesMissing)+'</div>';
@@ -207,7 +207,7 @@ function extraSpeciesDetails(sci,l){
  ['wikidata','gbif'].forEach(function(source){
   var key=source+'|'+speciesKey(sci),record=extraCache[key];
   h+='<div class="idtext"><h4>'+esc(source==='gbif'?copy.taxonomy:copy.short)+'</h4>';
-  if(!record)h+='<p role="status">'+esc(base.loading)+'</p>';
+  if(!record)h+=gkLoadingMarkup(base.loading);
   else if(record.state!=='ready')h+='<p>'+esc(record.state==='error'?base.unavailable:base.missing)+'</p>';
   else{
    if(source==='gbif'){
@@ -329,7 +329,7 @@ function showPlantnetNote(box,message,status,detail){
 function runId(blobP,previewUrl){
  if(accountReady&&!accountSignedIn){go('id');return}
  if(busy)return;window.ghazaliLastIdentification=null;window.dispatchEvent(new CustomEvent('ghazali:identification-reset'));busy=true;lastPayload=null;var request=++identificationRun,requestLang=apiLanguage(appLanguage());
- idAbort=new AbortController();idTimer=setTimeout(function(){if(idAbort)idAbort.abort()},45000);setMode('scan');lensStop();var box=$('idres');if(box)box.innerHTML='<span class="lgrab"></span><div class="idspin">'+esc(T2().run)+'</div>';
+ idAbort=new AbortController();idTimer=setTimeout(function(){if(idAbort)idAbort.abort()},45000);setMode('scan');lensStop();var box=$('idres');if(box)box.innerHTML='<span class="lgrab"></span><div class="idspin">'+gkLoadingMarkup(T2().run)+'</div>';
  blobP.then(function(blob){
   if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(blob);
   var image=$('lp');if(image)image.src=photoUrl;
@@ -374,7 +374,7 @@ var _r=window.render;
 window.render=function(){var x=_r.apply(this,arguments);try{
  if(typeof view!=='undefined'&&view==='id'){
   if(lastPayload){paintLast();ensureMetadata(lastPayload,appLanguage())}
-  else if(busy){setMode('scan');var box=$('idres');if(box)box.innerHTML='<span class="lgrab"></span><div class="idspin">'+esc(T2().run)+'</div>'}
+  else if(busy){setMode('scan');var box=$('idres');if(box)box.innerHTML='<span class="lgrab"></span><div class="idspin">'+gkLoadingMarkup(T2().run)+'</div>'}
   else if(!window.ghazaliLastIdentification)setTimeout(lensInit,30);
   if(window.ghazaliLastIdentification)window.dispatchEvent(new CustomEvent('ghazali:identification',{detail:window.ghazaliLastIdentification}));
  }else lensStop();
