@@ -163,6 +163,7 @@ function goBack() {
 function setLang(l){lang=['ps','fa','ur','en'].includes(l)?l:'ps';letter="";libraryPosition={top:0,letters:0};try{localStorage.setItem("gk_lang",l)}catch(e){}render()}
 function bar(title){return '<div class="bar"><button class="back" onclick="goBack()" aria-label="back">'+ic("back")+'</button><h2>'+title+'</h2>'+(cur!==null&&view==="lib"?'<button class="back'+(fav.indexOf(cur)>-1?' fv':'')+'" style="margin-inline-start:auto" onclick="tf('+cur+')">'+ic("heart")+'</button>':'')+'</div>'}
 function render(){
+  if(view!=="home")stopHomeScene();
   if(view==="lib"&&cur!==null&&!isPublished(H[cur]))cur=null;
   var T=t();renderNav();document.documentElement.setAttribute("data-theme",th);app.style.zoom=fz;app.style.setProperty("--z",fz);app.className="app"+(view==="home"?" ho":"");document.documentElement.lang=lang;document.documentElement.dir=T.dir;var h="";
   if(view==="home"){
@@ -403,45 +404,85 @@ function homeHeroIndex(){
  return ((day%HOME_HERO.length)+HOME_HERO.length)%HOME_HERO.length;
 }
 function homeHeroImage(){return HOME_HERO[homeHeroIndex()]}
-// Home landscapes rotate by the device's calendar day; library-cover photos stay separate.
+// Home landscapes rotate only on visible Home; library-cover photos stay separate.
 const HOME_SCENES=[
  {id:"paryan",url:"hero-scenes/paryan.webp",name:{ps:"پریان، پنجشېر",fa:"پریان، پنجشیر",ur:"پریان، پنجشیر",en:"Paryan, Panjshir"}},
  {id:"bamyan",url:"hero-scenes/bamyan.webp",name:{ps:"بند امیر، بامیان",fa:"بند امیر، بامیان",ur:"بند امیر، بامیان",en:"Band-e Amir, Bamyan"}},
- {id:"parun",url:"hero-scenes/parun.webp",name:{ps:"پارون، نورستان",fa:"پارون، نورستان",ur:"پارون، نورستان",en:"Parun, Nuristan"}}
+ {id:"parun",url:"hero-scenes/parun.webp",name:{ps:"پارون، نورستان",fa:"پارون، نورستان",ur:"پارون، نورستان",en:"Parun, Nuristan"}},
+ {id:"arghandab",url:"hero-scenes/arghandab.webp",name:{ps:"ارغنداب، کندهار",fa:"ارغنداب، قندهار",ur:"ارغنداب، قندھار",en:"Arghandab, Kandahar"}},
+ {id:"wakhan",url:"hero-scenes/wakhan.webp",name:{ps:"واخان، بدخشان",fa:"واخان، بدخشان",ur:"واخان، بدخشاں",en:"Wakhan, Badakhshan"}}
 ];
-function currentHomeScene(now=new Date()){
- const day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
- return HOME_SCENES[(day%HOME_SCENES.length+HOME_SCENES.length)%HOME_SCENES.length];
+const HOME_SCENE_INTERVAL=60000;
+const homeSceneMotion=typeof matchMedia==="function"?matchMedia("(prefers-reduced-motion: reduce)"):null;
+let homeSceneIndex=null,homeSceneTimer=null,homeSceneEpoch=0,homeScenePaused=!!homeSceneMotion?.matches;
+const homeSceneControls={
+ ps:["منظره ودرول","منظره بیا پیلول"],fa:["توقف منظره","ادامۀ تغییر منظره"],
+ ur:["منظر روکیں","منظر دوبارہ چلائیں"],en:["Pause landscapes","Resume landscapes"]
+};
+function currentHomeScene(){
+ if(homeSceneIndex===null){
+  const n=new Date(),d=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000);
+  homeSceneIndex=(d%HOME_SCENES.length+HOME_SCENES.length)%HOME_SCENES.length;
+ }
+ return HOME_SCENES[homeSceneIndex];
 }
-let homeSceneTimer;
+function homeSceneToggleLabel(){return (homeSceneControls[lang]||homeSceneControls.ps)[homeScenePaused?1:0]}
+function homeSceneToggleIcon(){
+ return '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'+
+ (homeScenePaused?'<path d="M5 3.5 12 8l-7 4.5Z"/>':'<path d="M5.5 3.5v9m5-9v9"/>')+'</svg>';
+}
+function homeSceneCanRun(){return view==="home"&&document.visibilityState==="visible"&&!homeScenePaused}
+function stopHomeScene(){
+ if(homeSceneTimer!==null)clearTimeout(homeSceneTimer);
+ homeSceneTimer=null;
+ homeSceneEpoch++;
+}
 function scheduleHomeScene(){
- clearTimeout(homeSceneTimer);
- const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
- homeSceneTimer=setTimeout(refreshHomeScene,Math.max(250,next.getTime()-now.getTime()+100));
+ if(homeSceneTimer===null&&homeSceneCanRun())homeSceneTimer=setTimeout(refreshHomeScene,HOME_SCENE_INTERVAL);
+}
+function toggleHomeScene(button){
+ homeScenePaused=!homeScenePaused;
+ button.setAttribute("aria-label",homeSceneToggleLabel());
+ button.title=homeSceneToggleLabel();
+ button.innerHTML=homeSceneToggleIcon();
+ if(homeScenePaused)stopHomeScene();else scheduleHomeScene();
 }
 function refreshHomeScene(){
+ homeSceneTimer=null;
+ if(!homeSceneCanRun())return;
+ scheduleHomeScene();
  const hero=document.querySelector(".home-hero[data-scene]");
  if(!hero)return;
- const scene=currentHomeScene(),credit=hero.querySelector(".home-scene-credit");
- if(hero.dataset.scene!==scene.id){
+ const credit=hero.querySelector(".home-scene-credit"),before=hero.querySelector(".home-scene-photo");
+ if(!before||!credit||document.activeElement===credit)return;
+ currentHomeScene();
+ const next=(homeSceneIndex+1)%HOME_SCENES.length,scene=HOME_SCENES[next],epoch=++homeSceneEpoch,image=new Image();
+ image.className="home-scene-photo";
+ image.alt="";
+ image.setAttribute("aria-hidden","true");
+ image.onload=function(){
+  if(!hero.isConnected||epoch!==homeSceneEpoch||!homeSceneCanRun()||document.activeElement===credit)return;
+  homeSceneIndex=next;
   hero.dataset.scene=scene.id;
-  hero.style.setProperty("background-image","url("+scene.url+")");
-  if(credit){
-   credit.href="hero-scenes/credits.html#"+scene.id;
-   credit.textContent=scene.name[lang]||scene.name.ps;
-  }
- }
- scheduleHomeScene();
+  credit.href="hero-scenes/credits.html#"+scene.id;
+  credit.textContent=scene.name[lang]||scene.name.ps;
+  before.after(image);
+  if(!homeSceneMotion?.matches&&typeof image.animate==="function"){
+   const ani=image.animate([{opacity:0},{opacity:1}],{duration:450,easing:"ease-out"});
+   ani.finished.then(()=>before.remove(),()=>before.remove());
+  }else before.remove();
+ };
+ image.src=scene.url;
 }
 document.addEventListener("visibilitychange",function(){
- if(document.visibilityState==="visible")refreshHomeScene();
+ if(document.visibilityState==="visible")scheduleHomeScene();else stopHomeScene();
 });
 function homePage(){
  var scene=currentHomeScene();scheduleHomeScene();
  var homeTitle={"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"};
  var T=t(), u=ui[lang], a=regionText[lang], labels=homeLabels[lang];
  var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]]];
- return '<section class="home-hero" data-scene="'+scene.id+'" style="background-image:url('+scene.url+')">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div></header><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a></section>'+
+ return '<section class="home-hero" data-scene="'+scene.id+'"><img class="home-scene-photo" src="'+scene.url+'" alt="" aria-hidden="true" fetchpriority="high">'+'<header class="hdr brand">'+appEmblem()+'<div class="home-brand-copy"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div></header><div class="home-scene-tools"><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a><button type="button" class="home-scene-toggle" aria-label="'+esc(homeSceneToggleLabel())+'" title="'+esc(homeSceneToggleLabel())+'" onclick="toggleHomeScene(this)">'+homeSceneToggleIcon()+'</button></div></section>'+
  '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
  '<div class="grid">'+tiles.map(function(x){

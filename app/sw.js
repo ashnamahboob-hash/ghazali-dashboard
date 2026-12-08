@@ -1,5 +1,10 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v72-daily-scene-path';
+const VERSION = 'gk-shell-v73-minute-scenes';
+const SCENE_PHOTOS = [
+  'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
+  'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
+];
+const SCENE_URLS = new Set(SCENE_PHOTOS.map(path => new URL(path, self.registration.scope).href));
 const SHELL = [
   './',
   'index.html',
@@ -15,20 +20,18 @@ const SHELL = [
   'icon-maskable-512.png',
   // Split app shell: styles, data chunks, and JavaScript modules.
   'data/images.js',
-  'hero-scenes/paryan.webp',
-  'hero-scenes/bamyan.webp',
-  'hero-scenes/parun.webp',
+  ...SCENE_PHOTOS,
   'hero-scenes/credits.html',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=10',
+  'css/base.css?v=11',
   'css/mint-lens.css',
   'css/afghan-plants.css?v=4',
   'css/account-v2.css',
   'css/settings.css',
   'css/book-design.css?v=21',
   'js/mint-lens-init.js',
-  'js/core.js?v=38',
+  'js/core.js?v=39',
   'js/account-v2.js?v=3',
   'js/improvements-v2.js?v=4',
   'js/plantnet-id.js',
@@ -81,6 +84,23 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   // Leave authenticated API and external requests to the network.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/v1/')) return;
+
+  // Fixed local landscape files are cache-first, so a slideshow tick never revalidates them.
+  if (SCENE_URLS.has(url.href)) {
+    event.respondWith((async () => {
+      try {
+        const cache = await caches.open(VERSION);
+        const saved = await cache.match(request);
+        if (saved) return saved;
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone()).catch(() => {});
+        return response;
+      } catch {
+        return fetch(request);
+      }
+    })());
+    return;
+  }
 
   // Network first: use fresh files when online, cached files when offline.
   event.respondWith(
