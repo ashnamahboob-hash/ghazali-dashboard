@@ -23,6 +23,4 @@
 .gk-pro .a2-card>a.a2-cta{display:block;text-align:center;text-decoration:none}
 .gk-pro .a2-in input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .gk-pro .a2-ghost{min-block-size:44px}
-.a2 .gk-pro-entry{display:flex;width:100%;align-items:center;gap:10px;text-align:start}
-.gk-pro-entry svg{flex:none;inline-size:20px;block-size:20px}
 .idspin.gk-wait::before,.idspin:has(>.gk-wait)::before{display:none}

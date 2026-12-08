@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v79-professional-motion';
+const VERSION = 'gk-shell-v80-account-clarity';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -9,7 +9,7 @@ const SHELL = [
   './',
   'index.html',
   'app.html',
-  'accounts.js?v=9',
+  'accounts.js?v=10',
   'account-utils.mjs',
   'ghazali-gemini.js?v=9',
   'ghazali_all_100_plants_final.json',
@@ -25,22 +25,22 @@ const SHELL = [
   'data/book-shell.js',
   'data/afghan-embed.js',
   'css/base.css?v=16',
-  'css/brand-motion.css?v=1',
+  'css/brand-motion.css?v=2',
   'js/brand-motion.js?v=1',
   'css/mint-lens.css',
   'css/afghan-plants.css?v=4',
-  'css/account-v2.css',
+  'css/account-v2.css?v=2',
   'css/settings.css?v=2',
   'css/book-design.css?v=21',
   'js/mint-lens-init.js',
   'js/core.js?v=43',
-  'js/account-v2.js?v=4',
-  'js/professional-account.js?v=1',
+  'js/account-v2.js?v=5',
+  'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=4',
   'js/plantnet-id.js?v=2',
   'js/entry-names.js',
   'js/firebase-dashboard.js?v=21',
-  'js/settings-modern.js?v=4',
+  'js/settings-modern.js?v=5',
   'js/hardware-back.js',
   'js/afghan-plants.js?v=6',
   'data/molecules.js?v=2',

@@ -54,3 +54,20 @@ html[dir=rtl] .a2-in select{background-position:20px 50%,14px 50%}
 .a2-card h4{margin:0;font-size:17px}
 .a2-card .a2-intro{margin:4px 0 0;font-size:13px;color:var(--soft)}
 .a2-out{margin-bottom:8px}
+
+/* One clear entry to professional access and concise account notes. */
+.a2 .gk-pro-entry,.settings-modern .gk-pro-setting{display:flex;align-items:center;gap:11px;width:100%;min-height:64px;padding:10px 13px;border:1px solid #295340;border-radius:17px;background:#174a38;color:#fff;text-align:start;font:inherit;line-height:1.4;cursor:pointer}
+.a2 .gk-pro-entry:hover,.settings-modern .gk-pro-setting:hover{background:#205a45}
+.a2 .gk-pro-entry:focus-visible,.settings-modern .gk-pro-setting:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.gk-pro-icon,.gk-pro-setting .setting-icon{display:grid;place-items:center;flex:0 0 38px;inline-size:38px;block-size:38px;border-radius:11px;background:#f1e7c4;color:#174a38}
+.gk-pro-copy,.gk-pro-setting .setting-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.gk-pro-copy strong{display:block;font-size:1rem}
+.gk-pro-copy small,.gk-pro-setting .setting-meta{display:block;margin-top:3px;color:#e2f2e8;font-size:.75rem;line-height:1.5}
+.gk-pro-next,.gk-pro-setting .setting-arrow{display:grid;place-items:center;color:#fff;flex:none}
+[dir=rtl] .gk-pro-next{transform:scaleX(-1)}
+.gk-pro-entry svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.a2 .acct-benefits{padding:12px 15px;border:1px solid var(--bd);border-radius:17px;background:var(--paper,var(--card))}
+.a2 .acct-benefit+.acct-benefit{border-top:1px solid var(--bd)}
+.a2 .acct-benefit:last-child{padding-bottom:3px}
+:root:is([data-theme=green],[data-theme=light],[data-theme=sand]) .a2-badge.is-verified{color:#225e3c}
+:root:is([data-theme=green],[data-theme=light],[data-theme=sand]) .a2-status.auth-error{color:#802c20}

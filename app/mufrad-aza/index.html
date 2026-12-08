@@ -7,7 +7,7 @@
   <meta name="description" content="د غزالي د طبیعت خزانې د قانون مفرداعضاء کتابونه او د نسخو فهرست">
   <title>فارماکوپیا قانون مفرداعضاء | غزالي خزانه</title>
   <link rel="stylesheet" href="./styles.css?v=7">
-  <link rel="stylesheet" href="../css/brand-motion.css?v=1">
+  <link rel="stylesheet" href="../css/brand-motion.css?v=2">
   <script defer src="./data.js"></script>
   <script defer src="./sabir-data.js"></script>
   
@@ -125,11 +125,11 @@ const message=(x,wait=false)=>{if(wait)status.innerHTML=gkLoadingMarkup(x,false)
 async function api(path,data){const options={credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(12000)};if(data!==undefined)Object.assign(options,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const r=await fetch("/v1/account/"+path,options);const j=await r.json();if(!r.ok)throw Object.assign(Error(j.error||"error"),{status:r.status});return j;}
 async function check(){
  if(busy)return;busy=true;
- try{const {user}=await api("me");if(!user){show(false);form.hidden=true;login.hidden=false;message("لومړی خپل مستقل غزالي حساب فعال یا پکې ننوځه.");return;}login.hidden=true;
+ try{const {user}=await api("me");if(!user){show(false);form.hidden=true;login.hidden=false;message("لومړی خپل غزالي حساب ته ننوځئ.");return;}login.hidden=true;
  const r=await api("professional");show(r.status==="approved");form.hidden=r.status!=="not_requested";message(({not_requested:"د حکیم مسلکي حساب غوښتنه ثبت کړه.",pending:"غوښتنلیک د مدیر د تایید په انتظار دی.",rejected:"غوښتنلیک رد سوی؛ له مدیر سره اړیکه ونیسه.",revoked:"مسلکي لاسرسی بند سوی.",approved:"مسلکي حساب تایید سوی."})[r.status]||"مسلکي لاسرسی نه دی تایید سوی.");
  }catch{show(false);form.hidden=true;message("آنلاین تصدیق ونه سو. له انټرنټ سره بیا ونښله.");}finally{busy=false;}
 }
-login.addEventListener("submit",async e=>{e.preventDefault();const b=login.querySelector("button");b.disabled=true;message("ننوتل روان دي…",true);try{await api("login",{email:login.elements.email.value.trim(),password:login.elements.password.value});login.reset();await check();}catch{message("ننوتل ناکام سول. خپل مستقل حساب یا اصلي غزالي پاڼه وګوره.");}finally{b.disabled=false;}});
+login.addEventListener("submit",async e=>{e.preventDefault();const b=login.querySelector("button");b.disabled=true;message("ننوتل روان دي…",true);try{await api("login",{email:login.elements.email.value.trim(),password:login.elements.password.value});login.reset();await check();}catch{message("ننوتل بریالي نه سول. ایمیل او پاسورډ وګورئ، یا د غزالي له اصلي پاڼې ننوځئ.");}finally{b.disabled=false;}});
 form.addEventListener("submit",async e=>{e.preventDefault();const b=form.querySelector("button");b.disabled=true;message("غوښتنلیک لېږل کېږي…",true);try{const data={};for(const k of ["name","specialty","license","organization"])data[k]=form.elements[k].value.trim();await api("professional",data);await check();}catch{message("غوښتنلیک ثبت نه سو؛ معلومات او اتصال وګوره.");}finally{b.disabled=false;}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});window.addEventListener("focus",check);setInterval(()=>{if(!document.hidden)check()},60000);message("د حساب حالت کتل کېږي…",true);check();
 </script>

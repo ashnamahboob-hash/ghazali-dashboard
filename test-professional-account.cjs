@@ -43,7 +43,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  assert.match(css,/prefers-reduced-motion:reduce/);
  assert.match(css,/pointer-events:none;animation:gk-boot-fallback/);
  assert.match(html,/id="gk-boot"/);
- for(const required of ['css/brand-motion.css?v=1','js/brand-motion.js?v=1','js/professional-account.js?v=1','js/plantnet-id.js?v=2','accounts.js?v=9','ghazali-gemini.js?v=9'])assert.ok(html.includes(required)&&sw.includes(required),required);
+ for(const required of ['css/brand-motion.css?v=2','js/brand-motion.js?v=1','js/professional-account.js?v=2','js/plantnet-id.js?v=2','accounts.js?v=10','ghazali-gemini.js?v=9'])assert.ok(html.includes(required)&&sw.includes(required),required);
  console.log('Professional account: guest gate, four localized forms, required fields, verified-email response, duplicate prevention, review states, session isolation and offline assets passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});
 // Wait markup keeps text accessible and startup is removed after app render.
@@ -61,3 +61,21 @@ assert.match(browser.gkLoadingMarkup('<Wait>'),/role="status".*&lt;Wait&gt;/);
 assert.match(browser.gkLoadingMarkup('Wait'),/https:\/\/app.test\/ghazali-logo.png/);
 app.firstElementChild={};mutation();assert.equal(boot.ready,'gk-boot-ready');
 timers.at(-1)();assert.equal(boot.removed,true);
+for(const lang of ['ps','fa','ur','en']){
+ ctx.lang=lang;
+ const button=ctx.gkProEntry();
+ assert.ok(button.includes(ctx.gkProTitle())&&button.includes(ctx.gkProDesc()));
+ assert.match(button,/aria-describedby="gk-pro-caption"/);
+}
+const account=read('app/js/account-v2.js');
+assert.doesNotMatch(account+read('app/accounts.js'), /gkIndependentAccountCard|مستقل غزالي حساب/);
+assert.ok(account.indexOf('window.gkProEntry')<account.indexOf('a2profileCard(offline)'));
+const copies={ps:{},fa:{},ur:{},en:{}};
+const scope={I:{},accountExtra:copies};
+vm.runInNewContext(account.slice(account.indexOf('const a2Notes='),account.indexOf('var a2Jobs=')),scope);
+for(const copy of Object.values(copies)){
+ assert.equal(copy.b.length,4);
+ assert.equal(copy.b[3][0],'proAccount');
+}
+assert.match(copies.en.b[2][2],/written feedback/);
+assert.match(copies.en.b[3][2],/verified email and administrator approval/);

@@ -3,13 +3,12 @@ import {accountKey,encodeHerbs,decodeHerbs,authError} from './account-utils.mjs'
 let cfUser=null,user=null,generation=0,dirty=0,ready=false,queue=Promise.resolve();
 const personal=new Set(['gk_fav','gk_recent','gk_feedback']);
 const syncCopy={ps:'معلومات په دې وسیله کي خوندي دي؛ آنلاین ساتنه بیا وازمویئ.',fa:'اطلاعات در این دستگاه محفوظ است؛ همگام‌سازی را دوباره امتحان کنید.',ur:'معلومات اس آلے پر محفوظ ہیں؛ دوبارہ کوشش کریں۔',en:'Data is saved on this device. Please retry online sync.'};
-const extra={
- ps:{signup:"د نوي حسابونو ایمیلي تایید لا نه دئ تنظیم سوی. د مالک حساب له خوندي اډمین پاڼې جوړېږي.",independent:'مستقل غزالي حساب فعال دئ',activate:'مستقل حساب فعال کړه',password:'نوی پاسورډ (لږ تر لږه ۸ توري)',confirm:'پاسورډ بیا ولیکئ',verify:'لومړی ایمیل تایید او بیا ننوتل وکړئ.',photo:'د مستقل حساب له لارې د عکس لېږل لا فعال نه دي. متن لېږلای سئ.',reset:'د مستقل پاسورډ بیا ترلاسه کول لا فعال نه دي.',close:'لغوه'},
- fa:{signup:"تأیید ایمیلی حساب‌های تازه هنوز تنظیم نشده است. حساب مالک از صفحه امن مدیر ساخته می‌شود.",independent:'حساب مستقل غزالی فعال است',activate:'فعال‌سازی حساب مستقل',password:'رمز جدید (حداقل ۸ نویسه)',confirm:'تکرار رمز',verify:'ابتدا ایمیل را تایید و دوباره وارد شوید.',photo:'ارسال عکس از حساب مستقل هنوز فعال نیست.',reset:'بازیابی رمز مستقل هنوز فعال نیست.',close:'لغو'},
- ur:{signup:"نئے اکاؤنٹ کے لیے ای میل تصدیق ابھی ترتیب نہیں دی گئی۔ مالک اکاؤنٹ محفوظ ایڈمن صفحے سے بنتا ہے۔",independent:'آزاد غزالی اکاؤنٹ فعال ہے',activate:'آزاد اکاؤنٹ فعال کریں',password:'نیا پاس ورڈ (کم از کم ۸ حروف)',confirm:'پاس ورڈ دوبارہ لکھیں',verify:'پہلے ای میل کی تصدیق کرکے دوبارہ داخل ہوں۔',photo:'آزاد اکاؤنٹ سے تصویر بھیجنا ابھی دستیاب نہیں۔',reset:'آزاد پاس ورڈ کی بازیابی ابھی فعال نہیں۔',close:'منسوخ'},
- en:{signup:"Email verification for new accounts is not configured yet. The owner account is created on the secured admin page.",independent:'Independent Ghazali account active',activate:'Activate independent account',password:'New password (at least 8 characters)',confirm:'Repeat password',verify:'Verify your email and sign in again first.',photo:'Photo upload for independent accounts is not yet enabled.',reset:'Independent password recovery is not yet enabled.',close:'Cancel'}
+const feedbackPhotoUnavailable={
+ ps:'د نظر لپاره اوس یوازې متن لېږلای سئ.',
+ fa:'در حال حاضر می‌توانید نظر را فقط به‌صورت متن بفرستید.',
+ ur:'فی الحال رائے صرف متن کی صورت میں بھیج سکتے ہیں۔',
+ en:'Feedback currently supports text only.'
 };
-const tx=()=>extra[lang]||extra.en;
 const api=async(path,body)=>{
  const options={credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)};
  if(body!==undefined)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -74,7 +73,7 @@ window.gkGeminiAuthToken=async()=>{
 window.gkGeminiAccountRole=()=>user?'signed_in':'signed_out';
 window.gkCloudflareUpload=async(x,file)=>{
  if(!cfUser)return false;
- if(file){toast(tx().photo);return false;}
+ if(file){toast(feedbackPhotoUnavailable[lang]||feedbackPhotoUnavailable.en);return false;}
  try{await api('feedback',{herbId:String(x.id||''),type:String(x.type||''),text:String(x.text||''),lang:String(lang||'ps')});return true}catch{return false}
 };
 window.gkUpload=window.gkCloudflareUpload;
@@ -94,7 +93,5 @@ window.WebAccount={
  refresh(){return action(async()=>{const r=await api('account/me');cfUser=normalized(r.user);await changed(cfUser)},'refreshed')},
  signOut(){return action(async()=>{if(cfUser)await api('account/logout',{});cfUser=null;serviceToken=null;serviceTokenPending=null;await changed(null)},'signed_out')}
 };
-window.gkIndependentAccountCard=function(){if(window.NativeAccount||!cfUser)return '';return '<section class="a2-card"><p>'+esc(tx().independent)+'</p></section>';};
-window.gkActivateIndependent=function(){};
 async function boot(){if(window.NativeAccount)return;try{const r=await api('account/me');cfUser=normalized(r.user);await changed(cfUser)}catch{state()}}
 boot();

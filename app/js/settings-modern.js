@@ -68,8 +68,10 @@ function copy(title,subtitle){return '<span class="setting-copy">'+safe(title)+(
 function fold(key,title,body,symbol,subtitle){
  return '<details id="'+key+'" class="setting-fold"'+(openFolds.has(key)?' open':'')+'><summary>'+icon(symbol)+copy(title,subtitle)+'<span class="setting-chevron" aria-hidden="true">'+ic('settingMore')+'</span></summary><div class="setting-body">'+body+'</div></details>';
 }
-function button(label,action,symbol){
- return '<button type="button" class="setting-link" onclick="'+action+'">'+icon(symbol)+copy(label)+'<span class="setting-arrow" aria-hidden="true">'+ic('settingNext')+'</span></button>';
+function button(label,action,symbol,subtitle=''){
+ const attrs=subtitle?' aria-label="'+safe(label)+'" aria-describedby="gk-pro-setting-caption"':'';
+ const labelMarkup=subtitle?'<span class="setting-copy">'+safe(label)+'<small id="gk-pro-setting-caption" class="setting-meta">'+safe(subtitle)+'</small></span>':copy(label);
+ return '<button type="button" class="setting-link'+(subtitle?' gk-pro-setting':'')+'"'+attrs+' onclick="'+action+'">'+icon(symbol)+labelMarkup+'<span class="setting-arrow" aria-hidden="true">'+ic('settingNext')+'</span></button>';
 }
 function card(title,body){return '<section class="setting-card"><h3>'+safe(title)+'</h3>'+body+'</section>'}
 function choose(label,kind,value,active,preview=''){
@@ -92,7 +94,7 @@ settingsPage=function(T){
  const area='<p>'+safe(a[30])+'</p><label for="area-province">'+safe(a[7])+'</label><select id="area-province" onchange="document.getElementById(\'area-district\').value=\'\'"><option value="">—</option>'+provinces.map(p=>'<option value="'+safe(p)+'"'+(p===draft.province?' selected':'')+'>'+safe(p)+'</option>').join('')+'</select><label for="area-district">'+safe(a[8])+'</label><input id="area-district" maxlength="80" dir="auto" value="'+safe(draft.district)+'"><div class="row"><button type="button" class="chip on" onclick="saveArea()">'+safe(a[9])+'</button><button type="button" class="chip" onclick="locateArea()">'+safe(a[11])+'</button><button type="button" class="chip" onclick="clearArea()">'+safe(a[15])+'</button></div>'+(region.coords?'<p>'+safe(a[31])+': <b dir="ltr">'+Number(region.coords.latitude).toFixed(3)+', '+Number(region.coords.longitude).toFixed(3)+'</b></p>':'')+'<p class="settings-status" id="area-status" role="status"></p><small>'+safe(a[16])+'</small>';
  const appearance='<h4>'+safe(T.thm)+'</h4><div class="setting-palettes">'+themes+'</div><h4>'+safe(T.fs)+'</h4><div class="row">'+sizes+'</div><label class="settings-toggle"><span>'+safe(settingsLabels[lang][2])+'</span><input type="checkbox" onchange="setRecent(this.checked)"'+(showRecent?' checked':'')+'></label>'+homeScenePreferenceMarkup();
  return bar(T.set)+'<div class="settings-modern"><div class="settings-intro">'+icon('sliders')+'<div><strong>'+safe(intro[0])+'</strong><p>'+safe(intro[1])+'</p></div></div>'+
-  card(a[0],(accountSignedIn?button(accountDisplayName||a[28],"go('usr')",'users'):button(a[1],"settingsAccount('login')",'users')+button(a[2],"settingsAccount('signup')",'users'))+button(window.gkProTitle(),"openProfessionalAccount()",'users'))+
+  card(a[0],(accountSignedIn?button(accountDisplayName||a[28],"go('usr')",'users'):button(a[1],"settingsAccount('login')",'users')+button(a[2],"settingsAccount('signup')",'users'))+button(window.gkProTitle(),"openProfessionalAccount()",'proAccount',window.gkProDesc()))+
   card(a[3],fold('appearance',a[5],appearance,'settingLook',T.th[TH.indexOf(th)])+fold('language',a[4],'<div class="row">'+languages+'</div>','lang',L[lang].n)+fold('area',a[6],area,'settingPlace',region.province))+
   card(a[17],button(a[18],"go('about')",'info')+fold('photo-guide',a[19],'<p>'+safe(a[20])+'</p>','cam')+fold('sources',a[21],'<p>'+safe(a[22])+'</p>','book')+fold('privacy',a[26],'<p>'+safe(a[16])+'</p>','settingLock')+button(a[23],'refreshSettingsData()','refresh')+'<p class="settings-status" id="refresh-status" role="status"></p>')+
   '<footer class="settings-version">'+icon('info')+'<div>'+safe(a[27])+' <b dir="ltr">2.3</b><br>'+safe(a[24])+': '+(when&&!isNaN(when)?safe(when.toLocaleString(lang==='ps'?'en-GB':lang)):safe(a[25]))+'</div></footer></div>';
