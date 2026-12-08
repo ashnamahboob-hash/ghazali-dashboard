@@ -508,10 +508,12 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 #nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 @media(max-width:360px){.ho .home-hero .brand .home-brand-tag{font-size:18px}}
 
-/* Keep the landscape uncovered. Only the two text chips have a solid backdrop. */
+/* Keep the landscape uncovered. Keep contrast behind the logo and text only. */
 .ho .home-hero[data-scene]{isolation:isolate;background-image:none;min-height:194px;padding:11px 15px 11px;display:grid;grid-template-rows:1fr auto;gap:8px}
 .ho .home-hero .home-scene-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0}
 .ho .home-hero[data-scene] .brand{z-index:2;align-self:start;justify-items:start}
+.ho .home-hero[data-scene] .brand .app-emblem{position:relative;isolation:isolate}
+.ho .home-hero[data-scene] .brand .app-emblem::before{content:"";position:absolute;inset:-5px;z-index:-1;border-radius:13px;background:rgba(0,0,0,.42);pointer-events:none}
 .ho .home-hero[data-scene]::before{display:none}
 .ho .home-hero .home-scene-info{z-index:2;min-width:0;justify-self:center;text-align:center}
 .ho .home-hero :is(.home-scene-info .home-brand-tag,.home-scene-credit){margin:0;padding:2px 9px;border:1px solid #ffffff55;border-radius:20px;background:#142e25ec;color:#fff;line-height:1.45;text-decoration:none}
