@@ -71,3 +71,11 @@ html[dir=rtl] .a2-in select{background-position:20px 50%,14px 50%}
 .a2 .acct-benefit:last-child{padding-bottom:3px}
 :root:is([data-theme=green],[data-theme=light],[data-theme=sand]) .a2-badge.is-verified{color:#225e3c}
 :root:is([data-theme=green],[data-theme=light],[data-theme=sand]) .a2-status.auth-error{color:#802c20}
+
+/* Collapse the editable fields until the user chooses Edit profile. */
+.a2-profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.a2 .a2-profile-edit{width:auto;min-height:44px;padding:0 14px}
+.a2 #a2-profile-form[hidden],.a2 .a2-profile-edit[hidden]{display:none}
+.a2 #a2-profile-form>.a2-intro{margin:0}
+.a2-profile-actions{display:grid;gap:8px}
+.a2 #a2-profile-form:not([hidden])+.a2-status:not(:empty){margin-top:10px}

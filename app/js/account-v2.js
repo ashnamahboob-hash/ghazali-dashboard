@@ -7,6 +7,13 @@ Object.assign(authCopy.ps,{profile:'زما پروفایل',profileIntro:'خپل 
 Object.assign(authCopy.fa,{profile:'پروفایل من',profileIntro:'اطلاعات خود را کامل کنید. این اطلاعات فقط در حساب شما نگهداری می‌شود.',complete:'تکمیل',occupation:'شغل',organization:'محل کار یا مکتب (اختیاری)',province:'ولایت یا کشور',phone:'شمارهٔ تلفن (اختیاری)',choose:'انتخاب کنید',otherCountry:'کشور دیگر',saveProfile:'ذخیرهٔ پروفایل',welcomeTitle:'خوش آمدید!',welcomeText:'پروفایل خود را کامل کنید: شغل و ولایت را انتخاب کنید.',invalid_phone:'شمارهٔ درست بنویسید (ارقام، + و -).',invalid_org:'بیش از ۸۰ حرف نوشته نمی‌شود.',invalid_job:'شغل خود را انتخاب کنید.',profile_ok:'پروفایل ذخیره شد.',provider_disabled:'این روش ورود هنوز در Firebase فعال نشده است.',domain_unauthorized:'نشانی این صفحه در فهرست دامنه‌های مجاز Firebase نیست.',google_webview:'گوگل ورود را در مرورگر داخلی اپ نمی‌پذیرد. این صفحه را با Chrome باز کنید یا از ایمیل و رمز عبور استفاده کنید.',popup_blocked:'مرورگر پنجرهٔ بازشو را بست. دوباره تلاش کنید.',redirecting:'در حال رفتن به Google…'});
 Object.assign(authCopy.ur,{profile:'میری پروفائل',profileIntro:'اپنی معلومات مکمل کریں۔ یہ صرف آپ کے اکاؤنٹ میں رکھی جاتی ہیں۔',complete:'مکمل',occupation:'پیشہ',organization:'کام کی جگہ یا اسکول (اختیاری)',province:'صوبہ یا ملک',phone:'فون نمبر (اختیاری)',choose:'منتخب کریں',otherCountry:'دوسرا ملک',saveProfile:'پروفائل محفوظ کریں',welcomeTitle:'خوش آمدید!',welcomeText:'اپنی پروفائل مکمل کریں: پیشہ اور صوبہ منتخب کریں۔',invalid_phone:'درست نمبر لکھیں (ہندسے، + اور -)۔',invalid_org:'۸۰ حروف سے زیادہ نہیں لکھ سکتے۔',invalid_job:'اپنا پیشہ منتخب کریں۔',profile_ok:'پروفائل محفوظ ہو گئی۔',provider_disabled:'یہ لاگ اِن طریقہ ابھی Firebase میں فعال نہیں۔',domain_unauthorized:'اس صفحے کا پتہ Firebase کے منظور شدہ ڈومینز میں نہیں۔',google_webview:'Google اندرونی ایپ براؤزر میں لاگ اِن کی اجازت نہیں دیتا۔ یہ صفحہ Chrome میں کھولیں یا ای میل اور پاس ورڈ استعمال کریں۔',popup_blocked:'براؤزر نے پاپ اپ بند کر دیا۔ دوبارہ کوشش کریں۔',redirecting:'Google کی طرف جا رہے ہیں…'});
 Object.assign(authCopy.en,{profile:'My profile',profileIntro:'Complete your details. They are kept only in your account.',complete:'complete',occupation:'Occupation',organization:'Workplace or school (optional)',province:'Province or country',phone:'Phone number (optional)',choose:'Choose',otherCountry:'Other country',saveProfile:'Save profile',welcomeTitle:'Welcome!',welcomeText:'Complete your profile: choose your occupation and province.',invalid_phone:'Enter a valid number (digits, + and -).',invalid_org:'Use at most 80 characters.',invalid_job:'Choose your occupation.',profile_ok:'Profile saved.',provider_disabled:'This sign-in method is not enabled in Firebase yet.',domain_unauthorized:'This page address is not in Firebase authorized domains.',google_webview:'Google does not allow sign-in inside an in-app browser. Open this page in Chrome, or use email and password.',popup_blocked:'The browser blocked the pop-up. Please try again.',redirecting:'Going to Google…'});
+let a2ProfileDraft={};
+const a2EditCopy={
+ ps:['پروفایل سمول','لغوه کول'],
+ fa:['ویرایش پروفایل','لغو'],
+ ur:['پروفائل میں ترمیم','منسوخ کریں'],
+ en:['Edit profile','Cancel']
+};
 // Keep the notes aligned with the features of the live account service.
 const a2Notes={
  ps:{intro:'د حساب په اړه لنډې یادونې',b:[['heart','خوښ شوي بوټي','له ننوتلو وروسته خوندي سوي بوټي په نورو وسیلو کې هم لیدلای سئ.'],['book','وروستي کتل سوي','ستاسي وروستي درې کتل سوي توکي ساتل کېږي.'],['comment','نظر لېږل','د کتابتون مدخلونو په اړه متني نظر لېږلای سئ.'],['proAccount','مسلکي حساب','فارماکوپیا ته د لاسرسي لپاره تایید سوی ایمیل او د مدیر منظوري اړین دي.']]},
@@ -33,20 +40,16 @@ function gkGate(v){
 (function(){
  var orig=window.receiveAccountState;
  window.receiveAccountState=function(){
+  const saved=!arguments[4]&&['profile_ok','profile_saved'].includes(arguments[7]);
+  if(!arguments[2]||arguments[3]!==accountEmail||saved){
+   a2ProfileDraft={};document.getElementById('a2-profile-form')?.setAttribute('hidden','');
+  }
   orig.apply(this,arguments);
+  if(saved&&view==='usr')document.getElementById('a2-profile-edit')?.focus({preventScroll:true});
   if(typeof window.gkProSessionChanged==='function')window.gkProSessionChanged();
   if(accountSignedIn&&pendingView){var v=pendingView;pendingView=null;accountNotice='';go(v);}
-  if(arguments[7]==='profile_ok'&&!arguments[4])gkProfileDone();
  };
 })();
-function gkProfileDone(){
- var old=document.getElementById('gk-done');if(old)old.remove();
- var c=authText(),o=document.createElement('div');o.id='gk-done';o.setAttribute('role','status');
- o.innerHTML='<div class="gk-card"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="gk-c" cx="26" cy="26" r="23"/><path class="gk-t" d="M15 27l8 8 15-17"/></svg><b>'+esc(c.profile_ok||'')+'</b></div>';
- document.body.appendChild(o);
- setTimeout(function(){o.classList.add('out');setTimeout(function(){o.remove();try{if(view==='usr'&&!goBack())go('home')}catch(e){go('home')}},260)},1500);
-}
-(function(){var st=document.createElement('style');st.textContent='#gk-done{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(20,40,30,.45);animation:gkIn .25s ease}#gk-done.out{opacity:0;transition:opacity .25s}.gk-card{background:#fff;color:#173b2d;border-radius:26px;padding:28px 34px;display:grid;justify-items:center;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:gkPop .4s cubic-bezier(.2,1.3,.4,1)}.gk-card svg{width:84px;height:84px}.gk-card b{font-size:18px}.gk-c{fill:#e3f1e8;stroke:#2e8b57;stroke-width:3}.gk-t{fill:none;stroke:#2e8b57;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:gkDraw .5s .25s ease forwards}@keyframes gkDraw{to{stroke-dashoffset:0}}@keyframes gkIn{from{opacity:0}}@keyframes gkPop{from{transform:scale(.7);opacity:0}}@media(prefers-reduced-motion:reduce){.gk-card,.gk-t,#gk-done{animation:none}.gk-t{stroke-dashoffset:0}}';document.head.appendChild(st)})();
 Object.assign(authCopy.ps,{needAccountId:'د بوټو پېژندنې لپاره لومړی حساب جوړ کړئ، یا که لرئ ننوځئ.'});
 Object.assign(authCopy.fa,{needAccountId:'برای شناخت گیاه ابتدا حساب بسازید، یا اگر دارید وارد شوید.'});
 Object.assign(authCopy.ur,{needAccountId:'پودے کی پہچان کے لیے پہلے اکاؤنٹ بنائیں، یا اگر ہے تو لاگ اِن کریں۔'});
@@ -80,20 +83,45 @@ function continueWithGoogle(){
 function a2field(id,name,label,icon,attrs){return '<div class="a2-f"><label for="'+id+'">'+label+'</label><div class="a2-in">'+a2svg(A2[icon])+'<input id="'+id+'" name="'+name+'" '+attrs+'></div></div>';}
 function a2pass(id,name,label,signup,disabled){const c=authText();return '<div class="a2-f"><label for="'+id+'">'+label+'</label><div class="a2-in pw">'+a2svg(A2.lock)+'<input id="'+id+'" name="'+name+'" type="password" dir="ltr" autocomplete="'+(signup?'new-password':'current-password')+'" required maxlength="4096"'+(signup?' minlength="8"':'')+disabled+'><button class="a2-eye" type="button" aria-controls="'+id+'" aria-pressed="false" aria-label="'+c.show+'" onclick="toggleAuthPassword(\''+id+'\',this)"'+disabled+'>'+a2svg(A2.eye)+'</button></div></div>';}
 function a2select(id,name,label,icon,options,value,disabled){const c=authText();return '<div class="a2-f"><label for="'+id+'">'+label+'</label><div class="a2-in">'+a2svg(A2[icon])+'<select id="'+id+'" name="'+name+'"'+disabled+'><option value="">'+c.choose+'</option>'+options.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===value?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></div></div>';}
+function a2ToggleProfile(open){
+ const form=document.getElementById('a2-profile-form'),edit=document.getElementById('a2-profile-edit');
+ if(!form||!edit||accountBusy||!accountReady)return;
+ a2ProfileDraft={};
+ if(!open){
+  // Re-render from the last saved profile; discarded edits never reach the server.
+  form.hidden=true;
+  accountFailed=false;accountMessage='';window.gkAuthCode='';
+  render();document.getElementById('a2-profile-edit')?.focus({preventScroll:true});return;
+ }
+ accountFailed=false;accountMessage='';window.gkAuthCode='';
+ const status=document.getElementById('auth-status');if(status){status.textContent='';status.classList.remove('auth-error');}
+ form.hidden=false;
+ edit.hidden=true;edit.setAttribute('aria-expanded','true');
+ form.elements.namedItem('displayName')?.focus({preventScroll:true});
+}
+function a2RecordProfileEdit(event){
+ const field=event.target;
+ if(['displayName','occupation','organization','province','phone'].includes(field.name))a2ProfileDraft[field.name]=field.value;
+}
 function a2profileCard(disabled){
- const c=authText(),p=window.gkProfile||{},jobs=a2Jobs[lang]||a2Jobs.en;
+ const c=authText(),p=window.gkProfile||{},jobs=a2Jobs[lang]||a2Jobs.en,copy=a2EditCopy[lang]||a2EditCopy.en;
  const provs=provinces.map(function(x){return [x,x]}).concat([['other',c.otherCountry]]);
- const name=accountDisplayName||'';
+ const previous=document.getElementById('a2-profile-form'),open=!!previous&&!previous.hidden;
+ const value=(key,saved)=>open?(a2ProfileDraft[key]??saved):saved;
+ const name=accountDisplayName||'',native=!!window.NativeAccount;
  const filled=[name,p.occupation,p.organization,p.province,p.phone].filter(function(v){return v&&String(v).trim()}).length,pct=Math.round(filled*100/5);
- return '<section class="a2-card"><h4>'+c.profile+'</h4><p class="a2-intro">'+c.profileIntro+'</p>'+
-  '<div class="a2-prog"><div class="a2-bar"><i style="width:'+pct+'%"></i></div><span>'+pct+'% '+c.complete+'</span></div>'+
-  '<form class="a2-form" onsubmit="saveProfileForm(event)">'+
-  a2field('prof-name','displayName',c.name,'user','dir="auto" autocomplete="name" maxlength="60" required value="'+esc(name)+'"'+disabled)+
-  a2select('prof-job','occupation',c.occupation,'job',jobs,p.occupation||'',disabled)+
-  a2field('prof-org','organization',c.organization,'org','dir="auto" autocomplete="organization" maxlength="80" value="'+esc(p.organization||'')+'"'+disabled)+
-  a2select('prof-prov','province',c.province,'pin',provs,p.province||'',disabled)+
-  a2field('prof-phone','phone',c.phone,'phone','type="tel" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" value="'+esc(p.phone||'')+'"'+disabled)+
-  '<button type="submit" class="a2-cta"'+disabled+'>'+c.saveProfile+'</button>'+a2status()+'</form></section>';
+ return '<section class="a2-card"><div class="a2-profile-head"><h4>'+c.profile+'</h4>'+
+  '<button id="a2-profile-edit" type="button" class="a2-ghost a2-profile-edit" aria-controls="a2-profile-form" aria-expanded="'+open+'" onclick="a2ToggleProfile(true)"'+(open?' hidden':'')+disabled+'>'+copy[0]+'</button></div>'+
+  (native?'':'<div class="a2-prog"><div class="a2-bar"><i style="width:'+pct+'%"></i></div><span>'+pct+'% '+c.complete+'</span></div>')+
+  '<form id="a2-profile-form" class="a2-form" oninput="a2RecordProfileEdit(event)" onsubmit="'+(native?'saveOnlineProfile':'saveProfileForm')+'(event)"'+(open?'':' hidden')+'>'+
+  (native?'':'<p class="a2-intro">'+c.profileIntro+'</p>')+
+  a2field(native?'account-name':'prof-name','displayName',c.name,'user','dir="auto" autocomplete="name" maxlength="60" required value="'+esc(value('displayName',name))+'"'+disabled)+
+  (native?'':a2select('prof-job','occupation',c.occupation,'job',jobs,value('occupation',p.occupation||''),disabled)+
+  a2field('prof-org','organization',c.organization,'org','dir="auto" autocomplete="organization" maxlength="80" value="'+esc(value('organization',p.organization||''))+'"'+disabled)+
+  a2select('prof-prov','province',c.province,'pin',provs,value('province',p.province||''),disabled)+
+  a2field('prof-phone','phone',c.phone,'phone','type="tel" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" value="'+esc(value('phone',p.phone||''))+'"'+disabled))+
+  '<div class="a2-profile-actions"><button type="submit" class="a2-cta"'+disabled+'>'+c[native?'save':'saveProfile']+'</button>'+
+  '<button type="button" class="a2-ghost" onclick="a2ToggleProfile(false)"'+disabled+'>'+copy[1]+'</button></div></form>'+a2status()+'</section>';
 }
 function saveProfileForm(event){
  event.preventDefault();if(accountBusy)return;
@@ -118,9 +146,7 @@ function accountPage(){
    (window.NativeAccount?'':'')+'</section>'+
    (window.gkProEntry?.()||'')+
    (needProfile?'<div class="a2-welcome"><span class="acct-bic">'+ic('heart')+'</span><span><b>'+c.welcomeTitle+'</b><span>'+c.welcomeText+'</span></span></div>':'')+
-   (window.NativeAccount
-     ?'<section class="a2-card"><form class="a2-form" onsubmit="saveOnlineProfile(event)">'+a2field('account-name','displayName',c.name,'user','dir="auto" autocomplete="name" maxlength="60" required value="'+esc(accountDisplayName)+'"'+disabled)+'<button type="submit" class="a2-cta"'+offline+'>'+c.save+'</button>'+a2status()+'</form></section>'
-     :a2profileCard(offline))+
+   a2profileCard(offline)+
    accountBenefits()+
    '<button type="button" class="a2-ghost a2-out" onclick="beginAccountAction(\'signOut\')"'+offline+'>'+c.logout+'</button></div>';
  }
