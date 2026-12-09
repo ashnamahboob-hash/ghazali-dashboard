@@ -1,3 +1,4 @@
+import {secureAdminApi,renderSecureLogin,secureAdminIdentity,nativeAdminIdentity,resolveAdminIdentity} from './admin-secure-login.mjs';
 import {localAdminApi,localAdminSession,renderLocalAdminLogin,localAdminProfile} from './admin-local-auth.mjs';
 import { mailboxRequest } from './mailbox.mjs';
 import mailboxPanel from './mailbox-panel.txt';
@@ -103,12 +104,16 @@ const archivePage=`<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8
 const checkPage=`<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8"><title>Ghazali security check</title><h2>د غزالي امنیتي ازموینه</h2><pre id="out" dir="ltr">Testing…</pre><a href="/dashboard">ډشبورډ خلاص کړه</a><script type="module">const out=document.querySelector('#out');try{const read=async()=>{const r=await fetch('/v1/admin/status',{cache:'no-store',redirect:'error'});if(!r.ok)throw Error('status '+r.status);return r.json()};const before=await read();if(before.authentication!=='access_verified'||before.draftWrites!==false)throw Error('security precondition failed');const r=await fetch('/v1/admin/drafts',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});const body=await r.json();const after=await read();const pass=r.status===403&&body.error==='writes_disabled'&&before.entries===after.entries&&before.published===after.published;out.textContent=JSON.stringify({pass,http:r.status,error:body.error,before,after},null,2)}catch(e){out.textContent=String(e)}</script></html>`;
 export default {async fetch(request,env,ctx){
  const u=new URL(request.url),p=u.pathname;
+ // Enrollment and recovery remain protected by the existing Access policy.
+ if(p==='/v1/admin/secure-login'){if(!await nativeAdminIdentity(env,ctx))return json({error:'unauthorized'},401);return secureAdminApi(request,env,ctx);}
+ if(p==='/dashboard'&&request.method==='GET'&&(u.searchParams.has('admin-security')||u.searchParams.has('secure-login')||u.searchParams.has('admin-recover'))){if(!await nativeAdminIdentity(env,ctx))return json({error:'unauthorized'},401);const mode=u.searchParams.has('admin-security')?'enroll':u.searchParams.has('admin-recover')?'recover':'login';return renderSecureLogin(original,env,ctx,mode,u.searchParams.has('ready'));}
+ if(p==='/dashboard'&&u.searchParams.has('secure-session')&&!await secureAdminIdentity(request,env))return Response.redirect(u.origin+'/dashboard?secure-login=1',302);
  if(p==='/v1/admin/mail')return mailboxRequest(request,env,ctx);
  if(p==='/v1/admin/translator')return translationRequest(request,env,ctx);
- if(p==='/translator'){const check=await translationRequest(new Request(u.origin+'/v1/admin/translator?action=selftest'),env,ctx);return check.ok?html(translatorPage.replace('</head>',()=>GK_DIALOG_THEME+GK_CENTER_NOTIFICATIONS+'</head>')):check;}
+ if(p==='/translator'){const check=await translationRequest(new Request(u.origin+'/v1/admin/translator?action=selftest',{headers:request.headers}),env,ctx);return check.ok?html(translatorPage.replace('</head>',()=>GK_DIALOG_THEME+GK_CENTER_NOTIFICATIONS+'</head>')):check;}
  if(!['/v1/admin/independent-login','/mail','/mailbox-panel.mjs','/users','/user-admin-panel.mjs','/dashboard','/security-check','/staging-adapter.mjs','/app/js/publication-policy.js','/qanun-admin.css','/qanun-admin.js','/app/ghazali_all_100_plants_final.json','/v1/admin/session','/v1/admin/entries','/v1/admin/entry','/v1/admin/history','/v1/admin/archived','/archive'].includes(p))return admin.fetch(request,env,ctx);
- try{if(!env.ACCESS_AUD||!env.ADMIN_EMAIL||!ctx?.access||ctx.access.aud!==env.ACCESS_AUD)return json({error:'unauthorized'},401);const identity=await ctx.access.getIdentity();if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())return json({error:'unauthorized'},401);
- if(p==='/v1/admin/independent-login')return localAdminApi(request,env,identity);
+ try{const identity=await resolveAdminIdentity(request,env,ctx);if(!identity)return json({error:'unauthorized'},401);
+ if(p==='/v1/admin/independent-login'){const native=await nativeAdminIdentity(env,ctx);if(!native)return json({error:'unauthorized'},401);return localAdminApi(request,env,native);}
  if(p==='/dashboard'&&request.method==='GET'&&u.searchParams.get('admin-login')==='1')return renderLocalAdminLogin(original,env,identity);
  if(p==='/dashboard'&&request.method==='GET'&&u.searchParams.get('admin-session')==='1'&&!await localAdminSession(request,env,identity))return Response.redirect(u.origin+'/dashboard?admin-login=1',302);
  if(request.method!=='GET')return json({error:'method_not_allowed'},405);
@@ -126,7 +131,7 @@ export default {async fetch(request,env,ctx){
  if(p==='/qanun-admin.css')return content(css,'text/css; charset=utf-8');
  if(p==='/qanun-admin.js')return content(changeDialogs(qanun),'text/javascript; charset=utf-8');
  if(p==='/app/ghazali_all_100_plants_final.json')return content(afghan,'application/json; charset=utf-8');
- if(p==='/v1/admin/session')return json({authentication:'access_verified',email:identity.email,draftWrites:env.DRAFT_WRITES==='enabled',profile:await localAdminProfile(request,env,identity)});
+ if(p==='/v1/admin/session'){const profile=await localAdminProfile(request,env,identity);return json({authentication:'access_verified',email:identity.email,draftWrites:env.DRAFT_WRITES==='enabled',profile:{...profile,localVerified:identity.method==='local'||profile?.localVerified,secureVerified:identity.method==='local'}});}
  if(p==='/v1/admin/history'){const code=u.searchParams.get('code')||'';if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(code))return json({error:'invalid_code'},400);const r=await env.DB.prepare('SELECT event_type,actor_id,created_at FROM audit_events WHERE entry_code=? ORDER BY created_at DESC,id DESC LIMIT 50').bind(code).all();return json({events:r.results});}
  const unpack=r=>{const x=JSON.parse(r.record_json);if(x.code!==r.code)throw Error('record code mismatch');return {...x,status:r.status,pages:r.pages||String(x.book_page??''),names:{ps:'',fa:'',ur:x.urdu_name??'',en:'',...(x.names||{})},scientific:x.scientific??x.scientific_name??'',family:x.family??'',sourceBook:x.sourceBook??(x.code.startsWith('TM-')?'taj':x.code.startsWith('IB')?'ibn':'modern'),otherNames:{ps:'',fa:'',ur:'',en:'',...(x.otherNames||{})},fields:{ps:{},fa:{},ur:{},en:{},...(x.fields||{})},version:x.version??0}};
  if(p==='/v1/admin/entry'){const r=await env.DB.prepare('SELECT code,record_json,status,pages FROM entries WHERE code=? AND code NOT IN (SELECT code FROM archived_entries)').bind(u.searchParams.get('code')||'').first();return json({record:r?unpack(r):null})}
