@@ -191,6 +191,16 @@ export async function accountRequest(request,env){
 export {derive,equal,session};
 
 
+
+function mailEscape(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+export function officialMailContent(body){
+ const message=String(body||''),site='https://ghazalikhazana.com/',logo=site+'icon-192.png',address='info@ghazalikhazana.com';
+ const paragraphs=message.replace(/\r\n?/g,'\n').split('\n').map(line=>'<div dir="auto" style="unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:break-word;min-height:1em;">'+(line?mailEscape(line):'&nbsp;')+'</div>').join('');
+ const signature='\n\n—\nGhazali Khazana | غزالي خزانه\n'+address+'\n'+site;
+ const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f4f7f4;color:#203b32;font-family:Arial,sans-serif;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f7f4;"><tr><td align="center" style="padding:20px 10px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px;background:#ffffff;border:1px solid #dbe6dc;border-radius:12px;overflow:hidden;"><tr><td style="height:5px;background:#064e3b;font-size:0;line-height:0;">&nbsp;</td></tr><tr><td style="padding:22px 26px;border-bottom:1px solid #e2eae2;"><table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding-right:14px;vertical-align:middle;"><a href="'+site+'" style="text-decoration:none;"><img src="'+logo+'" width="60" height="60" alt="Ghazali Khazana" style="display:block;width:60px;height:60px;border:0;border-radius:12px;"></a></td><td style="vertical-align:middle;"><div lang="ps" dir="rtl" style="font-size:23px;font-weight:bold;color:#064e3b;text-align:left;">غزالي خزانه</div><div style="font-size:13px;letter-spacing:.5px;color:#526b60;margin-top:4px;">GHAZALI KHAZANA</div></td></tr></table></td></tr><tr><td style="padding:26px;font-size:16px;line-height:1.85;color:#203b32;">'+paragraphs+'</td></tr><tr><td style="padding:18px 26px 22px;border-top:1px solid #e2eae2;background:#f8faf7;font-size:13px;line-height:1.7;color:#526b60;"><strong style="font-size:14px;color:#064e3b;">Ghazali Khazana | <span lang="ps" dir="rtl">غزالي خزانه</span></strong><br><a href="mailto:'+address+'" style="color:#064e3b;text-decoration:none;">'+address+'</a><br><a href="'+site+'" style="color:#064e3b;text-decoration:none;">ghazalikhazana.com</a></td></tr></table></td></tr></table></body></html>';
+ return {text:message+signature,html};
+}
+
 export async function sendOfficialMail(env,id){
  if(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id))return {ok:false,error:'invalid_id'};
  if(!env.RESEND_API_KEY)return {ok:false,error:'mail_unavailable'};
@@ -198,7 +208,7 @@ export async function sendOfficialMail(env,id){
  if(!m||!validEmail(m.recipient)||/[<>,;\r\n]/.test(m.recipient)||!m.subject||!m.body)return {ok:false,error:'invalid_message'};
  if(!await mailLimit(env,'owner-daily','all',20,86400)||!await mailLimit(env,'daily','all',80,86400))return {ok:false,error:'too_many_requests'};
  try{
-  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'official-mail/'+id},body:JSON.stringify({from:'Ghazali Khazana <info@mail.ghazalikhazana.com>',to:[m.recipient],reply_to:'info@ghazalikhazana.com',subject:m.subject,text:m.body}),signal:AbortSignal.timeout(10000)});
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'official-mail/'+id},body:JSON.stringify({from:'Ghazali Khazana <info@mail.ghazalikhazana.com>',to:[m.recipient],reply_to:'info@ghazalikhazana.com',subject:m.subject,...officialMailContent(m.body)}),signal:AbortSignal.timeout(10000)});
   if(!r.ok)return {ok:false,error:'mail_rejected'};
   const d=await r.json();if(!d.id)return {ok:false,error:'mail_uncertain'};
   await env.DB.prepare("UPDATE official_mail SET state='sent',provider_id=?,updated_at=unixepoch() WHERE id=? AND state='sending'").bind(d.id,id).run();
