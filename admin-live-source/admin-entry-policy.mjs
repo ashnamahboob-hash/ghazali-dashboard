@@ -9,6 +9,10 @@ export async function adminEntrance(req,env,ctx,source){
  const u=new URL(req.url),p=u.pathname,main=u.hostname===ADMIN_HOST,recovery=u.hostname===RECOVERY_HOST;
  if(u.protocol!=='https:'||(!main&&!recovery))return notFound();
  const get=req.method==='GET';
+ // Lax cookies permit top-level launches only; all unsafe admin requests must originate here.
+ if(!['GET','HEAD','OPTIONS'].includes(req.method)&&req.headers.get('Origin')!==u.origin)return Response.json({error:'origin_not_allowed'},{status:403,headers:{'Cache-Control':'private,no-store'}});
+ if(main&&get&&p==='/dashboard.webmanifest')return null;
+ if(main&&req.headers.get('Sec-Fetch-Site')==='cross-site'&&!['/','/dashboard','/admin-invite'].includes(p))return deny();
  if(p==='/admin-recovery'||p==='/v1/admin/secure-recovery'||ownerPaths.has(p)){
   if(!await nativeAdminIdentity(env,ctx))return deny();
   if(p==='/v1/admin/secure-recovery')return secureAdminApi(req,env,ctx);
