@@ -14,6 +14,11 @@ const validPassword=p=>typeof p==='string'&&p.length>=8&&p.length<=128;
 const escapeHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sessionToken=req=>{const values=(req.headers.get('Cookie')||'').split(';').map(v=>v.trim()).filter(v=>v.startsWith(cookieName+'='));const t=values.length===1?values[0].slice(cookieName.length+1):'';return /^[a-f0-9]{64}$/.test(t)?t:null};
 export async function localAdminSession(req,env,identity){const email=owner(env,identity),token=sessionToken(req);if(!email||!token)return false;return !!await env.DB.prepare('SELECT 1 AS valid FROM admin_local_sessions WHERE token_hash=? AND email=? AND expires_at>unixepoch()').bind(await hash(token),email).first()}
+export async function localAdminProfile(req,env,identity){
+ const email=owner(env,identity);if(!email)return null;
+ const row=await env.DB.prepare('SELECT a.created_at,p.display_name,p.last_login FROM admin_local_accounts a LEFT JOIN admin_local_profile p ON p.email=a.email WHERE a.email=?').bind(email).first();
+ return {exists:!!row,displayName:row?.display_name||'',emailVerified:true,localVerified:await localAdminSession(req,env,identity),creationTime:row?.created_at?new Date(row.created_at*1000).toISOString():null,lastSignInTime:row?.last_login?new Date(row.last_login*1000).toISOString():null,role:'owner'};
+}
 export async function localAdminApi(req,env,identity){try{
  const email=owner(env,identity);if(!email)return out({error:'unauthorized'},401);
  if(req.method==='GET'){const exists=await env.DB.prepare('SELECT email FROM admin_local_accounts WHERE email=?').bind(email).first();return out({exists:!!exists,verified:await localAdminSession(req,env,identity)})}
@@ -22,6 +27,13 @@ export async function localAdminApi(req,env,identity){try{
  if(!env.ADMIN_LOCAL_PEPPER)return out({error:'unavailable'},503);
  if(Number(req.headers.get('Content-Length')||0)>2048)return out({error:'invalid_request'},400);
  let b;try{const raw=await req.text();if(raw.length>2048)return out({error:'invalid_request'},400);b=JSON.parse(raw)}catch{return out({error:'invalid_request'},400)}
+ if(b.action==='profile'){
+  if(!await localAdminSession(req,env,identity))return out({error:'لومړی په مستقل اداري حساب ننوځئ.'},403);
+  const name=typeof b.name==='string'?b.name.trim():'';
+  if(!name||name.length>100||/[\u0000-\u001f\u007f]/.test(name))return out({error:'invalid_name'},400);
+  await env.DB.prepare("INSERT INTO admin_local_profile(email,display_name) VALUES (?,?) ON CONFLICT(email) DO UPDATE SET display_name=excluded.display_name").bind(email,name).run();
+  return out({ok:true,displayName:name});
+ }
  if(b.action==='logout'){const t=sessionToken(req);if(t)await env.DB.prepare('DELETE FROM admin_local_sessions WHERE token_hash=? AND email=?').bind(await hash(t),email).run();return out({ok:true},200,{'Set-Cookie':cookie('',0)})}
  if(!['setup','login'].includes(b.action)||typeof b.email!=='string'||b.email.toLowerCase()!==email||!validPassword(b.password))return out({error:'invalid_credentials'},400);
  const window=Math.floor(Date.now()/900000);
@@ -38,7 +50,7 @@ export async function localAdminApi(req,env,identity){try{
  }
  if(!row||!equal(await derive(b.password,row.salt,env.ADMIN_LOCAL_PEPPER),row.password_hash))return out({error:'invalid_credentials'},401);
  const token=rand(32);
- await env.DB.batch([env.DB.prepare('DELETE FROM admin_local_sessions WHERE expires_at<=unixepoch()'),env.DB.prepare('INSERT INTO admin_local_sessions(token_hash,email,expires_at) VALUES (?,?,unixepoch()+28800)').bind(await hash(token),email)]);
+ await env.DB.batch([env.DB.prepare('DELETE FROM admin_local_sessions WHERE expires_at<=unixepoch()'),env.DB.prepare('INSERT INTO admin_local_sessions(token_hash,email,expires_at) VALUES (?,?,unixepoch()+28800)').bind(await hash(token),email),env.DB.prepare('INSERT INTO admin_local_profile(email,last_login) VALUES (?,unixepoch()) ON CONFLICT(email) DO UPDATE SET last_login=excluded.last_login').bind(email)]);
  return out({ok:true},200,{'Set-Cookie':cookie(token,28800)});
  }catch{return out({error:'unavailable'},503)}}
 export async function renderLocalAdminLogin(source,env,identity){
