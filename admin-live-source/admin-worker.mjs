@@ -1,17 +1,11 @@
+import {resolveAdminIdentity,nativeAdminIdentity} from './admin-secure-login.mjs';
 import {bulkUnpublish} from './bulk-unpublish.mjs';
 import {correctionImport} from './correction-import.mjs';
 import {bulkEditorial} from './bulk-editorial.mjs';
 import {manage} from './user-admin.mjs';
 import {ownerAccount} from './owner-account.mjs';
 // Workers-native Access context is populated only for requests authenticated by Cloudflare.
-async function authenticateNative(ctx,env){
- try{
-  if(!env.ACCESS_AUD||!env.ADMIN_EMAIL||!ctx?.access||ctx.access.aud!==env.ACCESS_AUD)return null;
-  const identity=await ctx.access.getIdentity();
-  if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())return null;
-  return {id:identity.email.toLowerCase()};
- }catch{return null;}
-}
+async function authenticateNative(request,ctx,env){const identity=await resolveAdminIdentity(request,env,ctx);return identity?{id:identity.email}:null;}
 import {sectionRequest} from './section-admin.mjs';
 import {prepareRecord,inspectImport,normalizeIndex,completeExisting} from './import-validation.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -72,9 +66,9 @@ async function mediaRequest(request,env,actor,url){
 }
 
 export default {async fetch(request,env,ctx){
- const actor=await authenticateNative(ctx,env);if(!actor)return json({error:'unauthorized'},401);
+ const actor=await authenticateNative(request,ctx,env);if(!actor)return json({error:'unauthorized'},401);
  const url=new URL(request.url);
- if(url.pathname==='/owner-account'||url.pathname==='/v1/admin/owner-account')return ownerAccount(request,env,actor);
+ if(url.pathname==='/owner-account'||url.pathname==='/v1/admin/owner-account'){if(!await nativeAdminIdentity(env,ctx))return json({error:'unauthorized'},401);return ownerAccount(request,env,actor);}
  try{
  if(['/v1/admin/feedback','/v1/admin/professionals','/v1/admin/accounts'].includes(url.pathname))return await manage(request,env,actor);
  if(url.pathname==='/v1/admin/sections')return await sectionRequest(request,env,actor,readJson);

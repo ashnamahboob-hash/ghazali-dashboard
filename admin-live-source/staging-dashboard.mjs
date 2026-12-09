@@ -1,3 +1,4 @@
+import {adminEntrance} from './admin-entry-policy.mjs';
 import {secureAdminApi,renderSecureLogin,secureAdminIdentity,nativeAdminIdentity,resolveAdminIdentity} from './admin-secure-login.mjs';
 import {localAdminApi,localAdminSession,renderLocalAdminLogin,localAdminProfile} from './admin-local-auth.mjs';
 import { mailboxRequest } from './mailbox.mjs';
@@ -104,10 +105,7 @@ const archivePage=`<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8
 const checkPage=`<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8"><title>Ghazali security check</title><h2>د غزالي امنیتي ازموینه</h2><pre id="out" dir="ltr">Testing…</pre><a href="/dashboard">ډشبورډ خلاص کړه</a><script type="module">const out=document.querySelector('#out');try{const read=async()=>{const r=await fetch('/v1/admin/status',{cache:'no-store',redirect:'error'});if(!r.ok)throw Error('status '+r.status);return r.json()};const before=await read();if(before.authentication!=='access_verified'||before.draftWrites!==false)throw Error('security precondition failed');const r=await fetch('/v1/admin/drafts',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});const body=await r.json();const after=await read();const pass=r.status===403&&body.error==='writes_disabled'&&before.entries===after.entries&&before.published===after.published;out.textContent=JSON.stringify({pass,http:r.status,error:body.error,before,after},null,2)}catch(e){out.textContent=String(e)}</script></html>`;
 export default {async fetch(request,env,ctx){
  const u=new URL(request.url),p=u.pathname;
- // Enrollment and recovery remain protected by the existing Access policy.
- if(p==='/v1/admin/secure-login'){if(!await nativeAdminIdentity(env,ctx))return json({error:'unauthorized'},401);return secureAdminApi(request,env,ctx);}
- if(p==='/dashboard'&&request.method==='GET'&&(u.searchParams.has('admin-security')||u.searchParams.has('secure-login')||u.searchParams.has('admin-recover'))){if(!await nativeAdminIdentity(env,ctx))return json({error:'unauthorized'},401);const mode=u.searchParams.has('admin-security')?'enroll':u.searchParams.has('admin-recover')?'recover':'login';return renderSecureLogin(original,env,ctx,mode,u.searchParams.has('ready'));}
- if(p==='/dashboard'&&u.searchParams.has('secure-session')&&!await secureAdminIdentity(request,env))return Response.redirect(u.origin+'/dashboard?secure-login=1',302);
+ try{const entrance=await adminEntrance(request,env,ctx,original);if(entrance)return entrance;}catch{return json({error:'service_unavailable'},503);}
  if(p==='/v1/admin/mail')return mailboxRequest(request,env,ctx);
  if(p==='/v1/admin/translator')return translationRequest(request,env,ctx);
  if(p==='/translator'){const check=await translationRequest(new Request(u.origin+'/v1/admin/translator?action=selftest',{headers:request.headers}),env,ctx);return check.ok?html(translatorPage.replace('</head>',()=>GK_DIALOG_THEME+GK_CENTER_NOTIFICATIONS+'</head>')):check;}

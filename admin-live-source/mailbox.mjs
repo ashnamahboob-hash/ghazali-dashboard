@@ -1,3 +1,4 @@
+import {resolveAdminIdentity} from './admin-secure-login.mjs';
 
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const clean=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
@@ -5,9 +6,7 @@ const emailOk=v=>typeof v==='string'&&v.length<=254&&/^[^\s@<>,;]+@[^\s@<>,;]+\.
 const idOk=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
 export async function mailboxRequest(req,env,ctx){
  try{
- if(!env.ACCESS_AUD||!env.ADMIN_EMAIL||!ctx?.access||ctx.access.aud!==env.ACCESS_AUD)return json({error:'unauthorized'},401);
- const identity=await ctx.access.getIdentity();
- if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())return json({error:'unauthorized'},401);
+ const identity=await resolveAdminIdentity(req,env,ctx);if(!identity)return json({error:'unauthorized'},401);
  const u=new URL(req.url);
  if(req.method==='GET'&&u.searchParams.get('notifications')==='1'){
   const counts=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM official_mail WHERE direction='in' AND state='new' AND NOT EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=official_mail.id)) AS mail,(SELECT COUNT(*) FROM app_feedback WHERE status='new') AS feedback").first();
