@@ -5,7 +5,7 @@ import {bulkEditorial} from './bulk-editorial.mjs';
 import {manage} from './user-admin.mjs';
 import {ownerAccount} from './owner-account.mjs';
 // Workers-native Access context is populated only for requests authenticated by Cloudflare.
-async function authenticateNative(request,ctx,env){const identity=await resolveAdminIdentity(request,env,ctx);return identity?{id:identity.email}:null;}
+async function authenticateNative(request,ctx,env){const identity=await resolveAdminIdentity(request,env,ctx);return identity?{id:identity.email,role:identity.role,permission:identity.permission}:null;}
 import {sectionRequest} from './section-admin.mjs';
 import {prepareRecord,inspectImport,normalizeIndex,completeExisting} from './import-validation.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -203,15 +203,16 @@ export default {async fetch(request,env,ctx){
  }
  let data,p;try{data=await readJson(request);p=prepareRecord(data.record);if(!Number.isSafeInteger(data.expectedVersion)||data.expectedVersion<0)throw Error('version');}catch{return json({error:'invalid_record'},400)}
  if(p.status!=='draft')return json({error:'draft_only'},422);
- const old=await env.DB.prepare('SELECT code,status,record_json FROM entries WHERE code=? AND code NOT IN (SELECT code FROM archived_entries)').bind(p.code).first();
+ const draftGuard=actor.role==='editor'&&actor.permission!=='full'?' AND NOT EXISTS(SELECT 1 FROM public_entries pub WHERE pub.code=entries.code)':'';
+ const old=await env.DB.prepare('SELECT code,status,record_json FROM entries WHERE code=? AND code NOT IN (SELECT code FROM archived_entries)'+draftGuard).bind(p.code).first();
  if(!old)return json({error:'not_found'},404);
  if(!['draft','index'].includes(old.status))return json({error:'protected_status'},409);
  const prev=JSON.parse(old.record_json);if((prev.version??0)!==data.expectedVersion)return json({error:'version_conflict'},409);
  const next=prepareRecord({...data.record,code:old.code,status:'draft',version:data.expectedVersion+1});
  const result=await env.DB.batch([
- env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,code,'draft_updated',?,? FROM entries WHERE code=? AND record_json=? AND status IN ('draft','index') AND code NOT IN (SELECT code FROM archived_entries)").bind(crypto.randomUUID(),actor.id,JSON.stringify({previous:prev}),p.code,old.record_json),
- env.DB.prepare("UPDATE entries SET pages=?,status='draft',record_json=?,updated_at=CURRENT_TIMESTAMP WHERE code=? AND record_json=? AND status IN ('draft','index') AND code NOT IN (SELECT code FROM archived_entries)").bind(next.pages,next.raw,p.code,old.record_json),
- env.DB.prepare("DELETE FROM public_entries WHERE code=? AND EXISTS(SELECT 1 FROM entries WHERE code=? AND record_json=?)").bind(p.code,p.code,next.raw)
+ env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,code,'draft_updated',?,? FROM entries WHERE code=? AND record_json=? AND status IN ('draft','index') AND code NOT IN (SELECT code FROM archived_entries)"+draftGuard).bind(crypto.randomUUID(),actor.id,JSON.stringify({previous:prev}),p.code,old.record_json),
+ env.DB.prepare("UPDATE entries SET pages=?,status='draft',record_json=?,updated_at=CURRENT_TIMESTAMP WHERE code=? AND record_json=? AND status IN ('draft','index') AND code NOT IN (SELECT code FROM archived_entries)"+draftGuard).bind(next.pages,next.raw,p.code,old.record_json),
+ ...(actor.role==='editor'&&actor.permission!=='full'?[]:[env.DB.prepare("DELETE FROM public_entries WHERE code=? AND EXISTS(SELECT 1 FROM entries WHERE code=? AND record_json=?)").bind(p.code,p.code,next.raw)])
  ]);
  if(result[1].meta.changes!==1)return json({error:'version_conflict'},409);
  return json({code:p.code,status:'draft',version:data.expectedVersion+1,published:false});
