@@ -45,9 +45,14 @@ assert.equal((await admin('',undefined,{})).status,401);
 assert.equal((await admin('',undefined,{access:{aud:'qa-aud',getIdentity:async()=>({email:'other@example.invalid'})}})).status,401);
 assert.equal((await admin('?box=inbox')).status,200);
 assert.equal((await (await admin('?box=inbox')).json()).counts.unread,1);
+assert.equal((await admin('?notifications=1',undefined,{})).status,401);
+const nc=await (await admin('?notifications=1')).json();
+assert.deepEqual(nc,{mail:1,feedback:0});
+
 assert.equal((await admin('',{action:'read',id:incoming},ctx,'https://other.invalid')).status,403);
 assert.equal((await admin('',{action:'read',id:incoming})).status,200);
 assert.equal((await (await admin('?box=inbox')).json()).counts.unread,0);
+assert.equal((await (await admin('?notifications=1')).json()).mail,0);
 response=await admin('',{action:'save',recipient:email,subject:'Re: QA',body:'QA reply',parent_id:incoming});
 assert.equal(response.status,200);const outgoing=(await response.json()).id;
 assert.equal((await admin('',{action:'send',id:outgoing})).status,200);

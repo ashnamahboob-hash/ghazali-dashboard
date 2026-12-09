@@ -9,6 +9,11 @@ export async function mailboxRequest(req,env,ctx){
  const identity=await ctx.access.getIdentity();
  if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())return json({error:'unauthorized'},401);
  const u=new URL(req.url);
+ if(req.method==='GET'&&u.searchParams.get('notifications')==='1'){
+  const counts=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM official_mail WHERE direction='in' AND state='new') AS mail,(SELECT COUNT(*) FROM app_feedback WHERE status='new') AS feedback").first();
+  return json({mail:Number(counts.mail),feedback:Number(counts.feedback)});
+ }
+
  if(req.method==='GET'&&u.searchParams.has('raw')){
   const id=u.searchParams.get('raw');if(!idOk(id)||!env.MAIL_RAW)return json({error:'not_found'},404);
   const row=await env.DB.prepare('SELECT object_key FROM official_mail_raw WHERE mail_id=?').bind(id).first();
