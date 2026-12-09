@@ -1,3 +1,4 @@
+import {servePlantEntry} from "./plant-detail.mjs";
 import {serveCatalogue} from "./library-catalogue.mjs";
 import {serveLibraryEntry} from "./library-detail.mjs";
 import fontAssets from "./font-assets.mjs";
@@ -20,6 +21,7 @@ if(Object.hasOwn(emeraldAssets,p)){
 if(p==="/products"||p==="/products/"||p==="/products/index.html")return Response.redirect(new URL("/library/",u),301);
 if(p==="/library-catalog.json")return serveCatalogue(request,env);
 if(p.startsWith("/v1/"))return env.APP.fetch(request);
+const plantRoute=p.match(/^\/(?:((?:ps|fa|ur))\/)?herbs\/([A-Za-z0-9][A-Za-z0-9_-]{0,99})\/?$/);if(plantRoute)return servePlantEntry(request,env,pages,plantRoute);
 const entryRoute=p.match(/^\/(?:((?:ps|fa|ur))\/)?library\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})\/?$/);if(entryRoute)return serveLibraryEntry(request,env,pages,entryRoute);
 if(p==="/app"||p==="/app.html")return Response.redirect(app+"/app"+u.search,302);
 if(p==="/sw.js"||p==="/manifest.webmanifest"||p==="/ghazali-logo.png"||p==="/ghazali_all_100_plants_final.json"||p.startsWith("/hero-scenes/")||p.startsWith("/css/")||p.startsWith("/js/")||p.startsWith("/data/")||p.startsWith("/mufrad-aza/")||/^\/icon-.*\.png$/.test(p))return env.APP.fetch(request);
