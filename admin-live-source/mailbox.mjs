@@ -10,7 +10,7 @@ export async function mailboxRequest(req,env,ctx){
  if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())return json({error:'unauthorized'},401);
  const u=new URL(req.url);
  if(req.method==='GET'&&u.searchParams.get('notifications')==='1'){
-  const counts=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM official_mail WHERE direction='in' AND state='new') AS mail,(SELECT COUNT(*) FROM app_feedback WHERE status='new') AS feedback").first();
+  const counts=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM official_mail WHERE direction='in' AND state='new' AND NOT EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=official_mail.id)) AS mail,(SELECT COUNT(*) FROM app_feedback WHERE status='new') AS feedback").first();
   return json({mail:Number(counts.mail),feedback:Number(counts.feedback)});
  }
 
@@ -24,12 +24,12 @@ export async function mailboxRequest(req,env,ctx){
 
  if(req.method==='GET'){
   const box=u.searchParams.get('box')||'inbox';
-  const where={inbox:"direction='in' AND state IN ('new','read')",sent:"direction='out' AND state='sent'",drafts:"direction='out' AND state IN ('draft','sending')",archive:"state='archived'"}[box];
+  const where={inbox:"direction='in' AND state IN ('new','read')",sent:"direction='out' AND state='sent'",drafts:"direction='out' AND state IN ('draft','sending')",archive:"state='archived'",trash:"1=1"}[box];
   if(typeof where!=='string')return json({error:'invalid_box'},400);
   const q=clean(u.searchParams.get('q'),120),offset=Math.max(0,Math.min(10000,Number.parseInt(u.searchParams.get('offset')||'0',10)||0));
-  const rows=await env.DB.prepare("SELECT id,direction,state,sender,recipient,subject,body,parent_id,created_at,updated_at,EXISTS(SELECT 1 FROM official_mail_raw WHERE mail_id=official_mail.id) AS has_raw FROM official_mail WHERE "+where+" AND (?='' OR instr(lower(subject),lower(?))>0 OR instr(lower(sender),lower(?))>0 OR instr(lower(recipient),lower(?))>0) ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET ?").bind(q,q,q,q,offset).all();
-  const counts=await env.DB.prepare("SELECT SUM(direction='in' AND state='new') unread,SUM(direction='in' AND state IN ('new','read')) inbox,SUM(direction='out' AND state='sent') sent,SUM(direction='out' AND state IN ('draft','sending')) drafts,SUM(state='archived') archive FROM official_mail").first();
-  return json({records:rows.results.slice(0,50),next:rows.results.length>50?offset+50:null,counts,sendAvailable:!!env.MAIL_SERVICE});
+  const rows=await env.DB.prepare("SELECT id,direction,state,sender,recipient,subject,body,parent_id,created_at,updated_at,EXISTS(SELECT 1 FROM official_mail_raw WHERE mail_id=official_mail.id) AS has_raw,COALESCE((SELECT purging FROM official_mail_trash WHERE mail_id=official_mail.id),0) AS purging FROM official_mail WHERE "+where+" AND "+(box==='trash'?"EXISTS":"NOT EXISTS")+"(SELECT 1 FROM official_mail_trash WHERE mail_id=official_mail.id) AND (?='' OR instr(lower(subject),lower(?))>0 OR instr(lower(sender),lower(?))>0 OR instr(lower(recipient),lower(?))>0) ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET ?").bind(q,q,q,q,offset).all();
+  const counts=await env.DB.prepare("SELECT SUM(direction='in' AND state='new') unread,SUM(direction='in' AND state IN ('new','read')) inbox,SUM(direction='out' AND state='sent') sent,SUM(direction='out' AND state IN ('draft','sending')) drafts,SUM(state='archived') archive FROM official_mail WHERE NOT EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=official_mail.id)").first();
+  const trash=await env.DB.prepare('SELECT COUNT(*) AS n FROM official_mail_trash').first();counts.trash=Number(trash.n);return json({records:rows.results.slice(0,50),next:rows.results.length>50?offset+50:null,counts,sendAvailable:!!env.MAIL_SERVICE});
  }
  if(req.method!=='POST')return json({error:'method_not_allowed'},405);
  if(req.headers.get('Origin')!==u.origin||req.headers.get('Content-Type')?.split(';')[0]!=='application/json')return json({error:'origin_not_allowed'},403);
@@ -40,18 +40,39 @@ export async function mailboxRequest(req,env,ctx){
   const id=b.id||crypto.randomUUID(),to=clean(b.recipient,254),subject=clean(b.subject,160).replace(/[\r\n]+/g,' '),body=clean(b.body,8000),parent=idOk(b.parent_id)?b.parent_id:null;
   if(!idOk(id)||!emailOk(to)||!subject||!body)return json({error:'invalid_fields'},400);
   if(parent&&!await env.DB.prepare("SELECT id FROM official_mail WHERE id=? AND direction='in'").bind(parent).first())return json({error:'invalid_parent'},400);
-  const r=await env.DB.prepare("INSERT INTO official_mail(id,direction,state,sender,recipient,subject,body,parent_id) VALUES (?,'out','draft','info@mail.ghazalikhazana.com',?,?,?,?) ON CONFLICT(id) DO UPDATE SET recipient=excluded.recipient,subject=excluded.subject,body=excluded.body,parent_id=excluded.parent_id,updated_at=unixepoch() WHERE official_mail.direction='out' AND official_mail.state='draft'").bind(id,to,subject,body,parent).run();
+  const r=await env.DB.prepare("INSERT INTO official_mail(id,direction,state,sender,recipient,subject,body,parent_id) VALUES (?,'out','draft','info@mail.ghazalikhazana.com',?,?,?,?) ON CONFLICT(id) DO UPDATE SET recipient=excluded.recipient,subject=excluded.subject,body=excluded.body,parent_id=excluded.parent_id,updated_at=unixepoch() WHERE official_mail.direction='out' AND official_mail.state='draft' AND NOT EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=official_mail.id)").bind(id,to,subject,body,parent).run();
   return json({ok:r.meta.changes===1,id},r.meta.changes===1?200:409);
  }
  if(!idOk(b.id))return json({error:'invalid_id'},400);
- if(b.action==='read'){await env.DB.prepare("UPDATE official_mail SET state='read',updated_at=unixepoch() WHERE id=? AND direction='in' AND state='new'").bind(b.id).run();return json({ok:true});}
+ if(b.action==='trash'){
+  const r=await env.DB.prepare("INSERT INTO official_mail_trash(mail_id) SELECT id FROM official_mail WHERE id=? AND state<>'sending' ON CONFLICT(mail_id) DO NOTHING").bind(b.id).run();
+  return json({ok:r.meta.changes===1},r.meta.changes===1?200:409);
+ }
+ if(b.action==='restore_trash'){
+  const r=await env.DB.prepare('DELETE FROM official_mail_trash WHERE mail_id=? AND purging=0').bind(b.id).run();
+  return json({ok:r.meta.changes===1},r.meta.changes===1?200:409);
+ }
+ if(b.action==='purge'){
+  if(b.confirm!==true)return json({error:'confirmation_required'},400);
+  const r=await env.DB.prepare('UPDATE official_mail_trash SET purging=1 WHERE mail_id=?').bind(b.id).run();
+  if(r.meta.changes!==1)return json({error:'state_conflict'},409);
+  const raw=await env.DB.prepare('SELECT object_key FROM official_mail_raw WHERE mail_id=?').bind(b.id).first();
+  if(raw){if(!env.MAIL_RAW)return json({error:'storage_unavailable'},503);await env.MAIL_RAW.delete(raw.object_key);}
+  await env.DB.batch([
+   env.DB.prepare('DELETE FROM official_mail_raw WHERE mail_id=? AND EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=? AND purging=1)').bind(b.id,b.id),
+   env.DB.prepare('DELETE FROM official_mail WHERE id=? AND EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=? AND purging=1)').bind(b.id,b.id)
+  ]);
+  return json({ok:true});
+ }
+
+ if(b.action==='read'){await env.DB.prepare("UPDATE official_mail SET state='read',updated_at=unixepoch() WHERE id=? AND direction='in' AND state='new' AND NOT EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=official_mail.id)").bind(b.id).run();return json({ok:true});}
  if(b.action==='archive'||b.action==='restore'){
-  const sql=b.action==='archive'?"UPDATE official_mail SET state='archived',updated_at=unixepoch() WHERE id=? AND state IN ('new','read','sent')":"UPDATE official_mail SET state=CASE direction WHEN 'in' THEN 'read' ELSE 'sent' END,updated_at=unixepoch() WHERE id=? AND state='archived'";
+  const sql=b.action==='archive'?"UPDATE official_mail SET state='archived',updated_at=unixepoch() WHERE id=? AND state IN ('new','read','sent') AND NOT EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=official_mail.id)":"UPDATE official_mail SET state=CASE direction WHEN 'in' THEN 'read' ELSE 'sent' END,updated_at=unixepoch() WHERE id=? AND state='archived' AND NOT EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=official_mail.id)";
   const r=await env.DB.prepare(sql).bind(b.id).run();return json({ok:r.meta.changes===1},r.meta.changes===1?200:409);
  }
  if(b.action==='send'){
   if(!env.MAIL_SERVICE)return json({error:'mail_unavailable'},503);
-  const r=await env.DB.prepare("UPDATE official_mail SET state='sending',updated_at=unixepoch() WHERE id=? AND direction='out' AND state='draft'").bind(b.id).run();
+  const r=await env.DB.prepare("UPDATE official_mail SET state='sending',updated_at=unixepoch() WHERE id=? AND direction='out' AND state='draft' AND NOT EXISTS(SELECT 1 FROM official_mail_trash WHERE mail_id=official_mail.id)").bind(b.id).run();
   if(r.meta.changes!==1)return json({error:'state_conflict'},409);
   let result;try{result=await env.MAIL_SERVICE.sendMail(b.id)}catch{return json({error:'mail_uncertain'},503)}
   if(result.ok)return json({ok:true});
