@@ -12,9 +12,10 @@ export async function getHistory(code){const x=await api('/v1/admin/history?code
 
 export const initializeApp=()=>({}),getFirestore=()=>({}),getAuth=()=>({currentUser:null});
 export const GoogleAuthProvider=class{setCustomParameters(){}};
-export const signInWithEmailAndPassword=async()=>fail(),signInWithPopup=async()=>fail(),signInWithRedirect=async()=>fail(),getRedirectResult=async()=>null,updateProfile=async()=>fail();
-export const signOut=async()=>location.assign('/cdn-cgi/access/logout');
-export function onAuthStateChanged(auth,fn,onError){setTimeout(async()=>{try{const s=await api('/v1/admin/session');if(s.authentication!=='access_verified'||typeof s.draftWrites!=='boolean')throw Error('Staging security check failed');writable=s.draftWrites;auth.currentUser={email:s.email,uid:'Cloudflare Access',displayName:'',providerData:[{providerId:'cloudflare-access'}],accessVerified:true,getIdToken:async()=>fail()};await fn(auth.currentUser)}catch(e){onError?.(e)}},0);return ()=>{}}
+export const signInWithEmailAndPassword=async()=>fail(),signInWithPopup=async()=>fail(),signInWithRedirect=async()=>fail(),getRedirectResult=async()=>null;
+export const updateProfile=async(u,fields)=>{const x=await post('independent-login',{action:'profile',name:fields.displayName});u.displayName=x.displayName;return u;};
+export const signOut=async()=>{await post('independent-login',{action:'logout'});location.assign('/cdn-cgi/access/logout');};
+export function onAuthStateChanged(auth,fn,onError){setTimeout(async()=>{try{const s=await api('/v1/admin/session');if(s.authentication!=='access_verified'||typeof s.draftWrites!=='boolean')throw Error('Staging security check failed');writable=s.draftWrites;const p=s.profile||{};auth.currentUser={email:s.email,uid:'owner:'+s.email,displayName:p.displayName||'',emailVerified:p.emailVerified===true,providerData:[{providerId:p.localVerified?'password':'cloudflare-access'}],metadata:{creationTime:p.creationTime,lastSignInTime:p.lastSignInTime},localAccountExists:p.exists===true,localVerified:p.localVerified===true,accessVerified:true,getIdToken:async()=>fail()};await fn(auth.currentUser)}catch(e){onError?.(e)}},0);return ()=>{}}
 export const collection=(base,...parts)=>({path:[...(base?.path||[]),...parts]}),collectionGroup=()=>({path:['unsupported']}),doc=(base,...parts)=>({path:[...(base?.path||[]),...parts]}),query=(ref,...args)=>ref,orderBy=(...args)=>args,limit=n=>n,serverTimestamp=()=>new Date().toISOString(),deleteField=()=>fail();
 const snapshot=rows=>{const docs=rows.map(r=>({id:r.id||r.code,ref:{path:'herbs/'+(r.id||r.code)},data:()=>r}));return {docs,size:docs.length,empty:!docs.length,forEach:fn=>docs.forEach(fn)}};
 
