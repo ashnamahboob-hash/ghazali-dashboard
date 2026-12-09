@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS admin_local_roles(email TEXT PRIMARY KEY,role TEXT NOT NULL CHECK(role IN ('owner','editor')),enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),created_at INTEGER NOT NULL DEFAULT (unixepoch()));
+CREATE TABLE IF NOT EXISTS admin_local_limits(bucket TEXT NOT NULL,window INTEGER NOT NULL,attempts INTEGER NOT NULL,PRIMARY KEY(bucket,window));
+CREATE TABLE IF NOT EXISTS admin_totp(email TEXT PRIMARY KEY REFERENCES admin_local_accounts(email) ON DELETE CASCADE,encrypted_secret TEXT NOT NULL,confirmed INTEGER NOT NULL DEFAULT 0 CHECK(confirmed IN (0,1)),pending_expires INTEGER NOT NULL,last_counter INTEGER NOT NULL DEFAULT -1,updated_at INTEGER NOT NULL DEFAULT (unixepoch()));
+CREATE TABLE IF NOT EXISTS admin_secure_sessions(token_hash TEXT PRIMARY KEY,email TEXT NOT NULL REFERENCES admin_local_accounts(email) ON DELETE CASCADE,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL DEFAULT (unixepoch()));
+CREATE INDEX IF NOT EXISTS admin_secure_sessions_expiry ON admin_secure_sessions(expires_at);
