@@ -157,6 +157,15 @@ export async function accountRequest(request,env){
   const data={favorites:codes(b.favorites,1000),recent:codes(b.recent,3)};
   await env.DB.prepare('INSERT INTO app_profiles(account_id,preferences_json) VALUES (?,?) ON CONFLICT(account_id) DO UPDATE SET preferences_json=excluded.preferences_json,updated_at=unixepoch()').bind(u.id,JSON.stringify(data)).run();return reply({ok:true});
  }
+ if(path==='/v1/account/contact-email'&&method==='POST'){
+  if(!u.email_verified)return reply({error:'email_verification_required'},403);
+  const b=await readBody(request),subject=clean(b.subject,120).replace(/[\r\n]+/g,' '),body=clean(b.text,2000);
+  if(!subject||!body)return reply({error:'invalid_fields'},400);
+  if(!await mailLimit(env,'contact-account',u.id,3,3600)||!await mailLimit(env,'contact-daily','all',20,86400))return reply({error:'too_many_requests'},429);
+  const id=crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO official_mail(id,direction,state,sender,recipient,subject,body,account_id) VALUES (?,'in','new',?,'info@ghazalikhazana.com',?,?,?)").bind(id,u.email,subject,body,u.id).run();
+  return reply({ok:true,id},201);
+ }
  if(path==='/v1/feedback'&&method==='POST'){
   if(!await throttle(env,request,'feedback',u.id,10,3600))return reply({error:'too_many_requests'},429);
   const b=await readBody(request),body=clean(b.text,2000),kind=clean(b.type,40)||'feedback',entry=clean(b.herbId,128),language=clean(b.lang,5)||'ps';
@@ -180,3 +189,19 @@ export async function accountRequest(request,env){
  }catch(e){if(e instanceof SyntaxError||['invalid_json','body_too_large'].includes(e?.message))return reply({error:'invalid_json'},400);return reply({error:'service_unavailable'},503)}
 }
 export {derive,equal,session};
+
+
+export async function sendOfficialMail(env,id){
+ if(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id))return {ok:false,error:'invalid_id'};
+ if(!env.RESEND_API_KEY)return {ok:false,error:'mail_unavailable'};
+ const m=await env.DB.prepare("SELECT * FROM official_mail WHERE id=? AND direction='out' AND state='sending'").bind(id).first();
+ if(!m||!validEmail(m.recipient)||/[<>,;\r\n]/.test(m.recipient)||!m.subject||!m.body)return {ok:false,error:'invalid_message'};
+ if(!await mailLimit(env,'owner-daily','all',20,86400)||!await mailLimit(env,'daily','all',80,86400))return {ok:false,error:'too_many_requests'};
+ try{
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'official-mail/'+id},body:JSON.stringify({from:'Ghazali Khazana <info@mail.ghazalikhazana.com>',to:[m.recipient],reply_to:'info@ghazalikhazana.com',subject:m.subject,text:m.body}),signal:AbortSignal.timeout(10000)});
+  if(!r.ok)return {ok:false,error:'mail_rejected'};
+  const d=await r.json();if(!d.id)return {ok:false,error:'mail_uncertain'};
+  await env.DB.prepare("UPDATE official_mail SET state='sent',provider_id=?,updated_at=unixepoch() WHERE id=? AND state='sending'").bind(d.id,id).run();
+  return {ok:true,id:d.id};
+ }catch{return {ok:false,error:'mail_uncertain'};}
+}

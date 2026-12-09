@@ -1,0 +1,42 @@
+/* Pharmacopoeia admin only. All selectors restricted to .ma. */
+.ma{--ma-green:#23533c;--ma-border:#dce7db;--ma-muted:#6a7c6e;max-width:1120px;margin:auto;direction:rtl;color:#234233}
+.ma *{box-sizing:border-box}.ma-hero{border-radius:20px;background:linear-gradient(120deg,#1f5841,#357b57);padding:18px 24px;color:white;margin-bottom:15px}
+.ma-hero h2{margin:0 0 5px;font-size:22px;font-weight:900}.ma-hero p{margin:0;font-size:13px;color:#dbefdf}
+.ma-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}
+.ma-toolbar label{display:grid;gap:5px;color:var(--ma-muted);font-size:12px;font-weight:700;min-width:160px;flex:1}
+.ma-toolbar select,.ma-toolbar input,.ma-form select,.ma-form input,.ma-form textarea{width:100%;padding:10px;border:1px solid var(--ma-border);border-radius:11px;background:white;color:#21452f;font:inherit}
+.ma-toolbar input{min-height:43px}.ma-toolbar select{min-height:43px}
+.ma-btn{padding:11px 14px;min-height:43px;border:1px solid #b6cbb8;border-radius:12px;cursor:pointer;background:#ebf4eb;color:#1e5333;font-weight:800}
+.ma-btn:hover{background:#dbead8}.ma-btn:disabled{opacity:.5;cursor:wait}
+.ma-publish{background:#236546;border-color:#236546;color:white}.ma-neutral{background:#f6f7f4}
+#ma-message{min-height:25px;font-size:13px;font-weight:700}
+.ma-layout{display:grid;grid-template-columns:minmax(235px,.9fr) minmax(0,1.5fr);gap:15px}
+.ma-list,.ma-editor{border:1px solid var(--ma-border);background:rgba(255,255,255,.8);padding:16px;border-radius:18px;min-width:0;box-shadow:0 4px 14px rgba(20,66,38,.04)}
+.ma-list{display:grid;align-content:start;gap:7px;max-height:65vh;overflow:auto}
+.ma-record{display:flex;align-items:center;gap:8px;text-align:right;cursor:pointer;border-radius:12px;border:1px solid #dfe8dc;background:#f8fbf7;padding:10px;font-size:13px;min-height:48px;color:#224c36}
+.ma-record.active{outline:2px solid #8bbf8f;background:#ecf8ed}
+.ma-record small{margin-right:auto;font-size:11px;white-space:nowrap}
+.ma-record small.approved{color:#238049}.ma-record small.draft{color:#a47526}
+.ma-record-num{font-variant-numeric:tabular-nums;flex:none;display:grid;place-items:center;background:#e2f0e2;color:#24543a;width:30px;height:30px;border-radius:9px}
+.ma-editor h3,#ma-preview h3{font-weight:900;font-size:19px;margin:0 0 14px}
+.ma-form{display:grid;gap:12px}.ma-form label{display:grid;gap:6px;color:#365b43;font-size:13px;font-weight:700}
+.ma-form textarea{resize:vertical;line-height:1.8;white-space:pre-wrap}
+.ma-pair{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.ma-warning{border-right:3px solid #bd8c32;border-radius:8px;padding:10px 13px;background:#fcf3df;color:#755a26;font-size:12px}
+.ma-actions{display:flex;flex-wrap:wrap;gap:9px}
+#ma-preview{border:1px solid #bbd9bc;background:#eff8ee;padding:15px;border-radius:16px;margin:14px 0}
+.ma-import-list{max-height:240px;overflow:auto;background:white;border-radius:11px;padding:8px;margin:10px 0}
+.ma-import-list>div{padding:6px 9px;border-bottom:1px solid #e6eee5;font-size:12px}
+.ma-import-list small{color:#798878}
+.ma-empty{font-size:13px;color:#77867a}
+@media(max-width:780px){.ma-layout{grid-template-columns:1fr}.ma-list{max-height:280px}.ma-pair{grid-template-columns:1fr}}
+
+/* Four-language entry editors */
+.ma-languages{border:1px solid #dfe8dc;border-radius:14px;background:#f7fbf6;padding:12px}
+.ma-languages h4{font-size:14px;margin:0 0 10px;color:#31553d}
+.ma-language-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.ma-language-tab{border:1px solid #c7dac9;background:white;color:#31553d;padding:9px 3px;border-radius:10px;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
+.ma-language-tab.active{background:#23533c;color:white;border-color:#23533c}
+.ma-language-content{display:grid;gap:10px}
+.ma-language-content[hidden]{display:none!important}
+.ma-language-content[data-ma-panel=en] textarea,.ma-language-content[data-ma-panel=en] input{direction:ltr;text-align:left}

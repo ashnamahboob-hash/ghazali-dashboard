@@ -60,3 +60,5 @@ export default {async fetch(request,env){
  return json({error:'not_found'},404);
  }catch(e){return json({error:'service_unavailable'},503);}
 }};
+
+export { OwnerMailService } from './admin-mail-service.mjs';
