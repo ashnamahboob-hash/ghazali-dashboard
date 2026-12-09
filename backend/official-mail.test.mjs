@@ -8,6 +8,7 @@ const db=new DatabaseSync(':memory:');
 db.exec('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY)');
 for(const f of ['0004_accounts.sql','0005_professional.sql','0006_service_tokens.sql'])db.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
 db.exec(readFileSync(new URL('./migrations/0010_official_mail.sql',import.meta.url),'utf8'));
+db.exec(readFileSync(new URL('./migrations/0011_official_mail_raw.sql',import.meta.url),'utf8'));
 const DB={prepare(sql){return {first:async()=>db.prepare(sql).get(),bind(...args){return {first:async()=>db.prepare(sql).get(...args),all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}}}},async batch(ss){db.exec('BEGIN');try{const results=[];for(const s of ss)results.push(await s.run());db.exec('COMMIT');return results}catch(e){db.exec('ROLLBACK');throw e}}};
 const env={DB,RESEND_API_KEY:'mock'},base='https://test.invalid',mail=[];
 globalThis.fetch=async(url,opts)=>{mail.push(JSON.parse(opts.body));return Response.json({id:'mock-message'})};

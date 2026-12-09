@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {receive} from './receiver.mjs';
+const db=new DatabaseSync(':memory:');for(const f of ['0010_official_mail.sql','0011_official_mail_raw.sql'])db.exec(readFileSync(new URL('../backend/migrations/'+f,import.meta.url),'utf8'));
+const DB={prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args),run:async()=>db.prepare(sql).run(...args)}}}},async batch(stmts){db.exec('BEGIN');try{for(const s of stmts)await s.run();db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
+const objects=new Map(),env={DB,MAIL_RAW:{put:async(k,v)=>objects.set(k,v)}};
+const content='From: QA <qa@example.invalid>\r\nTo: info@ghazalikhazana.com\r\nSubject: QA inbound\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHello from mail.';
+const raw=new TextEncoder().encode(content);let reject='';
+const make=(to='info@ghazalikhazana.com',size=raw.length)=>({to,from:'qa@example.invalid',rawSize:size,raw:new Blob([raw]).stream(),setReject:m=>reject=m});
+await receive(make(),env);await receive(make(),env);
+assert.equal(db.prepare('SELECT COUNT(*) n FROM official_mail').get().n,1);
+assert.equal(db.prepare('SELECT body FROM official_mail').get().body,'Hello from mail.');
+assert.equal(db.prepare('SELECT sender FROM official_mail').get().sender,'qa@example.invalid');
+assert.equal(objects.size,1);
+await receive(make('other@example.invalid'),env);assert.equal(reject,'Unknown recipient');
+await receive(make(undefined,11*1024*1024),env);assert.equal(reject,'Message exceeds 10 MB limit');
+console.log('PASS inbound: parse, private raw storage, D1, duplicate prevention, recipient and size limits');
