@@ -1,4 +1,4 @@
-import {secureAdminIdentity,nativeAdminIdentity,secureAdminApi,renderSecureLogin} from './admin-secure-login.mjs';
+import {secureAdminIdentity,nativeAdminIdentity,secureAdminApi,renderSecureLogin,staffAllowed} from './admin-secure-login.mjs';
 export const ADMIN_HOST='admin.ghazalikhazana.com';
 export const RECOVERY_HOST='ghazali-admin-staging.ghazalikhazana.workers.dev';
 const ownerPaths=new Set(['/owner-account','/v1/admin/owner-account']);
@@ -24,6 +24,7 @@ export async function adminEntrance(req,env,ctx,source){
   return null;
  }
  if(p==='/v1/admin/secure-login')return secureAdminApi(req,env,ctx);
+ if((get&&p==='/admin-invite')||p==='/v1/admin/staff-enroll')return null;
  if(get&&p==='/dashboard'&&(u.searchParams.has('admin-security')||u.searchParams.has('admin-recover')))return redirect(u.origin+'/admin-recovery?mode='+(u.searchParams.has('admin-security')?'enroll':'recover'));
  if(p==='/v1/admin/independent-login')return deny();
  const who=await secureAdminIdentity(req,env);
@@ -31,6 +32,7 @@ export async function adminEntrance(req,env,ctx,source){
   if(get&&(p==='/'||p==='/dashboard'))return renderSecureLogin(source,env,ctx,'login',u.searchParams.has('ready'));
   return deny();
  }
+ if(who.role==='editor'&&!staffAllowed(req,who))return Response.json({error:'permission_denied'},{status:403,headers:{'Cache-Control':'private,no-store'}});
  if(get&&(p==='/'||(p==='/dashboard'&&['admin-login','admin-session','secure-login','secure-session'].some(k=>u.searchParams.has(k)))))return redirect(u.origin+'/dashboard');
  return null;
 }
