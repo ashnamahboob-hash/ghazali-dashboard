@@ -51,6 +51,19 @@ function fonts(){
 }
 
 /* ---------- builders ---------- */
+
+function gkAbsent(value){
+ if(typeof value!=='string')return true;
+ const v=value.normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640\u200b-\u200f\u202a-\u202e]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').replace(/^[\s.،۔؛:!?…\-–—]+|[\s.،۔؛:!?…\-–—]+$/g,'').trim().toLowerCase();
+ if(!v)return true;
+ return /^(?:په (?:اصلي |اصلی )?کتاب (?:کی|کې|کي) نه (?:دی|دي|دئ|ده) (?:ذکر|لیک?ل) (?:سوی|سوي|شوی|شوي)|در (?:کتاب اصلی|اصل کتاب|کتاب) (?:ذکر|نوشته|ثبت) نشده(?: است)?|(?:اصل )?کتاب میں (?:مذکور نہیں|ذکر نہیں (?:ہوا|ہے|کیا گیا)|نہیں لکھا گیا|درج نہیں(?: ہے)?)|not (?:stated|mentioned|recorded|specified|written|provided) in the (?:original |source )?book|not mentioned in the original text)$/.test(v);
+}
+function gkVisibleBlocks(value){
+ if(typeof value==='string')return gkAbsent(value)?[]:[{text:value}];
+ if(!Array.isArray(value))return [];
+ return value.filter(b=>!gkAbsent(typeof b==='string'?b:b?.text)).map(b=>typeof b==='string'?{text:b}:b);
+}
+
 function paras(items,dir){return items&&items.length?detailParagraphs(items,dir):""}
 function lead(label,html){
  if(!html)return "";
@@ -276,11 +289,15 @@ function build(plant,previewRecord,indexOnly){
  var rec=previewRecord||(emptyTaj?{scientific:plant.s||plant.taj?.[2]||"",family:"",names:{},fields:{},name_notes:{},identity_note:{},tables:{}}:stored);
  var F=rec.fields?.[lang]||(emptyTaj?{}:rec.fields?.ps)||{},dir=lang==="en"?"ltr":"rtl",
   LB=wordDetailLayout.labels[lang]||wordDetailLayout.labels.ps,MT=wordDetailLayout.meta[lang]||wordDetailLayout.meta.ps,x=X();
- var has=function(k){return F[k]&&F[k].length};
+ // Filter only the public rendering copy, never mutate stored editor records.
+ F=Object.fromEntries(Object.entries(F).map(function(pair){return [pair[0],gkVisibleBlocks(pair[1])]}).filter(function(pair){return pair[1].length}));
+ LB={...LB};
+ Object.keys(LB).forEach(function(k){if(typeof LB[k]==='string')LB[k]=LB[k].replace(/\bHistorical\s+/gi,'').replace(/\s*(?:تاریخي|تاریخی)\s*/g,' ').trim();});
+ var has=function(k){return !!(F[k]&&F[k].length)};
  var modern=/^MD\d{4,}$/.test(plant.taj[0]), ml=['ps','fa','ur','en'].indexOf(lang);
  var nameRows=[];try{nameRows=gkEntryNameRows(rec.names?.[lang]||rec.names?.ps||[],lang)}catch(e){}
  if(emptyTaj&&plant.nm?.ur)nameRows=[[{ps:"اردو",fa:"اردو",ur:"اردو",en:"Urdu"}[lang]||"Urdu",plant.nm.ur]];
- var blank='<div class="bk-ed" aria-label="'+esc(MT.absent)+'"></div>';
+ 
 
  /* lean output used only for full-text search indexing */
  if(window.__bkLean){
@@ -297,19 +314,15 @@ function build(plant,previewRecord,indexOnly){
   var missing=["بشپړ متن لا نه دئ ثبت سوی.","متن کامل هنوز ثبت نشده است.","مکمل متن ابھی درج نہیں ہوا۔","Full text has not yet been entered."][ml];
   var body=(F.full_text||[]).flatMap(function(b){return String(b.text||"").split(/\r?\n+/).map(function(t){return t.trim()}).filter(Boolean).map(function(t){return {text:t,subtitle:b.subtitle||""}})}).map(function(b){var t=b.text,match=t.match(/^\S+(?:\s+\S+){0,2}/u),start=match?match[0]:t;return '<p dir="'+dir+'" style="margin:0 0 1.2em;padding-bottom:.65em;border-bottom:1px solid var(--bk-border);white-space:pre-wrap">'+(b.subtitle?'<strong style="font-size:1.15em;color:var(--bk-green)">'+esc(b.subtitle)+'</strong> ':'')+'<strong style="font-size:1.12em;color:var(--bk-green)">'+esc(start)+'</strong>'+esc(t.slice(start.length))+'</p>'}).join("");
   var safety=paras(F.safety,dir);
-  chapters.push({id:"bk-c1",t:[fullLabel,fullLabel],html:'<div class="bk-ed">'+(body||'<p>'+esc(missing)+'</p>')+'</div>'+(safety?'<div class="bk-warn">'+safety+'</div>':'')});
+  if(body||safety)chapters.push({id:"bk-c1",t:[fullLabel,fullLabel],html:'<div class="bk-ed">'+body+'</div>'+(safety?'<div class="bk-warn">'+safety+'</div>':'')});
  }else if(modern){
   MODERN_GROUPS.forEach(function(g,i){
    var cards=g[1].map(function(k){
-    var content=k==='chem_profile'?modernChemHtml(F[k],ml,F.molecular_formulas):k==='molecular_formulas'?modernMolecules(F[k],F.chem_profile,ml):k==='interactions'?modernInteractions(F[k],ml):paras(F[k],dir);
-    if(!content&&(k==='molecular_formulas'||k==='chem_profile')){
-     var empty=k==='molecular_formulas'?['مالیکولي فورمولونه لا نه دي ثبت سوي.','فرمول‌های مولکولی هنوز ثبت نشده‌اند.','سالماتی فارمولے ابھی درج نہیں ہوئے۔','Molecular formulae have not yet been recorded.']:['د کیمیاوي اجزاوو مستند معلومات لا نه دي ثبت سوي.','اطلاعات مستند اجزای کیمیایی هنوز ثبت نشده‌اند.','کیمیائی اجزا کی مستند معلومات ابھی درج نہیں ہوئیں۔','Documented chemical composition has not yet been recorded.'];
-     content='<div class="md-compound"><p class="md-note" role="status">'+esc(empty[ml])+'</p></div>';
-    }
+    var content=k==='chem_profile'?modernChemHtml(F[k],ml,F.molecular_formulas):k==='molecular_formulas'?modernMolecules(F[k],F.chem_profile,ml):k==='interactions'?(has(k)?modernInteractions(F[k],ml):''):paras(F[k],dir);
     if(!content)return '';
     return '<article class="md-field md-field-'+k+'" data-field="'+k+'"><h3>'+mdIcon(k)+esc(MODERN_FIELDS[k][ml])+'</h3><div class="md-field-body">'+content+'</div></article>';
    }).join('');
-   if(i===3){cards+='<article class="md-field md-warning"><h3>'+mdIcon('warning')+esc(x.pro)+'</h3><p>'+esc(t().disc)+'</p></article>';}
+
    if(cards)chapters.push({id:'bk-c'+(i+1),icon:['leaf','flask','pill','shield','box','book'][i],t:[g[0][ml],g[0][ml]],html:'<div class="md-fields">'+cards+'</div>'});
   });
  }else{
@@ -319,11 +332,11 @@ function build(plant,previewRecord,indexOnly){
   var li="";
   li+=lead(LB.origin,paras(F.origin,dir));
   li+=lead(LB.color,paras(F.color,dir));
-  var idn=rec.identity_note&&rec.identity_note[lang];
+  var idn=rec.identity_note&&rec.identity_note[lang];if(gkAbsent(idn))idn="";
   var sn=(idn?"<p>"+esc(idn)+"</p>":"")+paras(F.source_note,dir);
   li+=lead(LB.source_note,sn);
   var h=(body?'<div class="bk-ed">'+body+'</div>':"")+(li?'<ul class="bk-list bk-ed">'+li+'</ul>':"");
-  if(h||isTaj)chapters.push({id:"bk-c1",t:x.c1,html:h||blank});
+  if(h)chapters.push({id:"bk-c1",t:x.c1,html:h});
  })();
 
  /* chapter 2: temperament, harms, corrective, substitute, dose */
@@ -334,16 +347,16 @@ function build(plant,previewRecord,indexOnly){
     if(has(k))rows+='<div class="bk-row" data-field="'+k+'"><span class="bk-k">'+esc(LB[k])+'</span><div class="bk-v">'+paras(F[k],dir)+'</div></div>';
     return;
    }
-   if(has(k)||isTaj)rows+='<div class="bk-row" data-field="'+k+'"><span class="bk-k">'+esc(LB[k])+'</span><span class="bk-v">'+(has(k)?rowVal(F[k]):"")+'</span></div>';
+   if(has(k))rows+='<div class="bk-row" data-field="'+k+'"><span class="bk-k">'+esc(LB[k])+'</span><span class="bk-v">'+(has(k)?rowVal(F[k]):"")+'</span></div>';
   });
-  if(rows)chapters.push({id:"bk-c2",t:x.c2,html:'<p class="bk-ed bk-muted">'+esc(x.intro2)+'</p><div class="bk-rows">'+rows+'</div>'});
+  if(rows)chapters.push({id:"bk-c2",t:x.c2,html:'<div class="bk-rows">'+rows+'</div>'});
  })();
 
  /* chapter 3: traditional use */
  (function(){
   var li="";
   ["khs","benefit","use","experience","history","notes"].forEach(function(k){li+=lead(LB[k],paras(F[k],dir))});
-  if(li||isTaj)chapters.push({id:"bk-c3",t:x.c3,html:li?'<ul class="bk-list bk-ed">'+li+'</ul>':blank});
+  if(li)chapters.push({id:"bk-c3",t:x.c3,html:'<ul class="bk-list bk-ed">'+li+'</ul>'});
  })();
 
  /* chapter 4: chemistry and preparations */
@@ -360,28 +373,28 @@ function build(plant,previewRecord,indexOnly){
   /* The legacy chem text remains in stored records, but the chart is the sole visible chemistry card. */
   var comp=lead(LB.compounds,paras(F.compounds,dir));
   if(comp)h+='<ul class="bk-list bk-ed">'+comp+'</ul>';
-  if(h||isTaj)chapters.push({id:"bk-c4",t:x.c4,html:h||blank});
+  if(h)chapters.push({id:"bk-c4",t:x.c4,html:h});
  })();
 
- /* chapter 5: cautions (always present, carries the general disclaimer) */
+ /* chapter 5: entry-specific cautions only */
  (function(){
   var li="";
   ["poison_signs","poison_treatment","excretion","safety"].forEach(function(k){li+=lead(LB[k],paras(F[k],dir))});
-  li+="<li><p><strong>"+esc(x.pro)+":</strong> "+esc(t().disc)+"</p></li>";
-  chapters.push({id:"bk-c5",t:x.c5,html:'<div class="bk-warn"><div class="bk-warn-h">'+svg("warn")+'<span>'+esc(x.warn)+'</span></div><ul class="bk-list">'+li+'</ul></div>'});
+  if(li)chapters.push({id:"bk-c5",t:x.c5,html:'<div class="bk-warn"><div class="bk-warn-h">'+svg("warn")+'<span>'+esc(x.warn)+'</span></div><ul class="bk-list">'+li+'</ul></div>'});
  })();
 
  }
  /* names + photos */
- var names='<section id="bk-names" class="bk-names" data-bk-sec="1"><div class="bk-names-head"><h3 class="bk-serif">'+esc(x.other)+'</h3><span>'+esc(x.otherSub)+'</span></div>'+
+ var hasNames=nameRows.length||!gkAbsent(rec.name_notes?.[lang]);
+ var names=hasNames?'<section id="bk-names" class="bk-names" data-bk-sec="1"><div class="bk-names-head"><h3 class="bk-serif">'+esc(x.other)+'</h3></div>'+
   (nameRows.length?'<div class="bk-grid">'+nameRows.map(function(r,i){return '<div class="bk-cell"'+(!modern&&i>=4?' hidden style="display:none" data-bk-extra="1"':'')+'><small>'+esc(r[0])+'</small><strong dir="auto">'+esc(r[1])+'</strong></div>'}).join("")+'</div>'+(!modern&&nameRows.length>4?'<button type="button" class="bk-chip" style="display:block;margin:12px auto 0" aria-expanded="false" onclick="var b=this,e=b.getAttribute(\'aria-expanded\')!==\'true\';b.parentElement.querySelectorAll(\'[data-bk-extra]\').forEach(function(n){n.hidden=!e;n.style.display=e?\'\':\'none\'});b.setAttribute(\'aria-expanded\',String(e));b.textContent=e?b.dataset.less:b.dataset.more" data-more="'+esc(({ps:"نور وښیه",fa:"بیشتر نشان بده",ur:"مزید دکھائیں",en:"Show more"})[lang]||"Show more")+'" data-less="'+esc(({ps:"لږ وښیه",fa:"کمتر نشان بده",ur:"کم دکھائیں",en:"Show less"})[lang]||"Show less")+'">'+esc(({ps:"نور وښیه",fa:"بیشتر نشان بده",ur:"مزید دکھائیں",en:"Show more"})[lang]||"Show more")+'</button>':'')
-   :'<p class="bk-note">'+esc(MT.absent)+'</p>')+
-  (rec.name_notes&&rec.name_notes[lang]?'<p class="bk-note">'+esc(rec.name_notes[lang])+'</p>':"")+'</section>';
+   :'')+
+  (!gkAbsent(rec.name_notes?.[lang])?'<p class="bk-note">'+esc(rec.name_notes[lang])+'</p>':"")+'</section>':'';
 
  var hasPhoto=false;
  try{var ph=window.HERB_PHOTOS&&window.HERB_PHOTOS[plant.taj[0]];hasPhoto=!!(ph&&PH_KEYS.some(function(k){return ph[k]}))}catch(e){}
  var fig=(hasPhoto||ibn)?'<div class="bk-photos">'+stagePhotoSlots()+'</div>'
-  :'<figure class="bk-plate"><div class="bk-svgbox">'+plate(sci,name)+'</div><figcaption><span>'+esc((typeof PH_SOON!=="undefined"&&PH_SOON[lang])||"")+'</span>'+(sci?'<em>'+esc(sci)+'</em>':'')+'</figcaption></figure>';
+  :'<figure class="bk-plate"><div class="bk-svgbox">'+plate(sci,name)+'</div><figcaption>'+(sci?'<em>'+esc(sci)+'</em>':'')+'</figcaption></figure>';
 
  /* references */
  var refs="";try{if(!previewRecord)refs=librarySource(plant).replace(/<h3>.*?<\/h3>/,"")}catch(e){}
@@ -389,7 +402,7 @@ function build(plant,previewRecord,indexOnly){
  var refsHtml='<footer id="bk-refs" class="bk-refs" data-bk-sec="1"><h3 class="bk-serif">'+esc(x.refs[1])+'</h3>'+refs+'</footer>';
 
  /* nav chips */
- var chips='<button type="button" class="bk-chip on" data-t="bk-names" onclick="bkJump(\'bk-names\')">'+esc(x.other)+'</button>';
+ var chips=hasNames?'<button type="button" class="bk-chip on" data-t="bk-names" onclick="bkJump(\'bk-names\')">'+esc(x.other)+'</button>':'';
  chapters.forEach(function(c){chips+='<button type="button" class="bk-chip" data-t="'+c.id+'" onclick="bkJump(\''+c.id+'\')">'+esc(c.t[0])+'</button>'});
  chips+='<button type="button" class="bk-chip" data-t="bk-refs" onclick="bkJump(\'bk-refs\')">'+esc(x.refs[0])+'</button>';
 

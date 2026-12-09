@@ -1,0 +1,12 @@
+{
+  "name": "ghazali-website",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "account_id": "7e8f28d892ac2c12c27d7a87318df276",
+  "services": [
+    {
+      "binding": "APP",
+      "service": "ghazali-herbs"
+    }
+  ]
+}

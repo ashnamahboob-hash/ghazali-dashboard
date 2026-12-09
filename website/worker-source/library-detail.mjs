@@ -1,0 +1,88 @@
+// Public materia medica detail renderer. Reads only the existing public entries API.
+
+function gkAbsent(value){
+ if(typeof value!=='string')return true;
+ const v=value.normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640\u200b-\u200f\u202a-\u202e]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').replace(/^[\s.،۔؛:!?…\-–—]+|[\s.،۔؛:!?…\-–—]+$/g,'').trim().toLowerCase();
+ if(!v)return true;
+ return /^(?:په (?:اصلي |اصلی )?کتاب (?:کی|کې|کي) نه (?:دی|دي|دئ|ده) (?:ذکر|لیک?ل) (?:سوی|سوي|شوی|شوي)|در (?:کتاب اصلی|اصل کتاب|کتاب) (?:ذکر|نوشته|ثبت) نشده(?: است)?|(?:اصل )?کتاب میں (?:مذکور نہیں|ذکر نہیں (?:ہوا|ہے|کیا گیا)|نہیں لکھا گیا|درج نہیں(?: ہے)?)|not (?:stated|mentioned|recorded|specified|written|provided) in the (?:original |source )?book|not mentioned in the original text)$/.test(v);
+}
+function gkVisibleBlocks(value){
+ if(typeof value==='string')return gkAbsent(value)?[]:[{text:value}];
+ if(!Array.isArray(value))return [];
+ return value.filter(b=>!gkAbsent(typeof b==='string'?b:b?.text)).map(b=>typeof b==='string'?{text:b}:b);
+}
+
+const langs=['en','ps','fa','ur'];
+const labels={
+en:{library:'Materia Medica Library',home:'Home',brand:'Ghazali Khazana',back:'Back to library',contents:'On this page',names:'Other names',scientific:'Scientific name',family:'Family',source:'Source',pages:'Pages',code:'Entry code',reference:'Source information',link:'Source link',historical:'Information',index:'Index only — the full text has not been published.',missing:'This record has no published text in the selected language.',notFound:'Published entry not found',unavailable:'The library is temporarily unavailable. Please try again.',photo:'Published image',photoCredit:'Image credit',license:'License',full:'Published entry',field:{mhy:'Identity and description',origin:'Origin',color:'Colour, taste and odour',mzj:'Traditional temperament',khs:'Properties',benefit:'Specific benefit',use:'Uses',dose:'Dosage',mzr:'Adverse effects and precautions',msl:'Correctives',bdl:'Substitutes',chem:'Chemical constituents',chart:'Chemical constituent chart',compounds:'Traditional formulations',preparation:'Preparation',experience:'Experiences of earlier physicians',notes:'Notes',refs:'References'}},
+ps:{library:'د مفرداتو علمي کتابتون',home:'کور',brand:'غزالي خزانه',back:'بېرته کتابتون ته',contents:'د مفرد منځپانګه',names:'نور نومونه',scientific:'علمي نوم',family:'نباتي کورنۍ',source:'سرچینه',pages:'مخونه',code:'د مفرد کوډ',reference:'سرچینه او حوالې',link:'د سرچینې لینک',historical:'معلومات',index:'یوازي فهرست — بشپړ متن لا نه دی خپور سوی.',missing:'په ټاکلې ژبه کي د دې ثبت متن نه دی خپور سوی.',notFound:'خپور سوی مفرد ونه موندل سو',unavailable:'کتابتون اوس د لاسرسي وړ نه دی. بیا هڅه وکړئ.',photo:'خپور سوی انځور',photoCredit:'د انځور سرچینه',license:'جواز',full:'خپور سوی مفرد',field:{mhy:'ماهیت او پېژندنه',origin:'د پیدایښت ځای',color:'رنګ، خوند او بوی',mzj:'طبي مزاج',khs:'خواص',benefit:'ځانګړې ګټه',use:'استعمال',dose:'مقدار خوراک',mzr:'زیانونه او احتیاط',msl:'مصلح',bdl:'بدل',chem:'کیمیاوي اجزا',chart:'کیمیاوي اجزاوو څارټ',compounds:'مشهور مرکبات',preparation:'د جوړولو طریقه',experience:'د پخوانیو حکیمانو تجربې',notes:'یادوني',refs:'حوالې'}},
+fa:{library:'کتابخانۀ علمی مفردات',home:'خانه',brand:'غزالی خزانه',back:'بازگشت به کتابخانه',contents:'محتوای مفرد',names:'نام‌های دیگر',scientific:'نام علمی',family:'خانواده',source:'منبع',pages:'صفحه‌ها',code:'کد مفرد',reference:'منبع و مراجع',link:'پیوند منبع',historical:'اطلاعات',index:'فقط فهرست — متن کامل هنوز منتشر نشده است.',missing:'متن این ثبت به زبان انتخاب‌شده منتشر نشده است.',notFound:'مفرد منتشرشده یافت نشد',unavailable:'کتابخانه موقتاً در دسترس نیست. دوباره تلاش کنید.',photo:'تصویر منتشرشده',photoCredit:'منبع تصویر',license:'جواز',full:'مفرد منتشرشده',field:{mhy:'ماهیت و شناخت',origin:'خاستگاه',color:'رنگ، طعم و بو',mzj:'مزاج طبی',khs:'خواص',benefit:'فایدۀ خاص',use:'کاربرد',dose:'مقدار مصرف',mzr:'زیان‌ها و احتیاط',msl:'مصلح',bdl:'بدل',chem:'ترکیبات کیمیایی',chart:'جدول اجزای کیمیایی',compounds:'ترکیبات مشهور',preparation:'روش تهیه',experience:'تجربه‌های حکمای پیشین',notes:'یادداشت‌ها',refs:'مراجع'}},
+ur:{library:'مفردات کا علمی کتب خانہ',home:'صفحۂ اول',brand:'غزالی خزانہ',back:'کتب خانے میں واپس جائیں',contents:'مفرد کے مندرجات',names:'دیگر نام',scientific:'سائنسی نام',family:'خاندان',source:'ماخذ',pages:'صفحات',code:'مفرد کا کوڈ',reference:'ماخذ اور حوالے',link:'ماخذ کا لنک',historical:'معلومات',index:'صرف فہرست — مکمل متن ابھی شائع نہیں ہوا۔',missing:'اس اندراج کا متن منتخب زبان میں شائع نہیں ہوا۔',notFound:'شائع شدہ مفرد نہیں ملا',unavailable:'کتب خانہ عارضی طور پر دستیاب نہیں۔ دوبارہ کوشش کریں۔',photo:'شائع شدہ تصویر',photoCredit:'تصویر کا ماخذ',license:'لائسنس',full:'شائع شدہ مفرد',field:{mhy:'ماہیت اور شناخت',origin:'مقام پیدائش',color:'رنگ، ذائقہ اور بو',mzj:'طبی مزاج',khs:'خواص',benefit:'خاص فائدہ',use:'استعمال',dose:'مقدار خوراک',mzr:'مضر اثرات اور احتیاط',msl:'مصلح',bdl:'بدل',chem:'کیمیائی اجزا',chart:'کیمیائی اجزا کا جدول',compounds:'مشہور مرکبات',preparation:'تیاری کا طریقہ',experience:'قدیم حکما کے تجربات',notes:'نوٹس',refs:'حوالے'}}
+};
+const books={taj:'تاج المفردات',qanun:'القانون في الطب',saghir:'قانونچه',ibn_baytar:'ابن البیطار'};
+const extraLabels={"en":{"full_text":"Full text","source_note":"Source note","history":"History","part":"Parts used","macro":"Macroscopic description","micro":"Microscopic description","chem_profile":"Chemical profile","molecular_formulas":"Molecular formulas","chem_reactions":"Chemical reactions","pharmacology":"Pharmacology","clinical":"Clinical research","poison_signs":"Signs of poisoning","poison_treatment":"Poisoning treatment in source","excretion":"Excretion","contraindications":"Contraindications","interactions":"Interactions","safety":"Safety","warning":"Warning","quality":"Quality","storage":"Storage"},"ps":{"full_text":"بشپړ متن","source_note":"د سرچینې یادونه","history":"تاریخچه","part":"کارېدونکې برخه","macro":"ظاهري ځانګړتیاوي","micro":"مایکروسکوپي ځانګړتیاوي","chem_profile":"کیمیاوي پروفایل","molecular_formulas":"مالیکولي فورمولونه","chem_reactions":"کیمیاوي تعاملات","pharmacology":"درمل‌پوهنه","clinical":"کلینیکي څېړني","poison_signs":"د مسمومیت نښي","poison_treatment":"په سرچینه کي د مسمومیت درملنه","excretion":"د اطراح طریقه","contraindications":"د استعمال ممانعتونه","interactions":"تعاملات","safety":"خوندیتوب","warning":"خبرتیا","quality":"کیفیت","storage":"ساتنه"},"fa":{"full_text":"متن کامل","source_note":"یادداشت منبع","history":"تاریخچه","part":"بخش مورد استفاده","macro":"ویژگی‌های ظاهری","micro":"ویژگی‌های میکروسکوپی","chem_profile":"پروفایل کیمیایی","molecular_formulas":"فرمول‌های مولکولی","chem_reactions":"واکنش‌های کیمیایی","pharmacology":"داروشناسی","clinical":"پژوهش بالینی","poison_signs":"نشانه‌های مسمومیت","poison_treatment":"درمان مسمومیت در منبع","excretion":"دفع","contraindications":"موارد منع مصرف","interactions":"تداخلات","safety":"ایمنی","warning":"هشدار","quality":"کیفیت","storage":"نگهداری"},"ur":{"full_text":"مکمل متن","source_note":"ماخذ کا نوٹ","history":"تاریخچہ","part":"استعمال شدہ حصہ","macro":"ظاہری خصوصیات","micro":"خوردبینی خصوصیات","chem_profile":"کیمیائی پروفائل","molecular_formulas":"سالماتی فارمولے","chem_reactions":"کیمیائی تعاملات","pharmacology":"علم الادویہ","clinical":"کلینیکل تحقیق","poison_signs":"زہر کی علامات","poison_treatment":"ماخذ میں زہر کا علاج","excretion":"اخراج","contraindications":"ممانعت استعمال","interactions":"تعاملات","safety":"حفاظت","warning":"خبر داری","quality":"معیار","storage":"ذخیرہ"}};
+const fields=['full_text','mhy','origin','color','source_note','mzj','mzr','msl','bdl','dose','khs','benefit','use','experience','history','notes','chem','chart','compounds','preparation','part','macro','micro','chem_profile','molecular_formulas','chem_reactions','pharmacology','clinical','poison_signs','poison_treatment','excretion','contraindications','interactions','safety','warning','quality','storage','refs'];
+const str=x=>typeof x==='string'?x.trim():'';
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base=l=>(l==='en'?'':'/'+l)+'/library/';
+const entryPath=(l,code)=>base(l)+encodeURIComponent(code)+'/';
+const book=d=>Object.hasOwn(books,d.sourceBook)?books[d.sourceBook]:str(d.sourceBook);
+const text=x=>esc(x).replace(/\r\n/g,'\n');
+function safeLink(x){try{const u=new URL(x);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}}
+function safeImage(x,code){try{const u=new URL(x,'https://ghazalikhazana.com');return u.origin==='https://ghazalikhazana.com'&&u.pathname==='/v1/media'&&u.searchParams.get('code')===code&&/^[a-f0-9-]{36}$/.test(u.searchParams.get('id')||'')?u.pathname+u.search:''}catch{return ''}}
+function paragraph(s){return text(s).split(/\n{2,}/).map(v=>'<p class="gk-entry-text">'+v+'</p>').join('')}
+function template(pages,l,code,title,description,main,status){
+ const t=labels[l],path=entryPath(l,code);
+ let h=pages[base(l)+'index.html'];
+ h=h.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,()=>main);
+ h=h.replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+esc(title+' | '+t.brand)+'</title>');
+ h=h.replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*(")/g,(_,a,b)=>a+esc(description)+b);
+ h=h.replace(/(<meta property="og:title" content=")[^"]*(")/,(_,a,b)=>a+esc(title+' | '+t.brand)+b);
+ h=h.replace(/(<(?:link rel="canonical" href|meta property="og:url" content)=")[^"]*(")/g,(_,a,b)=>a+'https://ghazalikhazana.com'+path+b);
+ h=h.replace(/(<link rel="alternate" hreflang="(en|ps|fa|ur|x-default)" href=")[^"]*(")/g,(_,a,x,b)=>a+'https://ghazalikhazana.com'+entryPath(x==='x-default'?'en':x,code)+b);
+ h=h.replace(/(<a href=")\/(?:ps\/|fa\/|ur\/)?library\/(" hreflang="(en|ps|fa|ur)")/g,(_,a,b,x)=>a+entryPath(x,code)+b);
+ if(status!==200)h=h.replace('</head>','<meta name="robots" content="noindex"></head>');
+ return h;
+}
+function renderEntry(r,l){
+ const d=r.data,t=labels[l], code=r.code, found=langs.find(x=>x===l&&str(d.names?.[x]))||langs.find(x=>str(d.names?.[x])),title=str(d.names?.[found])||code;
+ const f=r.kind==='full'&&d.fields?.[l]&&typeof d.fields[l]==='object'?d.fields[l]:{};
+ const source=book(d), sections=[];
+ if(!gkAbsent(d.otherNames?.[l]))sections.push({id:'names',title:t.names,body:str(d.otherNames[l])});
+ const sourceText=x=>gkVisibleBlocks(x).map(b=>[str(b.subtitle),b.text].filter(Boolean).join(': ')).join('\n\n');
+ for(const key of fields){const v=sourceText(f[key]);if(v)sections.push({id:key,title:t.field[key]||extraLabels[l][key],body:v})}
+ const media=r.kind==='full'&&Array.isArray(r.images)?r.images.filter(x=>x&&str(x.license)&&safeImage(x.url,code)):[];
+ const info=[[t.scientific,str(d.scientific),'la'],[t.family,str(d.family),'la'],[t.source,source,'ar'],[t.pages,str(d.pages),''],[t.code,code,'en']].filter(x=>x[1]);
+ const facts='<dl class="gk-entry-facts">'+info.map(([k,v,language])=>'<div><dt>'+esc(k)+'</dt><dd><bdi'+(language?' lang="'+language+'"':'')+'>'+esc(v)+'</bdi></dd></div>').join('')+'</dl>';
+ const images=media.length?'<div class="gk-entry-gallery">'+media.map(x=>'<figure><img loading="lazy" decoding="async" src="'+esc(safeImage(x.url,code))+'" alt="'+esc(str(x.label)||title)+'"><figcaption>'+[str(x.label),str(x.author)&&t.photoCredit+': '+str(x.author),t.license+': '+str(x.license)].filter(Boolean).map(esc).join(' · ')+'</figcaption></figure>').join('')+'</div>':'';
+ const toc='<nav class="gk-entry-toc" aria-label="'+esc(t.contents)+'"><h2>'+esc(t.contents)+'</h2>'+sections.map(s=>'<a href="#field-'+s.id+'">'+esc(s.title)+'</a>').join('')+'<a href="#entry-source">'+esc(t.reference)+'</a></nav>';
+ const blocks=sections.map(s=>'<section class="gk-entry-section'+(s.id==='mzr'?' gk-entry-caution':'')+'" id="field-'+s.id+'"><h2>'+esc(s.title)+'</h2>'+paragraph(s.body)+'</section>').join('');
+ const url=safeLink(str(d.link));
+ const reference='<section class="gk-entry-section gk-entry-source" id="entry-source"><h2>'+esc(t.reference)+'</h2>'+facts+(url?'<a class="gk-source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(t.link)+' ↗</a>':'')+'</section>';
+ const missing=r.kind==='index'?t.index:!sections.length?t.missing:'';
+ const article='<main id="main" class="shell gk-library gk-entry-page" tabindex="-1"><section class="gk-entry-hero"><div><h1><bdi lang="'+esc(found||l)+'">'+esc(title)+'</bdi></h1>'+(str(d.scientific)?'<p class="gk-entry-scientific"><bdi lang="la" dir="ltr">'+esc(d.scientific)+'</bdi></p>':'')+(r.kind==='index'?'<small class="gk-index-status">'+esc(t.index.split(' — ')[0])+'</small>':'')+'</div><a class="gk-entry-back" href="'+base(l)+'" aria-label="'+esc(t.back)+'" title="'+esc(t.back)+'"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(l==='en'?'M19 12H5m6 6-6-6 6-6':'M5 12h14m-6-6 6 6-6 6')+'"/></svg></a></section><div class="gk-entry-layout"><article class="gk-entry-article">'+images+blocks+reference+'</article>'+toc+'</div></main>';
+ return {title,description:[title,str(d.scientific),source,str(d.pages)&&t.pages+' '+d.pages].filter(Boolean).join(' · '),main:article};
+}
+export async function serveLibraryEntry(request,env,pages,match){
+ const l=match[1]||'en',code=match[2],t=labels[l];
+ const u=new URL(request.url);
+ if(!u.pathname.endsWith('/'))return Response.redirect(new URL(u.pathname+'/'+u.search,u),301);
+ if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
+ let r,status=200;
+ try{
+  // Binary-sorted public codes use ASCII. This lower bound is immediately before the target.
+  const low=code.slice(0,-1)+String.fromCharCode(code.charCodeAt(code.length-1)-1)+(code.length<128?'~':'');
+  const api=new URL('/v1/entries',u);api.searchParams.set('limit','10');api.searchParams.set('after',low);
+  const a=await env.APP.fetch(new Request(api,{headers:{Accept:'application/json'}}));
+  if(!a.ok)throw Error('public API');
+  const payload=await a.json();
+  if(!Array.isArray(payload.entries))throw Error('public API response');
+  r=payload.entries.find(x=>x&&x.code===code&&['full','index'].includes(x.kind)&&x.data&&typeof x.data==='object');
+  if(!r)status=404;
+ }catch{status=503}
+ let result;
+ if(r){result=renderEntry(r,l)}
+ else {const title=status===404?t.notFound:t.unavailable;result={title,description:title,main:'<main id="main" class="shell gk-library gk-entry-page" tabindex="-1"><section class="gk-entry-hero"><div><h1>'+esc(title)+'</h1></div><a class="gk-entry-back" href="'+base(l)+'">'+esc(t.back)+'</a></section></main>'}}
+ const h=template(pages,l,code,result.title,result.description,result.main,status);
+ return new Response(request.method==='HEAD'?null:h,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(status===503?{'Retry-After':'30'}:{})}});
+}

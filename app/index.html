@@ -34,10 +34,19 @@
         location.replace('https://ghazalikhazana.com/' + location.search + location.hash);
         return;
       }
-      if (standalone || (h === 'app.ghazalikhazana.com' && location.hash !== '#install')) {
+      const showIntro = new URLSearchParams(location.search).get('intro') === '1' || location.hash === '#install';
+      if (standalone || (h === 'app.ghazalikhazana.com' && !showIntro)) {
         location.replace('app.html' + location.search + location.hash);
       }
     })();
+  </script>
+
+  <script>
+    window.__gkInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(event) {
+      event.preventDefault();
+      window.__gkInstallPrompt = event;
+    });
   </script>
 
   <!-- Google Fonts: Vazirmatn for crisp, legible Pashto/Arabic typography -->
@@ -138,7 +147,7 @@
         </a>
 
         <!-- Desktop Anchor Links -->
-        <nav class="hidden lg:flex items-center gap-4 text-xs font-medium text-forest-900/80" aria-label="اصلي مینو"><a href="/" class="hover:text-forest-900 transition-colors" aria-current="page">کورپاڼه</a><a href="/about/" class="hover:text-forest-900 transition-colors">پېژندنه</a><a href="/library/" class="hover:text-forest-900 transition-colors">علمي کتابتون</a><a href="/herbs/" class="hover:text-forest-900 transition-colors">د افغانستان بوټي</a><a href="/features/" class="hover:text-forest-900 transition-colors">د ایپ ځانګړتیاوې</a><a href="/research/" class="hover:text-forest-900 transition-colors">علمي سرچینې</a><a href="/quality/" class="hover:text-forest-900 transition-colors">علمي اعتبار</a><a href="/contact/" class="hover:text-forest-900 transition-colors">اړیکې</a><a href="/#install" class="hover:text-forest-900 transition-colors">نصبول</a></nav>
+        <nav class="hidden lg:flex items-center gap-4 text-xs font-medium text-forest-900/80" aria-label="اصلي مینو"><a href="/" class="hover:text-forest-900 transition-colors" aria-current="page">کورپاڼه</a><a href="/about/" class="hover:text-forest-900 transition-colors">پېژندنه</a><a href="/library/" class="hover:text-forest-900 transition-colors">علمي کتابتون</a><a href="/herbs/" class="hover:text-forest-900 transition-colors">د افغانستان بوټي</a><a href="/features/" class="hover:text-forest-900 transition-colors">د ایپ ځانګړتیاوې</a><a href="/research/" class="hover:text-forest-900 transition-colors">علمي سرچینې</a><a href="/quality/" class="hover:text-forest-900 transition-colors">علمي اعتبار</a><a href="/contact/" class="hover:text-forest-900 transition-colors">اړیکې</a><a href="#install" class="hover:text-forest-900 transition-colors">نصبول</a></nav>
 
         <!-- Action CTA + Mobile Menu Toggle -->
         <div class="flex items-center gap-2 sm:gap-3">
@@ -166,7 +175,7 @@
 
       <!-- Mobile Dropdown Menu -->
       <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-forest-900/10">
-        <nav class="flex flex-col gap-1 text-sm font-medium text-forest-900" aria-label="اصلي مینو"><a href="/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors" aria-current="page">کورپاڼه</a><a href="/about/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">پېژندنه</a><a href="/library/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">علمي کتابتون</a><a href="/herbs/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">د افغانستان بوټي</a><a href="/features/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">د ایپ ځانګړتیاوې</a><a href="/research/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">علمي سرچینې</a><a href="/quality/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">علمي اعتبار</a><a href="/contact/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">اړیکې</a><a href="/#install" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">نصبول</a></nav>
+        <nav class="flex flex-col gap-1 text-sm font-medium text-forest-900" aria-label="اصلي مینو"><a href="/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors" aria-current="page">کورپاڼه</a><a href="/about/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">پېژندنه</a><a href="/library/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">علمي کتابتون</a><a href="/herbs/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">د افغانستان بوټي</a><a href="/features/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">د ایپ ځانګړتیاوې</a><a href="/research/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">علمي سرچینې</a><a href="/quality/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">علمي اعتبار</a><a href="/contact/" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">اړیکې</a><a href="#install" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-forest-100 transition-colors">نصبول</a></nav>
       </div>
     </div>
   </header>
@@ -205,7 +214,7 @@
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5 mb-7">
               <a
                 id="installBtn"
-                href="https://app.ghazalikhazana.com/app"
+                href="#install"
                 class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-forest-900 text-white font-bold text-base hover:bg-forest-700 transition-all shadow-soft hover:-translate-y-0.5"
               >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -766,6 +775,10 @@
           </p>
         </div>
 
+        <div class="text-center mb-8">
+          <button id="installGuideBtn" type="button" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-forest-900 text-white font-bold hover:bg-forest-700 transition-all shadow-soft"><span>ایپ نصب کړئ</span></button>
+          <p id="installGuideNote" role="status" aria-live="polite" class="empty:hidden text-sm font-medium text-forest-800 mt-4"></p>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Android Card -->
           <div id="stepsAndroid" class="transition-shadow bg-white rounded-3xl p-7 border border-forest-900/10 shadow-card">
@@ -1202,57 +1215,49 @@
 
   <script>
   (function(){
-    /* ---- PWA: service worker + install button (same logic as before) ---- */
+    /* PWA installation is initiated on the app origin, by a real user click. */
     if (location.hostname === 'ashnamahboob-hash.github.io') return;
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+      var register = function(){ navigator.serviceWorker.register('/sw.js').catch(function(error){console.warn('PWA worker:',error);}); };
+      if (document.readyState === 'complete') register();
+      else window.addEventListener('load', register, {once:true});
     }
-    var btn = document.getElementById('installBtn');
-    var note = document.getElementById('installNote');
-    var deferred = null;
+    var buttons = ['installBtn','installGuideBtn'].map(function(id){return document.getElementById(id);}).filter(Boolean);
+    var notes = ['installNote','installGuideNote'].map(function(id){return document.getElementById(id);}).filter(Boolean);
     var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    function message(text) {
-      if (!note) return;
-      note.textContent = text;
-      note.hidden = false;
+    function message(text){ notes.forEach(function(note){note.textContent=text;note.hidden=false;}); }
+    function markInstalled(){
+      installed=true;window.__gkInstallPrompt=null;
+      buttons.forEach(function(btn){var label=btn.querySelector('span');if(label)label.textContent='ایپ پرانیزئ';});
+      message('ایپ نصب سو. د موبایل پر کورپاڼه یا د کمپیوټر د ایپونو په لړ کي یې ومومئ.');
     }
-    window.addEventListener('beforeinstallprompt', function(e) {
+    window.addEventListener('appinstalled',markInstalled);
+    if(installed)markInstalled();
+    buttons.forEach(function(btn){btn.addEventListener('click',function(e){
       e.preventDefault();
-      deferred = e;
-      if (note && !installed) note.textContent = '';
-    });
-    window.addEventListener('appinstalled', function() {
-      installed = true;
-      deferred = null;
-      message('ایپ نصب سو. د تلیفون په کور پاڼه کي یې ومومئ.');
-      if (btn) btn.querySelector('span').textContent = 'ایپ پرانیزئ';
-    });
-    if (btn) btn.addEventListener('click', function(e) {
-      e.preventDefault();
-      if (installed) {
-        window.location.href = 'app.html';
+      if(installed){location.href='/app.html';return;}
+      if(location.hostname!=='app.ghazalikhazana.com'){location.href='https://app.ghazalikhazana.com/?intro=1';return;}
+      var promptEvent=window.__gkInstallPrompt;
+      if(promptEvent){
+        window.__gkInstallPrompt=null;
+        try{
+          Promise.resolve(promptEvent.prompt()).then(function(){
+            return promptEvent.userChoice;
+          }).then(function(choice){
+            if(choice&&choice.outcome==='dismissed')message('نصب لغوه سو. د بیا نصب لپاره د براوزر له مېنو څخه Install وټاکئ.');
+            else if(choice&&choice.outcome==='accepted')message('د نصب غوښتنه ومنل سوه؛ د براوزر لارښوونه تعقیب کړئ.');
+          }).catch(function(){fallback();});
+        }catch(error){fallback();}
         return;
       }
-      if (location.hostname !== 'app.ghazalikhazana.com') {
-        window.location.href = 'https://app.ghazalikhazana.com/#install';
-        return;
-      }
-      if (deferred) {
-        var promptEvent = deferred;
-        deferred = null;
-        promptEvent.prompt();
-        promptEvent.userChoice.then(function(choice) {
-          if (choice && choice.outcome === 'dismissed') message('نصب لغوه سو. د بیا نصب لپاره د براوزر له مینو څخه Install وټاکئ.');
-        }).catch(function() {});
-        return;
-      }
-      if (isIos) {
-        message('په Safari کي د Share تڼۍ ووهئ او Add to Home Screen انتخاب کړئ.');
-      } else {
-        message('Chrome لا د مستقیم نصب اجازه نه ده ورکړې. د براوزر له مینو (⋮) څخه «Install and create shortcut» وټاکئ، بیا Install ووهئ.');
-      }
-    });
+      fallback();
+    });});
+    function fallback(){
+      if(isIos)message('دا پاڼه په Safari کي خلاصه کړئ، Share ووهئ، Add to Home Screen انتخاب کړئ او Add ووهئ.');
+      else if(/Edg/i.test(navigator.userAgent))message('د Edge له مېنو څخه Apps او بیا Install this site as an app وټاکئ. که ایپ مو نصب کړی وي، د ایپ پرانیستلو تڼۍ وکاروئ.');
+      else message('که مستقیم نصب نه ښکاري، پاڼه په Chrome کي خلاصه کړئ، د براوزر درې ټکي (⋮) ووهئ او Install app یا Add to Home screen وټاکئ. که ایپ مو مخکې نصب کړی وي، ایپ پرانیزئ.');
+    }
   })();
 
   (function(){

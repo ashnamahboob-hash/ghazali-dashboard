@@ -1,0 +1,279 @@
+1|Ghazali Khazana | Library of Nature and Medicine
+2|Afghanistan's plants, medicinal substances and scientific resources.
+3|Skip to content
+4|Ghazali Khazana
+5|Main navigation
+6|Home
+7|Library
+8|Afghan Plants
+9|Resources
+10|About Us
+11|Contact
+12|Menu
+13|Mobile navigation
+14|Medicinal books, plants and a glass jar
+15|Ghazali — Treasury of Nature
+16|Natural Materia Medica,
+17|Plants & Historical Wisdom
+18|Explore medicinal plants and natural substances through the historical sources of Unani and Islamic medicine.
+19|Explore the Library
+20|Explore our collections
+21|Medicinal plants
+22|and natural substances
+23|Reliable
+24|sources
+25|Traditional medicine
+26|scholarly heritage
+27|Easy search
+28|and reading
+29|Green leaves and water droplets
+30|Materia Medica Library
+31|Start your
+32|journey of discovery
+33|An organized library of plants, natural substances and medicinal simples based on established sources of Unani and Islamic medicine.
+34|Enter the Library
+35|Natural oils and medicinal substances
+36|Choose a category
+37|Find a substance
+38|Explore names
+39|Read historical information
+40|Compare sources
+41|Featured collection
+42|Plants of
+43|Afghanistan
+44|Botanical identification and reliable information.
+45|Explore all plants
+46|Grape
+47|View details
+48|Chamomile
+49|Sea buckthorn
+50|Lemon balm
+51|Image credits and licenses
+52|Grape:
+53|Chamomile:
+54| · Adapted version also licensed under CC BY-SA 4.0.
+55|Sea buckthorn:
+56|Lemon balm:
+57|Images have been cropped and resized.
+58|Historical medical books and a botanical manuscript
+59|Guides and scientific resources
+60|Find plants and
+61|information with ease
+62|Organized access to plant identification, historical material and reliable scientific sources.
+63|View resources
+64|Scientific guides
+65|Plant identification
+66|Medicinal simples
+67|Historical sources
+68|Scientific quality
+69|A library of nature, materia medica and scholarly heritage.
+70|Overview
+71|Ghazali App
+72|Read the library on your mobile device.
+73|Install the App
+74|Legal information
+75|Copyright
+76|Terms of use
+77|Privacy
+78|Medical disclaimer
+79|Credits & licenses
+80|Rights complaints
+81|Cookies
+82|Scientific Library of Nature and Medicine | Ghazali Khazana
+83|Read and research sources on Afghanistan's plants and Unani medicine.
+84|Scientific Library of Nature and Medicine
+85|Our purpose
+86|To present medicinal substances, plant identification, scientific names and traditional medical knowledge in an organized form for learning and research.
+87|A scientific application
+88|This is the official introductory website of Ghazali Khazana. The main application offers detailed information, search and additional features.
+89|Four languages
+90|Choose Pashto, Persian, Urdu or English in the application's language settings.
+91|Materia Medica Library | Ghazali Khazana
+92|Search by substance name, scientific name or code. Only published records are displayed.
+93|Published entries
+94|Find a substance
+95|Name, scientific name or code
+96|Record language
+97|Pashto
+98|Persian
+99|Urdu
+100|Search
+101|Traditional information is for study, not self-treatment. An “Index only” record contains the published name and page numbers rather than the full text.
+102|Loading published records…
+103|More entries
+104|Enable JavaScript to search.
+105|Medicinal Plants of Afghanistan | Ghazali Khazana
+106|Search published, verified scientific records of Afghanistan's plants here.
+107|Medicinal Plants of Afghanistan
+108|Published plants
+109|Published images have been cropped and resized. The source and license are provided at the bottom of each card.
+110|Find a plant
+111|Plant name or scientific name
+112|More records
+113|Ghazali Khazana Features | Ghazali Khazana
+114|Four languages, a scientific library and an introduction to other Ghazali features.
+115|Features
+116|Ghazali Khazana Features
+117|Materia medica library
+118|Read about medicinal substances and Afghanistan's plants in the app.
+119|Search by name
+120|Find plant and substance names and consult source information.
+121|Image-based identification
+122|A photo can suggest a possible plant identification. It is not definitive and does not establish safety for consumption or treatment.
+123|Choose Pashto, Persian, Urdu or English in the app settings.
+124|Installation
+125|Open the app in your browser and follow the installation instructions to add it to your mobile device.
+126|Scientific Resources and References | Ghazali Khazana
+127|Reading and reference resources, from botany to historical sources.
+128|Scientific Resources and References
+129|Scientific plant names
+130|Consult Kew's database for accepted scientific names, synonyms and geographic distribution.
+131| — open resource
+132|Flora of Afghanistan
+133|This English and Dari guide introduces Afghan plants, their forms and habitats.
+134| 
+135|Historical references in traditional medicine
+136|The Canon of Medicine, Taj al-Mufradat and Makhzan al-Adwiya are references for traditional names and historical uses. Volumes of the Urdu translation of Ibn al-Baytar's materia medica are also available to read online at Rekhta.
+137|Ibn al-Baytar, Urdu translation, volume 1
+138|How to record a reference
+139|First consult the specific source listed in the entry. For a book, record the publication year, volume and page; for an online source, retain the link to the individual record. Historical use alone is not clinical evidence of efficacy or safety.
+140|Scientific quality and safety principles
+141|Principles for Using Scientific Information | Ghazali Khazana
+142|A guide to reading sources, scientific names and historical information.
+143|Principles for Using Scientific Information
+144|Sources and scientific names
+145|Consult the name, scientific name and associated sources in the available record.
+146|Limitations of information
+147|Traditional medical references do not establish clinical efficacy. Consult a qualified healthcare professional about treatment, dosage and combining medicines.
+148|Corrections
+149|If you find an issue with a scientific name, translation or source, report it via the contact page.
+150|Feedback and Technical Support | Ghazali Khazana
+151|Share scientific corrections and technical issues with us.
+152|Feedback and Technical Support
+153|Scientific corrections
+154|Send the substance name, scientific source or translation that needs correction, together with relevant details.
+155|Technical issues
+156|Share where the issue appears, your mobile device type and a relevant screenshot. Do not send passwords.
+157|WhatsApp
+158|Message us on WhatsApp
+159|Legal requests
+160|For content, licensing, privacy and rights matters, see
+161|complaints and permission requests
+162|or
+163|the privacy policy
+164|.
+165|Legal Information | Ghazali Khazana
+166|Information on Ghazali Khazana's rights, privacy, use and sources.
+167|Skip to content
+168|Published: December 9, 2026
+169|Our legal policy
+170|These pages are based on an initial legal review of the public Ghazali Khazana website. A comprehensive technical and legal review of app data processing remains outstanding. These notices are not official registration certificates or guarantees of legal protection.
+171|Legal pages
+172|For legal questions, privacy concerns and scientific corrections, use the
+173|contact page
+174|.
+175|All legal information
+176|Copyright | Ghazali Khazana
+177|Copyright
+178|Scope of ownership
+179|© 2026 Ghazali Khazana. All rights reserved. This notice applies only to original creative content, translations, writing, design and code for which Ghazali Khazana or its relevant legal owner holds rights. It is not a claim of official registration.
+180|Third-party rights
+181|Public-domain historical texts, scientific facts, works of other authors, images, fonts, open licenses and trademarks remain subject to their respective rights and licenses. Ghazali's general notice does not restrict third-party rights or rights granted by their licenses.
+182|Translations and historical sources
+183|Original ancient texts and modern critical editions, research, annotations and translations require separate rights assessments. Original creative contributions in Ghazali's translations may qualify for protection under applicable law, while source rights must be respected.
+184|Permission to reuse
+185|Personal study and legally permitted quotation remain permitted. Commercial reproduction, substantial republication or retranslation of Ghazali material subject to exclusive rights requires permission from the relevant rights holder. Openly licensed material may be used according to its license.
+186|Images and marks
+187|Some decorative images were created with the aid of AI. We do not assert definitive exclusive rights over them. For information about other images and fonts, see
+188|. Ghazali's name and logo are not represented as registered trademarks unless official registration is confirmed.
+189|Complaints and permission
+190|For permission requests or potential infringement, see the
+191|copyright complaints page
+192|Terms of Use | Ghazali Khazana
+193|Scope of service
+194|Ghazali Khazana is a public digital resource for studying natural substances, plants, historical medicine and scientific references. These terms apply to the main public website; details of the app, accounts and other specific services require separate review.
+195|Permitted use
+196|Respect applicable law, other people's rights and each source's license. Do not attempt to compromise security, gain unauthorized access, impersonate others, collect other people's personal information or disrupt the system. Legal copyright exceptions and open licenses are not restricted.
+197|Limits of scientific content
+198|Book excerpts and historical experiences do not replace modern medical advice. Scientific names, identification and source information may contain errors.
+199|Accounts and external services
+200|If you follow the app link, protect your account. External websites and services have their own terms and privacy policies.
+201|Rights, corrections and changes
+202|The scope of rights is explained in
+203|and
+204|licenses
+205|. Contact us for scientific or technical corrections. Changes to the service or terms are shown on the relevant page.
+206|Legal rights
+207|No term waives rights of users or rights holders that cannot be waived under applicable law. For complaints, use the
+208|Privacy Policy | Ghazali Khazana
+209|Scope of this policy
+210|This initial notice reflects the current public website at ghazalikhazana.com. A full assessment of all accounts, storage, service providers and retention periods for app.ghazalikhazana.com remains incomplete. Only app features observed in the current public code are described below.
+211|Technical website information
+212|The website is operated through Cloudflare. Network requests, browser and device information, connection information such as IP addresses and performance measurements may be processed for page delivery, security and technical operation. Cloudflare Web Analytics collects page performance information. Its RUM service itself does not use cookies or browser storage; we make no such claim about other security or account-related services.
+213|Information you send
+214|Messages, names, contact information, feedback or files submitted via the contact channel or WhatsApp may be used to respond and review the request. Do not send private documents, passwords or sensitive medical information. WhatsApp is a separate service.
+215|App-related features
+216|The public app code shows account, profile, feedback, favorites, local storage, image and location features. Plant identification (PlantNet) and Gemini features are also present; an image or question may be sent to the relevant service when using the feature. Grant location or camera access only when necessary. Exact data transfers, retention, account deletion and other provider policies still require technical verification.
+217|Purposes and sharing
+218|Necessary information may be processed to provide the service, ensure security, offer technical support, make scientific corrections and assess legal requests. Consult Cloudflare's policies and those of any external services you use. We do not make definitive commitments about all provider contracts or data storage locations before a complete assessment.
+219|Your requests
+220|For access, correction or deletion of your information, or privacy questions, use the
+221|. Requests are assessed according to identity and applicable law. You may delete local browser data in browser settings, but this does not itself delete server-side data.
+222|Further information
+223|Cookies & local storage
+224|;
+225|Medical and Scientific Disclaimer | Ghazali Khazana
+226|Medical and Scientific Disclaimer
+227|For educational use only
+228|Ghazali Khazana is a scholarly and educational resource for historical medical works, natural substances and botanical identification. Published historical materials do not constitute modern clinical diagnosis, treatment, prescriptions or personalized medical advice.
+229|Limits of historical material
+230|Accounts of historical practitioners' experiences, temperament, dosage, use, benefits or harms reflect their historical sources. They do not establish modern research, efficacy or safety.
+231|Treatment decisions
+232|Misidentification, dosage, combining substances, allergies and interactions with other medicines can be dangerous. Consult a qualified healthcare professional, particularly during pregnancy, for children, chronic illness or when using medication. Do not stop prescribed medicines without consulting your doctor.
+233|Image identification, scientific names and AI results can be wrong. Do not eat unfamiliar plants or decide to use toxic or suspicious substances on that basis. In an emergency, contact the nearest healthcare facility.
+234|To report a scientific error, use the
+235|and identify the source.
+236|Credits and Licenses | Ghazali Khazana
+237|Separate rights
+238|Each work and image remains subject to its own license. Ghazali's general copyright notice does not restrict public-domain or openly licensed rights. The authors and licenses of the four botanical images below were checked against Wikimedia Commons sources.
+239|Botanical image licenses
+240|Original image
+241|Website version: cropped and resized.
+242|Website version: cropped and resized. Adapted version also licensed under CC BY-SA 4.0.
+243|Fonts
+244|Noto Sans Arabic and Noto Sans are published under the SIL Open Font License 1.1. License sources:
+245|. We do not claim exclusive ownership of the fonts.
+246|Decorative images and logo
+247|The homepage decorative scenes of books, glassware and plants were created with the aid of AI. These images are not references for scientific plant identification. They are assessed according to AI provider terms, human creative contributions and applicable law. Logo registration and ownership documents require separate verification.
+248|Books and scientific sources
+249|Original public-domain texts, modern edition research, annotations, images and translations have separate rights. The publication permissions for every library record have not yet been individually cleared. A scientific citation is not itself permission to reproduce an entire work. See the
+250|scientific resources
+251|page for book sources as well.
+252|Other images
+253|Separate licenses for other published images, nature photographs and app materials should be checked at their respective sources and credits. If an attribution or license is incorrect,
+254|notify us
+255|Copyright Complaints | Ghazali Khazana
+256|Copyright Complaints
+257|How to complain
+258|If you believe your work has been published without permission or its attribution or license is incorrect, please use the
+259|contact page
+260|to notify us. This channel may also be used for copyright permission requests.
+261|Required information
+262|Your name and valid contact method;
+263|Identification of the work, original source and explanation of your rights;
+264|Exact URL of the relevant Ghazali page and details of the material in question;
+265|Requested action and a written statement of accuracy.
+266|Do not send passwords or unnecessary personal documents.
+267|Review process
+268|Complaints are assessed based on the information and relevant licenses. Where appropriate, temporary publication restrictions, source correction, permission requests or removal may be possible. No specific response or resolution time is guaranteed.
+269|Response from the other party
+270|If material has been restricted in error, you may request reconsideration by providing the source, permission and explanation. This policy does not replace formal legal proceedings.
+271|Cookies and Local Storage | Ghazali Khazana
+272|Technical use
+273|Cookies and similar technologies may be used for security, accounts, preferences and service operation. Storage on the public website and in the app is not identical.
+274|Analytics
+275|The current public website includes the Cloudflare Web Analytics performance script. According to Cloudflare's documentation, this RUM script does not use cookies or local storage on the user's device. Other security cookies and app storage are separate matters.
+276|App local storage
+277|The public app code contains localStorage and sessionStorage; the installable web app may also use browser features to retain some files locally. A complete inventory of account, favorites and settings storage remains to be verified.
+278|Your choices
+279|You may control or delete cookies and local data through browser settings. Some account and offline features may consequently be limited. For further information, see
