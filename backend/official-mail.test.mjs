@@ -52,7 +52,7 @@ response=await admin('',{action:'save',recipient:email,subject:'Re: QA',body:'QA
 assert.equal(response.status,200);const outgoing=(await response.json()).id;
 assert.equal((await admin('',{action:'send',id:outgoing})).status,200);
 assert.equal(mail.at(-1).to[0],email);
-assert.ok(mail.at(-1).html.includes('https://ghazalikhazana.com/icon-192.png'));
+assert.ok(mail.at(-1).html.includes('https://ghazalikhazana.com/ghazali-logo.png'));
 assert.ok(mail.at(-1).html.includes('QA reply')||mail.at(-1).html.includes('Reply')||mail.at(-1).html.includes('reply'));
 assert.ok(mail.at(-1).text.includes('info@ghazalikhazana.com'));
 const branded=(await import('./accounts.mjs')).officialMailContent('<script>alert("x")</script>\nسلام & test');
