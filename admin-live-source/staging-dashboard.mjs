@@ -1,3 +1,4 @@
+import {localAdminApi,localAdminSession,renderLocalAdminLogin} from './admin-local-auth.mjs';
 import { mailboxRequest } from './mailbox.mjs';
 import mailboxPanel from './mailbox-panel.txt';
 import {brandAdminHtml} from './admin-branding.mjs';
@@ -103,8 +104,11 @@ export default {async fetch(request,env,ctx){
  if(p==='/v1/admin/mail')return mailboxRequest(request,env,ctx);
  if(p==='/v1/admin/translator')return translationRequest(request,env,ctx);
  if(p==='/translator'){const check=await translationRequest(new Request(u.origin+'/v1/admin/translator?action=selftest'),env,ctx);return check.ok?html(translatorPage.replace('</head>',()=>GK_DIALOG_THEME+GK_CENTER_NOTIFICATIONS+'</head>')):check;}
- if(!['/mail','/mailbox-panel.mjs','/users','/user-admin-panel.mjs','/dashboard','/security-check','/staging-adapter.mjs','/app/js/publication-policy.js','/qanun-admin.css','/qanun-admin.js','/app/ghazali_all_100_plants_final.json','/v1/admin/session','/v1/admin/entries','/v1/admin/entry','/v1/admin/history','/v1/admin/archived','/archive'].includes(p))return admin.fetch(request,env,ctx);
+ if(!['/v1/admin/independent-login','/mail','/mailbox-panel.mjs','/users','/user-admin-panel.mjs','/dashboard','/security-check','/staging-adapter.mjs','/app/js/publication-policy.js','/qanun-admin.css','/qanun-admin.js','/app/ghazali_all_100_plants_final.json','/v1/admin/session','/v1/admin/entries','/v1/admin/entry','/v1/admin/history','/v1/admin/archived','/archive'].includes(p))return admin.fetch(request,env,ctx);
  try{if(!env.ACCESS_AUD||!env.ADMIN_EMAIL||!ctx?.access||ctx.access.aud!==env.ACCESS_AUD)return json({error:'unauthorized'},401);const identity=await ctx.access.getIdentity();if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())return json({error:'unauthorized'},401);
+ if(p==='/v1/admin/independent-login')return localAdminApi(request,env,identity);
+ if(p==='/dashboard'&&request.method==='GET'&&u.searchParams.get('admin-login')==='1')return renderLocalAdminLogin(original,env,identity);
+ if(p==='/dashboard'&&request.method==='GET'&&u.searchParams.get('admin-session')==='1'&&!await localAdminSession(request,env,identity))return Response.redirect(u.origin+'/dashboard?admin-login=1',302);
  if(request.method!=='GET')return json({error:'method_not_allowed'},405);
  if(!['disabled','enabled'].includes(env.DRAFT_WRITES))return json({error:'invalid_write_configuration'},503);
  if(p==='/mail')return Response.redirect(u.origin+'/dashboard?section=mail',302);
