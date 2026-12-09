@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS admin_local_profile(email TEXT PRIMARY KEY REFERENCES admin_local_accounts(email) ON DELETE CASCADE,display_name TEXT NOT NULL DEFAULT '',last_login INTEGER);
+INSERT INTO admin_local_profile(email,last_login) SELECT a.email,(SELECT MAX(s.expires_at)-28800 FROM admin_local_sessions s WHERE s.email=a.email) FROM admin_local_accounts a WHERE 1=1 ON CONFLICT(email) DO NOTHING;
