@@ -80,14 +80,14 @@ window.gkUpload=window.gkCloudflareUpload;
 window.gkSendFb=x=>{if(x&&!x.sent&&cfUser)window.gkCloudflareUpload(x,null)};
 window.WebAccount={
  emailPassword(signup,email,password,name){return action(async()=>{
-  if(signup)throw {code:'signup_unavailable'};
+  if(signup){await api('account/signup',{email,lang});return;}
   const result=await api('account/login',{email,password});cfUser=normalized(result.user);await changed(cfUser);
  },signup?'verification_sent':'signed_in')},
  google(){return action(async()=>{throw {code:'signup_unavailable'}},'')},
  saveProfile(p){return action(async()=>{
   const result=await api('account/profile',p);cfUser={...cfUser,displayName:result.profile.displayName};user=cfUser;window.gkWebUser=cfUser;if(window.receiveProfile)window.receiveProfile(result.profile);
  },'profile_ok')},
- resetPassword(email){return action(async()=>{throw {code:'reset_unavailable'}},'')},
+ resetPassword(email){return action(async()=>{await api('account/reset',{email,lang})},'reset_sent')},
  updateName(name){return action(async()=>{const r=await api('account/profile',{...(window.gkProfile||{}),displayName:name});cfUser={...cfUser,displayName:r.profile.displayName};user=cfUser;window.gkWebUser=cfUser;if(window.receiveProfile)window.receiveProfile(r.profile)},'profile_saved')},
  verifyEmail(){return action(async()=>{throw {code:'verify_unavailable'}},'')},
  refresh(){return action(async()=>{const r=await api('account/me');cfUser=normalized(r.user);await changed(cfUser)},'refreshed')},

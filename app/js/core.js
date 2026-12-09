@@ -1040,6 +1040,7 @@ function checkAuthForm(event){
  const email=form.elements.email.value.trim();authDraftEmail=email;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authFormError('invalid_email');return;}
  if(accountMode==='reset'){beginAccountAction('resetPassword',[email]);return;}
+ if(accountMode==='signup'&&!window.NativeAccount){beginAccountAction('emailPassword',[true,email,'','']);return;}
  const password=form.elements.password.value;
  const signup=accountMode==='signup';
  const name=signup?form.elements.displayName.value.trim():'';if(signup)authDraftName=name;

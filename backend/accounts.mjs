@@ -43,6 +43,62 @@ async function newSession(env,user,request){
  return reply({user:publicUser(user)},200,{'Set-Cookie':cookie(token,TTL)});
 }
 function publicUser(u){return {id:u.id,email:u.email,displayName:u.display_name,emailVerified:!!u.email_verified,legacyUid:u.legacy_uid||null}}
+
+const MAIL_COPY={
+en:{verify:'Verify your Ghazali Khazana email',reset:'Reset your Ghazali Khazana password',body:'Open the link to set your password. It expires in 30 minutes. If you did not request this, ignore this message.'},
+ps:{verify:'د غزالي خزانې ایمیل تایید',reset:'د غزالي خزانې نوی پاسورډ',body:'لینک خلاص کړئ او خپل پاسورډ وټاکئ. لینک تر ۳۰ دقیقو پوري اعتبار لري. که مو غوښتنه نه وي کړې، دا ایمیل له پامه وغورځوئ.'},
+fa:{verify:'تأیید ایمیل غزالی خزانه',reset:'بازیابی رمز غزالی خزانه',body:'پیوند را باز کنید و رمز خود را تعیین کنید. اعتبار پیوند ۳۰ دقیقه است. اگر درخواست نکرده‌اید، این پیام را نادیده بگیرید.'},
+ur:{verify:'غزالی خزانہ ای میل کی تصدیق',reset:'غزالی خزانہ پاس ورڈ کی بازیابی',body:'لنک کھول کر پاس ورڈ مقرر کریں۔ لنک ۳۰ منٹ تک کارآمد ہے۔ اگر آپ نے درخواست نہیں کی تو اس پیغام کو نظر انداز کریں۔'}
+};
+async function mailLimit(env,kind,subject,max,seconds){
+ const key=await hash('mail-global|'+kind+'|'+subject),t=now();
+ const row=await env.DB.prepare('INSERT INTO app_auth_throttle(bucket,attempts,expires_at) VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN expires_at<=? THEN 1 ELSE attempts+1 END,expires_at=CASE WHEN expires_at<=? THEN excluded.expires_at ELSE expires_at END RETURNING attempts').bind(key,t+seconds,t,t).first();
+ return row.attempts<=max;
+}
+async function requestMail(env,req,b,purpose){
+ const email=typeof b.email==='string'?b.email.trim().toLowerCase():'';
+ if(!validEmail(email)||/[<>,;\r\n]/.test(email))return reply({error:'invalid_email'},400);
+ if(!await throttle(env,req,'mail-ip','',5,3600)||!await mailLimit(env,'address',email,3,3600))return reply({error:'too_many_requests'},429);
+ const verify=purpose==='verify_email';
+ let u=await env.DB.prepare('SELECT id,email,email_verified,password_hash,legacy_uid,disabled FROM app_accounts WHERE email=?').bind(email).first();
+ if(verify&&!u){
+  await env.DB.prepare("INSERT INTO app_accounts(id,email,display_name) VALUES (?,?,'') ON CONFLICT(email) DO NOTHING").bind(crypto.randomUUID(),email).run();
+  u=await env.DB.prepare('SELECT id,email,email_verified,password_hash,legacy_uid,disabled FROM app_accounts WHERE email=?').bind(email).first();
+ }
+ // Never modify a verified, disabled, legacy, or password-bearing account during signup.
+ if(!u||u.disabled||(verify?(u.email_verified||u.password_hash||u.legacy_uid):(!u.email_verified||!u.password_hash)))return reply({ok:true});
+ if(!await mailLimit(env,'daily','all',80,86400))return reply({error:'too_many_requests'},429);
+ const token=random(32),digest=await hash(token),expires=now()+1800;
+ await env.DB.batch([
+  env.DB.prepare('DELETE FROM app_account_tokens WHERE account_id=? AND (expires_at<=? OR used_at IS NOT NULL)').bind(u.id,now()),
+  env.DB.prepare('INSERT INTO app_account_tokens(token_hash,account_id,purpose,expires_at) VALUES (?,?,?,?)').bind(digest,u.id,purpose,expires)
+ ]);
+ const l=Object.hasOwn(MAIL_COPY,b.lang)?b.lang:'en',t=MAIL_COPY[l],link='https://ghazalikhazana.com'+(l==='en'?'':'/'+l)+'/account/#'+(verify?'verify':'reset')+'='+token;
+ try{
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':digest},body:JSON.stringify({from:'Ghazali Khazana <accounts@mail.ghazalikhazana.com>',to:[email],reply_to:'info@ghazalikhazana.com',subject:verify?t.verify:t.reset,text:t.body+'\n\n'+link}),signal:AbortSignal.timeout(10000)});
+  if(!r.ok)throw Error('mail_failed');const result=await r.json();if(!result.id)throw Error('mail_failed');
+ }catch{await env.DB.prepare('DELETE FROM app_account_tokens WHERE token_hash=?').bind(digest).run();return reply({error:'email_delivery_failed'},503)}
+ return reply({ok:true});
+}
+async function completeMail(env,req,b,purpose){
+ const token=b.token,pass=b.password,name=clean(b.displayName,60),verify=purpose==='verify_email';
+ if(!/^[a-f0-9]{64}$/.test(typeof token==='string'?token:'')||typeof pass!=='string'||pass.length<12||pass.length>128||(verify&&!name))return reply({error:'invalid_fields'},400);
+ if(!await throttle(env,req,'mail-complete','',10,900))return reply({error:'too_many_requests'},429);
+ const digest=await hash(token),t=now();
+ const u=await env.DB.prepare('SELECT a.id,a.email_verified,a.password_hash,a.disabled,a.legacy_uid FROM app_account_tokens k JOIN app_accounts a ON a.id=k.account_id WHERE k.token_hash=? AND k.purpose=? AND k.used_at IS NULL AND k.expires_at>?').bind(digest,purpose,t).first();
+ if(!u||u.disabled||(verify?(u.email_verified||u.password_hash||u.legacy_uid):(!u.email_verified||!u.password_hash)))return reply({error:'invalid_token'},400);
+ const salt=random(16),ph=await derive(pass,salt);
+ const guard=" AND EXISTS(SELECT 1 FROM app_account_tokens WHERE token_hash=? AND account_id=app_accounts.id AND purpose=? AND used_at IS NULL AND expires_at>?)";
+ const update=verify?env.DB.prepare("UPDATE app_accounts SET password_hash=?,password_salt=?,password_iterations=?,display_name=?,email_verified=1,updated_at=? WHERE id=? AND disabled=0 AND email_verified=0 AND password_hash IS NULL AND legacy_uid IS NULL"+guard).bind(ph,salt,ITERATIONS,name,t,u.id,digest,purpose,now()):env.DB.prepare("UPDATE app_accounts SET password_hash=?,password_salt=?,password_iterations=?,updated_at=? WHERE id=? AND disabled=0 AND email_verified=1 AND password_hash IS NOT NULL"+guard).bind(ph,salt,ITERATIONS,t,u.id,digest,purpose,now());
+ const result=await env.DB.batch([
+  update,
+  env.DB.prepare('UPDATE app_account_tokens SET used_at=? WHERE account_id=? AND used_at IS NULL AND EXISTS(SELECT 1 FROM app_accounts WHERE id=? AND password_hash=?)').bind(t,u.id,u.id,ph),
+  env.DB.prepare('DELETE FROM app_sessions WHERE account_id=? AND EXISTS(SELECT 1 FROM app_accounts WHERE id=? AND password_hash=?)').bind(u.id,u.id,ph)
+ ]);
+ if(result[0].meta.changes!==1)return reply({error:'invalid_token'},400);
+ return reply({ok:true});
+}
+
 export async function accountRequest(request,env){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  try{
@@ -66,7 +122,16 @@ export async function accountRequest(request,env){
  if(path==='/v1/account/me'&&method==='GET'){
   const u=await session(env,request);return reply({user:u?publicUser(u):null});
  }
- if(path==='/v1/account/signup'||path==='/v1/account/reset')return reply({error:'email_delivery_not_configured'},503);
+ if(path==='/v1/account/signup'||path==='/v1/account/reset'){
+  if(method!=='POST')return reply({error:'method_not_allowed'},405);
+  if(!env.RESEND_API_KEY)return reply({error:'email_delivery_not_configured'},503);
+  const b=await readBody(request);
+  return await requestMail(env,request,b,path.endsWith('/signup')?'verify_email':'reset_password');
+ }
+ if(path==='/v1/account/verify'||path==='/v1/account/reset/complete'){
+  if(method!=='POST')return reply({error:'method_not_allowed'},405);
+  return await completeMail(env,request,await readBody(request),path.endsWith('/verify')?'verify_email':'reset_password');
+ }
  const u=await session(env,request);if(!u)return reply({error:'sign_in_required'},401);
  if(path==='/v1/account/service-token'&&method==='POST'){
   if(!u.email_verified)return reply({error:'email_verification_required'},403);
