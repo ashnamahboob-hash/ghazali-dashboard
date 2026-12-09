@@ -120,7 +120,7 @@ export default {async fetch(request,env,ctx){
  if(p==='/mailbox-panel.mjs')return content(mailboxPanel,'text/javascript; charset=utf-8');
  if(p==='/users')return Response.redirect(u.origin+'/dashboard?section=users',302);
  if(p==='/user-admin-panel.mjs')return content(changeDialogs(userAdminPanel),'text/javascript; charset=utf-8');
- if(p==='/dashboard')return html(styleAdminHtml(withTranslator(withCorrectionImport(withBulkEditorial(dashboardTemplate(original))).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل'))));
+ if(p==='/dashboard')return html(dashboardLoadingHtml(styleAdminHtml(withTranslator(withCorrectionImport(withBulkEditorial(dashboardTemplate(original))).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل')))));
  if(p==='/security-check')return html(checkPage);
  if(p==='/archive')return html(styleAdminHtml(archivePage));
  if(p==='/v1/admin/archived'){const r=await env.DB.prepare("SELECT e.code,json_extract(e.record_json,'$.version') AS version,a.archived_at FROM archived_entries a JOIN entries e ON e.code=a.code ORDER BY a.archived_at DESC LIMIT 100").all();return json({records:r.results});}
@@ -137,3 +137,19 @@ export default {async fetch(request,env,ctx){
  }catch{return json({error:'service_unavailable'},503)}
 }};
 
+
+// The authenticated dashboard never displays a second credential form.
+// Retain inert IDs required by the legacy client while it initializes.
+export function dashboardLoadingHtml(markup){
+ const login=/<div id="login"(?=\s|>)[^>]*>/.exec(markup);
+ const start=login?.index??-1,end=start<0?-1:markup.indexOf('<div id="app">',start);
+ if(start<0||end<0||end<=start)throw Error('Dashboard loading shell anchors missing');
+ const shell='<div id="login" aria-busy="true"><img id="gk-loading-logo" src="https://ghazalikhazana.com/ghazali-logo-256-v1.webp" width="120" height="135" alt="غزالي خزانه"><div id="gk-load-error" hidden><p id="lerr" role="status" aria-live="polite"></p><button id="gk-load-retry" type="button">بیا هڅه وکړه</button></div><div hidden inert aria-hidden="true"><input id="em" type="hidden" disabled><input id="pw" type="hidden" disabled><button id="go" type="button" disabled></button><button id="google-go" type="button" disabled></button></div></div>';
+ const css='<style id="gk-dashboard-loading">#login{position:fixed!important;inset:0!important;z-index:1000;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--tile,#f5f6f1)!important}#login::before,#login::after{content:none!important;display:none!important}#login>#gk-loading-logo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:120px!important;height:135px!important;object-fit:contain;border:0!important;margin:0!important;padding:0!important;border-radius:0!important;background:transparent!important;animation:gkLogoPulse 1.6s ease-in-out infinite}#login.gk-load-failed>#gk-loading-logo{top:37%;animation:none}#gk-load-error{position:absolute;top:calc(37% + 86px);left:50%;transform:translateX(-50%);width:min(90%,420px);padding:0 16px;text-align:center}#gk-load-error[hidden]{display:none!important}#gk-load-error #lerr{font-size:15px;color:#a83b31;overflow-wrap:anywhere}#gk-load-retry{padding:11px 20px;border:0;border-radius:9px;background:#174b3c;color:white;cursor:pointer;font:inherit}#login>[hidden]{display:none!important}@keyframes gkLogoPulse{0%,100%{opacity:1}50%{opacity:.55}}@media(prefers-reduced-motion:reduce){#login>#gk-loading-logo{animation:none}}</style>';
+ const script='<script id="gk-dashboard-loading-status">(()=>{const l=document.getElementById("login"),p=document.getElementById("lerr"),e=document.getElementById("gk-load-error");const fail=()=>{const t=p.textContent||"";if(!/تېروتنه|نه خلاصیږي|اجازه نه لري|له ۲۵ ثانیو|ونه سوه/.test(t))return;l.classList.add("gk-load-failed");l.setAttribute("aria-busy","false");e.hidden=false;};new MutationObserver(fail).observe(p,{childList:true,characterData:true,subtree:true});document.getElementById("gk-load-retry").onclick=()=>location.reload();})();</script>';
+ return (markup.slice(0,start)+shell+script+'\n'+markup.slice(end))
+ .replace('</head>',()=>css+'</head>')
+ .replace('د معلوماتو بارول له ۲۵ ثانیو زیات سول. د Firebase اړیکه یا د ډیشبورډ JavaScript وڅېړئ. F12 → Console کي خطا وګورئ.','د معلوماتو بارول له ۲۵ ثانیو زیات سول. بیا هڅه وکړئ.')
+ .replace('Firebase د هویت تېروتنه:','د حساب د تصدیق تېروتنه:')
+ .replace('Access identity','د حساب پېژندنه');
+}
