@@ -2,7 +2,7 @@ const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'pri
 export async function manage(request,env,actor){
  const u=new URL(request.url),p=u.pathname;
  if(request.method==='GET'){
- if(p.endsWith('/feedback')){const r=await env.DB.prepare("SELECT f.id,f.entry_code,f.kind,f.body,f.language,f.status,f.created_at,a.email,a.display_name FROM app_feedback f JOIN app_accounts a ON a.id=f.account_id ORDER BY f.created_at DESC LIMIT 100").all();return json({records:r.results})}
+ if(p.endsWith('/feedback')){const r=await env.DB.prepare("SELECT f.id,f.entry_code,f.kind,f.body,f.language,f.status,f.created_at,a.email,a.display_name FROM app_feedback f JOIN app_accounts a ON a.id=f.account_id ORDER BY f.created_at DESC LIMIT 100").all();return json({records:r.results,canDelete:actor.role==='owner'})}
  if(p.endsWith('/accounts')){const r=await env.DB.prepare("SELECT id,email,display_name,email_verified,disabled,created_at FROM app_accounts ORDER BY created_at DESC LIMIT 200").all();return json({records:r.results.map(x=>({...x,owner:x.email.toLowerCase()===actor.id}))})}
  if(p.endsWith('/professionals')){const r=await env.DB.prepare("SELECT g.account_id,g.status,g.updated_at,a.email,a.display_name,d.details_json FROM app_professional_access g JOIN app_accounts a ON a.id=g.account_id LEFT JOIN app_professional_details d ON d.account_id=g.account_id ORDER BY g.updated_at DESC LIMIT 100").all();return json({records:r.results.map(({details_json,...x})=>({...x,details:JSON.parse(details_json||'{}')}))})}
  }
@@ -18,6 +18,12 @@ export async function manage(request,env,actor){
   return json({ok:r.meta.changes===1},r.meta.changes===1?200:409);
  }
  if(p.endsWith('/feedback')){
+ if(b.action==='delete'){
+  if(actor.role!=='owner')return json({error:'permission_denied'},403);
+  if(!['new','reviewed','approved','rejected'].includes(b.expected))return json({error:'invalid_status'},400);
+  const r=await env.DB.prepare('DELETE FROM app_feedback WHERE id=? AND status=?').bind(b.id,b.expected).run();
+  return json({ok:r.meta.changes===1},r.meta.changes===1?200:409);
+ }
  if(!['new','reviewed','approved','rejected'].includes(b.status))return json({error:'invalid_status'},400);
  const r=await env.DB.prepare('UPDATE app_feedback SET status=? WHERE id=? AND status=?').bind(b.status,b.id,b.expected).run();return json({ok:r.meta.changes===1},r.meta.changes===1?200:409);
  }
