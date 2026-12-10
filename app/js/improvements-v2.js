@@ -427,12 +427,17 @@ const officialContactLabels={
 };
 function officialContactCard(language){
  var c=officialContactLabels[language]||officialContactLabels.en;
- return '<section class="sec about-text gk-official-contact" aria-labelledby="gk-official-contact-title">'+
-  '<h3 id="gk-official-contact-title">'+c[0]+'</h3>'+
-  '<div class="gk-official-contact-links">'+
-  '<a href="https://ghazalikhazana.com/" target="_blank" rel="noopener noreferrer"><strong>'+c[1]+'</strong><bdi dir="ltr">ghazalikhazana.com</bdi></a>'+
-  '<a href="mailto:info@ghazalikhazana.com"><strong>'+c[2]+'</strong><bdi dir="ltr">info@ghazalikhazana.com</bdi></a>'+
-  '</div></section>';
+ var globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4" ry="9"/>';
+ var mail='<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>';
+ var external='<path d="M7 17 17 7M7 7h10v10"/>';
+ function svg(shape){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+shape+'</svg>'}
+ function link(href,label,address,shape,isWeb){return '<a href="'+href+'"'+(isWeb?' target="_blank" rel="noopener noreferrer"':'')+'>'+
+  '<span class="gk-contact-icon">'+svg(shape)+'</span><span class="gk-contact-text"><strong>'+label+'</strong><bdi dir="ltr">'+address+'</bdi></span>'+
+  '<span class="gk-contact-out">'+svg(isWeb?external:'<path d="m9 6 6 6-6 6"/>')+'</span></a>'}
+ return '<section class="sec gk-official-contact" aria-labelledby="gk-official-contact-title">'+
+  '<div class="gk-contact-heading"><span class="gk-contact-logo"><img src="ghazali-logo.png" width="30" height="30" alt=""></span><h3 id="gk-official-contact-title">'+c[0]+'</h3></div>'+
+  '<div class="gk-official-contact-links">'+link('https://ghazalikhazana.com/',c[1],'ghazalikhazana.com',globe,true)+
+  link('mailto:info@ghazalikhazana.com',c[2],'info@ghazalikhazana.com',mail,false)+'</div></section>';
 }
 function aboutPage(){
  var T=t(),u=ui[lang],A=ABOUT[lang]||ABOUT.en,real=H.filter(isPublished).length,total=tajRecords.length;
