@@ -419,6 +419,21 @@ function shareApp(){
  if(navigator.share){navigator.share({title:t().title,text:A.shareTxt,url:url||undefined}).catch(function(){})}
  else window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
 }
+const officialContactLabels={
+ ps:["رسمي اړیکې","رسمي وېبپاڼه","رسمي ایمیل"],
+ fa:["راه‌های رسمی تماس","وب‌سایت رسمی","ایمیل رسمی"],
+ ur:["رابطے کے سرکاری ذرائع","سرکاری ویب سائٹ","سرکاری ای میل"],
+ en:["Official contact","Official website","Official email"]
+};
+function officialContactCard(language){
+ var c=officialContactLabels[language]||officialContactLabels.en;
+ return '<section class="sec about-text gk-official-contact" aria-labelledby="gk-official-contact-title">'+
+  '<h3 id="gk-official-contact-title">'+c[0]+'</h3>'+
+  '<div class="gk-official-contact-links">'+
+  '<a href="https://ghazalikhazana.com/" target="_blank" rel="noopener noreferrer"><strong>'+c[1]+'</strong><bdi dir="ltr">ghazalikhazana.com</bdi></a>'+
+  '<a href="mailto:info@ghazalikhazana.com"><strong>'+c[2]+'</strong><bdi dir="ltr">info@ghazalikhazana.com</bdi></a>'+
+  '</div></section>';
+}
 function aboutPage(){
  var T=t(),u=ui[lang],A=ABOUT[lang]||ABOUT.en,real=H.filter(isPublished).length,total=tajRecords.length;
  return bar(A.title)+
@@ -426,6 +441,7 @@ function aboutPage(){
   '<div class="prog"><div class="prog-t"><span>'+A.prog+'</span><b dir="ltr">'+real+' / '+total+'</b></div><div class="prog-bar"><i style="width:'+(real/total*100).toFixed(1)+'%"></i></div></div>'+
   '<button class="share-app" onclick="shareApp()">'+ic("share")+'<span>'+A.share+'</span></button></section>'+
   '<section class="sec about-text"><h3>'+A.abT+'</h3><p>'+A.abP1+'</p><p>'+A.abP2+'</p></section>'+
+  officialContactCard(lang)+
   '<section class="sec"><p class="fb-hint"><b>'+u.offline+'</b> '+u.privacy+'</p></section>';
 }
 function buildGeneralFeedback(){

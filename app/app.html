@@ -42,6 +42,10 @@ if ((location.hostname === 'ashnamahboob-hash.github.io' && location.pathname ==
 <style id="library-glass-fix">
 #app .search-hint{display:none!important}
 #app .gk-lib-sticky{background:var(--lib-glass,#e9f0e4dd)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+.gk-official-contact-links{display:grid;gap:8px}
+.gk-official-contact-links a{display:grid;gap:2px;min-width:0;padding:10px 12px;border:1px solid currentColor;border-radius:12px;color:inherit;text-decoration:none}
+.gk-official-contact-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.gk-official-contact-links bdi{min-width:0;justify-self:start;max-width:100%;overflow-wrap:anywhere;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -68,7 +72,7 @@ document.addEventListener('click', function(event){
 
 
 <script>window.HERB_PHOTOS = {};</script>
-<script src="js/improvements-v2.js?v=4"></script>
+<script src="js/improvements-v2.js?v=5"></script>
 <script src="js/plantnet-id.js?v=3"></script>
 <script src="js/entry-names.js"></script>
 <script type="module" src="js/firebase-dashboard.js?v=22"></script>
