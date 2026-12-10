@@ -1,33 +1,55 @@
 import {servePlantEntry} from "./plant-detail.mjs";
 import {serveCatalogue} from "./library-catalogue.mjs";
 import {serveLibraryEntry} from "./library-detail.mjs";
-import fontAssets from "./font-assets.mjs";
-import emeraldAssets from "./emerald-assets.mjs";
-import pages from "./pages.mjs";
-const app="https://app.ghazalikhazana.com";
-const types={html:"text/html; charset=utf-8",js:"application/javascript; charset=utf-8",css:"text/css; charset=utf-8",xml:"application/xml; charset=utf-8",txt:"text/plain; charset=utf-8"};
-export default {async fetch(request,env){const u=new URL(request.url),p=u.pathname;
-if(Object.hasOwn(fontAssets,p)){
- if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405});
- const bytes=request.method==="HEAD"?null:Uint8Array.from(atob(fontAssets[p]),c=>c.charCodeAt(0));return new Response(bytes,{headers:{"Content-Type":"font/woff2","Cache-Control":"public,max-age=31536000,immutable","X-Content-Type-Options":"nosniff"}});
-}
-if(p==="/en"||p.startsWith("/en/"))return Response.redirect(new URL((p.slice(3)||"/")+u.search,u),302);
-if(Object.hasOwn(emeraldAssets,p)){
- if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405});
- const bytes=request.method==="HEAD"?null:Uint8Array.from(atob(emeraldAssets[p]),c=>c.charCodeAt(0));
- return new Response(bytes,{headers:{"Content-Type":"image/webp","Cache-Control":"public,max-age=86400","X-Content-Type-Options":"nosniff"}});
-}
+import font_assets_default from "./font-assets.mjs";
+import emerald_assets_default from "./emerald-assets.mjs";
+import pages_default from "./pages.mjs";
+import {serveSitemap} from "./sitemap.mjs";
+var app = "https://app.ghazalikhazana.com";
+var types = { html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8" };
+var worker_default = { async fetch(request, env) {
+  const u = new URL(request.url), p = u.pathname;
+  if (p === "/sitemap.xml") return serveSitemap(request, env, pages_default["/sitemap.xml"]);
+  if (Object.hasOwn(font_assets_default, p)) {
+    if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+    const bytes = request.method === "HEAD" ? null : Uint8Array.from(atob(font_assets_default[p]), (c) => c.charCodeAt(0));
+    return new Response(bytes, { headers: { "Content-Type": "font/woff2", "Cache-Control": "public,max-age=31536000,immutable", "X-Content-Type-Options": "nosniff" } });
+  }
+  if (p === "/en" || p.startsWith("/en/")) return Response.redirect(new URL((p.slice(3) || "/") + u.search, u), 302);
+  if (Object.hasOwn(emerald_assets_default, p)) {
+    if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+    const bytes = request.method === "HEAD" ? null : Uint8Array.from(atob(emerald_assets_default[p]), (c) => c.charCodeAt(0));
+    return new Response(bytes, { headers: { "Content-Type": "image/webp", "Cache-Control": "public,max-age=86400", "X-Content-Type-Options": "nosniff" } });
+  }
+  if (p === "/products" || p === "/products/" || p === "/products/index.html") return Response.redirect(new URL("/library/", u), 301);
+  if (p === "/library-catalog.json") return serveCatalogue(request, env);
+  if (p.startsWith("/v1/")) return env.APP.fetch(request);
+  const plantRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?herbs\/([A-Za-z0-9][A-Za-z0-9_-]{0,99})\/?$/);
+  if (plantRoute) return servePlantEntry(request, env, pages_default, plantRoute);
+  const entryRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?library\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})\/?$/);
+  if (entryRoute) return serveLibraryEntry(request, env, pages_default, entryRoute);
+  if (p === "/app" || p === "/app.html") return Response.redirect(app + "/app" + u.search, 302);
+  if (p === "/sw.js" || p === "/manifest.webmanifest" || p === "/ghazali-logo.png" || p === "/ghazali_all_100_plants_final.json" || p.startsWith("/hero-scenes/") || p.startsWith("/css/") || p.startsWith("/js/") || p.startsWith("/data/") || p.startsWith("/mufrad-aza/") || /^\/icon-.*\.png$/.test(p)) return env.APP.fetch(request);
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+  let k = p === "/" ? "/index.html" : p.endsWith("/") ? p + "index.html" : p;
+  if (!Object.hasOwn(pages_default, k) && Object.hasOwn(pages_default, p + "/index.html")) return Response.redirect(new URL(p + "/" + u.search, u), 301);
+  if (!Object.hasOwn(pages_default, k)) return env.APP.fetch(request);
+  return new Response(request.method === "HEAD" ? null : pages_default[k], { headers: { "Content-Type": types[k.split(".").pop()] || "text/plain", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" } });
+} };
 
-if(p==="/products"||p==="/products/"||p==="/products/index.html")return Response.redirect(new URL("/library/",u),301);
-if(p==="/library-catalog.json")return serveCatalogue(request,env);
-if(p.startsWith("/v1/"))return env.APP.fetch(request);
-const plantRoute=p.match(/^\/(?:((?:ps|fa|ur))\/)?herbs\/([A-Za-z0-9][A-Za-z0-9_-]{0,99})\/?$/);if(plantRoute)return servePlantEntry(request,env,pages,plantRoute);
-const entryRoute=p.match(/^\/(?:((?:ps|fa|ur))\/)?library\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})\/?$/);if(entryRoute)return serveLibraryEntry(request,env,pages,entryRoute);
-if(p==="/app"||p==="/app.html")return Response.redirect(app+"/app"+u.search,302);
-if(p==="/sw.js"||p==="/manifest.webmanifest"||p==="/ghazali-logo.png"||p==="/ghazali_all_100_plants_final.json"||p.startsWith("/hero-scenes/")||p.startsWith("/css/")||p.startsWith("/js/")||p.startsWith("/data/")||p.startsWith("/mufrad-aza/")||/^\/icon-.*\.png$/.test(p))return env.APP.fetch(request);
-if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405});
-let k=p==="/"?"/index.html":p.endsWith("/")?p+"index.html":p;
-if(!Object.hasOwn(pages,k)&&Object.hasOwn(pages,p+"/index.html"))return Response.redirect(new URL(p+"/"+u.search,u),301);
-if(!Object.hasOwn(pages,k))return env.APP.fetch(request);
-return new Response(request.method==="HEAD"?null:pages[k],{headers:{"Content-Type":types[k.split(".").pop()]||"text/plain","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}});
-}};
+const gkPublicFetch=worker_default.fetch.bind(worker_default);
+worker_default.fetch=async function(request,env,ctx){
+ const u=new URL(request.url);
+ if(request.method!=="GET"||u.pathname!=="/library-catalog.json"||request.headers.has("Authorization")||request.headers.has("Cookie")||!ctx||[...u.searchParams.keys()].some(k=>k!=="after")||u.searchParams.getAll("after").length>1)return gkPublicFetch(request,env,ctx);
+ const after=u.searchParams.get("after")||"";
+ if(after&&!/^[A-Za-z0-9_-]{1,128}$/.test(after))return gkPublicFetch(request,env,ctx);
+ const key=new Request(request.url);
+ try{const hit=await caches.default.match(key);if(hit){const h=new Headers(hit.headers);h.set("Cache-Control","no-store");return new Response(hit.body,{status:hit.status,headers:h});}}catch{}
+ const r=await gkPublicFetch(request,env,ctx);
+ if(r.ok&&r.headers.get("Content-Type")?.includes("application/json")&&!r.headers.has("Set-Cookie"))try{const c=r.clone();const h=new Headers(c.headers);h.set("Cache-Control","public,max-age=20");ctx.waitUntil(caches.default.put(key,new Response(c.body,{status:c.status,headers:h})).catch(()=>{}));}catch{}
+ return r;
+};
+
+export {
+  worker_default as default
+};
