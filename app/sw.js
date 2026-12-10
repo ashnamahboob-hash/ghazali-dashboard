@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v95-contact-design';
+const VERSION = 'gk-shell-v96-appearance-fold';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -41,7 +41,7 @@ const SHELL = [
   'js/plantnet-id.js?v=3',
   'js/entry-names.js',
   'js/firebase-dashboard.js?v=22',
-  'js/settings-modern.js?v=5',
+  'js/settings-modern.js?v=6',
   'js/hardware-back.js',
   'js/afghan-plants.js?v=6',
   'data/molecules.js?v=2',

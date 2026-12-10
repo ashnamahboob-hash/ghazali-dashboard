@@ -8,7 +8,7 @@ ur:['میرا اکاؤنٹ','لاگ ان','رجسٹر','ایپ کی ترتیبا
 en:['My account','Log in','Register','App settings','Language','Appearance & text size','My area','Province','District — enter name','Save','Saved','Use my current location','Finding location…','Location unavailable. Check permission and GPS, or enter your area manually.','GPS is unavailable in this app. Enter your area manually.','Clear location','Your area stays on this device. GPS is optional, never tracks in the background and is not sent to the identification service.','Information & help','About & feedback','Photo guide','Take a well-lit photo with one plant in the frame. Show a leaf, flower or fruit close up. Avoid blur and direct glare.','Sources','Book and additional source links appear below each entry. Verified regional plant records are not complete yet.','Refresh information','Last successful refresh','Not recorded yet','Location privacy','Web version','Profile','You are offline. Saved information remains available.','Choosing an area is optional.','GPS coordinates','Could not save location.']
 };
 const text=()=>rows[lang]||rows.en;
-let region={},gpsRun=0,openFolds=new Set(["appearance"]),areaDraft=null;
+let region={},gpsRun=0,openFolds=new Set(),areaDraft=null;
 try{const r=JSON.parse(localStorage.getItem('gk_area')||'{}');if(r&&typeof r==='object')region=r}catch(e){}
 const safe=x=>esc(String(x||''));
 function note(s){const el=document.getElementById('area-status');if(el)el.textContent=s}
@@ -80,6 +80,10 @@ function choose(label,kind,value,active,preview=''){
  return '<button type="button" id="'+id+'"'+(kind==='lang'?' lang="'+value+'"':'')+' class="'+(kind==='theme'?'setting-theme':'chip'+(active?' on':''))+'" aria-pressed="'+active+'" onclick="settingsChoose(\''+kind+'\','+arg+',\''+id+'\')">'+preview+(kind==='theme'?'<span class="setting-theme-name">'+safe(label)+'</span>':safe(label))+'</button>';
 }
 settingsPage=function(T){
+ // Keep manual expansion during a settings re-render, not on a new visit.
+ const appearanceWasOpen=document.querySelector('.settings-modern #appearance[open]');
+ if(appearanceWasOpen)openFolds.add('appearance');
+ else openFolds.delete('appearance');
  const a=text(),intro=introductions[lang]||introductions.en;
  let stamp='';try{stamp=localStorage.getItem('gk_last_sync')||''}catch(e){}
  const when=stamp?new Date(stamp):null;
