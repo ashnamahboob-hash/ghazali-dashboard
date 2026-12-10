@@ -10,9 +10,17 @@ const translations={
 let lang='ps';
 try{const saved=localStorage.getItem('gk_lang');if(Object.hasOwn(translations,saved))lang=saved}catch{}
 const copy=translations[lang];
+const presentation={
+ ps:{home:'د غزالي اپ ته ستنېدل',refresh:'حالت بیا وګورئ',signIn:'ننوتل اړین دي',not_requested:'د لاسرسي غوښتنه',pending:'د تایید په تمه',rejected:'غوښتنلیک رد سوی',revoked:'لاسرسی بند دی',unavailable:'حالت معلوم نه سو',restricted:'مسلکي کتابتون یوازې د تایید سوي حساب لپاره خلاصېږي.'},
+ fa:{home:'بازگشت به برنامهٔ غزالی',refresh:'بررسی دوبارهٔ وضعیت',signIn:'ورود لازم است',not_requested:'درخواست دسترسی',pending:'در انتظار تأیید',rejected:'درخواست رد شده',revoked:'دسترسی لغو شده',unavailable:'وضعیت نامشخص است',restricted:'این کتابخانه فقط برای حساب‌های حرفه‌ای تأییدشده باز است.'},
+ ur:{home:'غزالی ایپ پر واپس جائیں',refresh:'حیثیت دوبارہ دیکھیں',signIn:'لاگ اِن ضروری ہے',not_requested:'رسائی کی درخواست',pending:'منظوری کا انتظار',rejected:'درخواست مسترد',revoked:'رسائی منسوخ',unavailable:'حیثیت معلوم نہیں ہو سکی',restricted:'یہ لائبریری صرف تصدیق شدہ پیشہ ورانہ اکاؤنٹس کے لیے دستیاب ہے۔'},
+ en:{home:'Back to Ghazali',refresh:'Check status again',signIn:'Sign-in required',not_requested:'Request access',pending:'Awaiting review',rejected:'Application declined',revoked:'Access revoked',unavailable:'Status unavailable',restricted:'This library is available only to approved professional accounts.'}
+}[lang];
+const stateLabel=byId('ph-state-label'),refresh=byId('ph-refresh');
+byId('ph-refresh-label').textContent=presentation.refresh;
 root.lang=lang;root.dir=lang==='en'?'ltr':'rtl';
 const fields=['title','email','password','login','name','specialty','license','organization','submit','back'];
-document.querySelectorAll('[data-ph-copy]').forEach(el=>{const i=fields.indexOf(el.dataset.phCopy);if(i>=0)el.textContent=copy[i]});
+document.querySelectorAll('[data-ph-copy]').forEach(el=>{const i=fields.indexOf(el.dataset.phCopy);if(i>=0)el.textContent=i===9?presentation.home:copy[i]});
 wait.setAttribute('aria-label',copy[10]);
 let busy=false,allowed=false,reader=null;
 function waiting(on){
@@ -21,10 +29,14 @@ function waiting(on){
  library.inert=on||library.hidden;
  wait.hidden=!on;
 }
-function showGate(message,{signIn=false,apply=false}={}){
+function showGate(message,{signIn=false,apply=false,state='unavailable'}={}){
  gate.hidden=false;library.hidden=true;login.hidden=!signIn;form.hidden=!apply;
  library.inert=true;
  status.textContent=message;
+ gate.dataset.state=state;
+ stateLabel.textContent=presentation[state]||presentation.unavailable;
+ stateLabel.hidden=false;
+ refresh.hidden=signIn||apply;
  if(allowed){
   // Clear the previously loaded private reader if access is no longer valid.
   allowed=false;
@@ -62,14 +74,14 @@ function readLibrary(){
 }
 async function check(){
  const {user}=await api('me');
- if(!user){showGate(copy[11],{signIn:true});return}
+ if(!user){showGate(copy[11],{signIn:true,state:'signIn'});return}
  const {status:state}=await api('professional');
  if(state==='approved'){
   try{await readLibrary()}catch{showGate(copy[19]);return}
   allowed=true;gate.hidden=true;library.hidden=false;return;
  }
  const index={not_requested:12,pending:13,rejected:14,revoked:15};
- showGate(copy[Object.hasOwn(index,state)?index[state]:16],{apply:state==='not_requested'});
+ showGate(state==='rejected'||state==='revoked'?presentation.restricted:copy[Object.hasOwn(index,state)?index[state]:16],{apply:state==='not_requested',state:Object.hasOwn(index,state)?state:'unavailable'});
 }
 // Only blocking user-visible work gets the full-screen loader. Background checks do not flash it.
 async function run({blocking=false,action=null,error=16}={}){
@@ -101,6 +113,7 @@ form.addEventListener('submit',e=>{
   await api('professional',payload);
  }});
 });
+refresh.addEventListener('click',()=>run({blocking:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
 window.addEventListener('focus',()=>run());
 setInterval(()=>{if(!document.hidden)run()},60000);

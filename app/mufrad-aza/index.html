@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../css/theme-palette.css?v=1">
   <meta name="description" content="د غزالي د طبیعت خزانې د قانون مفرداعضاء کتابونه او د نسخو فهرست">
   <title>فارماکوپیا قانون مفرداعضاء | غزالي خزانه</title>
-  <link rel="stylesheet" href="./styles.css?v=8">
+  <link rel="stylesheet" href="./styles.css?v=9">
   <link rel="stylesheet" href="../css/brand-motion.css?v=2">
   <script defer src="./data.js"></script>
   <script defer src="./sabir-data.js"></script>
@@ -19,9 +19,15 @@
     <img src="../ghazali-logo.png" width="92" height="102" fetchpriority="high" alt="">
   </div>
   <noscript><style>#ph-wait{display:none!important}</style><p>د فارماکوپیا د پرانیستو لپاره جاواسکرېپټ فعال کړئ.</p></noscript>
-  <section id="professional-gate" hidden inert>
-    <h2 data-ph-copy="title">د حکیمانو مسلکي کتابتون</h2>
-    <p id="professional-status" role="status"></p>
+  <main id="professional-gate" aria-labelledby="ph-gate-title" hidden inert>
+    <header class="ph-gate-header">
+      <span class="ph-gate-logo"><img src="../ghazali-logo.png" width="38" height="38" alt=""></span>
+      <h1 id="ph-gate-title" data-ph-copy="title">د حکیمانو مسلکي کتابتون</h1>
+    </header>
+    <div class="ph-gate-status">
+      <span id="ph-state-label" class="ph-gate-badge" hidden></span>
+      <p id="professional-status" role="status"></p>
+    </div>
     <form id="professional-login" hidden>
       <label><span data-ph-copy="email">برېښنالیک</span><input name="email" type="email" required autocomplete="username"></label>
       <label><span data-ph-copy="password">پټ نوم</span><input name="password" type="password" required autocomplete="current-password"></label>
@@ -34,8 +40,17 @@
       <label><span data-ph-copy="organization">اداره یا کلینیک (اختیاري)</span><input name="organization" maxlength="120" autocomplete="organization"></label>
       <button type="submit" data-ph-copy="submit">غوښتنلیک ولېږئ</button>
     </form>
-    <p><a href="../app.html" data-ph-copy="back">د غزالي اصلي حساب او کورپاڼه</a></p>
-  </section>
+    <div class="ph-gate-actions">
+      <button id="ph-refresh" type="button" class="ph-gate-refresh" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5m5 0a8 8 0 1 0-2 7"/></svg>
+        <span id="ph-refresh-label">حالت بیا وګورئ</span>
+      </button>
+      <a class="ph-gate-home" href="../app.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M5 10v10h14V10m-9 10v-6h4v6"/></svg>
+        <span data-ph-copy="back">د غزالي اپ ته ستنېدل</span>
+      </a>
+    </div>
+  </main>
   <div class="shell" id="professional-library" hidden inert>
     <header class="topbar">
       <a class="back" href="../app.html" aria-label="د غزالي اپ کورپاڼې ته ستنېدل"><span aria-hidden="true">→</span></a>
@@ -139,6 +154,6 @@
       </section>
     </main>
   </div>
-<script type="module" src="./gate.js?v=1"></script>
+<script type="module" src="./gate.js?v=2"></script>
 </body>
 </html>

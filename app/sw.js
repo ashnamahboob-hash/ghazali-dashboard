@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v97-compact-settings';
+const VERSION = 'gk-shell-v98-professional-gate';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -48,9 +48,9 @@ const SHELL = [
   'js/book-design.js?v=31',
   // Cache this independent section for direct home-screen navigation.
   'mufrad-aza/index.html',
-  'mufrad-aza/styles.css?v=8',
+  'mufrad-aza/styles.css?v=9',
   'mufrad-aza/theme-init.js?v=1',
-  'mufrad-aza/gate.js?v=1',
+  'mufrad-aza/gate.js?v=2',
   'mufrad-aza/data.js',
   'mufrad-aza/sabir-data.js',
   'mufrad-aza/app.js?v=30'

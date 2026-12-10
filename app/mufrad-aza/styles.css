@@ -153,10 +153,21 @@ html[dir="ltr"] .hero-content{margin-right:auto;margin-left:0}
 :root[data-theme=night] #ph-wait img{filter:drop-shadow(0 0 2px #e7f0df9c)}
 :root[data-pharma-loading] :is(#professional-gate,#professional-library){visibility:hidden}
 :root[data-pharma-loading]{overflow:hidden}
-#professional-gate{width:calc(100% - 32px);max-width:480px;margin:20px auto;padding:20px;border:1px solid var(--bd);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
-#professional-gate h2{margin:0 0 8px}
-#professional-gate label{display:block;margin:12px 0}
-#professional-gate input{min-height:44px;background:var(--tile);border-color:var(--bd);color:var(--ink)}
-#professional-gate button{width:100%;min-height:44px;padding:10px;border:0;border-radius:12px;background:var(--gold);color:var(--bg);font:inherit;font-weight:750;cursor:pointer}
-#professional-gate a{color:var(--gold)}
+#professional-gate{width:calc(100% - 32px);max-width:480px;margin:clamp(20px,7vh,60px) auto 24px;padding:clamp(14px,4vw,22px);border:1px solid var(--bd);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.ph-gate-header{display:flex;align-items:center;gap:12px;padding-block-end:14px}
+.ph-gate-logo{flex:0 0 50px;width:50px;height:50px;display:grid;place-items:center;border:1px solid #bc9e5e66;background:#fffcf4;border-radius:14px}
+.ph-gate-logo img{display:block;width:38px;height:38px;object-fit:contain}
+.ph-gate-header h1{margin:0;min-width:0;font-size:clamp(1.05rem,4.7vw,1.35rem);line-height:1.55;overflow-wrap:anywhere}
+.ph-gate-status{padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--tile)}
+.ph-gate-badge{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--bd);font-size:.77rem;line-height:1.45;font-weight:750}
+.ph-gate-badge[hidden],#professional-gate .ph-gate-refresh[hidden]{display:none}
+#professional-status{margin:6px 0 0;color:var(--ink);line-height:1.7;overflow-wrap:anywhere}
+#professional-gate form label{display:block;margin:10px 0}
+#professional-gate form input{min-height:44px;background:var(--tile);border-color:var(--bd);color:var(--ink)}
+#professional-gate form button,#professional-gate .ph-gate-refresh{width:100%;min-height:44px;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:var(--gold);color:var(--bg);font:inherit;font-weight:750;cursor:pointer}
+.ph-gate-actions{display:grid;gap:8px;margin-block-start:12px}
+#professional-gate :is(.ph-gate-refresh,.ph-gate-home){display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.5;overflow-wrap:anywhere}
+#professional-gate .ph-gate-home{min-height:44px;padding:8px 10px;border:1px solid var(--bd);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:650}
+#professional-gate :is(button,a):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ph-gate-actions svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){#ph-wait img{animation:none}}
