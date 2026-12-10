@@ -31,7 +31,7 @@ export function privatePage(k){return account.test(k);}
 export function enhancePage(k,h,detail=false){
  if(detail)return h;
  // Resolve an existing redirect to its verified canonical destination.
- h=h.replaceAll('href="/hero-scenes/credits.html"','href="/hero-scenes/credits"');
+ h=h.replace(/href="\/hero-scenes\/credits\.html(?=["#?])/g,'href="/hero-scenes/credits');
  if(account.test(k)){
   return h.replace(/(<head\b[^>]*>)([\s\S]*?)(<\/head>)/i,(_,a,b,c)=>a+b
    .replace(/<meta\b[^>]*\bname="robots"[^>]*>/gi,'')

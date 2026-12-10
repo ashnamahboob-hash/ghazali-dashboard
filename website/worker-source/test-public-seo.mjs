@@ -15,9 +15,9 @@ for(const lang of ['','/ps','/fa','/ur']){
   assert(head.includes('<link rel="canonical" href="'+origin+p+'">'),p);
   assert(head.includes('<meta name="description" content="'),p);
   assert(!head.includes('name="robots"'),p);
-  assert(!h.includes('href="/hero-scenes/credits.html"'),p);
+  assert(!h.includes('href="/hero-scenes/credits.html'),p);
   // Asset URLs are already fingerprinted by performance.mjs; normalize those for body comparison.
-  const norm=x=>x.slice(x.indexOf('<body')).replace(/((?:href|src)="\/(?:website-[a-z0-9-]+|plant-gallery)\.(?:css|js))(?:\?[^"]*)?"/g,'$1"').replaceAll('href="/hero-scenes/credits.html"','href="/hero-scenes/credits"');
+  const norm=x=>x.slice(x.indexOf('<body')).replace(/((?:href|src)="\/(?:website-[a-z0-9-]+|plant-gallery)\.(?:css|js))(?:\?[^"]*)?"/g,'$1"').replace(/href="\/hero-scenes\/credits\.html(?=["#?])/g,'href="/hero-scenes/credits');
   if(section!=='')assert.equal(norm(h),norm(o),p+' body changed');
   const alias=await get(p+'index.html');assert.equal(alias.status,301,p);assert.equal(alias.headers.get('location'),origin+p);
   staticCount++;
