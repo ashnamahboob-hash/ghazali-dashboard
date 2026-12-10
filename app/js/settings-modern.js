@@ -31,15 +31,11 @@ Object.assign(I,{
  settingLock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>',
  settingMore:'<path d="m6 9 6 6 6-6"/>',
  settingNext:'<path d="m9 6 6 6-6 6"/>',
+ settingLogin:'<path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M4 12h11m-4-4 4 4-4 4"/>',
+ settingSignup:'<circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m3-10v6m-3-3h6"/>',
  settingCheck:'<path d="m5 12 4 4L19 6"/>',
  settingLook:'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1 1 0 0 1 .5-1.9H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3Z"/><path d="M7 12h.01M9 7.5h.01M14 7h.01M17 10h.01"/>'
 });
-const introductions={
- ps:['اپ د خپلې خوښې سره برابر کړئ','ژبه، رنګونه او د لیک اندازه دلته بدلولای سئ.'],
- fa:['برنامه را به دلخواه تنظیم کنید','زبان، رنگ‌ها و اندازهٔ متن را اینجا تغییر دهید.'],
- ur:['ایپ کو اپنی پسند کے مطابق بنائیں','زبان، رنگ اور متن کا سائز یہاں بدلیں۔'],
- en:['Make the app yours','Change the language, colors and text size here.']
-};
 const palettes={
  green:['#e9f0e4','#315c40','#dce8d7'],
  night:['#101d18','#e6cd82','#21342a'],
@@ -71,7 +67,7 @@ function fold(key,title,body,symbol,subtitle){
 function button(label,action,symbol,subtitle=''){
  const attrs=subtitle?' aria-label="'+safe(label)+'" aria-describedby="gk-pro-setting-caption"':'';
  const labelMarkup=subtitle?'<span class="setting-copy">'+safe(label)+'<small id="gk-pro-setting-caption" class="setting-meta">'+safe(subtitle)+'</small></span>':copy(label);
- return '<button type="button" class="setting-link'+(subtitle?' gk-pro-setting':'')+'"'+attrs+' onclick="'+action+'">'+icon(symbol)+labelMarkup+'<span class="setting-arrow" aria-hidden="true">'+ic('settingNext')+'</span></button>';
+ return '<button type="button" class="setting-link'+(subtitle?' gk-pro-setting':symbol==='settingLogin'?' setting-login':'')+'"'+attrs+' onclick="'+action+'">'+icon(symbol)+labelMarkup+'<span class="setting-arrow" aria-hidden="true">'+ic('settingNext')+'</span></button>';
 }
 function card(title,body){return '<section class="setting-card"><h3>'+safe(title)+'</h3>'+body+'</section>'}
 function choose(label,kind,value,active,preview=''){
@@ -84,7 +80,7 @@ settingsPage=function(T){
  const appearanceWasOpen=document.querySelector('.settings-modern #appearance[open]');
  if(appearanceWasOpen)openFolds.add('appearance');
  else openFolds.delete('appearance');
- const a=text(),intro=introductions[lang]||introductions.en;
+ const a=text();
  let stamp='';try{stamp=localStorage.getItem('gk_last_sync')||''}catch(e){}
  const when=stamp?new Date(stamp):null;
  const languages=['ps','fa','ur','en'].map(k=>choose(L[k].n,'lang',k,k===lang)).join('');
@@ -97,8 +93,8 @@ settingsPage=function(T){
  const draft=areaDraft||region;
  const area='<p>'+safe(a[30])+'</p><label for="area-province">'+safe(a[7])+'</label><select id="area-province" onchange="document.getElementById(\'area-district\').value=\'\'"><option value="">—</option>'+provinces.map(p=>'<option value="'+safe(p)+'"'+(p===draft.province?' selected':'')+'>'+safe(p)+'</option>').join('')+'</select><label for="area-district">'+safe(a[8])+'</label><input id="area-district" maxlength="80" dir="auto" value="'+safe(draft.district)+'"><div class="row"><button type="button" class="chip on" onclick="saveArea()">'+safe(a[9])+'</button><button type="button" class="chip" onclick="locateArea()">'+safe(a[11])+'</button><button type="button" class="chip" onclick="clearArea()">'+safe(a[15])+'</button></div>'+(region.coords?'<p>'+safe(a[31])+': <b dir="ltr">'+Number(region.coords.latitude).toFixed(3)+', '+Number(region.coords.longitude).toFixed(3)+'</b></p>':'')+'<p class="settings-status" id="area-status" role="status"></p><small>'+safe(a[16])+'</small>';
  const appearance='<h4>'+safe(T.thm)+'</h4><div class="setting-palettes">'+themes+'</div><h4>'+safe(T.fs)+'</h4><div class="row">'+sizes+'</div><label class="settings-toggle"><span>'+safe(settingsLabels[lang][2])+'</span><input type="checkbox" onchange="setRecent(this.checked)"'+(showRecent?' checked':'')+'></label>'+homeScenePreferenceMarkup();
- return bar(T.set)+'<div class="settings-modern"><div class="settings-intro">'+icon('sliders')+'<div><strong>'+safe(intro[0])+'</strong><p>'+safe(intro[1])+'</p></div></div>'+
-  card(a[0],(accountSignedIn?button(accountDisplayName||a[28],"go('usr')",'users'):button(a[1],"settingsAccount('login')",'users')+button(a[2],"settingsAccount('signup')",'users'))+button(window.gkProTitle(),"openProfessionalAccount()",'proAccount',window.gkProDesc()))+
+ return bar(T.set)+'<div class="settings-modern">'+
+  card(a[0],(accountSignedIn?button(accountDisplayName||a[28],"go('usr')",'users'):button(a[1],"settingsAccount('login')",'settingLogin')+button(a[2],"settingsAccount('signup')",'settingSignup'))+button(window.gkProTitle(),"openProfessionalAccount()",'proAccount',window.gkProDesc()))+
   card(a[3],fold('appearance',a[5],appearance,'settingLook',T.th[TH.indexOf(th)])+fold('language',a[4],'<div class="row">'+languages+'</div>','lang',L[lang].n)+fold('area',a[6],area,'settingPlace',region.province))+
   card(a[17],button(a[18],"go('about')",'info')+fold('photo-guide',a[19],'<p>'+safe(a[20])+'</p>','cam')+fold('sources',a[21],'<p>'+safe(a[22])+'</p>','book')+fold('privacy',a[26],'<p>'+safe(a[16])+'</p>','settingLock')+button(a[23],'refreshSettingsData()','refresh')+'<p class="settings-status" id="refresh-status" role="status"></p>')+
   '<footer class="settings-version">'+icon('info')+'<div>'+safe(a[27])+' <b dir="ltr">2.3</b><br>'+safe(a[24])+': '+(when&&!isNaN(when)?safe(when.toLocaleString(lang==='ps'?'en-GB':lang)):safe(a[25]))+'</div></footer></div>';

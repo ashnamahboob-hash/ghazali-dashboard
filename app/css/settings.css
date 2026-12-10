@@ -1,15 +1,11 @@
 /* Settings are grouped independently of the other app views. */
 .settings-modern{max-width:100%;min-width:0;margin:auto;padding:0 0 18px}
-.settings-intro{display:flex;align-items:center;gap:13px;margin:0 0 16px;padding:15px;border:1px solid var(--bd);border-radius:22px;background:var(--tile);color:var(--ink)}
-.settings-intro p{margin:0;color:var(--soft);font-size:.9rem;line-height:1.65}
-.settings-intro strong{display:block;margin-bottom:1px;font-size:1rem}
-.setting-card{margin:0 0 14px;padding:8px;border:1px solid var(--bd);border-radius:22px;background:var(--paper,var(--card));box-shadow:var(--sh)}
-.setting-card>h3{margin:0;padding:7px 9px 8px;color:var(--gold);font-size:.85rem;font-weight:750;line-height:1.45}
-.setting-link,.setting-fold>summary{width:100%;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:7px 9px;background:transparent;border:0;border-radius:12px;color:var(--ink);text-align:start;font:inherit;font-size:.94rem;font-weight:650;cursor:pointer}
+.setting-card{margin:0 0 10px;padding:6px;border:1px solid var(--bd);border-radius:22px;background:var(--paper,var(--card));box-shadow:var(--sh)}
+.setting-card>h3{margin:0;padding:5px 9px 5px;color:var(--gold);font-size:.85rem;font-weight:750;line-height:1.45}
+.setting-link,.setting-fold>summary{width:100%;min-width:0;display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 9px;background:transparent;border:0;border-radius:12px;color:var(--ink);text-align:start;font:inherit;font-size:.94rem;font-weight:650;cursor:pointer}
 .setting-copy{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}
 .setting-meta{display:block;margin-top:2px;font-size:.74rem;color:var(--soft);font-weight:500}
-.setting-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:11px;color:var(--gold);background:var(--tile)}
-.settings-intro .setting-icon{background:var(--paper,var(--card));width:43px;height:43px;flex-basis:43px}
+.setting-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:11px;color:var(--gold);background:var(--tile)}
 .setting-icon svg{display:block;width:19px;height:19px}
 .setting-arrow,.setting-chevron{flex:none;color:var(--soft);display:grid;place-items:center}
 .setting-chevron svg,.setting-arrow svg{width:16px;height:16px}
@@ -17,7 +13,12 @@
 .setting-fold>summary{list-style:none}
 .setting-fold>summary::-webkit-details-marker{display:none}
 .setting-fold[open]>summary .setting-chevron{transform:rotate(180deg)}
-.setting-fold[open]>summary,.setting-link:hover,.setting-fold>summary:hover{background:var(--tile)}
+.settings-modern .setting-fold+ .setting-fold{border-block-start:1px solid var(--bd)}
+.setting-fold[open]>summary,.settings-modern .setting-login{background:var(--tile)}
+.settings-modern .gk-pro-setting{margin-block-start:4px;min-height:50px;gap:9px;padding:6px 9px;border-radius:12px}
+.settings-modern .gk-pro-setting .setting-icon{width:32px;height:32px;flex-basis:32px;border-radius:10px}
+.settings-modern .gk-pro-setting .setting-meta{margin-top:1px;font-size:.73rem;line-height:1.45}
+@media (hover:hover){.setting-link:hover,.setting-fold>summary:hover{background:var(--tile)}}
 .setting-body{padding:11px 9px 12px}
 .setting-body p,.setting-body small{margin:0;color:var(--soft);line-height:1.75;font-size:.86rem}
 .setting-body small{display:block;margin-top:8px}
