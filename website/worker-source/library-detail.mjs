@@ -1,3 +1,4 @@
+import {detailSEO} from './detail-seo.mjs';
 // Public materia medica detail renderer. Reads only the existing public entries API.
 
 function gkAbsent(value){
@@ -83,6 +84,8 @@ export async function serveLibraryEntry(request,env,pages,match){
  let result;
  if(r){result=renderEntry(r,l)}
  else {const title=status===404?t.notFound:t.unavailable;result={title,description:title,main:'<main id="main" class="shell gk-library gk-entry-page" tabindex="-1"><section class="gk-entry-hero"><div><h1>'+esc(title)+'</h1></div><a class="gk-entry-back" href="'+base(l)+'">'+esc(t.back)+'</a></section></main>'}}
- const h=template(pages,l,code,result.title,result.description,result.main,status);
- return new Response(request.method==='HEAD'?null:h,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(status===503?{'Retry-After':'30'}:{})}});
+ const original=template(pages,l,code,result.title,result.description,result.main,status);
+ const {html:h,indexable}=detailSEO(original,{section:'library',language:l,id:code,record:r,status,title:result.title,description:result.description,
+ source:r?book(r.data):'',scientific:r?str(r.data.scientific):'',otherNames:r&&!gkAbsent(r.data.otherNames?.[l])?str(r.data.otherNames[l]):''});
+ return new Response(request.method==='HEAD'?null:h,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(!indexable?{'X-Robots-Tag':'noindex, follow'}:{}),...(status===503?{'Retry-After':'30'}:{})}});
 }

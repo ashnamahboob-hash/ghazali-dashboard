@@ -1,3 +1,4 @@
+import {detailSEO} from './detail-seo.mjs';
 
 const locales={
 ps:{brand:'غزالي خزانه',back:'د بوټو فهرست ته',contents:'د بوټي منځپانګه',scientific:'علمي نوم',location:'د ودې ځای',mizaj:'طبي مزاج',benefits:'خواص او ګټي',warning:'احتیاط',source:'سرچینه',credit:'د عکس سرچینه',missing:'خپور سوی بوټی ونه موندل سو.',unavailable:'د بوټو معلومات اوس نه شي اخیستل کېدای.'},
@@ -49,6 +50,7 @@ export async function servePlantEntry(request,env,pages,match){
  h=h.replace(/(<(?:link rel="canonical" href|meta property="og:url" content)=")[^"]*(")/g,(_,a,b)=>a+'https://ghazalikhazana.com'+canonical+b);
  h=h.replace(/(<link rel="alternate" hreflang="(en|ps|fa|ur|x-default)" href=")[^"]*(")/g,(_,a,x,b)=>a+'https://ghazalikhazana.com'+path(x==='x-default'?'en':x,id)+b);
  h=h.replace(/(<a href=")\/(?:ps\/|fa\/|ur\/)?herbs\/(" hreflang="(en|ps|fa|ur)")/g,(_,a,b,x)=>a+path(x,id)+b);
- if(status!==200)h=h.replace('</head>','<meta name="robots" content="noindex"></head>');
- return new Response(request.method==='HEAD'?null:h,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(status===503?{'Retry-After':'30'}:{})}});
+ const seo=detailSEO(h,{section:'herbs',language:l,id,record:p,status,title,description:[title,p&&str(p.scientific_name)].filter(Boolean).join(' \u00b7 '),source:p&&visible(p.source)?str(p.source):'',scientific:p?str(p.scientific_name):''});
+ h=seo.html;
+ return new Response(request.method==='HEAD'?null:h,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(!seo.indexable?{'X-Robots-Tag':'noindex, follow'}:{}),...(status===503?{'Retry-After':'30'}:{})}});
 }
