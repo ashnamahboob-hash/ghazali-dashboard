@@ -64,12 +64,13 @@ const libraryCategories = {
  O:{ps:"روغنیات",fa:"روغنیات",ur:"روغنیات",en:"Oils",icon:"droplet"},
  F:{ps:"مصنوعات",fa:"مصنوعات",ur:"مصنوعات",en:"Preparations",icon:"gem"}
 };
-function libraryCategoryOf(p){const c=p.taj?.[0]||"";return /^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(c)?({PL:"T",AN:"A",MN:"M",OL:"O",MF:"F"}[c.split("-")[1]]):/^[TAMO]\d+$/.test(c)?c[0]:/^IB\d{4,}$/.test(c)?(p.libraryCategory||""):"";}
+const ibnLibraryCategories={...libraryCategories,T:{ps:"نباتي او فنګسي مفردات",fa:"مفردات گیاهی و قارچی",ur:"نباتاتی اور فنگسی مفردات",en:"Plants and fungi",icon:"leaf"},F:{ps:"غذایي مفردات",fa:"مواد غذایی",ur:"غذائی مفردات",en:"Foods",icon:"leaf"},S:{ps:"صنعتي مفردات",fa:"مواد صنعتی",ur:"صنعتی مفردات",en:"Industrial substances",icon:"gem"}};
+function libraryCategoryOf(p){const c=p.taj?.[0]||"";return /^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(c)?({PL:"T",AN:"A",MN:"M",OL:"O",MF:"F"}[c.split("-")[1]]):/^[TAMO]\d+$/.test(c)?c[0]:/^IB(?:-[TAMOFS])?\d{4,}$/.test(c)?(/^IB-([TAMOFS])\d{4,}$/.exec(c)?.[1]||p.libraryCategory||""):"";}
 function libraryCategoryMenu(T){
  const entries=H.filter(p=>isPublished(p)&&libraryBookOf(p)===libraryBook);
  const labels={ps:"طبقه وټاکئ",fa:"دسته را انتخاب کنید",ur:"قسم منتخب کریں",en:"Choose a category"};
  const button=(k,n,icon,count)=>'<button type="button" data-library-category="'+k+'" style="border:1px solid rgba(154,126,55,.35);border-radius:22px;background:linear-gradient(145deg,rgba(128,166,120,.13),rgba(190,160,75,.07));color:inherit;padding:14px 8px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:'+(k==="all"?"80":"150")+'px;box-shadow:0 5px 14px rgba(25,65,42,.08);cursor:pointer">'+(icon?'<span style="display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:rgba(128,166,120,.15)" class="gk-category-icon" aria-hidden="true">'+ic(icon)+'</span>':'')+'<strong style="font-size:16px">'+esc(n)+'</strong><span style="font-size:30px;font-weight:800;line-height:1.15;color:#a58328;font-variant-numeric:tabular-nums">'+count+'</span></button>';
- app.innerHTML=bar(esc(libraryBooks[libraryBook][lang]))+'<div class="search">'+ic("search")+'<input id="category-search" type="search" placeholder="'+esc(T.ph)+'" aria-label="'+esc(T.ph)+'"></div><div class="sec"><h3>'+labels[lang]+'</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+Object.entries(libraryCategories).filter(([k])=>k!=="F"||libraryBook==="taj").map(([k,n])=>button(k,n[lang],n.icon,entries.filter(p=>libraryCategoryOf(p)===k).length)).join("")+'</div><div style="display:grid;margin-top:12px">'+button("all",T.all,"",entries.length)+'</div></div>';
+ app.innerHTML=bar(esc(libraryBooks[libraryBook][lang]))+'<div class="search">'+ic("search")+'<input id="category-search" type="search" placeholder="'+esc(T.ph)+'" aria-label="'+esc(T.ph)+'"></div><div class="sec"><h3>'+labels[lang]+'</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+Object.entries(libraryBook==="ibn"?ibnLibraryCategories:libraryCategories).filter(([k])=>k!=="F"||libraryBook==="taj"||libraryBook==="ibn").map(([k,n])=>button(k,n[lang],n.icon,entries.filter(p=>libraryCategoryOf(p)===k).length)).join("")+'</div><div style="display:grid;margin-top:12px">'+button("all",T.all,"",entries.length)+'</div></div>';
  const select=k=>{rememberPage();libraryCategory=k;letter="";libraryPosition={top:0,letters:0};render();window.scrollTo(0,0);};
  app.querySelectorAll("[data-library-category]").forEach(b=>b.onclick=()=>select(b.dataset.libraryCategory));
  document.getElementById("category-search").oninput=function(){const value=this.value;if(!value.trim())return;select("all");q=value;render();const input=document.getElementById("ls");if(input){input.focus();try{input.setSelectionRange(value.length,value.length)}catch(e){}}};
@@ -79,7 +80,7 @@ const libraryBooks = {
  ibn:{ps:"الجامع لمفردات الأدوية والأغذية",fa:"الجامع لمفردات الأدوية والأغذية",ur:"الجامع لمفردات الأدوية والأغذية",en:"Al-Jami li-Mufradat al-Adwiya wa-l-Aghdhiya"},
  modern:{ps:"عصري طبي بوټي",fa:"گیاهان دارویی معاصر",ur:"جدید طبی پودے",en:"Modern medicinal plants"}
 };
-const libraryBookOf=p=>/^IB\d{4,}$/.test(p?.taj?.[0]||"")?"ibn":/^MD\d{4,}$/.test(p?.taj?.[0]||"")?"modern":"taj";
+const libraryBookOf=p=>/^IB(?:-[TAMOFS])?\d{4,}$/.test(p?.taj?.[0]||"")?"ibn":/^MD\d{4,}$/.test(p?.taj?.[0]||"")?"modern":"taj";
 const libraryChooseLabels={ps:"سرچینه وټاکئ",fa:"منبع را انتخاب کنید",ur:"ماخذ منتخب کریں",en:"Choose a source"};
 function chooseLibraryBook(key){
  if(!libraryBooks[key])return;
@@ -236,7 +237,7 @@ function publicEntryComplete(h){
  const legacy=['mzj','mhy','khs','use','mzr'], modern=["mhy","part","use","mzr","refs"], langs=['ps','fa','ur','en'];
  const complete=keys=>langs.every(l=>text(h.names?.[l])&&keys.every(k=>text(h.fields?.[l]?.[k])));
  if(h&&/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(h.code||""))return h.status==="approved"&&publicTajIndex(h)&&langs.every(l=>legacy.every(k=>text(h.fields?.[l]?.[k])));
- if(h&&/^IB\d{4,}$/.test(h.code||'')&&langs.some(l=>text(h.fields?.[l]?.full_text)))return h.status==='approved'&&text(String(h.pages||''))&&complete(['full_text']);
+ if(h&&/^IB(?:-[TAMOFS])?\d{4,}$/.test(h.code||''))return h.status==='approved'&&text(String(h.pages||''))&&(text(h.names?.ar||h.originalName)||langs.every(l=>text(h.names?.[l])))&&langs.every(l=>text(h.fields?.[l]?.full_text));
  return !!(h&&h.status==='approved'&&text(String(h.pages||''))&&( (/^MD\d{4,}$/.test(h.code||'')&&complete(modern))||complete(legacy)));
 }
 function isPublished(p){return !!(p&&!p.hiddenDuplicate&&p.publicationApproved===true);}
@@ -909,7 +910,7 @@ function ibnPlantDetails(p,rec){
 
 function stagePlantDetails(p) {
  const id=p.taj[0];
- const ibnRec=wordDetailLayout.records[id];if(/^IB\d{4,}$/.test(id)&&ibnRec&&Object.values(ibnRec.fields||{}).some(f=>f.full_text?.length))return wordOrderedPlantDetails(p);
+ const ibnRec=wordDetailLayout.records[id];if(/^IB(?:-[TAMOFS])?\d{4,}$/.test(id)&&ibnRec&&Object.values(ibnRec.fields||{}).some(f=>f.full_text?.length))return wordOrderedPlantDetails(p);
  if(Object.hasOwn(wordDetailLayout.records,id))return wordOrderedPlantDetails(p);
  let content;
  if(id==="T001") content=figNamesAndPhotos()+figBookDetails();
@@ -956,6 +957,7 @@ function importTaj() {
 function herbDisplay(p){
  const reviewed=wordDetailLayout.records[p.taj?.[0]];
  if(reviewed?.name[lang])return reviewed.name[lang];
+ if(/^IB(?:-[TAMOFS])?\d{4,}$/.test(p.taj?.[0]||""))return p.nm[lang]||reviewed?.name?.ar||p.nm.ar||p.taj[0];
  if(lang!=="ar")return p.nm[lang]||p.nm.ur||"";
  const arabic=(p.otherNames||[]).find(entry=>entry.language==="ar");
  return p.nm.ar || (arabic ? arabic.name : p.nm.ur);

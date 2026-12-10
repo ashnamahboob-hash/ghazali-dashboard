@@ -12,15 +12,15 @@ function applyHerbs(list){
   const legacyKeys=wordDetailLayout.order;
   for(const h of list){
     const code=h&&h.code;if(!code||(!publicEntryComplete(h)&&!publicTajIndex(h)))continue;
-    const KEYS=/^IB\d{4,}$/.test(code)?[...new Set([...legacyKeys,...LG.flatMap(l=>Object.keys(h.fields?.[l]||{}))])]:/^MD\d{4,}$/.test(code)?[...new Set([...legacyKeys,...["mhy","origin","part","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","use","dose","mzr","contraindications","interactions","safety","quality","storage","refs"]])]:legacyKeys;
-    const nm=h.names;if(h.fields)delete h.fields.ar;
+    const KEYS=/^IB(?:-[TAMOFS])?\d{4,}$/.test(code)?[...new Set([...legacyKeys,...LG.flatMap(l=>Object.keys(h.fields?.[l]||{}))])]:/^MD\d{4,}$/.test(code)?[...new Set([...legacyKeys,...["mhy","origin","part","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","use","dose","mzr","contraindications","interactions","safety","quality","storage","refs"]])]:legacyKeys;
+    const ibn=/^IB(?:-[TAMOFS])?\d{4,}$/.test(code), nm=h.names||{};if(ibn&&!nm.ar)nm.ar=h.originalName||"";if(h.fields)delete h.fields.ar;
     let p=H.find(x=>x.taj&&x.taj[0]===code),rec=wordDetailLayout.records[code];
     if(!p){
       const row=[code,nm.ur||nm.ps||code,nm.en||'',String(h.pages||''),''];tajRecords.push(row);
       p={nm:{ps:nm.ps||'',fa:nm.fa||nm.ps||'',ur:nm.ur||nm.ps||'',en:nm.en||'',ar:nm.ar||''},s:h.scientific||'',c:'#2d5c4a',img:undefined,taj:row,imported:true};
       H.push(p);changed=true;
     }
-    const category=/^IB\d{4,}$/.test(code)?(["T","A","M","O"].includes(h.category)?h.category:["A","M","O"].includes(h.type)?h.type:""):"";
+    const category=ibn?(/^IB-([TAMOFS])\d{4,}$/.exec(code)?.[1]||(["T","A","M","O","F","S"].includes(h.category)?h.category:["T","A","M","O","F","S"].includes(h.type)?h.type:"")):"";
     if(p.libraryCategory!==category){p.libraryCategory=category;changed=true;}
     p.publicIndexOnly=publicTajIndex(h)&&!publicEntryComplete(h);
     if(p.publicIndexOnly){p.nm.ur=nm.ur;p.taj[1]=nm.ur;p.s=h.scientific||'';p.scientificStatus=h.scientific_status||'';changed=true;}
@@ -33,17 +33,18 @@ function applyHerbs(list){
     if(!rec){
       rec={code,scholarLabels:h.scholarLabels||{},scientific:h.scientific||'',family:h.family||'',name:{},names:{},name_notes:{},fields:{},tables:{},identity_note:{},pages:String(h.pages||'')};
       for(const l of LG){
-        rec.name[l]=nm[l]||nm.ps||'';
+        rec.name[l]=ibn?(nm[l]||nm.ar||""):(nm[l]||nm.ps||"");
         rec.names[l]=parseOther(h.otherNames&&h.otherNames[l],l);
         rec.fields[l]={};for(const k of KEYS)rec.fields[l][k]=blocks(h.fields[l]&&h.fields[l][k]);
       }
+      if(ibn)rec.name.ar=nm.ar||"";
       wordDetailLayout.records[code]=rec;
       for(const l of LG)if(rec.name[l])p.nm[l]=rec.name[l];
       p.s=rec.scientific||p.s;changed=true;continue;
     }
     /* موجود ریکارډ: یوازې هغه څه بدلوو چې ډیشبورډ کې بدل سوي */
     for(const l of LG){
-      if(nm[l]&&nm[l]!==rec.name[l]){rec.name[l]=nm[l];p.nm[l]=nm[l];changed=true}
+      const chosen=ibn?(nm[l]||nm.ar||""):nm[l];if(chosen&&chosen!==rec.name[l]){rec.name[l]=chosen;p.nm[l]=chosen;changed=true}
       const on=h.otherNames&&h.otherNames[l];
       if(typeof on==='string'&&norm(on)!==norm(otherFlat(rec.names[l]))){rec.names[l]=parseOther(on,l);changed=true}
       for(const k of KEYS){

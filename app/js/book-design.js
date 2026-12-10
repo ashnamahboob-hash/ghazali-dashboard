@@ -308,7 +308,7 @@ function build(plant,previewRecord,indexOnly){
  var idx=H.indexOf(plant),isFav=idx>-1&&fav.indexOf(idx)>-1;
  var name=previewRecord?rec.name[lang]:herbDisplay(plant),sci=rec.scientific||"",fam=rec.family||"";
  var chapters=[];
- var ibn=/^IB\d{4,}$/.test(plant.taj[0]);
+ var ibn=/^IB(?:-[TAMOFS])?\d{4,}$/.test(plant.taj[0]);
  if(ibn){
   var fullLabel=["بشپړ متن","متن کامل","مکمل متن","Full text"][ml];
   var missing=["بشپړ متن لا نه دئ ثبت سوی.","متن کامل هنوز ثبت نشده است.","مکمل متن ابھی درج نہیں ہوا۔","Full text has not yet been entered."][ml];
