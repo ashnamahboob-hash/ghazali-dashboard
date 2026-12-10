@@ -104,9 +104,90 @@ return s.replace('</head>',"<style>.gkua-list{display:grid;gap:12px}.gkua-card{m
 }
 const archivePage=`<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8"><title>غزالي — آرشیف</title><h2>آرشیف سوې مسودې</h2><p>متن او تاریخچه خوندي دي. کوډونه نه بدلېږي.</p><a href="/dashboard">ډشبورډ</a><div id="list"></div><script type="module">const list=document.querySelector('#list');async function load(){try{const r=await fetch('/v1/admin/archived',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const x=await r.json();list.replaceChildren();if(!x.records.length)list.textContent='آرشیف تش دئ';for(const row of x.records){const p=document.createElement('p'),b=document.createElement('button');p.textContent=row.code+' · '+row.archived_at+' ';b.textContent='بېرته راګرځول';b.onclick=async()=>{if(!confirm(row.code+' بېرته فعال سي؟'))return;try{const rr=await fetch('/v1/admin/restore-draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:row.code,expectedVersion:row.version??0})});const y=await rr.json();if(!rr.ok)throw Error(y.error);await load()}catch(e){alert(e.message)}};p.append(b);list.append(p)}}catch(e){list.textContent=e.message}}load();</script></html>`;
 const checkPage=`<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8"><title>Ghazali security check</title><h2>د غزالي امنیتي ازموینه</h2><pre id="out" dir="ltr">Testing…</pre><a href="/dashboard">ډشبورډ خلاص کړه</a><script type="module">const out=document.querySelector('#out');try{const read=async()=>{const r=await fetch('/v1/admin/status',{cache:'no-store',redirect:'error'});if(!r.ok)throw Error('status '+r.status);return r.json()};const before=await read();if(before.authentication!=='access_verified'||before.draftWrites!==false)throw Error('security precondition failed');const r=await fetch('/v1/admin/drafts',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});const body=await r.json();const after=await read();const pass=r.status===403&&body.error==='writes_disabled'&&before.entries===after.entries&&before.published===after.published;out.textContent=JSON.stringify({pass,http:r.status,error:body.error,before,after},null,2)}catch(e){out.textContent=String(e)}</script></html>`;
+
+// Website analytics: owner-only, read-only Cloudflare GraphQL request.
+async function gkWebsiteAnalytics(request,env){
+ const period=new URL(request.url).searchParams.get('period')||'7';
+ if(!['today','7','30'].includes(period))return json({error:'invalid_period'},400);
+ if(!env.CF_ANALYTICS_TOKEN)return json({error:'analytics_not_configured'},503);
+ const now=new Date(),localMidnight=new Date(now.getTime()+16200000);
+ localMidnight.setUTCHours(0,0,0,0);
+ const days=period==='today'?1:Number(period);
+ const from=new Date(localMidnight.getTime()-16200000-(days-1)*86400000);
+ const hosts=['ghazalikhazana.com','www.ghazalikhazana.com','app.ghazalikhazana.com'];
+ const base='siteTag:"5e5f485506ff4bd8b908aba2e6717862",datetime_geq:'+JSON.stringify(from.toISOString())+',datetime_lt:'+JSON.stringify(now.toISOString());
+ const all=base+',requestHost_in:'+JSON.stringify(hosts);
+ const web=base+',requestHost_in:'+JSON.stringify(hosts.slice(0,2));
+ const q='{viewer{accounts(filter:{accountTag:"7e8f28d892ac2c12c27d7a87318df276"}){'
+  +'hosts:rumPageloadEventsAdaptiveGroups(limit:10,filter:{'+all+'},orderBy:[count_DESC]){count sum{visits} dimensions{requestHost}} '
+  +'countries:rumPageloadEventsAdaptiveGroups(limit:8,filter:{'+web+'},orderBy:[sum_visits_DESC]){sum{visits} dimensions{countryName}} '
+  +'paths:rumPageloadEventsAdaptiveGroups(limit:8,filter:{'+web+'},orderBy:[count_DESC]){count dimensions{requestPath}}}}}';
+ try{
+  const r=await fetch('https://api.cloudflare.com/client/v4/graphql',{method:'POST',headers:{Authorization:'Bearer '+env.CF_ANALYTICS_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(15000)});
+  if(!r.ok)return json({error:'analytics_unavailable'},503);
+  const x=await r.json(),a=x.data?.viewer?.accounts?.[0];
+  if(x.errors?.length||!a||!Array.isArray(a.hosts)||!Array.isArray(a.countries)||!Array.isArray(a.paths))return json({error:'analytics_unavailable'},503);
+  const num=v=>Number.isFinite(v)?Math.max(0,Math.round(v)):0;
+  const website={visits:0,views:0},app={visits:0,views:0};
+  for(const row of a.hosts){const host=row.dimensions?.requestHost;if(!hosts.includes(host))continue;const t=host===hosts[2]?app:website;t.visits+=num(row.sum?.visits);t.views+=num(row.count);}
+  return json({period,from:from.toISOString(),updated:now.toISOString(),website,app,countries:a.countries.map(row=>({country:String(row.dimensions?.countryName||'').slice(0,50),visits:num(row.sum?.visits)})),paths:a.paths.map(row=>({path:String(row.dimensions?.requestPath||'/').slice(0,240),views:num(row.count)}))});
+ }catch{return json({error:'analytics_unavailable'},503);}
+}
+function gkWebAnalyticsMarkup(){
+ return '<section class="pa-card" id="gk-web-analytics" aria-labelledby="gk-wa-title"><div class="pa-head gk-wa-head"><h2 id="gk-wa-title">د ویب‌سایټ احصائیه</h2><div class="gk-wa-controls"><select id="gk-wa-period" aria-label="د احصائیې موده"><option value="today">نن ورځ</option><option value="7" selected>تېري ۷ ورځي</option><option value="30">تېري ۳۰ ورځي</option></select><button type="button" id="gk-wa-refresh">تازه کړه</button></div></div><div class="gk-wa-metrics"><div><small>د ویب‌سایټ لیدني</small><b data-wa="website-visits">—</b></div><div><small>د ویب پاڼو کتني</small><b data-wa="website-views">—</b></div><div><small>د ایپ لیدني</small><b data-wa="app-visits">—</b></div><div><small>د ایپ پاڼو کتني</small><b data-wa="app-views">—</b></div></div><div class="gk-wa-lists"><div><h3>د ویب‌سایټ د لیدونکو هیوادونه</h3><div id="gk-wa-countries"></div></div><div><h3>زیاتي لیدل سوي ویب پاڼي</h3><div id="gk-wa-paths"></div></div></div><p class="hint gk-wa-note" id="gk-wa-status" role="status" aria-live="polite">احصائیه لوستل کېږي…</p><p class="hint gk-wa-note">لیدني د بېلو کسانو دقیق شمېر نه دی.</p></section>';
+}
+function gkBindWebAnalytics(){
+ const root=document.getElementById('gk-web-analytics');if(!root)return;
+ const period=root.querySelector('#gk-wa-period'),refresh=root.querySelector('#gk-wa-refresh'),status=root.querySelector('#gk-wa-status');
+ const countries=root.querySelector('#gk-wa-countries'),paths=root.querySelector('#gk-wa-paths');
+ const metrics=['website-visits','website-views','app-visits','app-views'];
+ const fmt=n=>Number(n).toLocaleString('en-US');
+ const names={AF:'افغانستان',PK:'پاکستان',IR:'ایران',IN:'هندوستان',US:'امریکا',GB:'بریتانیا',DE:'جرمني',CA:'کاناډا',CN:'چین',KR:'جنوبي کوریا',SA:'سعودي عربستان',AE:'متحده عربي امارات',TR:'ترکیه',SG:'سنګاپور'};
+ let serial=0;
+ const label=c=>{if(names[c])return names[c];try{return new Intl.DisplayNames(['ps','en'],{type:'region'}).of(c)||c||'نامعلوم';}catch{return c||'نامعلوم';}};
+ const paint=(node,rows,getLabel,getValue,ltr=false)=>{
+  node.replaceChildren();if(!rows.length){const e=document.createElement('p');e.className='hint';e.textContent='لیدني نه دي ثبت سوي.';node.append(e);return;}
+  rows.forEach(r=>{const line=document.createElement('div'),t=document.createElement('span'),n=document.createElement('b');line.className='gk-wa-row';t.textContent=getLabel(r);if(ltr)t.dir='ltr';n.textContent=fmt(getValue(r));line.append(t,n);node.append(line);});
+ };
+ async function load(){
+  const s=++serial;refresh.disabled=true;root.setAttribute('aria-busy','true');status.textContent='احصائیه لوستل کېږي…';
+  metrics.forEach(k=>root.querySelector('[data-wa="'+k+'"]').textContent='—');countries.replaceChildren();paths.replaceChildren();
+  try{
+   const r=await fetch('/v1/admin/web-analytics?period='+encodeURIComponent(period.value),{credentials:'same-origin',cache:'no-store',redirect:'error'});
+   if(!r.ok)throw Error('unavailable');const d=await r.json();
+   if(s!==serial||!root.isConnected)return;
+   const values=[d.website?.visits,d.website?.views,d.app?.visits,d.app?.views];
+   if(!values.every(n=>Number.isFinite(n)&&n>=0)||!Array.isArray(d.countries)||!Array.isArray(d.paths))throw Error('invalid');
+   metrics.forEach((k,i)=>root.querySelector('[data-wa="'+k+'"]').textContent=fmt(values[i]));
+   paint(countries,d.countries,r=>label(r.country),r=>r.visits);
+   paint(paths,d.paths,r=>r.path,r=>r.views,true);
+   const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kabul',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+   status.textContent='موده: '+f.format(new Date(d.from))+' — '+f.format(new Date(d.updated))+' (کابل)';
+  }catch{if(s===serial&&root.isConnected)status.textContent='احصائیه اوس نه لوستل کېږي؛ بیا هڅه وکړئ.';}
+  finally{if(s===serial&&root.isConnected){refresh.disabled=false;root.removeAttribute('aria-busy');}}
+ }
+ period.onchange=load;refresh.onclick=load;load();
+}
+function gkWithWebAnalytics(source){
+ const start='function proOverview(){';
+ const overview="else if(proScreen==='analytics')h=title('احصایې او راپورونه','د حقیقي ثبتونو ژوندۍ محاسبه.')+stats+charts;";
+ const home='+stats+\'<div class="pa-split">\'+progress+quick';
+ const bind="$('#ed').innerHTML=h;\nif(proScreen==='settings')";
+ const head='</head>';
+ if([start,overview,home,bind,head].some(k=>source.split(k).length!==2))return source;
+ const css='<style id="gk-wa-style">#gk-web-analytics{margin:16px 0;min-width:0}#gk-web-analytics .gk-wa-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}#gk-web-analytics .gk-wa-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#gk-web-analytics .gk-wa-controls select,#gk-web-analytics .gk-wa-controls button{min-height:40px;font:inherit}#gk-web-analytics .gk-wa-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}#gk-web-analytics .gk-wa-metrics>div{padding:12px;border:1px solid var(--pro-edge,#e2e9e7);border-radius:10px;background:var(--pro-bg,#f4f7f6);min-width:0}#gk-web-analytics small{display:block;color:var(--soft,#637673);font-size:13px}#gk-web-analytics .gk-wa-metrics b{display:block;font-size:25px;color:var(--pro-text,#152b28);font-variant-numeric:tabular-nums}#gk-web-analytics .gk-wa-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}#gk-web-analytics h3{font-size:15px;margin:6px 0}#gk-web-analytics .gk-wa-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--pro-edge,#e2e9e7);padding:7px 0;font-size:14px}#gk-web-analytics .gk-wa-row span{overflow-wrap:anywhere;min-width:0}#gk-web-analytics .gk-wa-row b{flex-shrink:0}#gk-web-analytics .gk-wa-note{font-size:12px;margin:6px 0}@media(max-width:700px){#gk-web-analytics .gk-wa-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#gk-web-analytics .gk-wa-lists{grid-template-columns:1fr;gap:10px}#gk-web-analytics .gk-wa-metrics b{font-size:23px}}</style>';
+ return source.replace(head,()=>css+head).replace(start,()=>gkWebAnalyticsMarkup.toString()+'\n'+gkBindWebAnalytics.toString()+'\n'+start).replace(overview,()=>overview.slice(0,-1)+'+gkWebAnalyticsMarkup();').replace(home,()=>"+stats+gkWebAnalyticsMarkup()+'<div class=\"pa-split\">'+progress+quick").replace(bind,()=>"$('#ed').innerHTML=h;\nif(document.getElementById('gk-web-analytics'))gkBindWebAnalytics();\nif(proScreen==='settings')");
+}
+
 export default {async fetch(request,env,ctx){
  const u=new URL(request.url),p=u.pathname;
  try{const entrance=await adminEntrance(request,env,ctx,original);if(entrance)return entrance;}catch{return json({error:'service_unavailable'},503);}
+ if(p==='/v1/admin/web-analytics'){
+  if(u.hostname!=='admin.ghazalikhazana.com')return json({error:'not_found'},404);
+  if(request.method!=='GET')return json({error:'method_not_allowed'},405);
+  try{const who=await secureAdminIdentity(request,env);if(!who||who.role!=='owner')return json({error:'permission_denied'},403);return await gkWebsiteAnalytics(request,env);}catch{return json({error:'analytics_unavailable'},503);}
+ }
+
  if(p==='/v1/admin/staff-enroll')return staffEnrollmentApi(request,env);
  if(p==='/admin-invite'&&request.method==='GET')return renderStaffInvitation();
  if(p==='/v1/admin/staff')return staffManagerApi(request,env,ctx);
@@ -125,7 +206,7 @@ export default {async fetch(request,env,ctx){
  if(p==='/mailbox-panel.mjs')return content(mailboxPanel,'text/javascript; charset=utf-8');
  if(p==='/users')return Response.redirect(u.origin+'/dashboard?section=users',302);
  if(p==='/user-admin-panel.mjs')return content(changeDialogs(userAdminPanel),'text/javascript; charset=utf-8');
- if(p==='/dashboard'){const page=dashboardLoadingHtml(styleAdminHtml(withTranslator(withCorrectionImport(withBulkEditorial(dashboardTemplate(original))).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل'))));return html(identity.role==='editor'?staffDashboardHtml(page,identity.permission):page);}
+ if(p==='/dashboard'){const page=dashboardLoadingHtml(styleAdminHtml(withTranslator(withCorrectionImport(withBulkEditorial(dashboardTemplate(identity.role==='owner'?gkWithWebAnalytics(original):original))).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل'))));return html(identity.role==='editor'?staffDashboardHtml(page,identity.permission):page);}
  if(p==='/security-check')return html(checkPage);
  if(p==='/archive')return html(styleAdminHtml(archivePage));
  if(p==='/v1/admin/archived'){const r=await env.DB.prepare("SELECT e.code,json_extract(e.record_json,'$.version') AS version,a.archived_at FROM archived_entries a JOIN entries e ON e.code=a.code ORDER BY a.archived_at DESC LIMIT 100").all();return json({records:r.results});}
