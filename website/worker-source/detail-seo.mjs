@@ -40,11 +40,15 @@ export function detailSEO(html,{section,language,id,record,status,title,descript
  if(!indexable)return {indexable,html:headOnly(html,h=>setCanonical(clear(h),url)+'\n<meta name="robots" content="noindex,follow">\n')};
  const name=flat(title),sci=flat(scientific),distinct=sci&&sci.toLowerCase()!==name.toLowerCase();
  const displayTitle=unique([name,distinct?sci:'']).join(' – ')+' | '+t.brand;
- const desc=clip(unique([description||name,t[section]]).join(' · '));
  // DefinedTerm is used for entries in the reference library; Thing for plants without inventing taxonomy.
  const entity={'@type':section==='library'?'DefinedTerm':'Thing','@id':url+'#entry',name,identifier:String(id)};
  if(section==='library')entity.termCode=String(id);
- const alternates=unique([distinct?sci:'',...str(otherNames).split(/\r?\n/).map(s=>s.replace(/^[^:\n]{1,40}:\s*/u,''))]).filter(s=>s.toLowerCase()!==name.toLowerCase());
+ const localAliases=section==='herbs'?name.split(/\s*\/\s*/u):[];
+ const alternates=unique([distinct?sci:'',...localAliases,...str(otherNames).split(/\r?\n/).map(s=>s.replace(/^[^:\n]{1,40}:\s*/u,''))]).filter(s=>s.toLowerCase()!==name.toLowerCase());
+ const namesForSearch=alternates.filter(x=>x.toLowerCase()!==sci.toLowerCase()&&!name.toLowerCase().includes(x.toLowerCase())&&!flat(description).toLowerCase().includes(x.toLowerCase()));
+ const aliasLabel={en:'Also known as',ps:'نور نومونه',fa:'نام‌های دیگر',ur:'دیگر نام'}[l];
+ const aliasText=namesForSearch.length?aliasLabel+': '+namesForSearch.slice(0,2).join(' / '):'';
+ const desc=clip(unique([description||name,aliasText,t[section]]).join(' · '));
  if(alternates.length)entity.alternateName=alternates;
  const webpage={'@type':'WebPage','@id':url+'#webpage',url,name:displayTitle,description:desc,inLanguage:l,mainEntity:{'@id':entity['@id']},isPartOf:{'@type':'WebSite',name:t.brand,url:path(l,'')},breadcrumb:{'@id':url+'#breadcrumb'}};
  if(flat(source))webpage.citation=flat(source);

@@ -1,3 +1,4 @@
+import {privatePage} from './public-seo.mjs';
 import responsiveAssets from './responsive-assets.mjs';
 import {performanceHelpers} from './performance.mjs';
 import {servePlantEntry} from "./plant-detail.mjs";
@@ -41,10 +42,20 @@ var worker_default = { async fetch(request, env) {
   if (p === "/app" || p === "/app.html") return Response.redirect(app + "/app" + u.search, 302);
   if (p === "/sw.js" || p === "/manifest.webmanifest" || p === "/ghazali-logo.png" || p === "/ghazali_all_100_plants_final.json" || p.startsWith("/hero-scenes/") || p.startsWith("/css/") || p.startsWith("/js/") || p.startsWith("/data/") || p.startsWith("/mufrad-aza/") || /^\/icon-.*\.png$/.test(p)) return env.APP.fetch(request);
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+  if (p.endsWith("/index.html") && Object.hasOwn(pages_default,p)) {
+    const target=p.slice(0,-"index.html".length);
+    const r=Response.redirect(new URL(target+u.search,u),301);
+    if(!privatePage(p))return r;
+    return new Response(null,{status:301,headers:{Location:r.headers.get("Location"),"X-Robots-Tag":"noindex, follow","Cache-Control":"private, no-store"}});
+  }
   let k = p === "/" ? "/index.html" : p.endsWith("/") ? p + "index.html" : p;
-  if (!Object.hasOwn(pages_default, k) && Object.hasOwn(pages_default, p + "/index.html")) return Response.redirect(new URL(p + "/" + u.search, u), 301);
+  if (!Object.hasOwn(pages_default, k) && Object.hasOwn(pages_default, p + "/index.html")) {
+    const r=Response.redirect(new URL(p + "/" + u.search, u), 301);
+    if(!privatePage(p+"/index.html"))return r;
+    return new Response(null,{status:301,headers:{Location:r.headers.get("Location"),"X-Robots-Tag":"noindex, follow","Cache-Control":"private, no-store"}});
+  }
   if (!Object.hasOwn(pages_default, k)) return env.APP.fetch(request);
-  return new Response(request.method === "HEAD" ? null : k.endsWith(".html") ? await perf.page(k) : pages_default[k], { headers: { "Content-Type": types[k.split(".").pop()] || "text/plain", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" } });
+  return new Response(request.method === "HEAD" ? null : k.endsWith(".html") ? await perf.page(k) : pages_default[k], { headers: { "Content-Type": types[k.split(".").pop()] || "text/plain", "Cache-Control": privatePage(k) ? "private, no-store" : "no-cache", ...(privatePage(k)?{"X-Robots-Tag":"noindex, follow"}:{}), "X-Content-Type-Options": "nosniff" } });
 } };
 
 const gkPublicFetch=worker_default.fetch.bind(worker_default);

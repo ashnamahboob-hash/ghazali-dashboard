@@ -1,3 +1,4 @@
+import {enhancePage} from './public-seo.mjs';
 // Performance helpers: static public assets only. All dynamic records stay live.
 const images={
  'hero-rtl':{small:1100,full:1774,sizes:'(max-width: 767px) 132vw, 100vw',hero:true},
@@ -53,6 +54,7 @@ export function performanceHelpers(original){
   const job=(async()=>{
    let h=pages[k];
    if(typeof h!=='string')throw Error('missing page');
+   h=enhancePage(k,h,detail);
    if(detail)h=withoutListScripts(h);
    if(/^\/(?:(?:ps|fa|ur)\/)?index\.html$/.test(k))h=responsiveHome(h);
    const refs=[...h.matchAll(/(?:href|src)="(\/(?:website-[a-z0-9-]+|plant-gallery)\.(?:css|js))(?:\?[^"]*)?"/g)].map(x=>x[1]).filter(x=>Object.hasOwn(pages,x));
