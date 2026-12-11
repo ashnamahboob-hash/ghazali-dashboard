@@ -147,7 +147,7 @@ const gkOriginalArabicLabels={"ps":"عربي اصلي متن","fa":"متن اص�
 function renderEntry(r,l){
  const d=r.data,t=labels[l], code=r.code, found=langs.find(x=>x===l&&str(d.names?.[x]))||langs.find(x=>str(d.names?.[x])),title=str(d.names?.[found])||code;
  const f=r.kind==='full'&&d.fields?.[l]&&typeof d.fields[l]==='object'?d.fields[l]:{};
- const source=book(d), sections=[];
+ const source=book(d), sections=[], collectedRefs=[];
  if(!gkAbsent(d.otherNames?.[l]))sections.push({id:'names',title:t.names,body:str(d.otherNames[l])});
  const sourceText=x=>gkVisibleBlocks(x).map(b=>[str(b.subtitle),b.text].filter(Boolean).join(': ')).join('\n\n');
  const isIbn=d.sourceBook==='ibn'||/^IB(?:-[TAMOFS])?\d{4,}$/.test(code);
@@ -155,6 +155,7 @@ function renderEntry(r,l){
   const v=sourceText(f[key]);if(!v)continue;
   const note=isIbn&&key==='full_text'?gkSplitIbnNote(v):null;
   const title=t.field[key]||extraLabels[l][key];
+  if(isIbn&&key==='refs'){collectedRefs.push('<div class="gk-compact-references"><h4>'+esc(title)+'</h4>'+gkReferenceList(v)+'</div>');continue}
   if(!note){sections.push({id:key,title,body:v});}else if(note.original)sections.push({id:key,title,body:note.original});
   if(isIbn&&key==='full_text'&&r.kind==='full'&&typeof r.originalArabic==='string'&&r.originalArabic.trim())sections.push({id:'original-arabic',title:gkOriginalArabicLabels[l],body:r.originalArabic});
   if(note)sections.push({id:'marginal-note',title:note.title,tocTitle:gkIbnNoteLabels[l],body:note.body});
@@ -169,11 +170,13 @@ function renderEntry(r,l){
   if(s.id==='original-arabic')return '<section class="gk-entry-section gk-original-arabic" id="field-original-arabic"><details><summary>'+esc(s.title)+'</summary><div class="gk-arabic-body" lang="ar" dir="rtl">'+esc(s.body)+'</div></details></section>';
   const split=isIbn&&(s.id==='full_text'||s.id==='marginal-note')?gkReferenceSection(s.body):null;
   const renderParagraph=s.id==='marginal-note'?gkNoteParagraph:paragraph;
-  const body=s.id==='refs'?gkReferenceList(s.body):split?(split.before?renderParagraph(split.before):'')+split.html:renderParagraph(s.body);
+  if(split)collectedRefs.push(split.html);
+  const body=s.id==='refs'?gkReferenceList(s.body):split?(split.before?renderParagraph(split.before):''):renderParagraph(s.body);
   return '<section class="gk-entry-section'+(s.id==='mzr'?' gk-entry-caution':s.id==='refs'?' gk-entry-ref-section':s.id==='marginal-note'?' gk-entry-marginal-note':'')+'" id="field-'+s.id+'"><h2>'+esc(s.title)+'</h2>'+body+'</section>';
  }).join('');
  const url=safeLink(str(d.link));
- const reference='<section class="gk-entry-section gk-entry-source" id="entry-source"><h2>'+esc(t.reference)+'</h2>'+facts+(url?'<a class="gk-source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(t.link)+' ↗</a>':'')+'</section>';
+ const bookReference=facts+(url?'<a class="gk-source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(t.link)+' ↗</a>':'');
+ const reference=isIbn?'<section class="gk-entry-section gk-entry-source gk-closed-references"><details><summary>'+esc(t.reference)+'</summary><div class="gk-reference-body" id="entry-source">'+collectedRefs.join('')+'<div class="gk-book-reference">'+bookReference+'</div></div></details></section>':'<section class="gk-entry-section gk-entry-source" id="entry-source"><h2>'+esc(t.reference)+'</h2>'+bookReference+'</section>';
  const missing=r.kind==='index'?t.index:!sections.length?t.missing:'';
  const article='<main id="main" class="shell gk-library gk-entry-page" tabindex="-1"><section class="gk-entry-hero"><div><h1><bdi lang="'+esc(found||l)+'">'+esc(title)+'</bdi></h1>'+(str(d.scientific)?'<p class="gk-entry-scientific"><bdi lang="la" dir="ltr">'+esc(d.scientific)+'</bdi></p>':'')+(r.kind==='index'?'<small class="gk-index-status">'+esc(t.index.split(' — ')[0])+'</small>':'')+'</div><a class="gk-entry-back" href="'+base(l)+'" aria-label="'+esc(t.back)+'" title="'+esc(t.back)+'"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(l==='en'?'M19 12H5m6 6-6-6 6-6':'M5 12h14m-6-6 6 6-6 6')+'"/></svg></a></section><div class="gk-entry-layout"><article class="gk-entry-article">'+images+blocks+reference+'</article>'+toc+'</div></main>';
  return {title,description:[title,str(d.scientific),source,str(d.pages)&&t.pages+' '+d.pages].filter(Boolean).join(' · '),main:article};
