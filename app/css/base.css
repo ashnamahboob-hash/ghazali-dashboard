@@ -531,3 +531,12 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 #lightbox .gk-lightbox-note{font-size:clamp(13px,3.8vw,16px);line-height:1.55;text-align:center;max-width:100%;overflow-wrap:anywhere}
 #lightbox .gk-lightbox-note[hidden]{display:none}
 #lightbox .gk-lightbox-close{display:grid;place-items:center;z-index:1}
+
+#lightbox.gk-branded-photo-viewer .gk-lightbox-image{-webkit-touch-callout:none;user-select:none;cursor:default}
+#lightbox.gk-branded-photo-viewer .gk-lightbox-photo{pointer-events:none}
+#lightbox .gk-lightbox-download{position:static;width:auto;height:auto;min-height:44px;padding:8px 18px;border:1px solid rgba(255,255,255,.35);border-radius:11px;background:#075644;color:white;font:inherit;font-weight:650;cursor:pointer}
+#lightbox .gk-lightbox-download:disabled{opacity:.68}
+#lightbox .gk-lightbox-download[hidden],#lightbox .gk-lightbox-download-status[hidden]{display:none}
+#lightbox .gk-lightbox-download-status{color:#ffdcbb;text-align:center;max-width:100%;font-size:13px}
+.gk-owned-photo{-webkit-touch-callout:none;user-select:none}
+.gk-owned-photo img{pointer-events:none}
