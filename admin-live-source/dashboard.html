@@ -1373,7 +1373,7 @@ function render(){const h=cur;if(!h){home();return}
  ${groupsFor(h).map(([t,ks])=>{const f=ks.filter(k=>ok(h.fields[lang][k])).length;return `<details class="box" data-g="${t}" ${CL.has(t)?'':'open'}><summary>${t}<span class="gc">${f} / ${ks.length}</span></summary>${ks.map(fieldBlock).join('')||'<p class="hint">دلته ډک ځای نشته.</p>'}</details>`}).join('')}
  <div class="box"><h2>د بدلون یادښت او تایید</h2><label>د بدلون یادښت (اختیاري، د تاریخچې لپاره)</label><input id="vnote" placeholder="لکه: د ۱۲ مخ سره پرتله سوه"><div class="hint">نسخه: ${DB[h.code]?.version||0} · وروستی ذخیره: ${DB[h.code]?.updatedBy?esc(DB[h.code].updatedBy):'—'}</div></div>
  <div class="box"><h3>تایید او د ایپ ښودنه</h3>${h.status==='approved'?`<p>✓ دا بوټی <b>تایید سوی</b> دی${DB[h.code]?.approvedAt?' · '+esc(DB[h.code].approvedBy||'')+' · '+new Date(DB[h.code].approvedAt).toLocaleDateString():''}. په ایپ کې به یوازې تایید سوي بوټي ښکاره سي (کله چې ایپ له Firebase سره وتړل سي).</p>`:`<p>دا بوټی لا <b>تایید نه دی سوی</b> (${ST[h.status]}). په ایپ کې به نه ښکاري تر څو حالت «تایید سوی» نه وي.</p>`}<label>د تایید یادونه (اختیاري)</label><input data-p="approvalNote" value="${esc(h.approvalNote)}" placeholder="لکه: د ۱۲–۱۵ مخونو سره پرتله سو"></div>
- </div><div class="pe-stack pe-side"><section class="box pe-progress-card"><h2>د بشپړتیا حالت</h2><div id="pe-percent" class="pe-num"></div><div class="pe-track"><span id="pe-fill"></span></div><p class="hint" id="pe-count"></p></section><section class="box"><h2>د متن برخې</h2><div class="gnav pe-groupnav">${gnav()}</div> <div class="tb"><span class="seg"><button id="fsm" title="کوچنی">A−</button><button id="fsp" title="غټ">A+</button></span>${isIbn(h)?'':`<button id="hide" class="${HIDE?'p':''}">${HIDE?'✓ ':''}یوازې ډک ځایونه</button><button id="colall">ټولې برخې پټې</button><button id="expall">ټولې برخې خلاصې</button>`}</div></section><div class="box pe-photos"><h2>عکسونه او لایسنس</h2><span class="thumbs">${thumbs()}</span><button id="addimg">+ عکس زیات کړئ</button><div class="imgs">${imgs.map(i=>`<div class="im"><img src="${i.data}">${licBadge(i)}<select data-im="${i.id}">${IMG.map(x=>`<option ${i.label===x?'selected':''}>${x}</option>`).join('')}</select><button data-lic="${i.id}" style="width:100%;margin-top:4px">ليسنس</button><button data-del="${i.id}" style="width:100%;margin-top:4px">ړنګول</button></div>`).join('')||'<span class="hint">لا عکس نشته</span>'}</div></div><section class="box pe-history"><h2>تاریخچه</h2><div id="hl"><p class="hint">د تاریخچې تڼۍ ووهئ.</p></div></section></div></div>`;peProgress();grows()}
+ </div><div class="pe-stack pe-side"><section class="box pe-progress-card"><h2>د بشپړتیا حالت</h2><div id="pe-percent" class="pe-num"></div><div class="pe-track"><span id="pe-fill"></span></div><p class="hint" id="pe-count"></p></section><section class="box"><h2>د متن برخې</h2><div class="gnav pe-groupnav">${gnav()}</div> <div class="tb"><span class="seg"><button id="fsm" title="کوچنی">A−</button><button id="fsp" title="غټ">A+</button></span>${isIbn(h)?'':`<button id="hide" class="${HIDE?'p':''}">${HIDE?'✓ ':''}یوازې ډک ځایونه</button><button id="colall">ټولې برخې پټې</button><button id="expall">ټولې برخې خلاصې</button>`}</div></section><div class="box pe-photos"><h2>عکسونه او لایسنس</h2>${mediaOnPublished(h)?'<p class="hint">نوي عکسونه جلا مسودې دي. تر تایید مخکي په اپ کي نه ښکاري؛ د مدخل متن نه بدلېږي.</p>':''}<span class="thumbs">${thumbs()}</span><button id="addimg">${mediaOnPublished(h)?'+ د عکس مسوده زیاته کړه':'+ عکس زیات کړئ'}</button><div class="imgs">${imgs.map(i=>`<div class="im"><img src="${i.data}">${licBadge(i)}${!mediaOnPublished(h)||i.pending?`<select data-im="${i.id}">${IMG.map(x=>`<option ${i.label===x?'selected':''}>${x}</option>`).join('')}</select><button data-lic="${i.id}" style="width:100%;margin-top:4px">ليسنس</button><button data-del="${i.id}" style="width:100%;margin-top:4px">ړنګول</button>`:''}${mediaOnPublished(h)&&i.pending&&auth.currentUser?.role==='owner'?`<button class="p" data-photo-review="${i.id}" style="width:100%;margin-top:4px">عکس تایید او خپور کړه</button>`:''}</div>`).join('')||'<span class="hint">لا عکس نشته</span>'}</div></div><section class="box pe-history"><h2>تاریخچه</h2><div id="hl"><p class="hint">د تاریخچې تڼۍ ووهئ.</p></div></section></div></div>`;peProgress();grows()}
 function grow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight+4,900)+'px'}
 function grows(){document.querySelectorAll('#ed textarea').forEach(grow)}
 function setPath(p,v){const k=p.split('.');let o=cur;for(let i=0;i<k.length-1;i++)o=o[k[i]]??={};o[k[k.length-1]]=v;if(p==='names.ar'&&isIbn(cur))cur.originalName=v}
@@ -1422,8 +1422,9 @@ $('#ed').addEventListener('click',async e=>{const t=e.target.closest('[data-l],[
  else if(t.dataset.c){openHerb(t.dataset.c)}
  else if(t.dataset.l){gkSwitchEditorLanguage(t.dataset.l)}
  else if(t.id==='save')await save();
+ else if(t.dataset.photoReview)await approvePhotoDraft(t);
  else if(t.dataset.lic)openDlg('up',t.dataset.lic);
- else if(t.id==='addimg')openDlg('inat');
+ else if(t.id==='addimg')openDlg(mediaOnPublished(cur)?'up':'inat');
  else if(t.dataset.del){if(confirm('عکس ړنګ سي؟')){await deleteDoc(doc(db,'herbs',cur.code,'images',t.dataset.del));imgs=imgs.filter(i=>i.id!==t.dataset.del);render()}}
  else if(t.id==='dl1'){const x=cleanContentLanguages(structuredClone(cur)),txt=JSON.stringify({exportedFrom:'ghazali-entry',entries:[x]},null,1),fn='ghazali-'+cur.code+'-'+new Date().toISOString().slice(0,10)+'.json';
    const plain=()=>{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
@@ -1541,7 +1542,7 @@ const LICOPT=[['AI-generated (ChatGPT)','په ای‌آی جوړ سوی (ChatGPT
 const LIC_OK=n=>{n=(n||'').trim();return /^(cc0|public domain|pd\b|pdm|cc[ -]by(-sa)?( [1-4]\.\d)?( [a-z]{2,3})?$)/i.test(n)&&!/\b(nc|nd)\b|-(nc|nd)/i.test(n)};
 const LIC_PD=n=>/^(cc0|public domain|pd\b|pdm)/i.test((n||'').trim());
 const stripHtml=h=>{const d=new DOMParser().parseFromString(h||'','text/html');return (d.body.textContent||'').replace(/\s+/g,' ').trim().slice(0,140)};
-const licBadge=i=>{const l=i.lic;if(i.hide)return'<div class="lic bad">🙈 په ایپ کې نه ښکاري — ليسنس نه دی تاییدسوی</div>';if(!l||!l.name)return'<div class="lic bad">⚠ ليسنس نه دی معلوم</div>';const s=/^https?:\/\//i.test(l.source||'')?` <a href="${esc(l.source)}" target="_blank" rel="noopener">↗</a>`:'';return `<div class="lic ok">✓ ${esc(l.name)}${l.author?' · '+esc(l.author):''}${s}</div>`};
+const licBadge=i=>{const l=i.lic;if(i.pending)return'<div class="lic">مسوده · لا نه ده خپره سوې</div>';if(i.hide)return'<div class="lic bad">🙈 په ایپ کې نه ښکاري — ليسنس نه دی تاییدسوی</div>';if(!l||!l.name)return'<div class="lic bad">⚠ ليسنس نه دی معلوم</div>';const s=/^https?:\/\//i.test(l.source||'')?` <a href="${esc(l.source)}" target="_blank" rel="noopener">↗</a>`:'';return `<div class="lic ok">✓ ${esc(l.name)}${l.author?' · '+esc(l.author):''}${s}</div>`};
 /* د هر بوټي ۴ عکسونو لپاره: بشپړ بوټی، پاڼه، ګل، مېوه */
 const SLOTS=[['بشپړ بوټی',''],['پاڼه',' leaf'],['ګل',' flower'],['مېوه',' (fruit OR seed OR berries)']];
 const guessLabel=t=>/leaf|leaves|folium|blatt|feuille|hoja|foglie/i.test(t)?'پاڼه':/flower|bloom|blossom|flos|blüte|fleur|inflorescence/i.test(t)?'ګل':/fruit|berry|berries|pod|capsule|cone/i.test(t)?'مېوه':/seed|semen/i.test(t)?'تخم':/root|rhizome|radix|tuber/i.test(t)?'ریښه':'بشپړ بوټی';
@@ -1629,13 +1630,30 @@ function galleryError(e){
   default:return 'عکس ولوستل سو، خو ډشبورډ یې ذخیره نه کړه. بیا هڅه وکړئ.';
  }
 }
+const mediaOnPublished=h=>['approved','reviewed'].includes(DB[h?.code]?.status||h?.status);
+async function approvePhotoDraft(btn){
+ if(!cur||auth.currentUser?.role!=='owner'||!canWrite())return;
+ const code=cur.code,id=btn.dataset.photoReview,row=imgs.find(i=>i.id===id);
+ if(!row?.pending||btn.disabled)return;
+ const msg='یوازې همدا عکس په اپ کې ښکاره سي؟ د مدخل متن نه بدلېږي.';
+ btn.disabled=true;
+ try{
+  if(!await (window.ghAdminDialogs?.confirm(msg)??window.confirm(msg)))return;
+  if(cur?.code!==code)return;
+  const r=await fetch('/v1/admin/image-approve',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,id})});
+  const result=await r.json();if(!r.ok||result.pending!==false||result.hide!==false)throw Error(result.error||'publish_failed');
+  if(cur?.code===code){row.pending=false;row.hide=false;render()}
+  toast('عکس تایید او خپور سو ✓');
+ }catch(e){toast(e?.message==='image_credit_required'?'لومړی د عکس سمه سرچینه او لایسنس خوندي کړئ.':'عکس خپور نه سو؛ مسوده پاته ده.')}
+ finally{btn.disabled=false}
+}
 async function saveBmp(b,lic,label=IMG[0],hide=false){
  const r=Math.min(1,800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);try{c.getContext('2d').drawImage(b,0,0,c.width,c.height)}catch(_){throw new Error('gallery_encode')}
  let data;try{data=c.toDataURL('image/webp',.72)}catch(_){throw new Error('gallery_encode')}
  if(!data.startsWith('data:image/webp;base64,'))throw new Error('gallery_encode');
  if(data.length>900000)throw new Error('big');
  const o={data,label,order:imgs.length,w:c.width,h:c.height,lic,hide:!!hide};
- const d=await addDoc(collection(db,'herbs',cur.code,'images'),o);imgs.push({id:d.id,...o})}
+ const d=await addDoc(collection(db,'herbs',cur.code,'images'),o);imgs.push({id:d.id,...o,hide:o.hide||d.pending===true,pending:d.pending===true});return d}
 async function cmSearch(q,limit=12){
  const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit='+limit+'&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=800';
  const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);
@@ -1679,7 +1697,7 @@ function showTab(t){
   const l=licEdit?(imgs.find(i=>i.id===licEdit)?.lic||{}):{};
   const fields=`<label>ليسنس<select id="lsel"><option value="">— وټاکئ —</option>${LICOPT.map(([v,t])=>`<option value="${esc(v)}" ${l.name===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label>جوړونکی (د عکس خاوند)<input id="lau" value="${esc(l.author||'')}"></label><label>د سرچینې لینک (یا د اجازې ثبوت)<input id="lsr" value="${esc(l.source||'')}" placeholder="https://…"></label><p class="hint" id="gk-ai-photo-help" hidden>دا انتخاب یوازې هغو عکسونو ته دی چي په ChatGPT جوړ سوي وي. لینک د جوړولو وسیله ښيي، نه د اصلي عکس پاڼه.</p>`;
   box.innerHTML=licEdit
-   ?`<p class="hint">د دې عکس ليسنس ستا مسؤلیت دی؛ اپ نشي کولی لاسي معلومات تایید کړي. کله چې ليسنس ذخیره کړې، عکس په ایپ کې ښکاري.</p>${fields}<div class="lrow"><button class="p" data-act="lsave">ذخیره</button></div>`
+   ?`<p class="hint">د دې عکس ليسنس ستا مسؤلیت دی؛ اپ نشي کولی لاسي معلومات تایید کړي. کله چي لایسنس خوندي کړې، د خپاره مدخل مسوده لا هم جلا تایید غواړي.</p>${fields}<div class="lrow"><button class="p" data-act="lsave">ذخیره</button></div>`
    :`<p class="hint">عکسونه وټاکئ؛ اپ پخپله چک کوي چې د کارولو وړ دي که نه: (۱) آیا همدا عکس په ویکیمېډیا کامنز کې شته او ليسنس یې څه دی، (۲) آیا د فایل په معلوماتو کې ليسنس یا © لیکل سوی. که هیڅ ونه موندل سي، عکس «ډاډ نشته» ښکاري، ذخیره کیږي خو په ایپ کې نه ښودل کیږي.</p><div class="lrow"><button id="pick" class="pickbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>عکس یا عکسونه وټاکئ</span></button><span class="hint" id="pcnt">هیڅ نه دی ټاکل سوی</span></div><div id="ares"></div><details class="box" open><summary>ليسنس پېژنم یا د مالک اجازه لرم (اختیاري)</summary><p class="hint">دلته معلومات ولیکئ تر څو «ډاډ نشته» عکسونه هم په ایپ کې وښودل سي. دا ستا مسؤلیت دی.</p>${fields}</details><div class="lrow"><button class="p" data-act="lsave">ذخیره</button></div>`;syncAiPhotoForm()}}
 /* ===== iNaturalist: عکسونه چې هر یو یې خپل CC ليسنس لري ===== */
 const INL={'cc0':'CC0 1.0','cc-by':'CC BY','cc-by-sa':'CC BY-SA'};
@@ -1746,7 +1764,7 @@ function checkForm(f){
 async function licSave(btn){
  const f=readForm();
  if(licEdit){const er=checkForm(f);if(er)return toast(er);const prior=imgs.find(i=>i.id===licEdit)?.lic?.name||'';if(f.name===GK_AI_PHOTO.name&&(LIC_OK(prior)||prior==='Permission'))return toast('د بل چا د عکس سرچینه مه بدلوئ');const lic={name:f.name,author:f.author,source:f.source,url:'',via:f.name===GK_AI_PHOTO.name?'ai-generated':'manual'};
-  await setDoc(doc(db,'herbs',cur.code,'images',licEdit),{lic,hide:false},{merge:true});const i=imgs.find(x=>x.id===licEdit);if(i){i.lic=lic;i.hide=false}closeDlg();render();return toast('ليسنس ذخیره سو ✓')}
+  await setDoc(doc(db,'herbs',cur.code,'images',licEdit),{lic,hide:false},{merge:true});const i=imgs.find(x=>x.id===licEdit);if(i){i.lic=lic;i.hide=!!i.pending}closeDlg();render();return toast('ليسنس ذخیره سو ✓')}
  if(galleryPicking)return toast('عکسونه لا لوستل کېږي…');
  if(!pendFiles.length)return toast('لومړی عکس وټاکئ');
  if(pendFiles.some(p=>!p.res))return toast('لا چک روان دی…');
@@ -1756,7 +1774,7 @@ async function licSave(btn){
  if(formOn){const er=checkForm(f);if(er)return toast(er)}
  const fl=formOn?{name:f.name,author:f.author,source:f.source,url:'',via:f.name===GK_AI_PHOTO.name?'ai-generated':'manual'}:null;
  if(gallerySaving||galleryPicking)return;
- const code=cur?.code,failed=[];gallerySaving=true;btn.disabled=true;let n=0,hid=0,skip=0;
+ const code=cur?.code,failed=[];gallerySaving=true;btn.disabled=true;let n=0,hid=0,skip=0,queued=0;
  try{
  for(const i of sel){const p=pendFiles[i];if(!p?.f||p.done)continue;const lv=p.res.level;let lic,hide=false;
   if(lv==='ok')lic=p.res.lic;
@@ -1764,12 +1782,12 @@ async function licSave(btn){
   else if(lv==='bad'){skip++;continue}
   else{lic={name:'',author:'',source:'',via:'unverified',note:p.res.notes.join(' | ').slice(0,200)};hide=true}
   let img;
-  try{img=await decodeGalleryPhoto(p);if(!code||cur?.code!==code)throw new Error('state_conflict');await saveBmp(img,lic,p.label||IMG[0],hide);p.done=true;p.sel=false;p.failure='';n++;if(hide)hid++}
+  try{img=await decodeGalleryPhoto(p);if(!code||cur?.code!==code)throw new Error('state_conflict');const saved=await saveBmp(img,lic,p.label||IMG[0],hide);p.done=true;p.sel=false;p.failure='';if(saved.pending)queued++;else{n++;if(hide)hid++}}
   catch(e){p.failure=galleryError(e);p.sel=true;failed.push(p.failure)}
   finally{img?.close?.()}
  }
- const summary=(n?n+' عکس ذخیره سو ✓':'')+(hid?' · '+hid+' پټ (ليسنس نه دی تاییدسوی)':'')+(skip?' · '+skip+' د حق خوندیتوب له امله رد سو':'');
- if(failed.length){arRows();toast([summary,...new Set(failed)].filter(Boolean).join(' · '));return}
+ const summary=(queued?queued+' عکس د مسودې په توګه خوندي سو ✓':'')+(n?n+' عکس ذخیره سو ✓':'')+(hid?' · '+hid+' پټ (ليسنس نه دی تاییدسوی)':'')+(skip?' · '+skip+' د حق خوندیتوب له امله رد سو':'');
+ if(failed.length){if(n||queued)render();arRows();toast([summary,...new Set(failed)].filter(Boolean).join(' · '));return}
  closeDlg();render();if(summary)toast(summary)
  }finally{gallerySaving=false;btn.disabled=false}
 }

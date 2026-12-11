@@ -31,12 +31,19 @@ function imageMetadata(input,previous={}){
  return m;
 }
 const imageEligible="status IN ('draft','index') AND NOT EXISTS(SELECT 1 FROM archived_entries a WHERE a.code=entries.code)";
+const publishedPhotoEligible="status IN ('approved','reviewed') AND NOT EXISTS(SELECT 1 FROM archived_entries a WHERE a.code=entries.code) AND EXISTS(SELECT 1 FROM public_entries p WHERE p.code=entries.code AND p.publication_kind='full')";
+function reviewablePhoto(m){const l=m?.lic||{};if(!l.author?.trim())return false;
+ if(l.name==='AI-generated (ChatGPT)')return l.via==='ai-generated'&&l.source==='https://help.openai.com/en/articles/11084440-images-in-chatgpt';
+ if(l.name==='Own work')return true;
+ if(l.name==='Permission')return Boolean(l.source?.trim());
+ return /^(CC0 1\.0|Public Domain|CC BY(-SA)? [1-4]\.0)$/i.test(l.name||'')&&/^https?:\/\//i.test(l.source||'');
+}
 async function mediaRequest(request,env,actor,url){
  const route=url.pathname.split('/').pop(),code=url.searchParams.get('code')||'';
  if(!env.MEDIA)return json({error:'storage_unavailable'},503);
  if(request.method==='GET'){
  if(!validCode(code))return json({error:'invalid_code'},400);
- if(route==='images'){const r=await env.DB.prepare("SELECT id,sort_order,metadata_json FROM entry_images WHERE entry_code=? AND COALESCE(json_extract(metadata_json,'$.archived'),0)=0 ORDER BY sort_order,id LIMIT 100").bind(code).all();return json({images:r.results.map(x=>{const m=JSON.parse(x.metadata_json);return {id:x.id,label:m.label||'',lic:m.lic||{},hide:m.hide!==false,w:m.w,h:m.h,order:x.sort_order,data:'/v1/admin/image?code='+encodeURIComponent(code)+'&id='+x.id}})});}
+ if(route==='images'){const r=await env.DB.prepare("SELECT id,sort_order,metadata_json FROM entry_images WHERE entry_code=? AND COALESCE(json_extract(metadata_json,'$.archived'),0)=0 ORDER BY sort_order,id LIMIT 100").bind(code).all();return json({images:r.results.map(x=>{const m=JSON.parse(x.metadata_json);return {id:x.id,label:m.label||'',lic:m.lic||{},hide:m.hide!==false,pending:m.mediaReview==='pending',w:m.w,h:m.h,order:x.sort_order,data:'/v1/admin/image?code='+encodeURIComponent(code)+'&id='+x.id}})});}
  if(route==='image'){const id=url.searchParams.get('id');if(!validId(id))return json({error:'invalid_id'},400);const row=await env.DB.prepare("SELECT object_key,media_type FROM entry_images WHERE entry_code=? AND id=? AND COALESCE(json_extract(metadata_json,'$.archived'),0)=0").bind(code,id).first();if(!row)return json({error:'not_found'},404);const o=await env.MEDIA.get(row.object_key);if(!o)return json({error:'not_found'},404);return new Response(o.body,{headers:{'Content-Type':row.media_type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});}
  return json({error:'not_found'},404);
  }
@@ -45,24 +52,33 @@ async function mediaRequest(request,env,actor,url){
  if(env.DRAFT_WRITES!=='enabled')return json({error:'writes_disabled'},403);
  let d;try{d=await readJson(request,1000000)}catch{return json({error:'invalid_image'},400)}
  if(!validCode(d?.code))return json({error:'invalid_code'},400);
- const entry=await env.DB.prepare('SELECT code FROM entries WHERE code=? AND '+imageEligible).bind(d.code).first();if(!entry)return json({error:'protected_record'},409);
+ const ordinary=await env.DB.prepare('SELECT code FROM entries WHERE code=? AND '+imageEligible).bind(d.code).first();
+ const owner=actor.role==='owner';
+ const published=owner&&!ordinary&&await env.DB.prepare('SELECT code FROM entries WHERE code=? AND '+publishedPhotoEligible).bind(d.code).first();
+ if(!ordinary&&!published)return json({error:'protected_record'},409);
  if(route==='image-upload'){
  const i=d.image;if(!i||typeof i.data!=='string'||i.data.length>900000||!/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(i.data))return json({error:'invalid_webp'},422);
  let bytes;try{bytes=Uint8Array.from(atob(i.data.split(',')[1]),x=>x.charCodeAt(0))}catch{return json({error:'invalid_webp'},422)}
  if(bytes.length<16||String.fromCharCode(...bytes.slice(0,4))!=='RIFF'||String.fromCharCode(...bytes.slice(8,12))!=='WEBP')return json({error:'invalid_webp'},422);
  const id=crypto.randomUUID(),key='entries/'+d.code+'/'+id+'.webp',m=imageMetadata(i);m.w=Number.isInteger(i.w)&&i.w>0&&i.w<=800?i.w:null;m.h=Number.isInteger(i.h)&&i.h>0&&i.h<=800?i.h:null;const order=Number.isInteger(i.order)&&i.order>=0&&i.order<100?i.order:0;
+ if(published){m.mediaReview='pending';m.hide=true;}
+ const uploadGuard=published?publishedPhotoEligible:imageEligible;
  await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:'image/webp'}});
- try{const result=await env.DB.batch([env.DB.prepare("INSERT INTO entry_images(id,entry_code,object_key,media_type,byte_size,sort_order,metadata_json) SELECT ?,code,?,'image/webp',?,?,? FROM entries WHERE code=? AND "+imageEligible+" AND (SELECT COUNT(*) FROM entry_images WHERE entry_code=entries.code AND COALESCE(json_extract(metadata_json,'$.archived'),0)=0)<100").bind(id,key,bytes.length,order,JSON.stringify(m),d.code),env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,entry_code,'image_created',?,? FROM entry_images WHERE id=?").bind(crypto.randomUUID(),actor.id,JSON.stringify({id}),id)]);if(result[0].meta.changes!==1){await env.MEDIA.delete(key);return json({error:'protected_record_or_image_limit'},409)}}catch(e){await env.MEDIA.delete(key);throw e}
- return json({id},201);
+ try{const result=await env.DB.batch([env.DB.prepare("INSERT INTO entry_images(id,entry_code,object_key,media_type,byte_size,sort_order,metadata_json) SELECT ?,code,?,'image/webp',?,?,? FROM entries WHERE code=? AND "+uploadGuard+" AND (SELECT COUNT(*) FROM entry_images WHERE entry_code=entries.code AND COALESCE(json_extract(metadata_json,'$.archived'),0)=0)<100").bind(id,key,bytes.length,order,JSON.stringify(m),d.code),env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,entry_code,?,?,? FROM entry_images WHERE id=?").bind(crypto.randomUUID(),published?'image_draft_created':'image_created',actor.id,JSON.stringify({id}),id)]);if(result[0].meta.changes!==1){await env.MEDIA.delete(key);return json({error:'protected_record_or_image_limit'},409)}}catch(e){await env.MEDIA.delete(key);throw e}
+ return json({id,pending:Boolean(published)},201);
  }
- if(!['image-update','image-archive'].includes(route)||!validId(d.id))return json({error:'invalid_image'},400);
+ if(!['image-update','image-archive','image-approve'].includes(route)||!validId(d.id))return json({error:'invalid_image'},400);
  const row=await env.DB.prepare('SELECT metadata_json FROM entry_images WHERE id=? AND entry_code=?').bind(d.id,d.code).first();if(!row)return json({error:'not_found'},404);
  const prior=JSON.parse(row.metadata_json);if(prior.archived)return json({error:'archived_image'},409);
- const m=route==='image-archive'?{...prior,archived:true,archivedAt:new Date().toISOString()}:imageMetadata(d.patch||{},prior);
- const guard="id=? AND entry_code=? AND metadata_json=? AND EXISTS(SELECT 1 FROM entries WHERE code=entry_images.entry_code AND "+imageEligible+")";
- const result=await env.DB.batch([env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,entry_code,?,?,? FROM entry_images WHERE "+guard).bind(crypto.randomUUID(),route==='image-archive'?'image_archived':'image_updated',actor.id,JSON.stringify({id:d.id,previous:prior}),d.id,d.code,row.metadata_json),env.DB.prepare("UPDATE entry_images SET metadata_json=? WHERE "+guard).bind(JSON.stringify(m),d.id,d.code,row.metadata_json)]);
+ const pending=prior.mediaReview==='pending',approving=route==='image-approve';
+ if((pending&&!owner)||(published&&!pending)||(approving&&(!owner||!published||!pending)))return json({error:'protected_record'},409);
+ if(approving&&!reviewablePhoto(prior))return json({error:'image_credit_required'},422);
+ const m=approving?{...prior,mediaReview:'approved',hide:false}:route==='image-archive'?{...prior,archived:true,archivedAt:new Date().toISOString()}:imageMetadata(d.patch||{},prior);
+ if(pending&&!approving)m.hide=true;
+ const guard="id=? AND entry_code=? AND metadata_json=? AND EXISTS(SELECT 1 FROM entries WHERE code=entry_images.entry_code AND "+(published?publishedPhotoEligible:imageEligible)+")";
+ const result=await env.DB.batch([env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,entry_code,?,?,? FROM entry_images WHERE "+guard).bind(crypto.randomUUID(),approving?'image_approved':route==='image-archive'?'image_archived':'image_updated',actor.id,JSON.stringify({id:d.id,previous:prior}),d.id,d.code,row.metadata_json),env.DB.prepare("UPDATE entry_images SET metadata_json=? WHERE "+guard).bind(JSON.stringify(m),d.id,d.code,row.metadata_json)]);
  if(result[1].meta.changes!==1)return json({error:'state_conflict'},409);
- return json({id:d.id,archived:!!m.archived});
+ return json({id:d.id,archived:!!m.archived,pending:m.mediaReview==='pending',hide:m.hide!==false});
 }
 
 export default {async fetch(request,env,ctx){
@@ -72,7 +88,7 @@ export default {async fetch(request,env,ctx){
  try{
  if(['/v1/admin/feedback','/v1/admin/professionals','/v1/admin/accounts'].includes(url.pathname))return await manage(request,env,actor);
  if(url.pathname==='/v1/admin/sections')return await sectionRequest(request,env,actor,readJson);
- if(['/v1/admin/images','/v1/admin/image','/v1/admin/image-upload','/v1/admin/image-update','/v1/admin/image-archive'].includes(url.pathname))return await mediaRequest(request,env,actor,url);
+ if(['/v1/admin/images','/v1/admin/image','/v1/admin/image-upload','/v1/admin/image-update','/v1/admin/image-archive','/v1/admin/image-approve'].includes(url.pathname))return await mediaRequest(request,env,actor,url);
  if(request.method==='GET'&&(url.pathname==='/'||url.pathname==='/v1/admin/status')){
  const result=await env.DB.prepare('SELECT (SELECT COUNT(*) FROM entries WHERE code NOT IN (SELECT code FROM archived_entries)) AS entries, (SELECT COUNT(*) FROM public_entries) AS published, (SELECT MAX(version) FROM schema_migrations) AS schema').first();
  return json({ok:true,environment:'staging',authentication:'access_verified',draftWrites:env.DRAFT_WRITES==='enabled',...result});
