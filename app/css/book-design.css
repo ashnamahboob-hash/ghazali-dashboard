@@ -267,3 +267,22 @@
  .bk.ibn-reader .bk-title{gap:4px;padding-bottom:12px}
  .bk.ibn-reader .bk-sec{gap:8px}
 }
+
+/* Compact clickable source lists. */
+
+.gk-compact-references{margin-block:8px 0;padding-block:5px 0;min-width:0;border-top:1px solid var(--bk-border,#dce4d5)}
+.gk-compact-references h4{font-size:13px;line-height:1.45;font-weight:700;margin:0 0 3px;color:inherit}
+.gk-compact-ref-list{display:block;list-style:none!important;margin:0!important;padding:0!important;min-width:0;max-width:100%;font-size:13px;line-height:1.55;text-align:start}
+.gk-compact-ref-list li{margin:0!important;padding:3px 0!important;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;white-space:normal;border:0}
+.gk-compact-ref-list a.gk-ref-link{color:var(--bk-green,#064e3b);font-size:inherit;line-height:inherit;font-weight:500;text-decoration:underline;text-decoration-thickness:from-font;text-underline-offset:2px;white-space:normal;overflow-wrap:anywhere}
+.gk-compact-ref-list a.gk-ref-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.gk-ref-extra{display:inline-block;margin-inline-start:5px;font-size:.9em}
+[lang="ur"] .gk-compact-ref-list{line-height:1.85}
+@media(max-width:480px){.gk-compact-ref-list{font-size:12px;line-height:1.65}.gk-compact-references h4{font-size:12px}}
+
+.bk .bk-refs,.bk.ibn-reader .bk-refs{gap:4px;margin-top:12px;padding-top:8px}
+.bk .bk-refs>h3{font-size:14px;margin:0}
+.bk .bk-refs p{font-size:12px;line-height:1.55;margin:0 0 3px}
+.bk .bk-refs .sec{display:grid;gap:1px}
+.bk .bk-ibn-note .gk-compact-references{padding:5px 0 0;margin-top:7px}
+.bk .md-field-refs .md-field-body{font-size:13px;line-height:1.55}

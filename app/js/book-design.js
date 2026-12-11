@@ -64,6 +64,68 @@ function gkVisibleBlocks(value){
  return value.filter(b=>!gkAbsent(typeof b==='string'?b:b?.text)).map(b=>typeof b==='string'?{text:b}:b);
 }
 
+
+// Compact bibliographies; only presentation changes. Keep all citation text and destinations.
+function gkRefEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function gkRefNormalize(v){return String(v??'').normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640\u200b-\u200f\u202a-\u202e]/g,'').replace(/[يى]/g,'ی').replace(/[ۀہ]/g,'ه').replace(/ك/g,'ک').replace(/^\s*#{1,6}\s*/,'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function gkRefHeading(line){
+ const m=String(line??'').trim().match(/^([^:：\n]{1,65})(?:[:：]\s*(.*))?$/u);
+ if(!m)return null;
+ const n=gkRefNormalize(m[1]);
+ return /^(?:(?:د )?(?:علمی )?سرچ[یې]ن[ېیيه]|(?:علمی )?سرچینه|(?:علمی )?منابع(?: و م[اآ]خذ)?|(?:علمی )?م[اآ]خذ|(?:علمی )?حوال[هې](?: جات)?|حوالے|مراجع|المصادر|المراجع|(?:scientific |scholarly |bibliographic )?(?:sources|references)|bibliography)$/iu.test(n)?{title:m[1].replace(/\*\*/g,'').replace(/^#+\s*/, '').trim(),rest:(m[2]||'').trim()}:null;
+}
+function gkIbnNoteHeading(line){
+ const n=gkRefNormalize(line).replace(/[:：]\s*$/,'');
+ return /^(?:(?:علمی )?حاشی[هې]|حاشی[هې] علمی(?: و طبی سنتی)?|علمی و روایتی طبی حاشی[هې]|(?:scholarly and traditional medical|scientific|scholarly|editorial|marginal) note|marginal note)$/iu.test(n);
+}
+function gkRefSplit(value){
+ const lines=String(value??'').replace(/\r\n?/g,'\n').split('\n');
+ for(let i=0;i<lines.length;i++){
+  const h=gkRefHeading(lines[i]);if(!h)continue;
+  const refs=[h.rest,...lines.slice(i+1)].join('\n').trim();
+  if(refs)return {before:lines.slice(0,i).join('\n').trimEnd(),title:h.title,refs};
+ }
+ return null;
+}
+function gkRefSafeUrl(raw){
+ let v=String(raw).replace(/[.,;:!?،؛۔»”\]\u200e\u200f]+$/u,'');
+ while(v.endsWith(')')&&(v.match(/\)/g)||[]).length>(v.match(/\(/g)||[]).length)v=v.slice(0,-1);
+ try{const u=new URL(v);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return null;return {url:v,host:u.hostname}}catch{return null}
+}
+function gkReferenceList(value){
+ const rows=[];
+ const numbered=/^\s*(?:[0-9۰-۹٠-٩]{1,4}\s*[.)۔:\-–]|[-•])\s*/u;
+ for(let line of String(value??'').replace(/\r\n?/g,'\n').split('\n')){
+  line=line.trim();if(!line)continue;
+  const heading=gkRefHeading(line);
+  if(heading){line=heading.rest;if(!line)continue}
+  const continuation=/^(?:https?:\/\/|<https?:\/\/)/i.test(line);
+  if(rows.length&&(continuation||(!numbered.test(line)&&numbered.test(rows.at(-1)))))rows[rows.length-1]+=' '+line;
+  else rows.push(line);
+ }
+ if(!rows.length)return '';
+ const html=rows.map(row=>{
+  const links=[];
+  // Accept plain URLs, angle-bracket URLs and ordinary Markdown citation links.
+  let label=row.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s]+?)\)(?=\s|$|[.,;:،؛۔])/gi,(_,name,raw)=>{
+   const safe=gkRefSafeUrl(raw);if(!safe)return name+' ('+raw+')';links.push(safe);return name;
+  }).replace(/<?https?:\/\/[^\s<>"'،؛۔»“”]+>?/gi,raw=>{
+   const safe=gkRefSafeUrl(raw.replace(/^</,'').replace(/>$/,''));if(!safe)return raw;links.push(safe);return '';
+  }).replace(/\s+/g,' ').replace(/\s*[:：]\s*$/,'').trim();
+  const seen=new Set(),unique=links.filter(x=>!seen.has(x.url)&&seen.add(x.url));
+  if(!unique.length)return '<li>'+gkRefEscape(label)+'</li>';
+  const anchor=(u,t)=>'<a class="gk-ref-link" href="'+gkRefEscape(u.url)+'" target="_blank" rel="noopener noreferrer">'+gkRefEscape(t)+'</a>';
+  const main=anchor(unique[0],label||unique[0].host);
+  const extras=unique.slice(1).map(u=>'<span class="gk-ref-extra" dir="ltr">'+anchor(u,u.host)+'</span>').join('');
+  return '<li>'+main+extras+'</li>';
+ }).join('');
+ return '<ul class="gk-compact-ref-list" role="list">'+html+'</ul>';
+}
+function gkReferenceSection(value){
+ const p=gkRefSplit(value);if(!p)return null;
+ return {before:p.before,html:'<div class="gk-compact-references"><h4>'+gkRefEscape(p.title)+':</h4>'+gkReferenceList(p.refs)+'</div>'};
+}
+
 function paras(items,dir){return items&&items.length?detailParagraphs(items,dir):""}
 function lead(label,html){
  if(!html)return "";
@@ -316,30 +378,32 @@ function build(plant,previewRecord,indexOnly){
   var splitIbn=function(blocks){
    var parts={body:[],note:[]},inNote=false;
    (blocks||[]).forEach(function(b){
-    var subtitle=String(b.subtitle||"").trim(),isMarker=function(t){return /^(?:علم[یي]\s+)?حاش[یي][هېہ]\s*[:：]?\s*$/u.test(t)};
+    var subtitle=String(b.subtitle||"").trim(),isMarker=gkIbnNoteHeading;
     if(isMarker(subtitle)){inNote=true;subtitle=""}
     String(b.text||"").split(/\r?\n/).forEach(function(line){
      var t=line.trim();if(!t)return;
      var m=t.match(/^علم[یي]\s+حاش[یي][هېہ]\s*[:：]\s*(.*)$/u);
-     if(isMarker(t)||m){inNote=true;t=m?m[1].trim():"";if(!t)return}
+     if(isMarker(t)||m){if(!inNote&&/^[\sـ_\-–—]+$/u.test(parts.body.at(-1)?.text||''))parts.body.pop();inNote=true;t=m?m[1].trim():'';if(!t)return}
      parts[inNote?"note":"body"].push({text:t,subtitle:subtitle});subtitle="";
     });
    });return parts;
   };
   var parts=splitIbn(F.full_text),noteDir=dir,noteLang=lang;
   if(!parts.note.length&&lang!=="ps"){parts.note=splitIbn(gkVisibleBlocks(rec.fields?.ps?.full_text)).note;noteDir="rtl";noteLang="ps"}
-  var renderIbn=function(items,d,isNote){return items.map(function(b){
+  var renderIbn=function(items,d,isNote){var src=null;
+   if(isNote){var at=items.findIndex(function(b){return gkRefHeading(b.text)||gkRefHeading(b.subtitle)});if(at>=0){var first=items[at],joined=items.slice(at).map(function(b){return (b.subtitle?b.subtitle+": ":"")+b.text}).join("\n");src=gkReferenceSection(joined);if(src)items=items.slice(0,at);}}
+   return items.map(function(b){
    var t=b.text,m=isNote?t.match(/^([^:：\n]{1,36})[:：]\s*(.*)$/u):null;
    if(m&&/^(?:https?|ftp)$/i.test(m[1]))m=null;
    return '<p dir="'+d+'">'+(b.subtitle?'<strong>'+esc(b.subtitle)+'</strong> ':'')+(m?'<strong>'+esc(m[1])+':</strong> '+esc(m[2]):esc(t))+'</p>';
-  }).join("")};
+  }).join("")+(src?src.html:"")};
   var body=renderIbn(parts.body,dir,false),note=renderIbn(parts.note,noteDir,true),safety=paras(F.safety,dir);
   if(body||safety)chapters.push({id:"bk-c1",t:[fullLabel,fullLabel],html:'<div class="bk-ed">'+body+'</div>'+(safety?'<div class="bk-warn">'+safety+'</div>':'')});
   if(note)chapters.push({id:"bk-ibn-note",t:[noteLabel,noteLabel],html:'<div class="bk-ed bk-ibn-note" dir="'+noteDir+'" lang="'+noteLang+'">'+note+'</div>'});
  }else if(modern){
   MODERN_GROUPS.forEach(function(g,i){
    var cards=g[1].map(function(k){
-    var content=k==='chem_profile'?modernChemHtml(F[k],ml,F.molecular_formulas):k==='molecular_formulas'?modernMolecules(F[k],F.chem_profile,ml):k==='interactions'?(has(k)?modernInteractions(F[k],ml):''):paras(F[k],dir);
+    var content=k==='chem_profile'?modernChemHtml(F[k],ml,F.molecular_formulas):k==='molecular_formulas'?modernMolecules(F[k],F.chem_profile,ml):k==='interactions'?(has(k)?modernInteractions(F[k],ml):''):k==='refs'?gkReferenceList((F[k]||[]).map(b=>[b.subtitle,b.text].filter(Boolean).join(': ')).join('\n')):paras(F[k],dir);
     if(!content)return '';
     return '<article class="md-field md-field-'+k+'" data-field="'+k+'"><h3>'+mdIcon(k)+esc(MODERN_FIELDS[k][ml])+'</h3><div class="md-field-body">'+content+'</div></article>';
    }).join('');
@@ -419,7 +483,8 @@ function build(plant,previewRecord,indexOnly){
 
  /* references */
  var refs="";try{if(!previewRecord)refs=librarySource(plant).replace(/<h3>.*?<\/h3>/,"")}catch(e){}
- try{if(plant.link)refs+='<p><a href="'+esc(plant.link)+'" target="_blank" rel="noopener noreferrer">'+esc((typeof GK_ENTRY_VERIFY_LABEL!=="undefined"&&GK_ENTRY_VERIFY_LABEL[lang])||plant.link)+'</a></p>'}catch(e){}
+ try{if(gkRefSafeUrl(plant.link))refs+='<p><a href="'+esc(plant.link)+'" target="_blank" rel="noopener noreferrer">'+esc((typeof GK_ENTRY_VERIFY_LABEL!=="undefined"&&GK_ENTRY_VERIFY_LABEL[lang])||plant.link)+'</a></p>'}catch(e){}
+ if(!modern&&has("refs"))refs+=gkReferenceList(F.refs.map(b=>[b.subtitle,b.text].filter(Boolean).join(": ")).join("\n"));
  var refsHtml='<footer id="bk-refs" class="bk-refs" data-bk-sec="1"><h3 class="bk-serif">'+esc(x.refs[1])+'</h3>'+refs+'</footer>';
 
  /* nav chips */

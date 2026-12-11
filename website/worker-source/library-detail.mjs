@@ -30,6 +30,68 @@ const entryPath=(l,code)=>base(l)+encodeURIComponent(code)+'/';
 const book=d=>Object.hasOwn(books,d.sourceBook)?books[d.sourceBook]:str(d.sourceBook);
 const text=x=>esc(x).replace(/\r\n/g,'\n');
 function safeLink(x){try{const u=new URL(x);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}}
+
+// Compact bibliographies; only presentation changes. Keep all citation text and destinations.
+function gkRefEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function gkRefNormalize(v){return String(v??'').normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640\u200b-\u200f\u202a-\u202e]/g,'').replace(/[يى]/g,'ی').replace(/[ۀہ]/g,'ه').replace(/ك/g,'ک').replace(/^\s*#{1,6}\s*/,'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function gkRefHeading(line){
+ const m=String(line??'').trim().match(/^([^:：\n]{1,65})(?:[:：]\s*(.*))?$/u);
+ if(!m)return null;
+ const n=gkRefNormalize(m[1]);
+ return /^(?:(?:د )?(?:علمی )?سرچ[یې]ن[ېیيه]|(?:علمی )?سرچینه|(?:علمی )?منابع(?: و م[اآ]خذ)?|(?:علمی )?م[اآ]خذ|(?:علمی )?حوال[هې](?: جات)?|حوالے|مراجع|المصادر|المراجع|(?:scientific |scholarly |bibliographic )?(?:sources|references)|bibliography)$/iu.test(n)?{title:m[1].replace(/\*\*/g,'').replace(/^#+\s*/, '').trim(),rest:(m[2]||'').trim()}:null;
+}
+function gkIbnNoteHeading(line){
+ const n=gkRefNormalize(line).replace(/[:：]\s*$/,'');
+ return /^(?:(?:علمی )?حاشی[هې]|حاشی[هې] علمی(?: و طبی سنتی)?|علمی و روایتی طبی حاشی[هې]|(?:scholarly and traditional medical|scientific|scholarly|editorial|marginal) note|marginal note)$/iu.test(n);
+}
+function gkRefSplit(value){
+ const lines=String(value??'').replace(/\r\n?/g,'\n').split('\n');
+ for(let i=0;i<lines.length;i++){
+  const h=gkRefHeading(lines[i]);if(!h)continue;
+  const refs=[h.rest,...lines.slice(i+1)].join('\n').trim();
+  if(refs)return {before:lines.slice(0,i).join('\n').trimEnd(),title:h.title,refs};
+ }
+ return null;
+}
+function gkRefSafeUrl(raw){
+ let v=String(raw).replace(/[.,;:!?،؛۔»”\]\u200e\u200f]+$/u,'');
+ while(v.endsWith(')')&&(v.match(/\)/g)||[]).length>(v.match(/\(/g)||[]).length)v=v.slice(0,-1);
+ try{const u=new URL(v);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return null;return {url:v,host:u.hostname}}catch{return null}
+}
+function gkReferenceList(value){
+ const rows=[];
+ const numbered=/^\s*(?:[0-9۰-۹٠-٩]{1,4}\s*[.)۔:\-–]|[-•])\s*/u;
+ for(let line of String(value??'').replace(/\r\n?/g,'\n').split('\n')){
+  line=line.trim();if(!line)continue;
+  const heading=gkRefHeading(line);
+  if(heading){line=heading.rest;if(!line)continue}
+  const continuation=/^(?:https?:\/\/|<https?:\/\/)/i.test(line);
+  if(rows.length&&(continuation||(!numbered.test(line)&&numbered.test(rows.at(-1)))))rows[rows.length-1]+=' '+line;
+  else rows.push(line);
+ }
+ if(!rows.length)return '';
+ const html=rows.map(row=>{
+  const links=[];
+  // Accept plain URLs, angle-bracket URLs and ordinary Markdown citation links.
+  let label=row.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s]+?)\)(?=\s|$|[.,;:،؛۔])/gi,(_,name,raw)=>{
+   const safe=gkRefSafeUrl(raw);if(!safe)return name+' ('+raw+')';links.push(safe);return name;
+  }).replace(/<?https?:\/\/[^\s<>"'،؛۔»“”]+>?/gi,raw=>{
+   const safe=gkRefSafeUrl(raw.replace(/^</,'').replace(/>$/,''));if(!safe)return raw;links.push(safe);return '';
+  }).replace(/\s+/g,' ').replace(/\s*[:：]\s*$/,'').trim();
+  const seen=new Set(),unique=links.filter(x=>!seen.has(x.url)&&seen.add(x.url));
+  if(!unique.length)return '<li>'+gkRefEscape(label)+'</li>';
+  const anchor=(u,t)=>'<a class="gk-ref-link" href="'+gkRefEscape(u.url)+'" target="_blank" rel="noopener noreferrer">'+gkRefEscape(t)+'</a>';
+  const main=anchor(unique[0],label||unique[0].host);
+  const extras=unique.slice(1).map(u=>'<span class="gk-ref-extra" dir="ltr">'+anchor(u,u.host)+'</span>').join('');
+  return '<li>'+main+extras+'</li>';
+ }).join('');
+ return '<ul class="gk-compact-ref-list" role="list">'+html+'</ul>';
+}
+function gkReferenceSection(value){
+ const p=gkRefSplit(value);if(!p)return null;
+ return {before:p.before,html:'<div class="gk-compact-references"><h4>'+gkRefEscape(p.title)+':</h4>'+gkReferenceList(p.refs)+'</div>'};
+}
+
 function safeImage(x,code){try{const u=new URL(x,'https://ghazalikhazana.com');return u.origin==='https://ghazalikhazana.com'&&u.pathname==='/v1/media'&&u.searchParams.get('code')===code&&/^[a-f0-9-]{36}$/.test(u.searchParams.get('id')||'')?u.pathname+u.search:''}catch{return ''}}
 function paragraph(s){return text(s).split(/\n{2,}/).map(v=>'<p class="gk-entry-text">'+v+'</p>').join('')}
 function template(pages,l,code,title,description,main,status){
@@ -57,7 +119,12 @@ function renderEntry(r,l){
  const facts='<dl class="gk-entry-facts">'+info.map(([k,v,language])=>'<div><dt>'+esc(k)+'</dt><dd><bdi'+(language?' lang="'+language+'"':'')+'>'+esc(v)+'</bdi></dd></div>').join('')+'</dl>';
  const images=media.length?'<div class="gk-entry-gallery">'+media.map(x=>'<figure><img loading="lazy" decoding="async" src="'+esc(safeImage(x.url,code))+'" alt="'+esc(str(x.label)||title)+'"><figcaption>'+[str(x.label),str(x.author)&&t.photoCredit+': '+str(x.author),t.license+': '+str(x.license)].filter(Boolean).map(esc).join(' · ')+'</figcaption></figure>').join('')+'</div>':'';
  const toc='<nav class="gk-entry-toc" aria-label="'+esc(t.contents)+'"><h2>'+esc(t.contents)+'</h2>'+sections.map(s=>'<a href="#field-'+s.id+'">'+esc(s.title)+'</a>').join('')+'<a href="#entry-source">'+esc(t.reference)+'</a></nav>';
- const blocks=sections.map(s=>'<section class="gk-entry-section'+(s.id==='mzr'?' gk-entry-caution':'')+'" id="field-'+s.id+'"><h2>'+esc(s.title)+'</h2>'+paragraph(s.body)+'</section>').join('');
+
+ const blocks=sections.map(s=>{
+  const split=s.id==='full_text'&&/^IB(?:-[TAMOFS])?\d{4,}$/.test(code)?gkReferenceSection(s.body):null;
+  const body=s.id==='refs'?gkReferenceList(s.body):split?(split.before?paragraph(split.before):'')+split.html:paragraph(s.body);
+  return '<section class="gk-entry-section'+(s.id==='mzr'?' gk-entry-caution':s.id==='refs'?' gk-entry-ref-section':'')+'" id="field-'+s.id+'"><h2>'+esc(s.title)+'</h2>'+body+'</section>';
+ }).join('');
  const url=safeLink(str(d.link));
  const reference='<section class="gk-entry-section gk-entry-source" id="entry-source"><h2>'+esc(t.reference)+'</h2>'+facts+(url?'<a class="gk-source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(t.link)+' ↗</a>':'')+'</section>';
  const missing=r.kind==='index'?t.index:!sections.length?t.missing:'';
