@@ -312,9 +312,30 @@ function build(plant,previewRecord,indexOnly){
  if(ibn){
   var fullLabel=["بشپړ متن","متن کامل","مکمل متن","Full text"][ml];
   var missing=["بشپړ متن لا نه دئ ثبت سوی.","متن کامل هنوز ثبت نشده است.","مکمل متن ابھی درج نہیں ہوا۔","Full text has not yet been entered."][ml];
-  var body=(F.full_text||[]).flatMap(function(b){return String(b.text||"").split(/\r?\n+/).map(function(t){return t.trim()}).filter(Boolean).map(function(t){return {text:t,subtitle:b.subtitle||""}})}).map(function(b){var t=b.text,match=t.match(/^\S+(?:\s+\S+){0,2}/u),start=match?match[0]:t;return '<p dir="'+dir+'" style="margin:0 0 1.2em;padding-bottom:.65em;border-bottom:1px solid var(--bk-border);white-space:pre-wrap">'+(b.subtitle?'<strong style="font-size:1.15em;color:var(--bk-green)">'+esc(b.subtitle)+'</strong> ':'')+'<strong style="font-size:1.12em;color:var(--bk-green)">'+esc(start)+'</strong>'+esc(t.slice(start.length))+'</p>'}).join("");
-  var safety=paras(F.safety,dir);
+  var noteLabel=["حاشیه","حاشیه","حاشیہ","Marginal note"][ml];
+  var splitIbn=function(blocks){
+   var parts={body:[],note:[]},inNote=false;
+   (blocks||[]).forEach(function(b){
+    var subtitle=String(b.subtitle||"").trim(),isMarker=function(t){return /^(?:علم[یي]\s+)?حاش[یي][هېہ]\s*[:：]?\s*$/u.test(t)};
+    if(isMarker(subtitle)){inNote=true;subtitle=""}
+    String(b.text||"").split(/\r?\n/).forEach(function(line){
+     var t=line.trim();if(!t)return;
+     var m=t.match(/^علم[یي]\s+حاش[یي][هېہ]\s*[:：]\s*(.*)$/u);
+     if(isMarker(t)||m){inNote=true;t=m?m[1].trim():"";if(!t)return}
+     parts[inNote?"note":"body"].push({text:t,subtitle:subtitle});subtitle="";
+    });
+   });return parts;
+  };
+  var parts=splitIbn(F.full_text),noteDir=dir,noteLang=lang;
+  if(!parts.note.length&&lang!=="ps"){parts.note=splitIbn(gkVisibleBlocks(rec.fields?.ps?.full_text)).note;noteDir="rtl";noteLang="ps"}
+  var renderIbn=function(items,d,isNote){return items.map(function(b){
+   var t=b.text,m=isNote?t.match(/^([^:：\n]{1,36})[:：]\s*(.*)$/u):null;
+   if(m&&/^(?:https?|ftp)$/i.test(m[1]))m=null;
+   return '<p dir="'+d+'">'+(b.subtitle?'<strong>'+esc(b.subtitle)+'</strong> ':'')+(m?'<strong>'+esc(m[1])+':</strong> '+esc(m[2]):esc(t))+'</p>';
+  }).join("")};
+  var body=renderIbn(parts.body,dir,false),note=renderIbn(parts.note,noteDir,true),safety=paras(F.safety,dir);
   if(body||safety)chapters.push({id:"bk-c1",t:[fullLabel,fullLabel],html:'<div class="bk-ed">'+body+'</div>'+(safety?'<div class="bk-warn">'+safety+'</div>':'')});
+  if(note)chapters.push({id:"bk-ibn-note",t:[noteLabel,noteLabel],html:'<div class="bk-ed bk-ibn-note" dir="'+noteDir+'" lang="'+noteLang+'">'+note+'</div>'});
  }else if(modern){
   MODERN_GROUPS.forEach(function(g,i){
    var cards=g[1].map(function(k){
@@ -407,12 +428,12 @@ function build(plant,previewRecord,indexOnly){
  chips+='<button type="button" class="bk-chip" data-t="bk-refs" onclick="bkJump(\'bk-refs\')">'+esc(x.refs[0])+'</button>';
 
  var secs=chapters.map(function(c,i){
-  return '<section id="'+c.id+'" class="bk-sec" data-bk-sec="1"><div class="bk-sec-head"><small>'+esc(modern?String(i+1).padStart(2,'0'):x.ords[i]||"")+'</small><h2 class="bk-serif">'+(modern?mdIcon(c.icon):'')+esc(c.t[1])+'</h2></div>'+c.html+'</section>';
+  return '<section id="'+c.id+'" class="bk-sec" data-bk-sec="1"><div class="bk-sec-head"><small>'+esc(ibn?"":modern?String(i+1).padStart(2,'0'):x.ords[i]||"")+'</small><h2 class="bk-serif">'+(modern?mdIcon(c.icon):'')+esc(c.t[1])+'</h2></div>'+c.html+'</section>';
  }).join(modern?'':divider());
 
  var paper=ls("gk_bkpaper")||(typeof th!=="undefined"&&th==="night"?"night":"day");
  var fs=+ls("gk_bkfs")||17;if(fs<14||fs>23)fs=17;
- return '<div class="bk'+(modern?' md-monograph':'')+'" dir="'+dir+'" lang="'+lang+'" data-paper="'+paper+'" data-i="'+idx+'" style="--bk-fs:'+fs+'px">'+
+ return '<div class="bk'+(modern?' md-monograph':ibn?' ibn-reader':'')+'" dir="'+dir+'" lang="'+lang+'" data-paper="'+paper+'" data-i="'+idx+'" style="--bk-fs:'+fs+'px">'+
   '<header class="bk-head"><div class="bk-bar"><div class="bk-left">'+
    '<button type="button" class="bk-btn bk-back" onclick="bkBack()" aria-label="'+esc(x.aBack)+'">'+svg("back")+'</button>'+
    '<div class="bk-ttl"><h1>'+esc(name)+(modern||ibn?'':' — '+esc(x.booklet))+'</h1><p>'+esc(t().title)+'</p></div></div>'+
