@@ -315,3 +315,39 @@
 .bk-ibn-refs .gk-compact-ref-list li{padding:2px 0!important}
 .bk-ibn-refs .bk-ibn-book-ref{margin-top:6px;border-top:1px solid var(--bk-border);padding-top:6px}
 .bk-ibn-refs .bk-ibn-book-ref p{margin:0 0 3px;line-height:1.55}
+
+/* One shared, compact Ibn reader layout on every entry and in every language. */
+.bk.ibn-reader .bk-main{display:grid;gap:10px;padding:12px 12px 8px}
+.bk.ibn-reader .bk-main>.bk-div{display:none}
+.bk.ibn-reader .bk-title{gap:3px;padding:0 0 4px}
+.bk.ibn-reader .bk-title h2{font-size:clamp(21px,5vw,27px);line-height:1.45;padding-top:0}
+.bk.ibn-reader .bk-badge{font-size:11px;padding:3px 8px;line-height:1.5}
+.bk.ibn-reader .bk-sci{font-size:13px;line-height:1.5}
+.bk.ibn-reader .bk-photos{padding:8px 9px;border-radius:11px;box-shadow:none;min-width:0}
+.bk.ibn-reader .bk-ibn-photo-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;margin-bottom:5px}
+.bk.ibn-reader .bk-ibn-photo-head h3{margin:0!important;padding:0;font-size:13px;line-height:1.5}
+.bk.ibn-reader .bk-ibn-photo-soon{font-size:10.5px;color:var(--bk-muted);line-height:1.4}
+.bk.ibn-reader .bk-ibn-photo-panel .ps-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:start}
+.bk.ibn-reader .bk-ibn-photo-panel figure{min-width:0}
+.bk.ibn-reader .bk-ibn-photo-slot{height:clamp(48px,13vw,72px);display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0}
+.bk.ibn-reader .bk-ibn-photo-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bk.ibn-reader .bk-ibn-photo-slot .ps-empty,.bk.ibn-reader .bk-ibn-photo-slot .ps-img{height:100%;min-width:0;aspect-ratio:auto;border-radius:8px}
+.bk.ibn-reader .bk-ibn-photo-slot .ps-empty{border-width:1px}
+.bk.ibn-reader .bk-ibn-photo-slot .ps-empty svg{width:21px;height:21px}
+.bk.ibn-reader .bk-ibn-photo-slot .ps-img img{object-fit:cover;width:100%;height:100%}
+.bk.ibn-reader .bk-ibn-photo-panel figcaption{font-size:10.5px;line-height:1.4;margin-top:3px;padding:0;overflow-wrap:anywhere}
+.bk.ibn-reader .bk-ibn-photo-panel .ps-credit{font-size:10.5px;line-height:1.5;margin:3px 0 0}
+.bk.ibn-reader .bk-names{padding:9px;margin:0;border-radius:11px}
+.bk.ibn-reader .bk-names-head{padding-bottom:4px;margin-bottom:5px}
+.bk.ibn-reader .bk-names-head h3{font-size:15px}
+.bk.ibn-reader .bk-grid{gap:5px}
+.bk.ibn-reader .bk-cell{padding:5px 6px;border-radius:8px}
+.bk.ibn-reader .bk-cell strong{font-size:13px}
+.bk.ibn-reader .bk-names .bk-note{margin-top:5px}
+.bk.ibn-reader .bk-sec{gap:6px}
+.bk.ibn-reader .bk-sec-head{padding-bottom:4px}
+.bk.ibn-reader .bk-sec-head h2{margin:0;line-height:1.5}
+.bk.ibn-reader .bk-ibn-note{padding:9px 10px}
+.bk.ibn-reader .bk-refs.bk-ibn-refs{margin:0}
+@media(min-width:601px){.bk.ibn-reader .bk-main{padding-inline:18px}}
+@media(max-width:360px){.bk.ibn-reader .bk-main{padding-inline:8px}.bk.ibn-reader .bk-photos{padding-inline:6px}.bk.ibn-reader .bk-ibn-photo-panel .ps-row{gap:4px}}
