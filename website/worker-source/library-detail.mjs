@@ -44,6 +44,27 @@ function gkIbnNoteHeading(line){
  const n=gkRefNormalize(line).replace(/[:：]\s*$/,'');
  return /^(?:(?:علمی )?حاشی[هې]|حاشی[هې] علمی(?: و طبی سنتی)?|علمی و روایتی طبی حاشی[هې]|(?:scholarly and traditional medical|scientific|scholarly|editorial|marginal) note|marginal note)$/iu.test(n);
 }
+
+const gkIbnNoteLabels={ps:'\u0639\u0644\u0645\u064a \u062d\u0627\u0634\u06cc\u0647',fa:'\u062d\u0627\u0634\u06cc\u06c0 \u0639\u0644\u0645\u06cc',ur:'\u0639\u0644\u0645\u06cc \u062d\u0627\u0634\u06cc\u06c1',en:'Scholarly note'};
+function gkSplitIbnNote(value){
+ const lines=String(value??'').replace(/\r\n?/g,'\n').split('\n');
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i].trim().replace(/^#{1,6}\s*/,'');
+  const colon=line.search(/[:\uff1a]/);
+  const title=(colon<0?line:line.slice(0,colon)).replace(/\*\*/g,'').trim();
+  if(!gkIbnNoteHeading(title))continue;
+  const inline=colon<0?'':line.slice(colon+1).replace(/^\s*\*\*\s*/,'').trim();
+  const body=[inline,...lines.slice(i+1)].join('\n').trim();
+  if(!body)continue;
+  const original=lines.slice(0,i);
+  // Remove only a decorative dividing rule immediately before the note.
+  while(original.length&&!original.at(-1).trim())original.pop();
+  if(/^[\s\u0640_\-=??]{3,}$/u.test(original.at(-1)||''))original.pop();
+  return {original:original.join('\n').trimEnd(),title,body};
+ }
+ return null;
+}
+
 function gkRefSplit(value){
  const lines=String(value??'').replace(/\r\n?/g,'\n').split('\n');
  for(let i=0;i<lines.length;i++){
@@ -113,17 +134,25 @@ function renderEntry(r,l){
  const source=book(d), sections=[];
  if(!gkAbsent(d.otherNames?.[l]))sections.push({id:'names',title:t.names,body:str(d.otherNames[l])});
  const sourceText=x=>gkVisibleBlocks(x).map(b=>[str(b.subtitle),b.text].filter(Boolean).join(': ')).join('\n\n');
- for(const key of fields){const v=sourceText(f[key]);if(v)sections.push({id:key,title:t.field[key]||extraLabels[l][key],body:v})}
+ const isIbn=d.sourceBook==='ibn'||/^IB(?:-[TAMOFS])?\d{4,}$/.test(code);
+ for(const key of fields){
+  const v=sourceText(f[key]);if(!v)continue;
+  const note=isIbn&&key==='full_text'?gkSplitIbnNote(v):null;
+  const title=t.field[key]||extraLabels[l][key];
+  if(!note){sections.push({id:key,title,body:v});continue}
+  if(note.original)sections.push({id:key,title,body:note.original});
+  sections.push({id:'marginal-note',title:note.title,tocTitle:gkIbnNoteLabels[l],body:note.body});
+ }
  const media=r.kind==='full'&&Array.isArray(r.images)?r.images.filter(x=>x&&str(x.license)&&safeImage(x.url,code)):[];
  const info=[[t.scientific,str(d.scientific),'la'],[t.family,str(d.family),'la'],[t.source,source,'ar'],[t.pages,str(d.pages),''],[t.code,code,'en']].filter(x=>x[1]);
  const facts='<dl class="gk-entry-facts">'+info.map(([k,v,language])=>'<div><dt>'+esc(k)+'</dt><dd><bdi'+(language?' lang="'+language+'"':'')+'>'+esc(v)+'</bdi></dd></div>').join('')+'</dl>';
  const images=media.length?'<div class="gk-entry-gallery">'+media.map(x=>'<figure><img loading="lazy" decoding="async" src="'+esc(safeImage(x.url,code))+'" alt="'+esc(str(x.label)||title)+'"><figcaption>'+[str(x.label),str(x.author)&&t.photoCredit+': '+str(x.author),t.license+': '+str(x.license)].filter(Boolean).map(esc).join(' · ')+'</figcaption></figure>').join('')+'</div>':'';
- const toc='<nav class="gk-entry-toc" aria-label="'+esc(t.contents)+'"><h2>'+esc(t.contents)+'</h2>'+sections.map(s=>'<a href="#field-'+s.id+'">'+esc(s.title)+'</a>').join('')+'<a href="#entry-source">'+esc(t.reference)+'</a></nav>';
+ const toc='<nav class="gk-entry-toc" aria-label="'+esc(t.contents)+'"><h2>'+esc(t.contents)+'</h2>'+sections.map(s=>'<a href="#field-'+s.id+'">'+esc(s.tocTitle||s.title)+'</a>').join('')+'<a href="#entry-source">'+esc(t.reference)+'</a></nav>';
 
  const blocks=sections.map(s=>{
-  const split=s.id==='full_text'&&/^IB(?:-[TAMOFS])?\d{4,}$/.test(code)?gkReferenceSection(s.body):null;
+  const split=isIbn&&(s.id==='full_text'||s.id==='marginal-note')?gkReferenceSection(s.body):null;
   const body=s.id==='refs'?gkReferenceList(s.body):split?(split.before?paragraph(split.before):'')+split.html:paragraph(s.body);
-  return '<section class="gk-entry-section'+(s.id==='mzr'?' gk-entry-caution':s.id==='refs'?' gk-entry-ref-section':'')+'" id="field-'+s.id+'"><h2>'+esc(s.title)+'</h2>'+body+'</section>';
+  return '<section class="gk-entry-section'+(s.id==='mzr'?' gk-entry-caution':s.id==='refs'?' gk-entry-ref-section':s.id==='marginal-note'?' gk-entry-marginal-note':'')+'" id="field-'+s.id+'"><h2>'+esc(s.title)+'</h2>'+body+'</section>';
  }).join('');
  const url=safeLink(str(d.link));
  const reference='<section class="gk-entry-section gk-entry-source" id="entry-source"><h2>'+esc(t.reference)+'</h2>'+facts+(url?'<a class="gk-source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(t.link)+' ↗</a>':'')+'</section>';
