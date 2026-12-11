@@ -19,6 +19,12 @@ pages_default["/website-i18n.css"] = pages_default["/website-i18n.css"].replace(
   ".gk-footer .gk-social-pending:not([href]){display:none!important}",
   ".gk-footer .gk-social-pending:not([href]){display:inline-grid;border-style:dashed;opacity:.73}"
 );
+// Contact pages already have the full social group in their shared footer.
+for (const localizedContact of ["/contact/index.html", "/ps/contact/index.html", "/fa/contact/index.html", "/ur/contact/index.html"]) {
+  pages_default[localizedContact] = pages_default[localizedContact].replace(
+    /<section class="gk-contact-panel gk-contact-social">[\s\S]*?<\/section>/, ""
+  );
+}
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
