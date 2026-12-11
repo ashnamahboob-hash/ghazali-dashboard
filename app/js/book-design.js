@@ -365,6 +365,38 @@ async function gkLoadOriginalArabic(el){
 }
 document.addEventListener('toggle',function(e){var el=e.target;if(el?.matches?.('details.bk-original-arabic'))gkLoadOriginalArabic(el)},true);
 
+// Compact marginalia presentation only; keep every original heading and value.
+function gkIbnCompactNote(items,dir){
+ const lines=items.map(b=>[b.subtitle,b.text].filter(Boolean).join(': '));
+ const other=new Set(['نور نومونه','نام‌های دیگر','نامهای دیگر','نام های دیگر','دیگر نام‌ها','دیگر نام','Other names'].map(gkRefNormalize));
+ const names=new Set(['عربي','عربی','بربري','بربری','پښتو','پشتو','فارسي','فارسی','دري','دری','اردو','هندي','هندی','انګلیسي','انګليسي','انگلیسی','انگریزی','یوناني','يوناني','یونانی','لاتین','سنګسکرت','سنسکرت','ترکي','ترکی','عبراني','عبرانی','سریاني','سریانی','Arabic','Berber','Pashto','Persian','Dari','Urdu','Hindi','English','Greek','Latin','Sanskrit','Turkish','Hebrew','Syriac'].map(gkRefNormalize));
+ const field=line=>{const m=String(line).match(/^([^:：\n]{1,65})[:：]\s*(.*)$/u);return m&&!/^(https?|ftp)$/i.test(m[1])?{label:m[1],value:m[2],key:gkRefNormalize(m[1])}:null};
+ let html='',inNames=false;
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],m=field(line);
+  if(m&&other.has(m.key)){
+   inNames=true;
+   html+='<div class="bk-note-other-heading"><strong>'+esc(m.label)+':</strong>'+(m.value?' '+esc(m.value):'')+'</div>';
+   continue;
+  }
+  if(m&&inNames&&names.has(m.key)){
+   let value=m.value;
+   if(!value&&i+1<lines.length&&!field(lines[i+1]))value=lines[++i];
+   html+='<div class="bk-note-name-row"><strong>'+esc(m.label)+':</strong><span>'+esc(value)+'</span></div>';
+   continue;
+  }
+  if(m){
+   inNames=false;
+   let value=m.value;
+   if(!value&&i+1<lines.length&&!field(lines[i+1]))value=lines[++i];
+   html+='<p class="bk-note-field" dir="'+dir+'"><strong>'+esc(m.label)+':</strong>'+(value?' '+esc(value):'')+'</p>';
+  }else{
+   html+='<p class="bk-note-field" dir="'+dir+'">'+esc(line)+'</p>';
+  }
+ }
+ return html;
+}
+
 function build(plant,previewRecord,indexOnly){
  var code=plant.taj?.[0]||"",isTaj=/^(?:TM-(?:PL|AN|MN|OL|MF)-\d{4}|T\d+)$/i.test(code);
  var stored=wordDetailLayout.records[code];
@@ -390,7 +422,7 @@ function build(plant,previewRecord,indexOnly){
 
  var idx=H.indexOf(plant),isFav=idx>-1&&fav.indexOf(idx)>-1;
  var name=previewRecord?rec.name[lang]:herbDisplay(plant),sci=rec.scientific||"",fam=rec.family||"";
- var chapters=[];
+ var chapters=[],ibnNoteRefs="";
  var ibn=/^IB(?:-[TAMOFS])?\d{4,}$/.test(plant.taj[0]);
  if(ibn){
   var fullLabel=["بشپړ متن","متن کامل","مکمل متن","Full text"][ml];
@@ -412,12 +444,13 @@ function build(plant,previewRecord,indexOnly){
   var parts=splitIbn(F.full_text),noteDir=dir,noteLang=lang;
   if(!parts.note.length&&lang!=="ps"){parts.note=splitIbn(gkVisibleBlocks(rec.fields?.ps?.full_text)).note;noteDir="rtl";noteLang="ps"}
   var renderIbn=function(items,d,isNote){var src=null;
-   if(isNote){var at=items.findIndex(function(b){return gkRefHeading(b.text)||gkRefHeading(b.subtitle)});if(at>=0){var first=items[at],joined=items.slice(at).map(function(b){return (b.subtitle?b.subtitle+": ":"")+b.text}).join("\n");src=gkReferenceSection(joined);if(src)items=items.slice(0,at);}}
+   if(isNote){var at=items.findIndex(function(b){return gkRefHeading(b.text)||gkRefHeading(b.subtitle)});if(at>=0){var first=items[at],joined=items.slice(at).map(function(b){return (b.subtitle?b.subtitle+": ":"")+b.text}).join("\n");src=gkReferenceSection(joined);if(src){items=items.slice(0,at);ibnNoteRefs=src.html;}}}
+   if(isNote)return gkIbnCompactNote(items,d);
    return items.map(function(b){
    var t=b.text,m=isNote?t.match(/^([^:：\n]{1,36})[:：]\s*(.*)$/u):null;
    if(m&&/^(?:https?|ftp)$/i.test(m[1]))m=null;
    return '<p dir="'+d+'">'+(b.subtitle?'<strong>'+esc(b.subtitle)+'</strong> ':'')+(m?'<strong>'+esc(m[1])+':</strong> '+esc(m[2]):esc(t))+'</p>';
-  }).join("")+(src?src.html:"")};
+  }).join("")};
   var body=renderIbn(parts.body,dir,false),note=renderIbn(parts.note,noteDir,true),safety=paras(F.safety,dir);
   if(body||safety)chapters.push({id:"bk-c1",t:[fullLabel,fullLabel],html:'<div class="bk-ed">'+body+'</div>'+(safety?'<div class="bk-warn">'+safety+'</div>':'')});
   if(plant.hasOriginalArabic===true&&!indexOnly&&!previewRecord)chapters.push({id:"bk-ibn-arabic",t:[(gkOriginalArabicLabels[lang]||gkOriginalArabicLabels.ps)[0]],originalArabic:true});
@@ -507,7 +540,7 @@ function build(plant,previewRecord,indexOnly){
  var refs="";try{if(!previewRecord)refs=librarySource(plant).replace(/<h3>.*?<\/h3>/,"")}catch(e){}
  try{if(gkRefSafeUrl(plant.link))refs+='<p><a href="'+esc(plant.link)+'" target="_blank" rel="noopener noreferrer">'+esc((typeof GK_ENTRY_VERIFY_LABEL!=="undefined"&&GK_ENTRY_VERIFY_LABEL[lang])||plant.link)+'</a></p>'}catch(e){}
  if(!modern&&has("refs"))refs+=gkReferenceList(F.refs.map(b=>[b.subtitle,b.text].filter(Boolean).join(": ")).join("\n"));
- var refsHtml='<footer id="bk-refs" class="bk-refs" data-bk-sec="1"><h3 class="bk-serif">'+esc(x.refs[1])+'</h3>'+refs+'</footer>';
+ var refsHtml=ibn?'<footer id="bk-refs" class="bk-refs bk-ibn-refs" data-bk-sec="1"><details><summary>'+esc(x.refs[0])+'</summary><div class="bk-ibn-ref-body">'+ibnNoteRefs+'<div class="bk-ibn-book-ref">'+refs+'</div></div></details></footer>':'<footer id="bk-refs" class="bk-refs" data-bk-sec="1"><h3 class="bk-serif">'+esc(x.refs[1])+'</h3>'+refs+'</footer>';
 
  /* nav chips */
  var chips=hasNames?'<button type="button" class="bk-chip on" data-t="bk-names" onclick="bkJump(\'bk-names\')">'+esc(x.other)+'</button>':'';
@@ -560,6 +593,7 @@ window.bkShare=function(){var b=root();if(b&&b.dataset.i!=="-1")shareHerb(+b.dat
 window.bkJump=function(id){
  var el=document.getElementById(id),b=root();if(!el||!b)return;
  if(el.matches("details.bk-original-arabic")){el.open=true;gkLoadOriginalArabic(el);}
+ if(el.matches(".bk-ibn-refs")){var details=el.querySelector("details");if(details)details.open=true;}
  var hd=b.querySelector(".bk-head"),y=el.getBoundingClientRect().top+window.scrollY-(hd?hd.getBoundingClientRect().height:0)-8;
  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
 };
