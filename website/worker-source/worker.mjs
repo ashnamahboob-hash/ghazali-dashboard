@@ -1,3 +1,4 @@
+import {gkNaskhWoff2,gkNaskhLicense} from './naskh-font.mjs';
 import {gkGulzarWoff2,gkGulzarLicense} from './urdu-gulzar.mjs';
 import {privatePage} from './public-seo.mjs';
 import responsiveAssets from './responsive-assets.mjs';
@@ -39,6 +40,13 @@ pages_default["/site-fonts/gulzar-OFL.txt"] = gkGulzarLicense;
 pages_default["/website-urdu.css"] = "/* Urdu typography only. Jameel is used only if already installed on the reader's device. */\n@font-face{font-family:\"Gulzar\";src:url(\"/site-fonts/gulzar-urdu-v14.woff2\") format(\"woff2\");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}\nhtml[lang=ur]{--site-type:\"Jameel Noori Nastaleeq\",\"Gulzar\",\"Noto Nastaliq Urdu\",\"Noto Sans Arabic\",\"Noto Sans\",serif}\nhtml[lang=ur] [lang=ur]:not(html){font-family:var(--site-type)}\nhtml[lang=ur] .gk-header .gk-lang-toggle{line-height:1.55}\nhtml[lang=ur] .gk-entry-section .gk-entry-text{line-height:2.2}\n";
 for(const urPath of Object.keys(pages_default)){
  if(/^\/ur\/.*index\.html$/.test(urPath)) pages_default[urPath]=pages_default[urPath].replace("</head>",'<link rel="stylesheet" href="/website-urdu.css"></head>');
+}
+font_assets_default["/site-fonts/noto-naskh-arabic-v44.woff2"] = gkNaskhWoff2;
+pages_default["/site-fonts/noto-naskh-arabic-OFL.txt"] = gkNaskhLicense;
+pages_default["/website-rtl-naskh.css"] = "/* One script typeface for the three right-to-left versions. */\n@font-face{font-family:\"Ghazali Naskh\";src:url(\"/site-fonts/noto-naskh-arabic-v44.woff2\") format(\"woff2\");font-style:normal;font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}\nhtml:is([lang=ps],[lang=fa],[lang=ur]){--site-type:\"Ghazali Naskh\",\"Noto Sans Arabic\",\"Noto Sans\",serif}\nhtml:is([lang=ps],[lang=fa],[lang=ur]) :is([lang=ps],[lang=fa],[lang=ur]):not(html){font-family:var(--site-type)}\n";
+for(const rtlPath of Object.keys(pages_default)){
+ if(!/^\/(?:ps|fa|ur)\/.*index\.html$/.test(rtlPath)) continue;
+ pages_default[rtlPath]=pages_default[rtlPath].replace('<link rel="stylesheet" href="/website-urdu.css">','').replace("</head>",'<link rel="stylesheet" href="/website-rtl-naskh.css"></head>');
 }
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
