@@ -10,7 +10,9 @@ const str=value=>typeof value==='string'?value:'';
 function fullPayload(record,pages){
  const localized=key=>Object.fromEntries(locales.map(l=>[l,str(record[key]?.[l])]));
  const clean=value=>typeof value==='string'?value:Array.isArray(value)?value.map(x=>typeof x==='string'?x:{text:str(x?.text)}):'';
- return {code:record.code,status:'approved',sourceBook:str(record.sourceBook),category:str(record.category),pages,
+ const originalArabic=record.fields?.ar?.full_text;
+ const arabic=record.sourceBook==='ibn'&&/^IB(?:-[TAMOFS])?\d{4,}$/.test(record.code||'')&&record.translationSourceLanguage!=='ps'&&typeof originalArabic==='string'&&originalArabic.trim()?{originalArabic}:{};
+ return {...arabic,code:record.code,status:'approved',sourceBook:str(record.sourceBook),category:str(record.category),pages,
   names:localized('names'),otherNames:localized('otherNames'),scientific:str(record.scientific),family:str(record.family),type:str(record.type),link:str(record.link),
   fields:Object.fromEntries(locales.map(l=>[l,Object.fromEntries(Object.entries(record.fields?.[l]||{}).filter(([key])=>/^[a-zA-Z0-9_]{1,80}$/.test(key)).map(([k,v])=>[k,clean(v)]))]))};
 }

@@ -143,6 +143,7 @@ function template(pages,l,code,title,description,main,status){
  if(status!==200)h=h.replace('</head>','<meta name="robots" content="noindex"></head>');
  return h;
 }
+const gkOriginalArabicLabels={"ps":"عربي اصلي متن","fa":"متن اصلی عربی","ur":"اصل عربی متن","en":"Original Arabic text"};
 function renderEntry(r,l){
  const d=r.data,t=labels[l], code=r.code, found=langs.find(x=>x===l&&str(d.names?.[x]))||langs.find(x=>str(d.names?.[x])),title=str(d.names?.[found])||code;
  const f=r.kind==='full'&&d.fields?.[l]&&typeof d.fields[l]==='object'?d.fields[l]:{};
@@ -154,9 +155,9 @@ function renderEntry(r,l){
   const v=sourceText(f[key]);if(!v)continue;
   const note=isIbn&&key==='full_text'?gkSplitIbnNote(v):null;
   const title=t.field[key]||extraLabels[l][key];
-  if(!note){sections.push({id:key,title,body:v});continue}
-  if(note.original)sections.push({id:key,title,body:note.original});
-  sections.push({id:'marginal-note',title:note.title,tocTitle:gkIbnNoteLabels[l],body:note.body});
+  if(!note){sections.push({id:key,title,body:v});}else if(note.original)sections.push({id:key,title,body:note.original});
+  if(isIbn&&key==='full_text'&&r.kind==='full'&&typeof r.originalArabic==='string'&&r.originalArabic.trim())sections.push({id:'original-arabic',title:gkOriginalArabicLabels[l],body:r.originalArabic});
+  if(note)sections.push({id:'marginal-note',title:note.title,tocTitle:gkIbnNoteLabels[l],body:note.body});
  }
  const media=r.kind==='full'&&Array.isArray(r.images)?r.images.filter(x=>x&&str(x.license)&&safeImage(x.url,code)):[];
  const info=[[t.scientific,str(d.scientific),'la'],[t.family,str(d.family),'la'],[t.source,source,'ar'],[t.pages,str(d.pages),''],[t.code,code,'en']].filter(x=>x[1]);
@@ -165,6 +166,7 @@ function renderEntry(r,l){
  const toc='<nav class="gk-entry-toc" aria-label="'+esc(t.contents)+'"><h2>'+esc(t.contents)+'</h2>'+sections.map(s=>'<a href="#field-'+s.id+'">'+esc(s.tocTitle||s.title)+'</a>').join('')+'<a href="#entry-source">'+esc(t.reference)+'</a></nav>';
 
  const blocks=sections.map(s=>{
+  if(s.id==='original-arabic')return '<section class="gk-entry-section gk-original-arabic" id="field-original-arabic"><details><summary>'+esc(s.title)+'</summary><div class="gk-arabic-body" lang="ar" dir="rtl">'+esc(s.body)+'</div></details></section>';
   const split=isIbn&&(s.id==='full_text'||s.id==='marginal-note')?gkReferenceSection(s.body):null;
   const renderParagraph=s.id==='marginal-note'?gkNoteParagraph:paragraph;
   const body=s.id==='refs'?gkReferenceList(s.body):split?(split.before?renderParagraph(split.before):'')+split.html:renderParagraph(s.body);
@@ -194,7 +196,10 @@ export async function serveLibraryEntry(request,env,pages,match){
   if(!r)status=404;
  }catch{status=503}
  let result;
- if(r){result=renderEntry(r,l)}
+ if(r){
+  if(r.kind==='full'&&r.data.hasOriginalArabic===true&&/^IB(?:-[TAMOFS])?\d{4,}$/.test(code)){try{const a=new URL('/v1/entry-original',u);a.searchParams.set('code',code);const response=await env.APP.fetch(new Request(a,{headers:{Accept:'application/json'}}));if(response.ok){const original=await response.json();if(original.code===code&&original.language==='ar'&&typeof original.full_text==='string')r={...r,originalArabic:original.full_text}}}catch{}}
+  result=renderEntry(r,l)
+ }
  else {const title=status===404?t.notFound:t.unavailable;result={title,description:title,main:'<main id="main" class="shell gk-library gk-entry-page" tabindex="-1"><section class="gk-entry-hero"><div><h1>'+esc(title)+'</h1></div><a class="gk-entry-back" href="'+base(l)+'">'+esc(t.back)+'</a></section></main>'}}
  const original=template(pages,l,code,result.title,result.description,result.main,status);
  const {html:h,indexable}=detailSEO(original,{section:'library',language:l,id:code,record:r,status,title:result.title,description:result.description,

@@ -161,6 +161,8 @@ export default {async fetch(request,env,ctx){
   const cleanValue=v=>typeof v==='string'?v:Array.isArray(v)?v.map(x=>typeof x==='string'?x:{text:str(x?.text)}):'';
   payload.fields=Object.fromEntries(['ps','fa','ur','en'].map(l=>[l,Object.fromEntries(Object.entries(record.fields?.[l]||{}).filter(([k])=>/^[a-zA-Z0-9_]{1,80}$/.test(k)).map(([k,v])=>[k,cleanValue(v)]))]));
   payload.otherNames=Object.fromEntries(['ps','fa','ur','en'].map(l=>[l,str(record.otherNames?.[l])]));
+  const originalArabic=record.fields?.ar?.full_text;
+  if(record.sourceBook==='ibn'&&/^IB(?:-[TAMOFS])?\d{4,}$/.test(record.code||'')&&record.translationSourceLanguage!=='ps'&&typeof originalArabic==='string'&&originalArabic.trim())payload.originalArabic=originalArabic;
  }
  const guard='code=? AND record_json=? AND code NOT IN (SELECT code FROM archived_entries)';
  const nextGuard='code=? AND record_json=?';

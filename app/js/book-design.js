@@ -344,6 +344,27 @@ var MD_ICONS={
 var MD_FIELD_ICONS={mhy:'leaf',origin:'globe',part:'leaf',macro:'eye',micro:'microscope',chem:'flask',chem_profile:'chart',molecular_formulas:'molecule',chem_reactions:'arrows',pharmacology:'pulse',clinical:'clipboard',use:'pill',dose:'pill',mzr:'warning',contraindications:'ban',interactions:'arrows',safety:'shield',quality:'clipboard',storage:'box',refs:'book'};
 function mdIcon(k){return '<svg class="md-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(MD_ICONS[MD_FIELD_ICONS[k]||k]||MD_ICONS.book)+'</svg>';}
 
+
+var gkOriginalArabicLabels={"ps":["عربي اصلي متن","عربي متن را اخیستل کېږي…","متن ترلاسه نه سو؛ کړکۍ وتړه او بیا یې خلاصه کړه."],"fa":["متن اصلی عربی","متن عربی در حال دریافت است…","متن دریافت نشد؛ بخش را ببندید و دوباره باز کنید."],"ur":["اصل عربی متن","عربی متن حاصل کیا جا رہا ہے…","متن حاصل نہیں ہوا؛ حصہ بند کر کے دوبارہ کھولیں۔"],"en":["Original Arabic text","Loading Arabic text…","Unable to load the text. Close and reopen this section."]};
+function gkOriginalArabicCard(code){
+ var l=gkOriginalArabicLabels[lang]||gkOriginalArabicLabels.ps;
+ return '<details class="bk-sec bk-original-arabic" id="bk-ibn-arabic" data-bk-sec="1" data-original-code="'+esc(code)+'" data-loading="'+esc(l[1])+'" data-error="'+esc(l[2])+'"><summary>'+esc(l[0])+'</summary><div class="bk-arabic-status" role="status"></div><div class="bk-arabic-body" lang="ar" dir="rtl" hidden></div></details>';
+}
+async function gkLoadOriginalArabic(el){
+ if(!el.open||el.dataset.state==='loading'||el.dataset.state==='loaded')return;
+ var code=el.dataset.originalCode,status=el.querySelector('.bk-arabic-status'),body=el.querySelector('.bk-arabic-body');
+ if(!code||!status||!body)return;
+ el.dataset.state='loading';status.hidden=false;status.textContent=el.dataset.loading;body.hidden=true;
+ try{
+  var res=await fetch('/v1/entry-original?code='+encodeURIComponent(code),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(!res.ok)throw Error('original unavailable');
+  var data=await res.json();
+  if(data.code!==code||data.language!=='ar'||typeof data.full_text!=='string'||!data.full_text.trim())throw Error('invalid original');
+  body.textContent=data.full_text;body.hidden=false;status.hidden=true;status.textContent='';el.dataset.state='loaded';
+ }catch(e){el.dataset.state='error';status.textContent=el.dataset.error;body.hidden=true;}
+}
+document.addEventListener('toggle',function(e){var el=e.target;if(el?.matches?.('details.bk-original-arabic'))gkLoadOriginalArabic(el)},true);
+
 function build(plant,previewRecord,indexOnly){
  var code=plant.taj?.[0]||"",isTaj=/^(?:TM-(?:PL|AN|MN|OL|MF)-\d{4}|T\d+)$/i.test(code);
  var stored=wordDetailLayout.records[code];
@@ -399,6 +420,7 @@ function build(plant,previewRecord,indexOnly){
   }).join("")+(src?src.html:"")};
   var body=renderIbn(parts.body,dir,false),note=renderIbn(parts.note,noteDir,true),safety=paras(F.safety,dir);
   if(body||safety)chapters.push({id:"bk-c1",t:[fullLabel,fullLabel],html:'<div class="bk-ed">'+body+'</div>'+(safety?'<div class="bk-warn">'+safety+'</div>':'')});
+  if(plant.hasOriginalArabic===true&&!indexOnly&&!previewRecord)chapters.push({id:"bk-ibn-arabic",t:[(gkOriginalArabicLabels[lang]||gkOriginalArabicLabels.ps)[0]],originalArabic:true});
   if(note)chapters.push({id:"bk-ibn-note",t:[noteLabel,noteLabel],html:'<div class="bk-ed bk-ibn-note" dir="'+noteDir+'" lang="'+noteLang+'">'+note+'</div>'});
  }else if(modern){
   MODERN_GROUPS.forEach(function(g,i){
@@ -493,6 +515,7 @@ function build(plant,previewRecord,indexOnly){
  chips+='<button type="button" class="bk-chip" data-t="bk-refs" onclick="bkJump(\'bk-refs\')">'+esc(x.refs[0])+'</button>';
 
  var secs=chapters.map(function(c,i){
+  if(c.originalArabic)return gkOriginalArabicCard(code);
   return '<section id="'+c.id+'" class="bk-sec" data-bk-sec="1"><div class="bk-sec-head"><small>'+esc(ibn?"":modern?String(i+1).padStart(2,'0'):x.ords[i]||"")+'</small><h2 class="bk-serif">'+(modern?mdIcon(c.icon):'')+esc(c.t[1])+'</h2></div>'+c.html+'</section>';
  }).join(modern?'':divider());
 
@@ -536,6 +559,7 @@ window.bkBack=function(){goBack()};
 window.bkShare=function(){var b=root();if(b&&b.dataset.i!=="-1")shareHerb(+b.dataset.i)};
 window.bkJump=function(id){
  var el=document.getElementById(id),b=root();if(!el||!b)return;
+ if(el.matches("details.bk-original-arabic")){el.open=true;gkLoadOriginalArabic(el);}
  var hd=b.querySelector(".bk-head"),y=el.getBoundingClientRect().top+window.scrollY-(hd?hd.getBoundingClientRect().height:0)-8;
  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
 };

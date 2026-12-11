@@ -286,3 +286,11 @@
 .bk .bk-refs .sec{display:grid;gap:1px}
 .bk .bk-ibn-note .gk-compact-references{padding:5px 0 0;margin-top:7px}
 .bk .md-field-refs .md-field-body{font-size:13px;line-height:1.55}
+
+/* Original Arabic is an independent closed reader, including in English mode. */
+.bk.ibn-reader .bk-original-arabic{display:block;border:1px solid var(--bk-border);border-radius:12px;background:var(--bk-card);padding:0 13px}
+.bk-original-arabic>summary{cursor:pointer;color:var(--bk-green);font-weight:700;padding:12px 0;font-size:14px}
+.bk-original-arabic[open]>summary{border-bottom:1px solid var(--bk-border)}
+.bk-original-arabic .bk-arabic-status{padding:12px 0;font-size:13px;color:var(--bk-muted)}
+.bk-original-arabic .bk-arabic-body{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:var(--bk-fs);line-height:1.95;color:var(--bk-text);text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 0}
+.bk-original-arabic [hidden]{display:none!important}

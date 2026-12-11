@@ -29,6 +29,8 @@ function applyHerbs(list){
     if(rec){rec.pages=String(h.pages||"");if(JSON.stringify(rec.scholarLabels||{})!==JSON.stringify(h.scholarLabels||{})){rec.scholarLabels=h.scholarLabels||{};changed=true;}}
     if(nm.ar){p.nm.ar=nm.ar;if(rec)rec.name.ar=nm.ar;}
     if(typeof h.link==='string'&&p.link!==h.link){p.link=h.link;changed=true;}
+    const hasArabic=ibn&&h.status==='approved'&&h.hasOriginalArabic===true;
+    if(p.hasOriginalArabic!==hasArabic){p.hasOriginalArabic=hasArabic;changed=true;}
     if(p.publicIndexOnly||h.status==='index'||!h.fields)continue;
     if(!rec){
       rec={code,scholarLabels:h.scholarLabels||{},scientific:h.scientific||'',family:h.family||'',name:{},names:{},name_notes:{},fields:{},tables:{},identity_note:{},pages:String(h.pages||'')};
