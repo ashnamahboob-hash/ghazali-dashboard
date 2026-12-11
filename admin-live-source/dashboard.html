@@ -1638,7 +1638,7 @@ async function approvePhotoDraft(btn){
  const msg='یوازې همدا عکس په اپ کې ښکاره سي؟ د مدخل متن نه بدلېږي.';
  btn.disabled=true;
  try{
-  if(!await (window.ghAdminDialogs?.confirm(msg)??window.confirm(msg)))return;
+  if(!confirm(msg))return;
   if(cur?.code!==code)return;
   const r=await fetch('/v1/admin/image-approve',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,id})});
   const result=await r.json();if(!r.ok||result.pending!==false||result.hide!==false)throw Error(result.error||'publish_failed');
