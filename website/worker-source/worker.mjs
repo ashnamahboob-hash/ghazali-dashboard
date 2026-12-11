@@ -48,6 +48,11 @@ for(const rtlPath of Object.keys(pages_default)){
  if(!/^\/(?:ps|fa|ur)\/.*index\.html$/.test(rtlPath)) continue;
  pages_default[rtlPath]=pages_default[rtlPath].replace('<link rel="stylesheet" href="/website-urdu.css">','').replace("</head>",'<link rel="stylesheet" href="/website-rtl-naskh.css"></head>');
 }
+// Keep the two existing Pashto subtitle phrases on two lines on handheld screens.
+pages_default["/website-rtl-naskh.css"] += `\n@media (max-width:767px){
+ html[lang=ps] .gk-home .gk-hero .gk-intro.gk-intro-two-lines{font-size:clamp(15px,4.6vw,19px);max-width:100%;width:100%;line-height:1.75}
+ html[lang=ps] .gk-home .gk-hero .gk-intro-two-lines>span{display:block;text-wrap:wrap}
+}\n`;
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
