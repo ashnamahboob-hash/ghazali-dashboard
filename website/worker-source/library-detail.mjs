@@ -115,6 +115,21 @@ function gkReferenceSection(value){
 
 function safeImage(x,code){try{const u=new URL(x,'https://ghazalikhazana.com');return u.origin==='https://ghazalikhazana.com'&&u.pathname==='/v1/media'&&u.searchParams.get('code')===code&&/^[a-f0-9-]{36}$/.test(u.searchParams.get('id')||'')?u.pathname+u.search:''}catch{return ''}}
 function paragraph(s){return text(s).split(/\n{2,}/).map(v=>'<p class="gk-entry-text">'+v+'</p>').join('')}
+
+// Emphasize only established marginal-note headings, not the historical text or citations.
+const gkNoteHeadings=new Set(["مشهور نوم","اصلي نوم","نور نومونه","ماهیت","رنګ او خوند","رنګ، خوند او بوی","مزاج","بدل","مضر","مصلح","دودیز افعال","ترکیب او استعمال","نام مشهور","نام اصلی","نام‌های دیگر","نامهای دیگر","دیگر نام‌ها","ماهیت و شناخت","رنگ و طعم","رنگ و مزه","رنگ، طعم و بو","افعال سنتی","افعال و خواص سنتی","ترکیب و استعمال","ترکیب و کاربرد","مشہور نام","معروف نام","اصل نام","دیگر نام","ماہیت","رنگ و ذائقہ","رنگ اور ذائقہ","روایتی افعال","ترکیب اور استعمال","Common name","Original name","Other names","Nature","Identity and description","Colour and taste","Color and taste","Colour, taste and odour","Temperament","Substitute","Substitutes","Harmful effects","Adverse effects","Corrective","Correctives","Traditional actions","Traditional uses","Preparations and uses","Formulations and uses","Composition and uses"].map(gkRefNormalize));
+function gkNoteParagraph(s){
+ return String(s??'').replace(/\r\n?/g,'\n').split(/\n{2,}/).map(p=>{
+  const body=p.split('\n').map(line=>{
+   const m=line.match(/^([ \t]*)(?:\*\*)?([^:：\n]{1,65}?)(?:\*\*)?([:：])(?:\*\*)?(.*)$/u);
+   if(m&&gkNoteHeadings.has(gkRefNormalize(m[2])))return esc(m[1])+'<strong class="gk-note-heading">'+esc(m[2].replace(/\*\*/g,'')+m[3])+'</strong>'+esc(m[4]);
+   if(gkNoteHeadings.has(gkRefNormalize(line)))return '<strong class="gk-note-heading">'+esc(line.replace(/\*\*/g,''))+'</strong>';
+   return esc(line);
+  }).join('\n');
+  return '<p class="gk-entry-text">'+body+'</p>';
+ }).join('');
+}
+
 function template(pages,l,code,title,description,main,status){
  const t=labels[l],path=entryPath(l,code);
  let h=pages[base(l)+'index.html'];
@@ -151,7 +166,8 @@ function renderEntry(r,l){
 
  const blocks=sections.map(s=>{
   const split=isIbn&&(s.id==='full_text'||s.id==='marginal-note')?gkReferenceSection(s.body):null;
-  const body=s.id==='refs'?gkReferenceList(s.body):split?(split.before?paragraph(split.before):'')+split.html:paragraph(s.body);
+  const renderParagraph=s.id==='marginal-note'?gkNoteParagraph:paragraph;
+  const body=s.id==='refs'?gkReferenceList(s.body):split?(split.before?renderParagraph(split.before):'')+split.html:renderParagraph(s.body);
   return '<section class="gk-entry-section'+(s.id==='mzr'?' gk-entry-caution':s.id==='refs'?' gk-entry-ref-section':s.id==='marginal-note'?' gk-entry-marginal-note':'')+'" id="field-'+s.id+'"><h2>'+esc(s.title)+'</h2>'+body+'</section>';
  }).join('');
  const url=safeLink(str(d.link));
