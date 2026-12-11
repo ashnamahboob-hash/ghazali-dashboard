@@ -1536,7 +1536,8 @@ async function save(){const h=cur;
 async function hist(){const s=await getDocs(query(collection(db,'herbs',cur.code,'history'),orderBy('at','desc'),limit(15)));HS=s.docs.map(d=>d.data());
  $('#hl').innerHTML='<div class="box"><b>تېر بدلونونه</b>'+(HS.map((x,i)=>`<div class="hrow"><b>v${x.version??'?'}</b><span>${x.at?.toDate().toLocaleString()||''} · ${esc(x.by)}${x.note?' · '+esc(x.note):''}</span><button data-restore="${i}">بیرته راوستل</button></div>`).join('')||'<div class="hint">—</div>')+'</div>';$('#hl').scrollIntoView({behavior:'smooth'})}
 /* ===== عکس + ليسنس (د ویکیمېډیا کامنز لټون او لاسي معلومات) ===== */
-const LICOPT=[['CC0 1.0','CC0 1.0 — عامه ملکیت'],['Public Domain','عامه ملکیت (Public Domain)'],['CC BY 4.0','CC BY 4.0'],['CC BY-SA 4.0','CC BY-SA 4.0'],['CC BY 3.0','CC BY 3.0'],['CC BY-SA 3.0','CC BY-SA 3.0'],['CC BY 2.0','CC BY 2.0'],['CC BY-SA 2.0','CC BY-SA 2.0'],['Own work','زما خپل عکس دی'],['Permission','د مالک لیکلې اجازه لرم']];
+const GK_AI_PHOTO=Object.freeze({name:"AI-generated (ChatGPT)",author:"غزالي خزانه · ChatGPT",source:"https://help.openai.com/en/articles/11084440-images-in-chatgpt"});
+const LICOPT=[['AI-generated (ChatGPT)','په ای‌آی جوړ سوی (ChatGPT)'],['CC0 1.0','CC0 1.0 — عامه ملکیت'],['Public Domain','عامه ملکیت (Public Domain)'],['CC BY 4.0','CC BY 4.0'],['CC BY-SA 4.0','CC BY-SA 4.0'],['CC BY 3.0','CC BY 3.0'],['CC BY-SA 3.0','CC BY-SA 3.0'],['CC BY 2.0','CC BY 2.0'],['CC BY-SA 2.0','CC BY-SA 2.0'],['Own work','زما خپل عکس دی'],['Permission','د مالک لیکلې اجازه لرم']];
 const LIC_OK=n=>{n=(n||'').trim();return /^(cc0|public domain|pd\b|pdm|cc[ -]by(-sa)?( [1-4]\.\d)?( [a-z]{2,3})?$)/i.test(n)&&!/\b(nc|nd)\b|-(nc|nd)/i.test(n)};
 const LIC_PD=n=>/^(cc0|public domain|pd\b|pdm)/i.test((n||'').trim());
 const stripHtml=h=>{const d=new DOMParser().parseFromString(h||'','text/html');return (d.body.textContent||'').replace(/\s+/g,' ').trim().slice(0,140)};
@@ -1594,8 +1595,8 @@ async function analyzeFile(f){
 const AR_BADGE={ok:'✅ د کارولو وړ دی',unknown:'❓ ډاډ نشته — په ایپ کې نه ښکاري',bad:'⛔ مه یې کاروئ'};
 function arRows(){
  const R=$('#ares');if(!R)return;
- const F=$('#lsel')?readForm():{},mine=(F.name==='Own work'||F.name==='Permission')&&!checkForm(F);
- R.innerHTML=pendFiles.map((p,i)=>{const lv0=p.res?.level,user=!!(p.res&&lv0!=='ok'&&mine),lv=user?'ok':lv0,badge=user?(F.name==='Own work'?'✅ ستا خپل عکس دی — په ایپ کې ښکاري':'✅ د مالک اجازه لرې — په ایپ کې ښکاري'):(p.res?AR_BADGE[lv]:'… چک کوم'),miss=(p.res&&lv0!=='ok'&&(F.name==='Own work'||F.name==='Permission')&&!mine)?'<div class="hint">جوړونکی (د عکس خاوند) ولیکئ، بیا به عکس د کارولو وړ سي.</div>':'';return `<div class="ar ${lv||''}"><img src="${esc(p.url)}" alt=""><div><div class="nm">${esc(p.f.name)}</div><div class="lic ${lv==='ok'?'ok':'bad'}">${badge}</div>${miss}${(p.res?.notes||[]).map(t=>`<div class="hint">${esc(t)}</div>`).join('')}${p.res?.lic?.source?`<a class="hint" href="${esc(p.res.lic.source)}" target="_blank" rel="noopener">↗ سرچینه</a>`:''}</div><div><label class="ck"><input type="checkbox" data-ar="${i}" ${(p.sel??lv==='ok')?'checked':''} ${p.res?'':'disabled'}> زیات کړه</label><select data-arl="${i}">${IMG.map(l=>`<option ${p.label===l?'selected':''}>${l}</option>`).join('')}</select></div></div>`}).join('')}
+ const F=$('#lsel')?readForm():{},mine=(F.name==='Own work'||F.name==='Permission')&&!checkForm(F),ai=F.name===GK_AI_PHOTO.name;
+ R.innerHTML=pendFiles.map((p,i)=>{const lv0=p.res?.level,generated=ai&&lv0==='unknown',user=!!(p.res&&lv0!=='ok'&&mine),lv=user||generated?'ok':lv0,badge=generated?'✓ په ای‌آی جوړ سوی (ChatGPT)':user?(F.name==='Own work'?'✅ ستا خپل عکس دی — په ایپ کې ښکاري':'✅ د مالک اجازه لرې — په ایپ کې ښکاري'):(p.res?AR_BADGE[lv]:'… چک کوم'),miss=(p.res&&lv0!=='ok'&&(F.name==='Own work'||F.name==='Permission')&&!mine)?'<div class="hint">جوړونکی (د عکس خاوند) ولیکئ، بیا به عکس د کارولو وړ سي.</div>':'';return `<div class="ar ${lv||''}"><img src="${esc(p.url)}" alt=""><div><div class="nm">${esc(p.f.name)}</div><div class="lic ${lv==='ok'?'ok':'bad'}">${badge}</div>${miss}${(p.res?.notes||[]).map(t=>`<div class="hint">${esc(t)}</div>`).join('')}${p.res?.lic?.source?`<a class="hint" href="${esc(p.res.lic.source)}" target="_blank" rel="noopener">↗ سرچینه</a>`:''}</div><div><label class="ck"><input type="checkbox" data-ar="${i}" ${(p.sel??lv==='ok')?'checked':''} ${p.res?'':'disabled'}> زیات کړه</label><select data-arl="${i}">${IMG.map(l=>`<option ${p.label===l?'selected':''}>${l}</option>`).join('')}</select></div></div>`}).join('')}
 async function runChecks(){
  let k=0;const work=async()=>{while(k<pendFiles.length){const p=pendFiles[k++];try{p.res=await analyzeFile(p.f)}catch(e){p.res={level:'unknown',notes:['فایل ونه لوستل سو']}}arRows()}};
  await Promise.all([work(),work(),work()])}
@@ -1635,7 +1636,7 @@ function openDlg(tab='cm',editId=null){
  o.innerHTML=`<div class="lbox"><div class="lh"><b>${editId?'د عکس ليسنس':'عکس زیات کړئ'}${cur?' · '+esc(cur.code):''}</b><button data-x>×</button></div>${editId?'':'<div class="seg"><button data-tab="inat">iNaturalist</button><button data-tab="cm">د ویکیمېډیا کامنز لټون</button><button data-tab="up">له کمپیوټر</button></div>'}<div id="lbody"></div></div>`;
  document.body.appendChild(o);
  o.addEventListener('click',onDlg);
- o.addEventListener('input',e=>{if(e.target.id==='lau'||e.target.id==='lsr')arRows()});o.addEventListener('change',e=>{if(e.target.id==='lsel')arRows();const s=$('#selc');if(s)s.textContent=document.querySelectorAll('#cmres input[data-sel]:checked').length;const t=e.target;if(t.dataset?.ar!==undefined&&pendFiles[+t.dataset.ar])pendFiles[+t.dataset.ar].sel=t.checked;if(t.dataset?.arl!==undefined&&pendFiles[+t.dataset.arl])pendFiles[+t.dataset.arl].label=t.value});
+ o.addEventListener('input',e=>{if(e.target.id==='lau'||e.target.id==='lsr')arRows()});o.addEventListener('change',e=>{if(e.target.id==='lsel'){syncAiPhotoForm();arRows()}const s=$('#selc');if(s)s.textContent=document.querySelectorAll('#cmres input[data-sel]:checked').length;const t=e.target;if(t.dataset?.ar!==undefined&&pendFiles[+t.dataset.ar])pendFiles[+t.dataset.ar].sel=t.checked;if(t.dataset?.arl!==undefined&&pendFiles[+t.dataset.arl])pendFiles[+t.dataset.arl].label=t.value});
  o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cmq')cmGo();if(e.key==='Escape')closeDlg()});
  showTab(editId?'up':tab)}
 function showTab(t){
@@ -1647,10 +1648,10 @@ function showTab(t){
   if(cur?.scientific)cmGo()}
  else{
   const l=licEdit?(imgs.find(i=>i.id===licEdit)?.lic||{}):{};
-  const fields=`<label>ليسنس<select id="lsel"><option value="">— وټاکئ —</option>${LICOPT.map(([v,t])=>`<option value="${esc(v)}" ${l.name===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label>جوړونکی (د عکس خاوند)<input id="lau" value="${esc(l.author||'')}"></label><label>د سرچینې لینک (یا د اجازې ثبوت)<input id="lsr" value="${esc(l.source||'')}" placeholder="https://…"></label>`;
+  const fields=`<label>ليسنس<select id="lsel"><option value="">— وټاکئ —</option>${LICOPT.map(([v,t])=>`<option value="${esc(v)}" ${l.name===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label>جوړونکی (د عکس خاوند)<input id="lau" value="${esc(l.author||'')}"></label><label>د سرچینې لینک (یا د اجازې ثبوت)<input id="lsr" value="${esc(l.source||'')}" placeholder="https://…"></label><p class="hint" id="gk-ai-photo-help" hidden>دا انتخاب یوازې هغو عکسونو ته دی چي په ChatGPT جوړ سوي وي. لینک د جوړولو وسیله ښيي، نه د اصلي عکس پاڼه.</p>`;
   box.innerHTML=licEdit
    ?`<p class="hint">د دې عکس ليسنس ستا مسؤلیت دی؛ اپ نشي کولی لاسي معلومات تایید کړي. کله چې ليسنس ذخیره کړې، عکس په ایپ کې ښکاري.</p>${fields}<div class="lrow"><button class="p" data-act="lsave">ذخیره</button></div>`
-   :`<p class="hint">عکسونه وټاکئ؛ اپ پخپله چک کوي چې د کارولو وړ دي که نه: (۱) آیا همدا عکس په ویکیمېډیا کامنز کې شته او ليسنس یې څه دی، (۲) آیا د فایل په معلوماتو کې ليسنس یا © لیکل سوی. که هیڅ ونه موندل سي، عکس «ډاډ نشته» ښکاري، ذخیره کیږي خو په ایپ کې نه ښودل کیږي.</p><div class="lrow"><button id="pick" class="pickbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>عکس یا عکسونه وټاکئ</span></button><span class="hint" id="pcnt">هیڅ نه دی ټاکل سوی</span></div><div id="ares"></div><details class="box" open><summary>ليسنس پېژنم یا د مالک اجازه لرم (اختیاري)</summary><p class="hint">دلته معلومات ولیکئ تر څو «ډاډ نشته» عکسونه هم په ایپ کې وښودل سي. دا ستا مسؤلیت دی.</p>${fields}</details><div class="lrow"><button class="p" data-act="lsave">ذخیره</button></div>`}}
+   :`<p class="hint">عکسونه وټاکئ؛ اپ پخپله چک کوي چې د کارولو وړ دي که نه: (۱) آیا همدا عکس په ویکیمېډیا کامنز کې شته او ليسنس یې څه دی، (۲) آیا د فایل په معلوماتو کې ليسنس یا © لیکل سوی. که هیڅ ونه موندل سي، عکس «ډاډ نشته» ښکاري، ذخیره کیږي خو په ایپ کې نه ښودل کیږي.</p><div class="lrow"><button id="pick" class="pickbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>عکس یا عکسونه وټاکئ</span></button><span class="hint" id="pcnt">هیڅ نه دی ټاکل سوی</span></div><div id="ares"></div><details class="box" open><summary>ليسنس پېژنم یا د مالک اجازه لرم (اختیاري)</summary><p class="hint">دلته معلومات ولیکئ تر څو «ډاډ نشته» عکسونه هم په ایپ کې وښودل سي. دا ستا مسؤلیت دی.</p>${fields}</details><div class="lrow"><button class="p" data-act="lsave">ذخیره</button></div>`;syncAiPhotoForm()}}
 /* ===== iNaturalist: عکسونه چې هر یو یې خپل CC ليسنس لري ===== */
 const INL={'cc0':'CC0 1.0','cc-by':'CC BY','cc-by-sa':'CC BY-SA'};
 let SRC='cm';
@@ -1696,7 +1697,17 @@ async function addSel(next){
  render();if(n)toast(n+' عکس ذخیره سو ✓');
  if(next)await goNext();
  else document.querySelectorAll('#cmres .cmf button').forEach(b=>b.disabled=false)}
-const readForm=()=>({name:$('#lsel').value,author:$('#lau').value.trim(),source:$('#lsr').value.trim()});
+function syncAiPhotoForm(){
+ const sel=$('#lsel'),author=$('#lau'),source=$('#lsr');if(!sel||!author||!source)return;
+ const ai=sel.value===GK_AI_PHOTO.name;
+ for(const [field,value] of [[author,GK_AI_PHOTO.author],[source,GK_AI_PHOTO.source]]){
+  if(ai&&!field.readOnly){field.dataset.gkPrior=field.value===value?'':field.value;field.value=value}
+  if(!ai&&field.readOnly)field.value=field.dataset.gkPrior||'';
+  field.readOnly=ai;
+ }
+ const hint=$('#gk-ai-photo-help');if(hint)hint.hidden=!ai;
+}
+const readForm=()=>$('#lsel').value===GK_AI_PHOTO.name?{...GK_AI_PHOTO}:({name:$('#lsel').value,author:$('#lau').value.trim(),source:$('#lsr').value.trim()});
 function checkForm(f){
  if(!f.name)return'ليسنس وټاکئ';
  if(!f.author)return'جوړونکی ولیکئ';
@@ -1705,7 +1716,7 @@ function checkForm(f){
  return''}
 async function licSave(btn){
  const f=readForm();
- if(licEdit){const er=checkForm(f);if(er)return toast(er);const lic={name:f.name,author:f.author,source:f.source,url:'',via:'manual'};
+ if(licEdit){const er=checkForm(f);if(er)return toast(er);const prior=imgs.find(i=>i.id===licEdit)?.lic?.name||'';if(f.name===GK_AI_PHOTO.name&&(LIC_OK(prior)||prior==='Permission'))return toast('د بل چا د عکس سرچینه مه بدلوئ');const lic={name:f.name,author:f.author,source:f.source,url:'',via:f.name===GK_AI_PHOTO.name?'ai-generated':'manual'};
   await setDoc(doc(db,'herbs',cur.code,'images',licEdit),{lic,hide:false},{merge:true});const i=imgs.find(x=>x.id===licEdit);if(i){i.lic=lic;i.hide=false}closeDlg();render();return toast('ليسنس ذخیره سو ✓')}
  if(!pendFiles.length)return toast('لومړی عکس وټاکئ');
  if(pendFiles.some(p=>!p.res))return toast('لا چک روان دی…');
@@ -1713,7 +1724,7 @@ async function licSave(btn){
  if(!sel.length)return toast('عکسونه وټاکئ');
  const formOn=!!(f.name||f.author||f.source);
  if(formOn){const er=checkForm(f);if(er)return toast(er)}
- const fl=formOn?{name:f.name,author:f.author,source:f.source,url:'',via:'manual'}:null;
+ const fl=formOn?{name:f.name,author:f.author,source:f.source,url:'',via:f.name===GK_AI_PHOTO.name?'ai-generated':'manual'}:null;
  btn.disabled=true;let n=0,hid=0,skip=0;
  for(const i of sel){const p=pendFiles[i],lv=p.res.level;let lic,hide=false;
   if(lv==='ok')lic=p.res.lic;
