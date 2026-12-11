@@ -201,10 +201,11 @@ function openPhoto(button){
  }
  photo.alt=part||words.photo;photo.src=button.dataset.photo;logo.src="ghazali-logo-128-v1.webp";
  note.textContent=[part&&part!==words.photo?part:"",isAI?words.ai:credit].filter(Boolean).join(" · ");note.hidden=!note.textContent;
- function close(){o.remove();document.removeEventListener("keydown",key);if(button.isConnected)button.focus({preventScroll:true})}
+ function dismiss(){o.remove();document.removeEventListener("keydown",key);if(button.isConnected)button.focus({preventScroll:true})}
+ function close(){if(!window.gkPhotoLayer?.close(dismiss))dismiss()}
  function key(e){if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="Tab"){e.preventDefault();(brand&&!save.disabled&&document.activeElement===closeBtn?save:closeBtn).focus()}}
  closeBtn.onclick=close;o.addEventListener("click",e=>{if(e.target===o||e.target===photo||(brand&&e.target===photo.parentElement))close()});
- document.addEventListener("keydown",key);document.body.appendChild(o);closeBtn.focus({preventScroll:true});
+ document.addEventListener("keydown",key);document.body.appendChild(o);window.gkPhotoLayer?.open(dismiss);closeBtn.focus({preventScroll:true});
 }
 document.addEventListener("click",function(e){const b=e.target.closest("[data-photo]");if(b)openPhoto(b)});
 document.addEventListener("contextmenu",function(e){if(e.target.closest(".gk-owned-photo"))e.preventDefault()});
