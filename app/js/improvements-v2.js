@@ -131,23 +131,46 @@ I.flower='<circle cx="12" cy="6.5" r="3"/><circle cx="17.5" cy="12" r="3"/><circ
 I.fruit='<path d="M12 7.5c-5-2.2-8.5 1.5-8.5 5.8 0 4 3 7.7 5.2 7.7 1.2 0 2-.7 3.3-.7s2.1.7 3.3.7c2.2 0 5.2-3.7 5.2-7.7 0-4.3-3.5-8-8.5-5.8z"/><path d="M12 7.5c0-2 1-3.3 3-4.2"/>';
 function applyPhotos(){H.forEach(function(p){var id=p.taj&&p.taj[0],e=id&&HERB_PHOTOS[id];if(!e)return;var f=e.plant||e.leaf||e.flower||e.fruit||e.used;if(f)p.img=f})}
 applyPhotos();pickFt();
-function openPhoto(src,cap){
- var o=document.createElement("div");o.id="lightbox";o.innerHTML='<button aria-label="close">×</button><img alt=""><p></p>';
- o.querySelector("img").src=src;o.querySelector("p").textContent=cap||"";
- var close=function(){o.remove();document.removeEventListener("keydown",key)};var key=function(e){if(e.key==="Escape")close()};
- o.onclick=close;document.addEventListener("keydown",key);document.body.appendChild(o);
+const GK_PHOTO_WORDS={
+ ps:{photo:"انځور",close:"انځور بند کړه",ai:"انځور د ای‌آی په مرسته جوړ سوی"},
+ fa:{photo:"تصویر",close:"بستن تصویر",ai:"تصویر با کمک هوش مصنوعی ساخته شده است"},
+ ur:{photo:"تصویر",close:"تصویر بند کریں",ai:"تصویر مصنوعی ذہانت کی مدد سے بنائی گئی ہے"},
+ en:{photo:"Image",close:"Close image",ai:"AI-generated illustration"}
+};
+function gkPhotoWords(){return GK_PHOTO_WORDS[lang]||GK_PHOTO_WORDS.en}
+function gkPhotoButton(cls,src,part,credit,code){
+ if(/^(TM-(AN|MF|MN|OL)-|IB-[AMOFS])/.test(code||'')&&["بشپړ بوټی","گیاه کامل","مکمل پودا","Whole plant"].includes(part))part=gkPhotoWords().photo;
+ return '<button type="button" class="'+cls+'" data-photo="'+esc(src)+'" data-part="'+esc(part||'')+'" data-credit="'+esc(credit||'')+'" data-entry="'+esc(code||'')+'" aria-label="'+esc(part||gkPhotoWords().photo)+'"><img loading="lazy" src="'+esc(src)+'" alt=""></button>';
 }
-document.addEventListener("click",function(e){var b=e.target.closest("[data-photo]");if(b)openPhoto(b.dataset.photo,b.dataset.cap)});
+function openPhoto(button){
+ const prior=document.getElementById("lightbox");if(prior)return;
+ const words=gkPhotoWords(),credit=button.dataset.credit||"",stored=button.dataset.part||"";
+ const code=button.dataset.entry||"",isNonPlant=/^(TM-(AN|MF|MN|OL)-|IB-[AMOFS])/.test(code);
+ const wholePlant=["بشپړ بوټی","گیاه کامل","مکمل پودا","Whole plant"];
+ const part=isNonPlant&&wholePlant.includes(stored)?words.photo:stored;
+ const isAI=/AI-generated\s*\(ChatGPT\)/i.test(credit);
+ const o=document.createElement("div");o.id="lightbox";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",words.photo);
+ o.innerHTML='<button class="gk-lightbox-close" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="gk-lightbox-content"><div class="gk-lightbox-image"><img class="gk-lightbox-photo" alt=""><img class="gk-lightbox-watermark" alt="" aria-hidden="true"></div><p class="gk-lightbox-note" dir="auto"></p></div>';
+ const closeBtn=o.querySelector("button"),photo=o.querySelector(".gk-lightbox-photo"),logo=o.querySelector(".gk-lightbox-watermark"),note=o.querySelector(".gk-lightbox-note");
+ closeBtn.setAttribute("aria-label",words.close);
+ photo.alt=part||words.photo;photo.src=button.dataset.photo;logo.src="ghazali-logo-128-v1.webp";
+ note.textContent=[part&&part!==words.photo?part:"",isAI?words.ai:credit].filter(Boolean).join(" · ");note.hidden=!note.textContent;
+ function close(){o.remove();document.removeEventListener("keydown",key);if(button.isConnected)button.focus({preventScroll:true})}
+ function key(e){if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="Tab"){e.preventDefault();closeBtn.focus()}}
+ closeBtn.onclick=close;o.addEventListener("click",e=>{if(e.target===o||e.target===photo)close()});
+ document.addEventListener("keydown",key);document.body.appendChild(o);closeBtn.focus({preventScroll:true});
+}
+document.addEventListener("click",function(e){const b=e.target.closest("[data-photo]");if(b)openPhoto(b)});
 stagePhotoSlots=function(all){
  var p=H[cur],id=p&&p.taj&&p.taj[0],e=(HERB_PHOTOS&&id&&HERB_PHOTOS[id])||{};
  var caps={ps:["بشپړ بوټی","پاڼه","ګل","مېوه یا کارېدونکې برخه"],fa:["گیاه کامل","برگ","گل","میوه یا بخش کاربردی"],ur:["مکمل پودا","پتّا","پھول","پھل یا استعمال شدہ حصہ"],en:["Whole plant","Leaf","Flower","Fruit or used part"]}[lang];
  var icons=["sprout","leaf","flower","fruit","fruit"];caps=caps.concat([{ps:"وچه یا کارېدونکې برخه",fa:"خشک یا بخش کاربردی",ur:"خشک یا استعمال شدہ حصہ",en:"Dried or used part"}[lang]]);
  var has=PH_KEYS.some(function(k){return e[k]}),first=all?null:PH_KEYS.find(function(k){return e[k]}),hero="";
- if(first){var hi=PH_KEYS.indexOf(first);hero='<button class="ps-hero" data-photo="'+esc(e[first])+'" data-cap="'+esc(caps[hi]+(e.lic&&e.lic[first]?' — '+e.lic[first]:''))+'"><img loading="lazy" src="'+esc(e[first])+'" alt="'+esc(caps[hi])+'"></button>'}
+ if(first){var hi=PH_KEYS.indexOf(first);hero=gkPhotoButton('ps-hero',e[first],caps[hi],e.lic?.[first],id)}
  var row=PH_KEYS.map(function(k,i){
   if(k===first)return"";
   if(!e[k]&&(has||k==="used"))return"";
-  return e[k]?'<figure><button class="ps-img" data-photo="'+esc(e[k])+'" data-cap="'+esc(caps[i]+(e.lic&&e.lic[k]?' — '+e.lic[k]:''))+'"><img loading="lazy" src="'+esc(e[k])+'" alt="'+esc(caps[i])+'"></button><figcaption>'+esc(caps[i])+'</figcaption></figure>'
+  return e[k]?'<figure>'+gkPhotoButton('ps-img',e[k],caps[i],e.lic?.[k],id)+'<figcaption>'+esc(caps[i])+'</figcaption></figure>'
    :'<figure><div class="ps-empty" aria-hidden="true">'+ic(icons[i])+'</div><figcaption>'+esc(caps[i])+'</figcaption></figure>';
  }).join("");
  return '<section class="sec pslots"><h3>'+figCopy[lang][1]+'</h3>'+hero+'<div class="ps-row" style="grid-template-columns:repeat('+Math.max(1,Math.min(4,PH_KEYS.filter(function(k){return k!==first&&(e[k]||(!has&&k!=="used"))}).length))+',minmax(0,1fr))">'+row+'</div>'+

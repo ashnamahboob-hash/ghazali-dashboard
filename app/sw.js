@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v105-compact-alpha';
+const VERSION = 'gk-shell-v106-photo-viewer';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -15,6 +15,7 @@ const SHELL = [
   'ghazali_all_100_plants_final.json',
   'manifest.webmanifest',
   'ghazali-logo.png',
+  'ghazali-logo-128-v1.webp',
   'icon-192.png',
   'icon-512.png',
   'icon-maskable-512.png',
@@ -24,7 +25,7 @@ const SHELL = [
   'hero-scenes/credits.html',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=18',
+  'css/base.css?v=19',
   'css/theme-palette.css?v=1',
   'css/brand-motion.css?v=2',
   'js/brand-motion.js?v=1',
@@ -37,7 +38,7 @@ const SHELL = [
   'js/core.js?v=48',
   'js/account-v2.js?v=7',
   'js/professional-account.js?v=2',
-  'js/improvements-v2.js?v=7',
+  'js/improvements-v2.js?v=8',
   'js/plantnet-id.js?v=3',
   'js/entry-names.js',
   'js/firebase-dashboard.js?v=23',
@@ -45,7 +46,7 @@ const SHELL = [
   'js/hardware-back.js',
   'js/afghan-plants.js?v=6',
   'data/molecules.js?v=2',
-  'js/book-design.js?v=36',
+  'js/book-design.js?v=37',
   // Cache this independent section for direct home-screen navigation.
   'mufrad-aza/index.html',
   'mufrad-aza/styles.css?v=9',
