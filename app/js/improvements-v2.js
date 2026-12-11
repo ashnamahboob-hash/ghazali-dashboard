@@ -420,15 +420,16 @@ function shareApp(){
  else window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
 }
 const officialContactLabels={
- ps:["رسمي اړیکې","رسمي وېبپاڼه","رسمي ایمیل"],
- fa:["راه‌های رسمی تماس","وب‌سایت رسمی","ایمیل رسمی"],
- ur:["رابطے کے سرکاری ذرائع","سرکاری ویب سائٹ","سرکاری ای میل"],
- en:["Official contact","Official website","Official email"]
+ ps:["رسمي اړیکې","رسمي وېبپاڼه","رسمي ایمیل","فېسبوک پاڼه"],
+ fa:["راه‌های رسمی تماس","وب‌سایت رسمی","ایمیل رسمی","صفحۀ فیسبوک"],
+ ur:["رابطے کے سرکاری ذرائع","سرکاری ویب سائٹ","سرکاری ای میل","فیس بک صفحہ"],
+ en:["Official contact","Official website","Official email","Facebook page"]
 };
 function officialContactCard(language){
  var c=officialContactLabels[language]||officialContactLabels.en;
  var globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4" ry="9"/>';
  var mail='<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>';
+ var facebook='<path fill="currentColor" stroke="none" d="M14.2 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.6V3.7c-.3 0-1.3-.2-2.4-.2-2.5 0-4.2 1.5-4.2 4.3v2.1H8v3.1h2.8v8z"/>';
  var external='<path d="M7 17 17 7M7 7h10v10"/>';
  function svg(shape){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+shape+'</svg>'}
  function link(href,label,address,shape,isWeb){return '<a href="'+href+'"'+(isWeb?' target="_blank" rel="noopener noreferrer"':'')+'>'+
@@ -437,7 +438,8 @@ function officialContactCard(language){
  return '<section class="sec gk-official-contact" aria-labelledby="gk-official-contact-title">'+
   '<div class="gk-contact-heading"><span class="gk-contact-logo"><img src="ghazali-logo.png" width="30" height="30" alt=""></span><h3 id="gk-official-contact-title">'+c[0]+'</h3></div>'+
   '<div class="gk-official-contact-links">'+link('https://ghazalikhazana.com/',c[1],'ghazalikhazana.com',globe,true)+
-  link('mailto:info@ghazalikhazana.com',c[2],'info@ghazalikhazana.com',mail,false)+'</div></section>';
+  link('mailto:info@ghazalikhazana.com',c[2],'info@ghazalikhazana.com',mail,false)+
+  link('https://www.facebook.com/profile.php?id=61581061088704',c[3],'Facebook',facebook,true)+'</div></section>';
 }
 function aboutPage(){
  var T=t(),u=ui[lang],A=ABOUT[lang]||ABOUT.en,real=H.filter(isPublished).length,total=tajRecords.length;

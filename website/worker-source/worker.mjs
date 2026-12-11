@@ -8,6 +8,17 @@ import font_assets_default from "./font-assets.mjs";
 import emerald_assets_default from "./emerald-assets.mjs";
 import pages_default from "./pages.mjs";
 import {serveSitemap} from "./sitemap.mjs";
+// Use the same verified page on the homepage, contact page, and localized footers.
+const socialFacebookHref = "https://www.facebook.com/profile.php?id=61581061088704";
+for (const [socialPath, socialHtml] of Object.entries(pages_default)) {
+  if (!socialPath.endsWith(".html")) continue;
+  pages_default[socialPath] = socialHtml.replace(/<a\b[^>]*\bdata-social="facebook"[^>]*>/g,
+    '<a class="gk-social-icon" data-social="facebook" href="' + socialFacebookHref + '" aria-label="Facebook" title="Facebook">');
+}
+pages_default["/website-i18n.css"] = pages_default["/website-i18n.css"].replace(
+  ".gk-footer .gk-social-pending:not([href]){display:none!important}",
+  ".gk-footer .gk-social-pending:not([href]){display:inline-grid;border-style:dashed;opacity:.73}"
+);
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
