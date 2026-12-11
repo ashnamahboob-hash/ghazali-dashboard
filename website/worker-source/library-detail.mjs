@@ -140,10 +140,46 @@ function template(pages,l,code,title,description,main,status){
  h=h.replace(/(<(?:link rel="canonical" href|meta property="og:url" content)=")[^"]*(")/g,(_,a,b)=>a+'https://ghazalikhazana.com'+path+b);
  h=h.replace(/(<link rel="alternate" hreflang="(en|ps|fa|ur|x-default)" href=")[^"]*(")/g,(_,a,x,b)=>a+'https://ghazalikhazana.com'+entryPath(x==='x-default'?'en':x,code)+b);
  h=h.replace(/(<a href=")\/(?:ps\/|fa\/|ur\/)?library\/(" hreflang="(en|ps|fa|ur)")/g,(_,a,b,x)=>a+entryPath(x,code)+b);
+ if(main.includes('id="gk-taj-chart-title"'))h=h.replace('</head>',()=>gkTajChartStyles+'</head>');
  if(status!==200)h=h.replace('</head>','<meta name="robots" content="noindex"></head>');
  return h;
 }
 const gkOriginalArabicLabels={"ps":"عربي اصلي متن","fa":"متن اصلی عربی","ur":"اصل عربی متن","en":"Original Arabic text"};
+const gkTajChartCopy={
+ ps:['د کیمیاوي اجزاوو چارټ','د اصلي کتاب ثبت سوي اجزا او شمېرې','د مهمو فعالو مرکباتو اټکلي سلنه','پر هر جز کلیک وکړئ'],
+ fa:['نمودار اجزای کیمیایی','اجزا و ارقام ثبت‌شده در کتاب اصلی','درصد تقریبی ترکیبات فعال مهم','روی هر جزء بزنید'],
+ ur:['کیمیائی اجزا کا چارٹ','اصل کتاب میں درج اجزا اور اعداد','اہم فعال مرکبات کا تخمینی فیصد','کسی بھی جز پر کلک کریں'],
+ en:['Constituents chart','Constituents and figures recorded in the source book','Approximate share of key active compounds','Tap a constituent']
+};
+function gkTajChartRows(blocks){
+ const rows=[];
+ for(const block of gkVisibleBlocks(blocks))for(const line of block.text.split(/\r?\n/)){
+  const [name,raw,...rest]=line.split('|').map(s=>s.trim());
+  if(!name||raw===undefined)continue;
+  const desc=rest.join(' | ');
+  const amount=raw.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)-(d>='۰'?1776:1632))).replace(/[٫,]/g,'.').trim();
+  const number=/^(\d+(?:\.\d+)?)\s*[%٪]?$/.exec(amount);
+  const percent=number?Number(number[1]):null;
+  if(percent!==null&&percent>=0&&percent<=100)rows.push({name,amount:'~'+percent+'%',percent,desc});
+  else if(raw||desc)rows.push({name,amount:raw.replace(/^text:\s*/i,'').trim()||'—',percent:null,desc});
+ }
+ return rows.slice(0,rows.some(r=>r.percent===null)?40:12);
+}
+function gkTajChartSection(rows,l){
+ const [title,recorded,approx,tap]=gkTajChartCopy[l];
+ return '<section class="gk-entry-section gk-taj-chart" id="field-chart" aria-labelledby="gk-taj-chart-title"><div class="gk-taj-chart-head"><div><h2 id="gk-taj-chart-title">'+esc(title)+'</h2><p>'+esc(rows.some(r=>r.percent===null)?recorded:approx)+'</p></div><span>'+esc(tap)+'</span></div><div class="gk-taj-chart-rows">'+rows.map((r,i)=>{
+  const stat='<div class="gk-taj-chart-stat"><strong dir="auto">'+esc(r.name)+'</strong><bdi>'+esc(r.amount)+'</bdi></div>';
+  const bar=r.percent===null?'':'<div class="gk-taj-chart-track" aria-hidden="true"><i style="width:'+r.percent+'%"></i></div>';
+  return '<details name="gk-taj-chart-row"'+(i===0?' open':'')+'><summary>'+stat+bar+'</summary>'+(r.desc?'<p class="gk-taj-chart-detail" dir="auto">'+esc(r.desc)+'</p>':'')+'</details>';
+ }).join('')+'</div></section>';
+}
+const gkTajChartStyles='<style id="gk-taj-chart-styles">'+
+'.gk-taj-chart{border:1px solid #d5ddd1!important;border-radius:14px;background:#f4f3ea;padding:clamp(10px,2.4vw,16px)!important;margin:1em 0;min-width:0}'+
+'.gk-taj-chart-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-block-end:12px}.gk-taj-chart-head p{margin:0;color:#465e51;line-height:1.55}.gk-taj-chart-head span{border-radius:1em;background:#dfeadd;color:#143e32;padding:.15em .7em;font-size:.88em}'+
+'.gk-taj-chart-rows{display:grid;gap:9px}.gk-taj-chart-rows details{background:#fffdf6;border:1px solid #c9d5c9;border-radius:10px;overflow:hidden}.gk-taj-chart-rows details[open]{border-color:#296553}.gk-taj-chart-rows summary{cursor:pointer;min-height:44px;padding:8px 10px;display:block;box-sizing:border-box;list-style:none;color:#154739}.gk-taj-chart-rows summary::-webkit-details-marker{display:none}.gk-taj-chart-rows summary:focus-visible{outline:2px solid #205f4c;outline-offset:-3px}'+
+'.gk-taj-chart-stat{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.45;overflow-wrap:anywhere}.gk-taj-chart-stat bdi{font-family:system-ui,sans-serif;font-size:.88em;font-weight:650}.gk-taj-chart-stat strong{min-width:0}.gk-taj-chart-track{height:8px;margin-block-start:5px;border-radius:99px;background:#e1e9df;overflow:hidden}.gk-taj-chart-track i{height:100%;display:block;background:#28755b;border-radius:99px}.gk-taj-chart-rows details:nth-child(even) i{background:#967024}.gk-taj-chart-detail{margin:0;padding:8px 10px;border-block-start:1px solid #e0e9df;line-height:1.65;color:#263d33;white-space:pre-line;overflow-wrap:anywhere}'+
+'</style>';
+
 function renderEntry(r,l){
  const d=r.data,t=labels[l], code=r.code, found=langs.find(x=>x===l&&str(d.names?.[x]))||langs.find(x=>str(d.names?.[x])),title=str(d.names?.[found])||code;
  const f=r.kind==='full'&&d.fields?.[l]&&typeof d.fields[l]==='object'?d.fields[l]:{};
@@ -151,7 +187,11 @@ function renderEntry(r,l){
  if(!gkAbsent(d.otherNames?.[l]))sections.push({id:'names',title:t.names,body:str(d.otherNames[l])});
  const sourceText=x=>gkVisibleBlocks(x).map(b=>[str(b.subtitle),b.text].filter(Boolean).join(': ')).join('\n\n');
  const isIbn=d.sourceBook==='ibn'||/^IB(?:-[TAMOFS])?\d{4,}$/.test(code);
+ const isTaj=d.sourceBook==='taj'||/^TM-/i.test(code);
+ const tajChart=isTaj?gkTajChartRows(f.chart):[];
  for(const key of fields){
+  if(isTaj&&key==='chart'&&tajChart.length){sections.push({id:key,title:gkTajChartCopy[l][0]});continue}
+  if(isTaj&&key==='chem'&&tajChart.length)continue;
   const v=sourceText(f[key]);if(!v)continue;
   const note=isIbn&&key==='full_text'?gkSplitIbnNote(v):null;
   const title=t.field[key]||extraLabels[l][key];
@@ -167,6 +207,7 @@ function renderEntry(r,l){
  const toc='<nav class="gk-entry-toc" aria-label="'+esc(t.contents)+'"><h2>'+esc(t.contents)+'</h2>'+sections.map(s=>'<a href="#field-'+s.id+'">'+esc(s.tocTitle||s.title)+'</a>').join('')+'<a href="#entry-source">'+esc(t.reference)+'</a></nav>';
 
  const blocks=sections.map(s=>{
+  if(isTaj&&s.id==='chart'&&tajChart.length)return gkTajChartSection(tajChart,l);
   if(s.id==='original-arabic')return '<section class="gk-entry-section gk-original-arabic" id="field-original-arabic"><details><summary>'+esc(s.title)+'</summary><div class="gk-arabic-body" lang="ar" dir="rtl">'+esc(s.body)+'</div></details></section>';
   const split=isIbn&&(s.id==='full_text'||s.id==='marginal-note')?gkReferenceSection(s.body):null;
   const renderParagraph=s.id==='marginal-note'?gkNoteParagraph:paragraph;
