@@ -107,6 +107,55 @@ for(const l of ['en','ps','fa','ur']){
 }
 pages_default["/website-i18n.css"]+="\n.gk-daily-cards .gk-daily-status{grid-column:1/-1;min-height:100px;display:grid;place-items:center;color:#fff5e6;margin:0;font-size:15px;text-align:center}.gk-home .gk-featured .gk-daily-cards .spring-card{padding-block-end:5px;height:auto;gap:0}.gk-home .gk-featured .gk-daily-cards strong{margin:0;padding:7px 10px 3px;line-height:1.4;font-size:clamp(16px,1.35vw,22px)}.gk-home .gk-featured .gk-daily-cards bdi{min-height:0;margin:0;padding:0 10px 3px;line-height:1.35}.gk-home .gk-featured .gk-daily-cards .spring-card-link{min-height:0;margin:auto 10px 0;padding:5px 0 2px;line-height:1.45}@media(max-width:767px){.gk-home .gk-featured .gk-daily-cards strong{font-size:16px;padding:5px 8px 2px}.gk-home .gk-featured .gk-daily-cards bdi{padding:0 8px 2px;font-size:11px}.gk-home .gk-featured .gk-daily-cards .spring-card-link{margin-inline:8px;padding:4px 0 1px}}\n";
 
+
+const gkCategoryLabels={"ps":{"heading":"طبقه وټاکئ","all":"ټولې طبقې","plant":"نباتي مفردات","fungi":"نباتي او فنګسي","animal":"حیواني مفردات","mineral":"معدني مفردات","oil":"روغنیات","other":"مصنوعات","food":"غذایي مفردات","industrial":"صنعتي مفردات","unknown":"بې طبقه"},"en":{"heading":"Choose a category","all":"All categories","plant":"Plant substances","fungi":"Plants and fungi","animal":"Animal substances","mineral":"Mineral substances","oil":"Oils","other":"Preparations","food":"Foods","industrial":"Industrial substances","unknown":"Uncategorized"},"fa":{"heading":"انتخاب دسته","all":"همه دسته‌ها","plant":"مفردات گیاهی","fungi":"گیاهی و قارچی","animal":"مفردات حیوانی","mineral":"مفردات معدنی","oil":"روغنیات","other":"مصنوعات","food":"مواد غذایی","industrial":"مواد صنعتی","unknown":"بدون دسته"},"ur":{"heading":"قسم منتخب کریں","all":"تمام اقسام","plant":"نباتاتی مفردات","fungi":"نباتاتی اور فنگسی","animal":"حیوانی مفردات","mineral":"معدنی مفردات","oil":"روغنیات","other":"مصنوعات","food":"غذائی مفردات","industrial":"صنعتی مفردات","unknown":"غیر درجہ بند"}};
+const gkCategoryIcons={
+ all:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ plant:'<path d="M20 4C8 3 3 8 4 15c1 6 14 6 16-11ZM4 21 15 10"/>',
+ animal:'<circle cx="5" cy="10" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="20" cy="10" r="2"/><path d="M6 17c1-3 4-5 6-5s5 2 6 5c1 5-5 3-6 3s-7 2-6-3Z"/>',
+ mineral:'<path d="M6 3h12l4 6-10 12L2 9l4-6ZM2 9h20M6 3l6 18 6-18"/>',
+ oil:'<path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/>',
+ other:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 5V3h8v2M8 12h8M12 9v6"/>',
+ food:'<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M18 3c-3 4-3 8 0 10v8"/>',
+ industrial:'<path d="m3 21 0-12 6 4V8l6 4V3h4l2 18Z"/>',
+ unknown:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 3M12 18h.01"/>'
+};
+const gkCategoryModule=String.raw`
+  const classText=GKCATEGORYLABELS[uiLang]||GKCATEGORYLABELS.en;
+  const classIcons=GKCATEGORYICONS;
+  const classKeys=['all','plant','animal','mineral','oil','other','food','industrial','unknown'];
+  const allowedClasses={taj:['plant','animal','mineral','oil','other'],ibn:['plant','animal','mineral','oil','food','industrial'],modern:['plant','animal','mineral','oil'],all:['plant','animal','mineral','oil','other','food','industrial']};
+  let chosenClass='all';
+  const classPanel=el('div','','gk-class-filters');classPanel.setAttribute('role','group');classPanel.setAttribute('aria-label',classText.heading);
+  form.after(classPanel);
+  const categoryOf=r=>classKeys.includes(r.category)&&r.category!=='all'?r.category:'unknown';
+  function renderClasses(){
+   const visible=allowedClasses[chosenBook]||allowedClasses.all;
+   const counts=Object.fromEntries(classKeys.map(k=>[k,0]));
+   for(const r of records.values())if(chosenBook==='all'||bookOf(r)===chosenBook){counts.all++;counts[categoryOf(r)]++}
+   const keys=['all',...visible,...classKeys.filter(k=>k!=='all'&&!visible.includes(k)&&counts[k]>0)];
+   if(!keys.includes(chosenClass))chosenClass='all';
+   const key=JSON.stringify([keys,counts,chosenClass,loaded,chosenBook]);if(classPanel.dataset.key===key)return;classPanel.dataset.key=key;
+   const buttons=keys.map(k=>{const b=el('button','','gk-class-card');b.type='button';b.dataset.category=k;b.setAttribute('aria-pressed',String(k===chosenClass));
+    const icon=el('span','','gk-class-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+classIcons[k]+'</svg>';
+    const label=el('span',k==='plant'&&chosenBook==='ibn'?classText.fungi:classText[k],'gk-class-label'),count=el('span',loaded?num(counts[k]):'—','gk-class-count');b.append(icon,label,count);b.addEventListener('click',()=>{chosenClass=k;letter='';page=1;closeAlpha();remember();render();classPanel.querySelector('[data-category="'+k+'"]')?.focus({preventScroll:true})});return b});
+   classPanel.replaceChildren(...buttons);
+  }
+`.replace('GKCATEGORYLABELS',JSON.stringify(gkCategoryLabels)).replace('GKCATEGORYICONS',JSON.stringify(gkCategoryIcons));
+{
+ let script=pages_default["/website-catalog.js"];
+ const apply=(a,b)=>{if(!script.includes(a))throw Error('catalogue category patch anchor: '+a);script=script.replace(a,b)};
+ apply("const api='/library-catalog.json';",gkCategoryModule+"\n  const api='/library-catalog.json';");
+ apply("letter=(params.get('letter')||'').slice(0,4);","if(classKeys.includes(params.get('category')))chosenClass=params.get('category');letter=(params.get('letter')||'').slice(0,4);");
+ apply("u.searchParams.set('book',chosenBook);","u.searchParams.set('book',chosenBook);if(chosenClass!=='all')u.searchParams.set('category',chosenClass);else u.searchParams.delete('category');");
+ apply("if(chosenBook!=='all'&&bookOf(r)!==chosenBook)return false;if(!query)return true;","if(chosenBook!=='all'&&bookOf(r)!==chosenBook)return false;if(chosenClass!=='all'&&categoryOf(r)!==chosenClass)return false;if(!query)return true;");
+ apply("function renderControls(l){const counts=","function renderControls(l){renderClasses();const counts=");
+ apply("const selectedTotal=chosenBook==='all'?records.size:[...records.values()].filter(r=>bookOf(r)===chosenBook).length;","const selectedTotal=[...records.values()].filter(r=>(chosenBook==='all'||bookOf(r)===chosenBook)&&(chosenClass==='all'||categoryOf(r)===chosenClass)).length;");
+ apply("chosenBook=b.dataset.book;letter='';","chosenBook=b.dataset.book;chosenClass='all';letter='';");
+ pages_default["/website-catalog.js"]=script;
+}
+pages_default["/website-library-detail.css"]+=`\n.gk-class-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin:9px 0 8px;min-width:0}.gk-class-card{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:45px;padding:7px 9px;border:1px solid #cbdacb;border-radius:9px;background:#f1f4ec;color:#064e3b;font:inherit;cursor:pointer;text-align:start}.gk-class-card[aria-pressed="true"]{background:#064e3b;color:#fffdf5;border-color:#064e3b}.gk-class-card:focus-visible{outline:2px solid #a68b48;outline-offset:2px}.gk-class-icon{display:grid;place-items:center;flex:none}.gk-class-label{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:600;line-height:1.4}.gk-class-count{flex:none;display:inline-grid;place-items:center;min-width:24px;min-height:23px;padding:2px 5px;border-radius:6px;background:#dce7d9;color:#064e3b;font-size:12px;font-variant-numeric:tabular-nums}.gk-class-card[aria-pressed="true"] .gk-class-count{background:#fffdf5;color:#064e3b}@media(max-width:650px){.gk-class-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:7px 0}.gk-class-card{min-height:40px;padding:5px 6px;gap:5px}.gk-class-label{font-size:12px}.gk-class-icon svg{width:16px;height:16px}.gk-class-count{font-size:11px;min-width:20px;min-height:20px}}\n`;
+
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
