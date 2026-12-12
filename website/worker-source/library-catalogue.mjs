@@ -16,3 +16,45 @@ export async function serveCatalogue(request,env){
   return request.method==='HEAD'?new Response(null,{headers}):Response.json({entries,next:d.next},{headers});
  }catch{return Response.json({error:'service_unavailable'},{status:503,headers});}
 }
+
+const dayNumber=now=>Math.floor((now+16200000)/86400000);
+let featureMemo=null,featureFlight=null;
+export function chooseDailyPhotos(records,day){
+ const list=[...records].sort((a,b)=>a.code<b.code?-1:a.code>b.code?1:0);
+ const count=list.length;
+ return {day,count,entries:Array.from({length:Math.min(4,count)},(_,i)=>list[((day*4)%count+i)%count])};
+}
+async function readPhotoEntries(env){
+ const seen=new Set(),records=[];let after='';
+ for(let page=0;page<200;page++){
+  const u=new URL('/v1/entries','https://ghazalikhazana.com');u.searchParams.set('limit','100');if(after)u.searchParams.set('after',after);
+  const r=await env.APP.fetch(new Request(u,{headers:{Accept:'application/json'}}));
+  if(!r.ok)throw Error('public entries unavailable');
+  const d=await r.json();if(!Array.isArray(d.entries)||!(d.next===null||typeof d.next==='string'&&d.next>after))throw Error('invalid cursor');
+  for(const x of d.entries){
+   if(!x||x.kind!=='full'||!x.data||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(x.code)||seen.has(x.code))continue;
+   seen.add(x.code);const url=thumbnail(x);if(!url)continue;
+   const im=x.images.find(m=>{try{const u=new URL(m.url,'https://ghazalikhazana.com');return u.pathname+u.search===url&&value(m.license)}catch{return false}});
+   records.push({code:x.code,thumbnail:url,names:names(x.data.names),scientific:value(x.data.scientific),license:value(im?.license),author:value(im?.author)});
+  }
+  if(d.next===null)return records;after=d.next;
+ }
+ throw Error('pagination limit');
+}
+export async function serveFeatured(request,env,ctx){
+ const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+ if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
+ const day=dayNumber(Date.now()),key=new Request('https://ghazalikhazana.com/library-featured.json?day='+day);
+ try{
+  let data=featureMemo?.day===day&&featureMemo.until>Date.now()?featureMemo.data:null;
+  if(!data&&ctx&&typeof caches!=='undefined')try{const hit=await caches.default.match(key);if(hit)data=await hit.json()}catch{}
+  if(!data){
+   if(!featureFlight||featureFlight.day!==day){const promise=readPhotoEntries(env).then(records=>chooseDailyPhotos(records,day));featureFlight={day,promise};}
+   const current=featureFlight;
+   try{data=await current.promise}finally{if(featureFlight===current)featureFlight=null}
+   featureMemo={day,until:Date.now()+900000,data};
+   if(ctx&&typeof caches!=='undefined')try{ctx.waitUntil(caches.default.put(key,Response.json(data,{headers:{'Cache-Control':'public,max-age=900'}})).catch(()=>{}))}catch{}
+  }
+  return request.method==='HEAD'?new Response(null,{headers}):Response.json(data,{headers});
+ }catch{return Response.json({error:'service_unavailable'},{status:503,headers});}
+}

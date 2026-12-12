@@ -4,7 +4,7 @@ import {privatePage} from './public-seo.mjs';
 import responsiveAssets from './responsive-assets.mjs';
 import {performanceHelpers} from './performance.mjs';
 import {servePlantEntry} from "./plant-detail.mjs";
-import {serveCatalogue} from "./library-catalogue.mjs";
+import {serveCatalogue,serveFeatured} from "./library-catalogue.mjs";
 import {serveLibraryEntry} from "./library-detail.mjs";
 import font_assets_default from "./font-assets.mjs";
 import emerald_assets_default from "./emerald-assets.mjs";
@@ -94,11 +94,24 @@ pages_default["/website-library-detail.css"] += `
 `;
 
 pages_default["/website-library-detail.css"] += ".gk-entry-intro{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}\n.gk-entry-intro .gk-entry-gallery img{max-height:390px}\n.gk-entry-article>.gk-entry-gallery{max-width:540px}\n.gk-entry-article>.gk-entry-gallery img{max-height:390px}\n.gk-names-body{min-width:0;overflow-wrap:anywhere}\n.gk-names-capped .gk-names-body{overflow:hidden}\n.gk-names-capped.gk-names-expanded .gk-names-body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9ab19e transparent}\n.gk-names-more{display:inline-flex;align-items:center;gap:6px;margin-block-start:6px;padding:3px 9px;border:1px solid #d3dfd1;border-radius:6px;background:#eef2e8;color:#064e3b;font:inherit;font-size:13px;line-height:1.5;cursor:pointer}\n.gk-names-more[hidden]{display:none!important}\n.gk-names-more[aria-expanded=\"true\"] span{transform:rotate(180deg)}\n@media(max-width:760px){.gk-entry-intro{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}.gk-entry-intro .gk-entry-gallery img{max-height:340px}}\n@media(max-width:440px){.gk-entry-intro{grid-template-columns:minmax(0,1fr)}.gk-entry-intro .gk-entry-gallery{max-width:360px}.gk-entry-intro .gk-entry-gallery img{max-height:330px}}\n";
+
+const featureWords={"en":["From the library","Daily featured entries","Explore illustrated entries from the library.","Browse the library","View details","Image sources and licenses","Loading illustrated entries…","No illustrated entries are available.","Entries temporarily unavailable. Browse the library."],"ps":["د کتابتون ټولګه","د ورځي ځانګړي مفردات","د کتابتون عکس لرونکي مفردات وګورئ.","ټول مفردات وګورئ","تفصیل وګورئ","د عکسونو سرچینې او جوازونه","مفردات را اخیستل کېږي…","عکس لرونکي مفردات نسته.","مفردات اوس نه را خلاصیږي. کتابتون وګورئ."],"fa":["مجموعۀ کتابخانه","مفردات ویژۀ روز","مفردات تصویری کتابخانه را ببینید.","مشاهدۀ همۀ مفردات","مشاهدۀ جزئیات","منابع و جوازهای تصاویر","در حال دریافت مفردات…","مفردات تصویری موجود نیست.","دسترسی موقتاً ممکن نیست. به کتابخانه بروید."],"ur":["کتب خانے کا مجموعہ","آج کے خصوصی مفردات","کتب خانے کے تصویری مفردات دیکھیے۔","تمام مفردات دیکھیں","تفصیل دیکھیں","تصاویر کے ماخذ اور لائسنس","مفردات حاصل ہو رہے ہیں…","تصویری مفردات موجود نہیں ہیں۔","مفردات عارضی طور پر دستیاب نہیں۔ کتب خانہ دیکھیں۔"]};
+for(const l of ['en','ps','fa','ur']){
+ const prefix=l==='en'?'':'/'+l,k=prefix+'/index.html',w=featureWords[l];
+ const h=pages_default[k];
+ if(!h)continue;
+ pages_default[k]=h.replace(/<section class="gk-featured"[\s\S]*?<\/section>/,old=>{
+  const svg=old.match(/<svg\b[\s\S]*?<\/svg>/)?.[0]||'';
+  return '<section class="gk-featured" aria-labelledby="gk-featured-title"><div class="gk-featured-head"><p class="gk-eyebrow">'+w[0]+'</p><h2 id="gk-featured-title">'+w[1]+'</h2><p>'+w[2]+'</p><a class="gk-cta" href="'+prefix+'/library/">'+w[3]+svg+'</a></div><div class="gk-featured-content"><div class="gk-cards gk-daily-cards" aria-busy="true"><p class="gk-daily-status" role="status">'+w[6]+'</p></div><details class="spring-credit" hidden><summary>'+w[5]+'</summary><div class="gk-daily-credits"></div></details></div></section><script>(()=>{const w='+JSON.stringify(w)+',prefix='+JSON.stringify(prefix)+',lang='+JSON.stringify(l)+';const grid=document.querySelector(".gk-daily-cards"),details=document.querySelector(".gk-featured .spring-credit"),credits=details.querySelector(".gk-daily-credits");function status(s){const p=document.createElement("p");p.className="gk-daily-status";p.setAttribute("role","status");p.textContent=s;grid.replaceChildren(p)}function el(tag,text){const n=document.createElement(tag);if(text)n.textContent=text;return n}async function run(){try{const response=await fetch("/library-featured.json",{credentials:"omit",cache:"no-store"});if(!response.ok)throw Error("feature");const data=await response.json();if(!Array.isArray(data.entries))throw Error("feature");grid.replaceChildren();for(const item of data.entries){const name=item.names?.[lang]||item.names?.ps||item.names?.ur||item.names?.en||item.names?.ar||item.code;const a=el("a");a.className="spring-card";a.href=prefix+"/library/"+encodeURIComponent(item.code)+"/";const img=el("img");img.src=item.thumbnail;img.alt=name;img.width=390;img.height=260;img.loading="lazy";img.decoding="async";const strong=el("strong",name),sci=el("bdi",item.scientific||"");sci.lang="la";const link=el("span",w[4]);link.className="spring-card-link";a.append(img,strong,sci,link);grid.append(a);credits.append(el("div",[name,item.author,item.license].filter(Boolean).join(" · ")))}details.hidden=!data.entries.length;if(!data.entries.length)status(w[7]);}catch(_){status(w[8])}finally{grid.setAttribute("aria-busy","false")}}if("IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();run()}},{rootMargin:"300px"});observer.observe(grid)}else run()})();</script>';
+ });
+}
+pages_default["/website-i18n.css"]+="\n.gk-daily-cards .gk-daily-status{grid-column:1/-1;min-height:100px;display:grid;place-items:center;color:#fff5e6;margin:0;font-size:15px;text-align:center}.gk-featured .spring-credit[hidden]{display:none!important}.gk-daily-cards .spring-card bdi:empty{min-height:2.9em}\n";
+
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
 var types = { html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8" };
-var worker_default = { async fetch(request, env) {
+var worker_default = { async fetch(request, env, ctx) {
   const u = new URL(request.url), p = u.pathname;
   if (p === "/sitemap.xml") return serveSitemap(request, env, pages_default["/sitemap.xml"]);
   if (["GET","HEAD"].includes(request.method)) {
@@ -120,6 +133,7 @@ var worker_default = { async fetch(request, env) {
   }
   if (p === "/products" || p === "/products/" || p === "/products/index.html") return Response.redirect(new URL("/library/", u), 301);
   if (p === "/library-catalog.json") return serveCatalogue(request, env);
+  if (p === "/library-featured.json") return serveFeatured(request,env,ctx);
   if (p.startsWith("/v1/")) return env.APP.fetch(request);
   const plantRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?herbs\/([A-Za-z0-9][A-Za-z0-9_-]{0,99})\/?$/);
   if (plantRoute) return servePlantEntry(request, env, await perf.detailPages((plantRoute[1]?"/"+plantRoute[1]:"")+"/herbs/index.html"), plantRoute);
