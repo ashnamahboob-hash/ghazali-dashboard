@@ -127,7 +127,7 @@ const gkCategoryModule=String.raw`
   const allowedClasses={taj:['plant','animal','mineral','oil','other'],ibn:['plant','animal','mineral','oil','food','industrial'],modern:['plant','animal','mineral','oil'],all:['plant','animal','mineral','oil','other','food','industrial']};
   let chosenClass='all';
   const classPanel=el('div','','gk-class-filters');classPanel.setAttribute('role','group');classPanel.setAttribute('aria-label',classText.heading);
-  form.after(classPanel);
+  form.before(classPanel);
   const categoryOf=r=>classKeys.includes(r.category)&&r.category!=='all'?r.category:'unknown';
   function renderClasses(){
    const visible=allowedClasses[chosenBook]||allowedClasses.all;
@@ -154,8 +154,12 @@ const gkCategoryModule=String.raw`
  apply("chosenBook=b.dataset.book;letter='';","chosenBook=b.dataset.book;chosenClass='all';letter='';");
  pages_default["/website-catalog.js"]=script;
 }
-pages_default["/website-library-detail.css"]+=`\n.gk-class-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin:9px 0 8px;min-width:0}.gk-class-card{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:45px;padding:7px 9px;border:1px solid #cbdacb;border-radius:9px;background:#f1f4ec;color:#064e3b;font:inherit;cursor:pointer;text-align:start}.gk-class-card[aria-pressed="true"]{background:#064e3b;color:#fffdf5;border-color:#064e3b}.gk-class-card:focus-visible{outline:2px solid #a68b48;outline-offset:2px}.gk-class-icon{display:grid;place-items:center;flex:none}.gk-class-label{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:600;line-height:1.4}.gk-class-count{flex:none;display:inline-grid;place-items:center;min-width:24px;min-height:23px;padding:2px 5px;border-radius:6px;background:#dce7d9;color:#064e3b;font-size:12px;font-variant-numeric:tabular-nums}.gk-class-card[aria-pressed="true"] .gk-class-count{background:#fffdf5;color:#064e3b}@media(max-width:650px){.gk-class-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:7px 0}.gk-class-card{min-height:40px;padding:5px 6px;gap:5px}.gk-class-label{font-size:12px}.gk-class-icon svg{width:16px;height:16px}.gk-class-count{font-size:11px;min-width:20px;min-height:20px}}\n`;
+pages_default["/website-library-detail.css"]+=`\n.gk-class-filters{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(145px,1fr);grid-template-columns:none;gap:7px;margin:9px 0 8px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#adc5b1 transparent;padding:2px 0 4px}.gk-class-card{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:45px;padding:7px 9px;border:1px solid #cbdacb;border-radius:9px;background:#f1f4ec;color:#064e3b;font:inherit;cursor:pointer;text-align:start}.gk-class-card[aria-pressed="true"]{background:#064e3b;color:#fffdf5;border-color:#064e3b}.gk-class-card:focus-visible{outline:2px solid #a68b48;outline-offset:2px}.gk-class-icon{display:grid;place-items:center;flex:none}.gk-class-label{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:600;line-height:1.4}.gk-class-count{flex:none;display:inline-grid;place-items:center;min-width:24px;min-height:23px;padding:2px 5px;border-radius:6px;background:#dce7d9;color:#064e3b;font-size:12px;font-variant-numeric:tabular-nums}.gk-class-card[aria-pressed="true"] .gk-class-count{background:#fffdf5;color:#064e3b}@media(max-width:650px){.gk-class-filters{grid-auto-columns:minmax(128px,max-content);gap:5px;margin:7px 0}.gk-class-card{min-height:40px;padding:5px 6px;gap:5px}.gk-class-label{font-size:12px}.gk-class-icon svg{width:16px;height:16px}.gk-class-count{font-size:11px;min-width:20px;min-height:20px}}\n`;
 
+for(const k of ['/library/index.html','/ps/library/index.html','/fa/library/index.html','/ur/library/index.html']){
+ const h=pages_default[k];
+ if(h)pages_default[k]=h.replace(/<div class="gk-catalog-count">[\s\S]*?<\/div>/,'').replace('aria-labelledby="catalog-heading"','aria-labelledby="title"');
+}
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
