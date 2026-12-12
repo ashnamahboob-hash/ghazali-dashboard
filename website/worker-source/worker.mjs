@@ -83,10 +83,14 @@ pages_default["/website-library-detail.css"] += `
 .gk-photo-close{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #d3dfd1;border-radius:50%;background:#eef2e8;color:#064e3b;font-size:26px;line-height:1;cursor:pointer}
 .gk-photo-frame{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#f0f0e9}
 .gk-photo-large{display:block;width:auto;height:auto;max-width:100%;max-height:65vh;max-height:65dvh;object-fit:contain}
-.gk-photo-logo{position:absolute;inset-inline-end:10px;bottom:10px;width:48px;height:auto;padding:4px;border-radius:7px;background:#fffdf8e8}
+.gk-photo-dialog form{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.gk-photo-close{margin-inline-start:auto;flex:none}
+.gk-photo-download{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:6px 12px;border-radius:8px;background:#064e3b;color:#fffdf8!important;font-size:14px;font-weight:600;text-decoration:none!important}
+.gk-photo-dialog [hidden]{display:none!important}
+.gk-photo-status{font-size:14px;text-align:center;margin:14px 4px;color:#315d49}
 .gk-photo-credit{font-size:13px;line-height:1.6;overflow-wrap:anywhere;margin:9px 2px 1px;text-align:start}
 @media(max-width:760px){.gk-entry-intro{gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}}
-@media(max-width:440px){.gk-entry-intro{grid-template-columns:minmax(0,1fr)}.gk-entry-intro .gk-entry-gallery{grid-row:1;max-width:300px;width:100%;margin-inline:auto}.gk-library #catalog-results .gk-record-link:has(.gk-record-photo){grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:5px 8px}.gk-photo-logo{width:38px}.gk-photo-dialog{padding:8px}}
+@media(max-width:440px){.gk-entry-intro{grid-template-columns:minmax(0,1fr)}.gk-entry-intro .gk-entry-gallery{grid-row:1;max-width:300px;width:100%;margin-inline:auto}.gk-library #catalog-results .gk-record-link:has(.gk-record-photo){grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:5px 8px}.gk-photo-dialog{padding:8px}}
 `;
 
 const perf=performanceHelpers(pages_default);
