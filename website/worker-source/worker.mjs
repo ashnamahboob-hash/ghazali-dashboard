@@ -53,6 +53,42 @@ pages_default["/website-rtl-naskh.css"] += `\n@media (max-width:767px){
  html[lang=ps] .gk-home .gk-hero .gk-intro.gk-intro-two-lines{font-size:clamp(15px,4.6vw,19px);max-width:100%;width:100%;line-height:1.75}
  html[lang=ps] .gk-home .gk-hero .gk-intro-two-lines>span{display:block;text-wrap:wrap}
 }\n`;
+// Compact published photographs for library cards and entry introductions.
+pages_default["/website-catalog.js"]=pages_default["/website-catalog.js"].replace(
+ "anchor.append(title);",
+ "const summary=el('div','','gk-record-summary');const copy=el('div','','gk-record-copy');copy.append(title);summary.append(copy);if(r.thumbnail){const img=el('img','','gk-record-thumb');img.src=r.thumbnail;img.alt='';img.loading='lazy';img.decoding='async';img.width=144;img.height=120;const thumb=el('div','','gk-record-photo');thumb.append(img);img.addEventListener('error',()=>thumb.remove(),{once:true});anchor.append(thumb);}anchor.append(summary);"
+).replace("anchor.append(p);}","copy.append(p);}").replace("if(meta)anchor.append(el('span',meta,'gk-record-meta'));","if(meta)copy.append(el('span',meta,'gk-record-meta'));");
+pages_default["/website-library-detail.css"] += `
+
+.gk-entry-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:8px;padding-bottom:14px;border-bottom:1px solid #e3e7dc}
+.gk-entry-intro #field-names{min-width:0;padding:0!important;border:0}
+.gk-entry-intro .gk-entry-gallery{grid-template-columns:minmax(0,1fr);margin:0;gap:8px;min-width:0}
+.gk-entry-gallery:has(>figure:only-child){grid-template-columns:minmax(0,1fr)}
+.gk-entry-article>.gk-entry-gallery{max-width:460px;margin-inline:auto}
+.gk-entry-gallery img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
+.gk-record-summary{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.gk-record-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.gk-library #catalog-results .gk-record-link:has(.gk-record-photo){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);grid-template-rows:auto 1fr auto;column-gap:10px;row-gap:5px;align-items:start}
+.gk-record-link:has(.gk-record-photo) .gk-record-top{grid-column:1;grid-row:1;flex-wrap:wrap;gap:2px 6px}
+.gk-record-link:has(.gk-record-photo) .gk-record-summary{grid-column:1;grid-row:2}
+.gk-record-link:has(.gk-record-photo) .gk-record-cta{grid-column:1/-1;grid-row:3}
+.gk-record-photo{grid-column:2;grid-row:1/3;align-self:stretch;position:relative;min-width:0;min-height:0;max-width:150px;justify-self:stretch;border-radius:9px;overflow:hidden;background:#eef2e8}
+.gk-record-thumb{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gk-entry-gallery .gk-photo-open{display:block;position:relative;cursor:zoom-in;overflow:hidden}
+.gk-photo-open:focus-visible{outline:2px solid #8e7738;outline-offset:-3px}
+.gk-photo-dialog{box-sizing:border-box;border:0;border-radius:14px;padding:12px;background:#fffdf8;color:#17372c;width:min(720px,calc(100% - 24px));max-width:none;max-height:92vh;max-height:92dvh;overflow:auto;box-shadow:0 18px 65px #0006}
+.gk-photo-dialog:not([open]){display:none}
+.gk-photo-dialog::backdrop{background:rgba(3,24,20,.83)}
+.gk-photo-dialog form{display:flex;justify-content:flex-end;margin:0 0 8px}
+.gk-photo-close{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #d3dfd1;border-radius:50%;background:#eef2e8;color:#064e3b;font-size:26px;line-height:1;cursor:pointer}
+.gk-photo-frame{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#f0f0e9}
+.gk-photo-large{display:block;width:auto;height:auto;max-width:100%;max-height:65vh;max-height:65dvh;object-fit:contain}
+.gk-photo-logo{position:absolute;inset-inline-end:10px;bottom:10px;width:48px;height:auto;padding:4px;border-radius:7px;background:#fffdf8e8}
+.gk-photo-credit{font-size:13px;line-height:1.6;overflow-wrap:anywhere;margin:9px 2px 1px;text-align:start}
+@media(max-width:760px){.gk-entry-intro{gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}}
+@media(max-width:440px){.gk-entry-intro{grid-template-columns:minmax(0,1fr)}.gk-entry-intro .gk-entry-gallery{grid-row:1;max-width:300px;width:100%;margin-inline:auto}.gk-library #catalog-results .gk-record-link:has(.gk-record-photo){grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:5px 8px}.gk-photo-logo{width:38px}.gk-photo-dialog{padding:8px}}
+`;
+
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
