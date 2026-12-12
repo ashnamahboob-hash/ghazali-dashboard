@@ -160,6 +160,7 @@ for(const k of ['/library/index.html','/ps/library/index.html','/fa/library/inde
  const h=pages_default[k];
  if(h)pages_default[k]=h.replace(/<div class="gk-catalog-count">[\s\S]*?<\/div>/,'').replace('aria-labelledby="catalog-heading"','aria-labelledby="title"');
 }
+pages_default["/website-library-detail.css"] += "\n/* Mobile quick navigation directly below the entry photograph. */\n.gk-entry-page .gk-entry-toc-mobile{display:none}\n@media(max-width:760px){\n .gk-entry-page .gk-entry-toc-desktop{display:none}\n .gk-entry-page .gk-entry-toc-mobile{display:block;position:static;order:initial;box-sizing:border-box;width:100%;min-width:0;max-height:210px;margin:0 0 10px;overflow:auto}\n .gk-entry-page .gk-entry-intro{grid-template-columns:minmax(0,1fr);gap:10px}\n .gk-entry-page .gk-entry-intro .gk-entry-gallery{grid-column:1;grid-row:1;width:100%;max-width:540px;margin-inline:auto}\n .gk-entry-page .gk-entry-intro .gk-entry-toc-mobile{grid-column:1;grid-row:2;margin:0}\n .gk-entry-page .gk-entry-intro #field-names{grid-column:1;grid-row:3}\n .gk-entry-page .gk-entry-article>.gk-entry-gallery{margin-bottom:10px}\n}\n";
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
