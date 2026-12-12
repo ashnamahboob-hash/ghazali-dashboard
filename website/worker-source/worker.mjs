@@ -166,6 +166,7 @@ const gkLanguageDismiss='<script id="gk-language-dismiss">(()=>{const menus=[...
 for(const [key,html] of Object.entries(pages_default)){
  if(key.endsWith(".html")&&typeof html==="string"&&html.includes('class="gk-lang"'))pages_default[key]=html.replace("</body>",gkLanguageDismiss+"</body>");
 }
+pages_default["/website-i18n.css"] += "\n/* Keep the entire original logo visible inside the header badge. */\nbody .gk-header .gk-brand img,body.gk-home .gk-header .gk-brand img,body .site>header .brand img{box-sizing:border-box;object-fit:contain!important;object-position:center;padding:6px!important;border-radius:10px;flex-shrink:0;clip-path:none}\n";
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
