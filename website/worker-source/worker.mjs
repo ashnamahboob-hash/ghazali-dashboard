@@ -161,6 +161,11 @@ for(const k of ['/library/index.html','/ps/library/index.html','/fa/library/inde
  if(h)pages_default[k]=h.replace(/<div class="gk-catalog-count">[\s\S]*?<\/div>/,'').replace('aria-labelledby="catalog-heading"','aria-labelledby="title"');
 }
 pages_default["/website-library-detail.css"] += "\n/* Mobile quick navigation directly below the entry photograph. */\n.gk-entry-page .gk-entry-toc-mobile{display:none}\n@media(max-width:760px){\n .gk-entry-page .gk-entry-toc-desktop{display:none}\n .gk-entry-page .gk-entry-toc-mobile{display:block;position:static;order:initial;box-sizing:border-box;width:100%;min-width:0;max-height:210px;margin:0 0 10px;overflow:auto}\n .gk-entry-page .gk-entry-intro{grid-template-columns:minmax(0,1fr);gap:10px}\n .gk-entry-page .gk-entry-intro .gk-entry-gallery{grid-column:1;grid-row:1;width:100%;max-width:540px;margin-inline:auto}\n .gk-entry-page .gk-entry-intro .gk-entry-toc-mobile{grid-column:1;grid-row:2;margin:0}\n .gk-entry-page .gk-entry-intro #field-names{grid-column:1;grid-row:3}\n .gk-entry-page .gk-entry-article>.gk-entry-gallery{margin-bottom:10px}\n}\n";
+// Close language dropdown when focus is directed outside it, on every website page.
+const gkLanguageDismiss='<script id="gk-language-dismiss">(()=>{const menus=[...document.querySelectorAll("details.gk-lang")];if(!menus.length)return;document.addEventListener("click",e=>{for(const menu of menus)if(menu.open&&!menu.contains(e.target))menu.open=false},true);document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented)return;for(const menu of menus)if(menu.open){menu.open=false;menu.querySelector("summary")?.focus({preventScroll:true});e.preventDefault()}});for(const menu of menus)menu.addEventListener("click",e=>{if(e.target.closest("nav a"))menu.open=false});window.addEventListener("pageshow",()=>{for(const menu of menus)menu.open=false})})();</script>';
+for(const [key,html] of Object.entries(pages_default)){
+ if(key.endsWith(".html")&&typeof html==="string"&&html.includes('class="gk-lang"'))pages_default[key]=html.replace("</body>",gkLanguageDismiss+"</body>");
+}
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
