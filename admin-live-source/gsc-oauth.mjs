@@ -38,7 +38,8 @@ function page(msg,button=''){
 const connectForm='<form method="post" action="/v1/admin/google-search/connect"><button type="submit">د ګوګل له حساب سره ونښلوه</button></form>';
 const disconnectForm='<form method="post" action="/v1/admin/google-search/disconnect"><button type="submit">اړیکه پرې کړه</button></form>';
 async function oauthRequest(params,doFetch){
- const r=await doFetch(TOKEN,{method:'POST',body:new URLSearchParams(params),redirect:'error',signal:AbortSignal.timeout(11000)});
+ // Keep secrets on the fixed Google origin, even on older Workers runtimes.
+ const r=await doFetch(TOKEN,{method:'POST',body:new URLSearchParams(params),redirect:'manual',signal:AbortSignal.timeout(11000)});
  if(!r.ok){
   const reason=(r.status===400||r.status===401)?(await r.json().catch(()=>null))?.error:null;
   throw Error(reason==='invalid_client'||reason==='unauthorized_client'?'oauth_client':reason==='invalid_grant'?'oauth_grant':r.status===400||r.status===401?'google_reconnect':'google_unavailable');
@@ -95,7 +96,7 @@ export async function googleOAuthHandle(req,env,identity,doFetch=fetch){
   try{
    const x=await oauthRequest({client_id:client(env),client_secret:env.GSC_OAUTH_CLIENT_SECRET,redirect_uri:CALLBACK,grant_type:'authorization_code',code,code_verifier:row.verifier},doFetch);
    if(typeof x.refresh_token!=='string'||!x.refresh_token||x.refresh_token.length>8192)throw Error('google_reconnect');
-   const list=await doFetch('https://www.googleapis.com/webmasters/v3/sites',{headers:{Authorization:'Bearer '+x.access_token},redirect:'error',signal:AbortSignal.timeout(10000)});
+   const list=await doFetch('https://www.googleapis.com/webmasters/v3/sites',{headers:{Authorization:'Bearer '+x.access_token},redirect:'manual',signal:AbortSignal.timeout(10000)});
    if(!list.ok){
     const err=list.status===403?await list.json().catch(()=>null):null;
     const disabled=err?.error?.details?.some(x=>x?.reason==='SERVICE_DISABLED')||err?.error?.errors?.some(x=>x?.reason==='accessNotConfigured');
@@ -126,7 +127,7 @@ export async function googleOAuthHandle(req,env,identity,doFetch=fetch){
   if(req.headers.get('Origin')!==ROOT)return no();
   const row=await env.DB.prepare('DELETE FROM admin_gsc_oauth_token WHERE id=1 AND client=? RETURNING token').bind(client(env)).first();
   await env.DB.prepare("DELETE FROM admin_site_search_stats WHERE key='website-google-search-v1'").run();tokenCache=null;
-  if(row){try{const token=await unseal(env,row.token);const r=await doFetch('https://oauth2.googleapis.com/revoke',{method:'POST',body:new URLSearchParams({token}),redirect:'error',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();}catch{return page('اړیکه له ډشبورډ څخه لیرې سوه. د ګوګل له حساب څخه پاته اجازه هم کتلای سې.');}}
+  if(row){try{const token=await unseal(env,row.token);const r=await doFetch('https://oauth2.googleapis.com/revoke',{method:'POST',body:new URLSearchParams({token}),redirect:'manual',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();}catch{return page('اړیکه له ډشبورډ څخه لیرې سوه. د ګوګل له حساب څخه پاته اجازه هم کتلای سې.');}}
   return page('د ډشبورډ او ستا د ګوګل حساب اړیکه پرې سوه.');
  }
  return no(405);
