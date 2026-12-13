@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS admin_gsc_oauth_states (state TEXT PRIMARY KEY,browser TEXT NOT NULL,verifier TEXT NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS admin_gsc_oauth_token (id INTEGER PRIMARY KEY CHECK(id=1),client TEXT NOT NULL,token TEXT NOT NULL,created INTEGER NOT NULL);

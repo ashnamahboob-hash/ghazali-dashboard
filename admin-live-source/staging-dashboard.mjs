@@ -1,3 +1,4 @@
+import {googleOAuthHandle} from './gsc-oauth.mjs';
 import {siteSearchStats,searchStatsCSS,gkSearchMarkup,gkSearchBind} from './site-search-stats.mjs';
 import {renderStaffManager,renderStaffInvitation,staffDashboardHtml} from './admin-staff-ui.mjs';
 import {adminEntrance} from './admin-entry-policy.mjs';
@@ -215,7 +216,13 @@ function gkWithWebAnalytics(source){
 
 export default {async fetch(request,env,ctx){
  const u=new URL(request.url),p=u.pathname;
+ if(u.origin==='https://admin.ghazalikhazana.com'&&p==='/v1/admin/google-search/callback'&&request.method==='GET'){
+  try{return await googleOAuthHandle(request,env,await secureAdminIdentity(request,env));}catch{return json({error:'oauth_unavailable'},503);}
+ }
  try{const entrance=await adminEntrance(request,env,ctx,original);if(entrance)return entrance;}catch{return json({error:'service_unavailable'},503);}
+ if(p==='/v1/admin/google-search/connect'||p==='/v1/admin/google-search/disconnect'){
+  try{return await googleOAuthHandle(request,env,await secureAdminIdentity(request,env));}catch{return json({error:'oauth_unavailable'},503);}
+ }
  if(p==='/v1/admin/site-search-stats'){
   if(u.hostname!=='admin.ghazalikhazana.com')return json({error:'not_found'},404);
   if(request.method!=='GET')return json({error:'method_not_allowed'},405);

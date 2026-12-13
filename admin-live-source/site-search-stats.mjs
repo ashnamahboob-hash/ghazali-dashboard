@@ -1,3 +1,4 @@
+import {oauthAccess,oauthConfigured,oauthReady} from './gsc-oauth.mjs';
 const HOST='https://ghazalikhazana.com';
 const BASE='sc-domain:ghazalikhazana.com';
 const CONSOLE='https://search.google.com/search-console?resource_id=sc-domain%3Aghazalikhazana.com';
@@ -67,7 +68,7 @@ export function indexRow(inspected,result){
   lastCrawl:typeof d.lastCrawlTime==='string'&&Number.isFinite(Date.parse(d.lastCrawlTime))?d.lastCrawlTime:null,reason:typeof d.coverageState==='string'?d.coverageState.slice(0,180):'',canonical:safePublic(d.googleCanonical)};
 }
 async function withGoogle(env,doFetch,preferred){
- const token=await googleToken(env,doFetch);
+ const token=await oauthAccess(env,doFetch)||await googleToken(env,doFetch);
  const post=async(url,body)=>{const r=await doFetch(url,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(9500)});if(!r.ok)throw Error(r.status===401||r.status===403?'google_permission':r.status===429?'google_quota':'google_unavailable');return r.json();};
  const search='https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(BASE)+'/searchAnalytics/query';
  const range={7:windowFor(7),28:windowFor(28)};
@@ -92,7 +93,7 @@ export async function siteSearchStats(request,env,doFetch=fetch,now=Math.floor(D
  let stored,cache='database';
  try{stored=await env.DB.prepare('SELECT payload, fetched_at FROM admin_site_search_stats WHERE key=?').bind(id).first();}
  catch{cache='unavailable';}
- const configured=!!(env.GSC_SERVICE_ACCOUNT_EMAIL&&env.GSC_SERVICE_ACCOUNT_KEY);
+ const configured=!!(env.GSC_SERVICE_ACCOUNT_EMAIL&&env.GSC_SERVICE_ACCOUNT_KEY)||(oauthConfigured(env)&&await oauthReady(env));
  if(stored&&now-stored.fetched_at<AGE){try{const cached=JSON.parse(stored.payload);if(configured===(cached.google.state!=='not_configured'))return response({...cached,fromCache:true});}catch{}}
  if(cache!=='database')return response({error:'stats_storage_unavailable'},503);
  // Atomic short lease prevents multiple admins (or refreshes) from requesting the same Google data.
@@ -103,7 +104,7 @@ export async function siteSearchStats(request,env,doFetch=fetch,now=Math.floor(D
   try{sitemap=await sitemapSnapshot(env,doFetch);}catch{}
   if(configured){
    try{google=await withGoogle(env,doFetch,sitemap?.preferred||[]);}
-   catch(e){google={state:['google_auth','google_permission','google_quota'].includes(e.message)?e.message:'google_unavailable'};}
+   catch(e){google={state:['google_auth','google_permission','google_quota','google_reconnect'].includes(e.message)?e.message:'google_unavailable'};}
   }
   if(sitemap)delete sitemap.preferred;
   if(!sitemap&&stored?.fetched_at&&google.state!=='ready'){try{return response({...JSON.parse(stored.payload),fromCache:true,stale:true});}catch{}}
@@ -115,7 +116,7 @@ export async function siteSearchStats(request,env,doFetch=fetch,now=Math.floor(D
 
 export const searchStatsCSS='<style id="gk-search-stats-style">#gk-search-stats{margin:16px 0;min-width:0}#gk-search-stats .gks-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#gk-search-stats .gks-head a{color:inherit;text-decoration:underline}#gk-search-stats .gks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:9px;margin:10px 0}#gk-search-stats .gks-metric{padding:11px;min-width:0;border:1px solid var(--pro-edge,#dbe8e4);background:var(--pro-bg,#f4f8f6);border-radius:10px}#gk-search-stats small,#gk-search-stats .gks-note{color:var(--pro-muted,#596f68);line-height:1.7}#gk-search-stats b{display:block;font-size:1.15rem}#gk-search-stats h3{font-size:1rem;margin:18px 0 4px}#gk-search-stats .gks-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--pro-edge,#dbe8e4);min-width:0;overflow-wrap:anywhere}#gk-search-stats .gks-row a{color:inherit;text-decoration:underline;min-width:0}#gk-search-stats .gks-row b{font-size:.9rem;white-space:nowrap}#gk-search-stats .gks-state{padding:10px 12px;border-radius:9px;background:var(--pro-bg,#f4f8f6);margin-top:12px}#gk-search-stats summary{cursor:pointer;padding:8px 0}#gk-search-stats .gks-state:empty{display:none}</style>';
 export function gkSearchMarkup(){
- return '<section class="pa-card" id="gk-search-stats" aria-labelledby="gk-search-title"><div class="gks-head"><h2 id="gk-search-title">د ګوګل لټون او د پاڼو ثبت</h2><a href="https://search.google.com/search-console?resource_id=sc-domain%3Aghazalikhazana.com" target="_blank" rel="noopener noreferrer">د ګوګل کنسول خلاص کړه ↗</a></div><p class="gks-note">دا د ګوګل د لټون شمېرې دي، د وېبپاڼې ټولې لیدنې نه دي.</p><div data-gks="body"></div><p class="gks-state" data-gks="state" role="status"></p></section>';
+ return '<section class="pa-card" id="gk-search-stats" aria-labelledby="gk-search-title"><div class="gks-head"><h2 id="gk-search-title">د ګوګل لټون او د پاڼو ثبت</h2><a href="https://search.google.com/search-console?resource_id=sc-domain%3Aghazalikhazana.com" target="_blank" rel="noopener noreferrer">د ګوګل کنسول خلاص کړه ↗</a> <a href="/v1/admin/google-search/connect">د ګوګل حساب ونښلوه</a></div><p class="gks-note">دا د ګوګل د لټون شمېرې دي، د وېبپاڼې ټولې لیدنې نه دي.</p><div data-gks="body"></div><p class="gks-state" data-gks="state" role="status"></p></section>';
 }
 export async function gkSearchBind(){
  const root=document.getElementById('gk-search-stats');
@@ -163,7 +164,7 @@ export async function gkSearchBind(){
     main.append(group);
    }
   }
-  const warnings={not_configured:'د ګوګل شمېرې لا نه دي نښلول سوي. د وېبپاڼې د نقشې شمېر جلا ښکاري.',google_permission:'د ګوګل د لوستلو اجازه یا د اړوندې وېبپاڼې لاسرسی نسته.',google_auth:'د ګوګل ننوتلو تنظیمات ونه منل سول.',google_quota:'د ګوګل د غوښتنو حد پوره سوی دی.',google_unavailable:'له ګوګل څخه شمېرې دا ځل ونه لوستل سوې.'};
+  const warnings={not_configured:'د ګوګل شمېرې لا نه دي نښلول سوي. د وېبپاڼې د نقشې شمېر جلا ښکاري.',google_permission:'د ګوګل د لوستلو اجازه یا د اړوندې وېبپاڼې لاسرسی نسته.',google_auth:'د ګوګل ننوتلو تنظیمات ونه منل سول.',google_reconnect:'د ګوګل اجازه پای ته رسېدلې؛ حساب بیا ونښلوه.',google_quota:'د ګوګل د غوښتنو حد پوره سوی دی.',google_unavailable:'له ګوګل څخه شمېرې دا ځل ونه لوستل سوې.'};
   status.textContent=(warnings[g?.state]||'')+(d.updatedAt?' وروستی تازه‌والی: '+date(d.updatedAt)+' (کابل).':'')+(d.stale?' پخوانۍ شمېرې ښودل کېږي.':'');
  }catch{if(root.isConnected)status.textContent='شمېرې اوس نه لوستل کېږي.';}
 }
