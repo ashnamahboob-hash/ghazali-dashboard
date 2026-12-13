@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v108-photo-back';
+const VERSION = 'gk-shell-v109-offline-launch';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -35,6 +35,7 @@ const SHELL = [
   'css/account-v2.css?v=3',
   'css/settings.css?v=3',
   'css/book-design.css?v=26',
+  'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
   'js/core.js?v=48',
   'js/account-v2.js?v=7',
@@ -48,6 +49,7 @@ const SHELL = [
   'js/afghan-plants.js?v=6',
   'data/molecules.js?v=2',
   'js/book-design.js?v=37',
+  'js/taj-chem-sheet.js?v=1',
   // Cache this independent section for direct home-screen navigation.
   'mufrad-aza/index.html',
   'mufrad-aza/styles.css?v=9',
@@ -58,12 +60,41 @@ const SHELL = [
   'mufrad-aza/app.js?v=30'
 ];
 
+const local = path => new URL(path, self.registration.scope);
+const APP_DOCUMENT = local('app.html').href;
+const APP_NAVIGATION = new Set([local('app').pathname, local('app.html').pathname]);
+const BOOK_DOCUMENT = local('mufrad-aza/index.html').href;
+const BOOK_NAVIGATION = new Set([
+  local('mufrad-aza').pathname, local('mufrad-aza/').pathname, local('mufrad-aza/index.html').pathname
+]);
+const CRITICAL = new Set([
+  'app.html', 'css/base.css?v=20', 'js/core.js?v=48', 'data/images.js', 'data/book-shell.js'
+]);
+
+// Cloudflare redirects .html to the clean URL. A followed response cannot be
+// returned for a navigation whose redirect mode is manual (Chrome ERR_FAILED).
+function offlineNavigation(response) {
+  if (!response.redirected) return response;
+  const headers = new Headers(response.headers);
+  for (const name of ['Content-Encoding', 'Content-Length', 'Transfer-Encoding']) headers.delete(name);
+  return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
+}
+
+async function prefetch(cache, path) {
+  const url = local(path);
+  const response = await fetch(url.href, {cache: 'reload', credentials: 'omit'});
+  if (!response.ok || new URL(response.url || url.href).origin !== url.origin) throw Error(path);
+  if (path === 'app.html' && !/text\/html/i.test(response.headers.get('Content-Type') || '')) throw Error(path);
+  await cache.put(url.href, path.endsWith('.html') ? offlineNavigation(response) : response);
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(VERSION)
-      .then(cache => cache.addAll(SHELL))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    await Promise.all([...CRITICAL].map(path => prefetch(cache, path)));
+    await Promise.allSettled(SHELL.filter(path => !CRITICAL.has(path)).map(path => prefetch(cache, path)));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
@@ -93,6 +124,24 @@ self.addEventListener('fetch', event => {
   // Leave authenticated API and external requests to the network.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/v1/')) return;
 
+  if (request.mode === 'navigate' && (APP_NAVIGATION.has(url.pathname) || BOOK_NAVIGATION.has(url.pathname))) {
+    const cacheKey = APP_NAVIGATION.has(url.pathname) ? APP_DOCUMENT : BOOK_DOCUMENT;
+    event.respondWith((async () => {
+      try {
+        return await fetch(request, {cache: 'no-cache'});
+      } catch {
+        const cache = await caches.open(VERSION);
+        const saved = await cache.match(cacheKey);
+        if (saved) return offlineNavigation(saved);
+        return new Response('انټرنېټ بند دی. یو ځل اپ له انټرنېټ سره خلاص کړئ.', {
+          status: 503,
+          headers: {'Content-Type': 'text/plain; charset=utf-8'}
+        });
+      }
+    })());
+    return;
+  }
+
   // Fixed local landscape files are cache-first, so a slideshow tick never revalidates them.
   if (SCENE_URLS.has(url.href)) {
     event.respondWith((async () => {
@@ -120,7 +169,7 @@ self.addEventListener('fetch', event => {
       return response;
     }).catch(() =>
       caches.match(request).then(cached =>
-        cached || (request.mode === 'navigate' ? caches.match('app.html') : undefined)
+        cached ? (request.mode === 'navigate' ? offlineNavigation(cached) : cached) : Response.error()
       )
     )
   );
