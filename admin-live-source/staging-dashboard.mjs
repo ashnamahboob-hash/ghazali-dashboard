@@ -150,10 +150,10 @@ function gkWaCharts(root,d){
  const rows=Array.isArray(d.devices)?d.devices:[];
  const labels={mobile:'موبایل',desktop:'کمپیوټر',tablet:'ټبلیټ',other:'نور'};
  const colors={mobile:'#0d9478',desktop:'#477dc2',tablet:'#d4a345',other:'#8693a2'};
- for(const [host,label] of [['website','ویب‌سایټ'],['app','ایپ']]){
+ for(const [host,label] of [['website','وېبپاڼه'],['app','ایپ']]){
   const list=['mobile','desktop','tablet','other'].map(type=>({type,n:rows.filter(r=>r.channel===host&&r.type===type).reduce((s,r)=>s+r.visits,0)}));
   const total=list.reduce((s,r)=>s+r.n,0);
-  const group=make('div','gk-wa-device-group');group.append(make('h4','',label));
+  const group=make('div','gk-wa-device-group'), deviceHeading=make('div','gk-wa-device-heading');deviceHeading.append(make('h4','',label),make('b','',fmt(total)));group.append(deviceHeading);
   const bar=make('div','gk-wa-stack');bar.setAttribute('aria-hidden','true');
   for(const r of list){if(r.n){const segment=make('span');segment.style.background=colors[r.type];segment.style.width=(r.n/total*100)+'%';segment.title=labels[r.type]+': '+fmt(r.n);bar.append(segment);}}
   group.append(bar);
@@ -218,13 +218,34 @@ function gkBindWebAnalytics(){
    if(!values.every(n=>Number.isFinite(n)&&n>=0)||!Array.isArray(d.countries)||!Array.isArray(d.paths))throw Error('invalid');
    metrics.forEach((k,i)=>root.querySelector('[data-wa="'+k+'"]').textContent=fmt(values[i]));
    paint(countries,d.countries,r=>label(r.country),r=>r.visits);
-   paint(paths,d.paths,r=>r.path,r=>r.views,true);gkWaCharts(root,d);
+   paint(paths,d.paths,r=>r.path,r=>r.views,true);gkWaCharts(root,d);gkReportDialogs(root);
    const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kabul',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
    status.textContent='موده: '+f.format(new Date(d.from))+' — '+f.format(new Date(d.updated))+' (کابل)';
   }catch{if(s===serial&&root.isConnected)status.textContent='احصائیه اوس نه لوستل کېږي؛ بیا هڅه وکړئ.';}
   finally{if(s===serial&&root.isConnected){refresh.disabled=false;root.removeAttribute('aria-busy');}}
  }
  period.onchange=load;refresh.onclick=load;load();
+}
+function gkReportDialogs(root){
+ if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
+ let seq=0;
+ for(const details of root.querySelectorAll('details')){
+  const summary=details.querySelector(':scope > summary');if(!summary||!details.parentNode)continue;
+  const wrap=document.createElement('div'),button=document.createElement('button'),dialog=document.createElement('dialog'),panel=document.createElement('div'),head=document.createElement('header'),title=document.createElement('h3'),close=document.createElement('button'),body=document.createElement('div');
+  const id=root.id+'-report-dialog-'+(++seq);
+  while(document.getElementById(id+'-'+seq))seq++;
+  title.id=id+'-'+seq;dialog.setAttribute('aria-labelledby',title.id);dialog.dir='rtl';dialog.className='gk-report-dialog';
+  panel.className='gk-report-dialog-panel';head.className='gk-report-dialog-head';body.className='gk-report-dialog-body';
+  wrap.className='gk-detail-launch';button.className='gk-detail-button';button.type='button';button.setAttribute('aria-haspopup','dialog');
+  const name=summary.textContent.trim();button.textContent=name;title.textContent=name;
+  close.type='button';close.className='gk-report-close';close.textContent='بندول';close.setAttribute('autofocus','');
+  while(summary.nextSibling)body.append(summary.nextSibling);
+  head.append(title,close);panel.append(head,body);dialog.append(panel);wrap.append(button,dialog);details.replaceWith(wrap);
+  button.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  dialog.addEventListener('close',()=>{if(button.isConnected)button.focus({preventScroll:true});});
+ }
 }
 function gkReportGrid(){return '<div class="gk-report-grid">'+gkWebAnalyticsMarkup()+gkSearchMarkup()+'</div>';}
 function gkWithWebAnalytics(source){
@@ -338,8 +359,40 @@ function gkWithWebAnalytics(source){
 .gk-core-stats .pa-stat b{font-size:1.45rem;line-height:1.1}
 .gk-report-grid :is(a,button,select,summary):focus-visible,.gk-core-stats button:focus-visible{outline:2px solid var(--report-accent,#217a68);outline-offset:2px}
 @media(max-width:480px){.gk-report-grid{gap:9px}.gk-report-grid>section#gk-search-stats,.gk-report-grid>section#gk-web-analytics{padding:11px}.gk-report-grid #gk-web-analytics .gk-wa-panel:first-child{grid-template-columns:1fr}.gk-report-grid #gk-web-analytics .gk-wa-device-list{grid-template-columns:repeat(4,minmax(0,1fr))}.gk-report-grid #gk-web-analytics .gk-wa-metrics b,.gk-report-grid #gk-search-stats .gks-metric b{font-size:1.3rem}}
+/* Drill-downs live in the browser's top layer; report panels keep their layout. */
+.gk-report-grid{align-items:stretch}
+.gk-report-grid #gk-search-stats,.gk-report-grid #gk-web-analytics{align-self:stretch}
+.gk-report-grid .gks-language-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:6px}
+.gk-report-grid .gks-language-tile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;min-width:0;padding:7px 8px;border:1px solid var(--pro-edge,#d8e5e2);border-radius:10px;background:var(--pro-card,#fff);--lang-color:#3d76bd}
+.gk-report-grid .gks-language-tile[data-lang="ps"]{--lang-color:#087b67}.gk-report-grid .gks-language-tile[data-lang="fa"]{--lang-color:#436eb4}.gk-report-grid .gks-language-tile[data-lang="ur"]{--lang-color:#8656ad}.gk-report-grid .gks-language-tile[data-lang="en"]{--lang-color:#b17329}
+.gk-report-grid .gks-tile-label{font-size:.83rem;font-weight:700;overflow-wrap:anywhere}
+.gk-report-grid .gks-language-tile .gks-tile-number{font-size:1.3rem;line-height:1.1;grid-row:span 2;font-variant-numeric:tabular-nums}
+.gk-report-grid .gks-language-tile .gks-tile-clicks{font-size:.73rem}
+.gk-report-grid .gks-language-tile meter,.gk-report-grid .gks-tile-empty{grid-column:1/-1;height:.58rem;margin-top:2px}
+.gk-report-grid .gks-language-tile meter::-webkit-meter-optimum-value{background:var(--lang-color)}
+.gk-report-grid .gks-language-tile meter::-moz-meter-bar{background:var(--lang-color)}
+.gk-report-grid #gk-web-analytics .gk-wa-device-group{border:1px solid var(--wa-line);border-radius:9px;background:var(--wa-soft);padding:6px 7px}
+.gk-report-grid #gk-web-analytics .gk-wa-device-heading{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.gk-report-grid #gk-web-analytics .gk-wa-device-heading h4{margin:0}
+.gk-report-grid #gk-web-analytics .gk-wa-device-heading b{font-size:1rem}
+.gk-report-grid .gk-detail-launch{min-width:0}
+.gk-report-grid button.gk-detail-button{width:100%;min-height:34px;text-align:start;border:1px solid var(--pro-edge,#dbe7e4);border-radius:8px;background:var(--pro-bg,#f4f8f6);color:var(--pro-text,#163b30);padding:5px 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0;font:inherit;font-size:.83rem;white-space:normal;line-height:1.45;box-shadow:none}
+.gk-report-grid button.gk-detail-button::after{content:'‹';font-size:1.1rem;line-height:1;flex:none}
+.gk-report-grid .gk-wa-panel .gk-detail-launch{margin-top:6px}
+.gk-report-grid button.gk-detail-button:hover{background:var(--report-tint)}
+.gk-report-grid .gk-report-dialog{position:fixed;inset:0;width:min(620px,calc(100% - 24px));max-width:none;max-height:min(78dvh,640px);margin:auto;padding:0;border:1px solid var(--pro-edge,#dbe7e4);border-radius:15px;background:var(--pro-card,#fff);color:var(--pro-text,#163b30);box-shadow:0 18px 64px #092a2560;overflow:hidden}
+.gk-report-grid .gk-report-dialog:not([open]){display:none}
+.gk-report-grid .gk-report-dialog::backdrop{background:rgba(8,26,25,.46)}
+.gk-report-grid .gk-report-dialog-panel{display:flex;flex-direction:column;max-height:min(78dvh,640px);min-width:0;text-align:start}
+.gk-report-grid .gk-report-dialog-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-bottom:1px solid var(--pro-edge,#dbe7e4)}
+.gk-report-grid .gk-report-dialog-head h3{margin:0!important;font-size:1rem!important;line-height:1.5}
+.gk-report-grid button.gk-report-close{width:auto;flex:none;padding:5px 10px;min-height:34px;margin:0;background:var(--pro-bg,#f4f8f6);color:var(--pro-text,#163b30);border:1px solid var(--pro-edge,#dbe7e4);border-radius:8px;box-shadow:none;font:inherit;font-size:.82rem}
+.gk-report-grid .gk-report-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:7px 12px 12px}
+.gk-report-grid .gk-report-dialog-body .gk-wa-row,.gk-report-grid .gk-report-dialog-body .gk-wa-day-row{border-bottom:1px solid var(--pro-edge,#dbe7e4);padding:7px 3px;font-size:.82rem}
+.gk-report-grid .gk-report-dialog-body .gks-detail{padding:0}
+@media(max-width:475px){.gk-report-grid .gk-report-dialog{width:calc(100% - 16px);max-height:83dvh}.gk-report-grid .gk-report-dialog-panel{max-height:83dvh}}
 </style>`;
- return source.replace(head,()=>searchStatsCSS+css+head).replace(start,()=>[gkWebAnalyticsMarkup,gkWaCharts,gkBindWebAnalytics,gkSearchMarkup,gkSearchBind,gkReportGrid].map(f=>f.toString()).join('\n')+'\n'+start).replace(overview,()=>"else if(proScreen==='analytics')h=title('احصایې او راپورونه','د مفرداتو او لیدنو لنډه کتنه.')+'<section class=\"gk-core-stats\" aria-label=\"د مفرداتو لنډیز\"><h2>د مفرداتو لنډیز</h2>'+stats+'</section>'+gkReportGrid()+'<div class=\"gk-core-charts\">'+charts+'</div>';").replace(home,()=>"+'<section class=\"gk-core-stats\" aria-label=\"د مفرداتو لنډیز\"><h2>د مفرداتو لنډیز</h2>'+stats+'</section>'+gkReportGrid()+'<div class=\"pa-split gk-core-split\">'+progress+quick") .replace("+'</div><div class=\"pa-split\">'+cats+card('وروستي فعالیتونه'",()=>"+'</div><div class=\"pa-split gk-core-split\">'+cats+card('وروستي فعالیتونه'").replace(bind,()=>"$('#ed').innerHTML=h;\nif(document.getElementById('gk-web-analytics'))gkBindWebAnalytics();if(document.getElementById('gk-search-stats'))gkSearchBind();\nif(proScreen==='settings')");
+ return source.replace(head,()=>searchStatsCSS+css+head).replace(start,()=>[gkWebAnalyticsMarkup,gkWaCharts,gkBindWebAnalytics,gkSearchMarkup,gkSearchBind,gkReportDialogs,gkReportGrid].map(f=>f.toString()).join('\n')+'\n'+start).replace(overview,()=>"else if(proScreen==='analytics')h=title('احصایې او راپورونه','د مفرداتو او لیدنو لنډه کتنه.')+'<section class=\"gk-core-stats\" aria-label=\"د مفرداتو لنډیز\"><h2>د مفرداتو لنډیز</h2>'+stats+'</section>'+gkReportGrid()+'<div class=\"gk-core-charts\">'+charts+'</div>';").replace(home,()=>"+'<section class=\"gk-core-stats\" aria-label=\"د مفرداتو لنډیز\"><h2>د مفرداتو لنډیز</h2>'+stats+'</section>'+gkReportGrid()+'<div class=\"pa-split gk-core-split\">'+progress+quick") .replace("+'</div><div class=\"pa-split\">'+cats+card('وروستي فعالیتونه'",()=>"+'</div><div class=\"pa-split gk-core-split\">'+cats+card('وروستي فعالیتونه'").replace(bind,()=>"$('#ed').innerHTML=h;\nif(document.getElementById('gk-web-analytics'))gkBindWebAnalytics();if(document.getElementById('gk-search-stats'))gkSearchBind();\nif(proScreen==='settings')");
 }
 
 export default {async fetch(request,env,ctx){
