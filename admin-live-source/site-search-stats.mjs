@@ -173,10 +173,16 @@ export async function gkSearchBind(){
    range.addEventListener('change',render);render();
    const chartTitle=el('div','د ژبو ښکاره کېدنې · ۲۸ ورځي','gks-caption');
    chartTitle.id='gks-language-title';chart.setAttribute('role','group');chart.setAttribute('aria-labelledby',chartTitle.id);chart.append(chartTitle);
-   const names=Object.keys(langs), cap=Math.max(1,...names.map(k=>g.byLanguage?.[k]?.impressions??0));
-   for(const k of names){const total=g.byLanguage?.[k]?.impressions, row=el('div',undefined,'gks-barline'), bar=el('meter');
-    if(Number.isFinite(total)){bar.max=cap;bar.value=total;bar.setAttribute('aria-label',langs[k]+' ښکاره کېدنې');}
-    row.append(el('span',langs[k]),Number.isFinite(total)?bar:el('span'),el('b',fmt(total)));chart.append(row);}
+   const names=Object.keys(langs), cap=Math.max(1,...names.map(k=>g.byLanguage?.[k]?.impressions??0)), langGrid=el('div',undefined,'gks-language-grid');
+   for(const k of names){
+    const x=g.byLanguage?.[k], total=x?.impressions, tile=el('div',undefined,'gks-language-tile'), bar=el('meter');
+    tile.dataset.lang=k;
+    const name=el('span',langs[k],'gks-tile-label'), number=el('b',fmt(total),'gks-tile-number'), clicks=el('small',fmt(x?.clicks)+' کلیکونه','gks-tile-clicks');
+    tile.append(name,number,clicks);
+    if(Number.isFinite(total)){bar.max=cap;bar.value=total;bar.setAttribute('aria-label',langs[k]+' ښکاره کېدنې');tile.append(bar);}else tile.append(el('span',undefined,'gks-tile-empty'));
+    langGrid.append(tile);
+   }
+   chart.append(langGrid);
    overview.append(metrics,chart);main.append(overview);
    const rows=Array.isArray(g.inspections)?g.inspections:[], checked=rows.filter(x=>x.status!=='unknown'), missing=checked.filter(x=>x.status==='not_indexed');
    const indexed=checked.length-missing.length, home=rows.find(x=>x.code==='home');
@@ -198,6 +204,7 @@ export async function gkSearchBind(){
    map.append(el('p','دا د وېبپاڼې د نقشې شمېر دی، نه په ګوګل کي د ثبت سوو پاڼو شمېر.','gks-note'));
   }else note('د وېبپاڼې نقشه دا ځل ونه لوستل سوه.');
   if(folds.childElementCount)main.append(folds);
+  if(typeof gkReportDialogs==='function')gkReportDialogs(root);
   const warnings={not_configured:'د ګوګل شمېرې لا نه دي نښلول سوي. د وېبپاڼې د نقشې شمېر جلا ښکاري.',google_permission:'د ګوګل د لوستلو اجازه یا د اړوندې وېبپاڼې لاسرسی نسته.',google_auth:'د ګوګل ننوتلو تنظیمات ونه منل سول.',google_reconnect:'د ګوګل اجازه پای ته رسېدلې؛ حساب بیا ونښلوه.',google_quota:'د ګوګل د غوښتنو حد پوره سوی دی.',google_unavailable:'له ګوګل څخه شمېرې دا ځل ونه لوستل سوې.'};
   status.textContent=(warnings[g?.state]||'')+(d.updatedAt?' وروستی تازه‌والی: '+date(d.updatedAt)+' (کابل).':'')+(d.stale?' پخوانۍ شمېرې ښودل کېږي.':'');
  }catch{if(root.isConnected)status.textContent='شمېرې اوس نه لوستل کېږي.';}
