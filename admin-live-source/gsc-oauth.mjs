@@ -33,7 +33,7 @@ function sess(req){
 }
 function redirect(url){return new Response(null,{status:303,headers:{...headers,Location:url.toString()}});}
 function page(msg,button=''){
- return new Response('<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>د ګوګل کنسول اړیکه</title><style>body{font-family:system-ui,sans-serif;max-width:38rem;margin:12vh auto;padding:1.4rem;background:#eff7f1;color:#163b30;line-height:1.75}main{padding:1.5rem;background:white;border:1px solid #bad2c7;border-radius:18px}button,a{color:#13503c;font:inherit}button{padding:.55rem .9rem}</style><main><h1>د ګوګل کنسول اړیکه</h1><p>'+msg+'</p>'+button+'<p><a href="/dashboard">ډشبورډ ته ستنېدل</a></p></main></html>',{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
+ return new Response('<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>د ګوګل کنسول اړیکه</title><style>body{font-family:system-ui,sans-serif;max-width:38rem;margin:12vh auto;padding:1.4rem;background:#eff7f1;color:#163b30;line-height:1.75}main{padding:1.5rem;background:white;border:1px solid #bad2c7;border-radius:18px}button,a{color:#13503c;font:inherit}button{padding:.55rem .9rem}</style><main><h1>د ګوګل کنسول اړیکه</h1><p>'+msg+'</p>'+button+'<p><a href="/dashboard">ډشبورډ ته ستنېدل</a></p></main></html>',{headers:{...headers,'Referrer-Policy':'strict-origin','Content-Type':'text/html; charset=utf-8'}});
 }
 const connectForm='<form method="post" action="/v1/admin/google-search/connect"><button type="submit">د ګوګل له حساب سره ونښلوه</button></form>';
 const disconnectForm='<form method="post" action="/v1/admin/google-search/disconnect"><button type="submit">اړیکه پرې کړه</button></form>';
@@ -88,7 +88,7 @@ export async function googleOAuthHandle(req,env,identity,doFetch=fetch){
   const row=await env.DB.prepare('DELETE FROM admin_gsc_oauth_states WHERE state=? AND browser=? AND expires>=? RETURNING verifier').bind(await digest(state),browserKey,now).first();
   if(!row)return page('د اجازې وخت تېر سوی یا دا هماغه براوزر نه دی. له ډشبورډ څخه بیا پیل کړه.');
   const code=u.searchParams.get('code')||'';
-  if(u.searchParams.has('error')||!/^[\x21-\x7e]{1,4096}$/.test(code))return redirect(ROOT+'/v1/admin/google-search/connect');
+  if(u.searchParams.has('error')||!/^[\x21-\x7e]{1,4096}$/.test(code))return page('د ګوګل اجازه بشپړه نه سوه. بېرته یې پیلولای سې.',connectForm);
   try{
    const x=await oauthRequest({client_id:client(env),client_secret:env.GSC_OAUTH_CLIENT_SECRET,redirect_uri:CALLBACK,grant_type:'authorization_code',code,code_verifier:row.verifier},doFetch);
    if(typeof x.refresh_token!=='string'||!x.refresh_token||x.refresh_token.length>8192)throw Error('google_reconnect');
@@ -99,7 +99,7 @@ export async function googleOAuthHandle(req,env,identity,doFetch=fetch){
     env.DB.prepare("DELETE FROM admin_site_search_stats WHERE key='website-google-search-v1'")
    ]);
    tokenCache=null;
-   return redirect(ROOT+'/v1/admin/google-search/connect');
+   return page('د ګوګل کنسول د لوستلو اجازه ثبت سوه. د شمېرو لپاره بېرته ډشبورډ ته ولاړ سه.');
   }catch{
    return page('د غزالي وېبپاڼې د لوستلو اجازه لا تایید نه سوه. په ګوګل کي هغه حساب وټاکه چي د غزالي کنسول ته لاسرسی لري.',connectForm);
   }
