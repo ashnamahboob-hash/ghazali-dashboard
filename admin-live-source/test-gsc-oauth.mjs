@@ -24,9 +24,11 @@ const doFetch=async(url,o)=>{
 assert.equal((await googleOAuthHandle(req(start,'POST'),env,{role:'editor'},doFetch)).status,401);
 assert.equal((await googleOAuthHandle(req(start,'POST','a','https://elsewhere.example'),env,user,doFetch)).status,403);
 async function startOAuth(){const x=await googleOAuthHandle(req(start,'POST'),env,user,doFetch);assert.equal(x.status,303);let u=new URL(x.headers.get('Location'));assert.equal(u.origin,'https://accounts.google.com');assert.equal(u.searchParams.get('scope'),'https://www.googleapis.com/auth/webmasters.readonly');assert.equal(u.searchParams.get('code_challenge_method'),'S256');return callback+'?state='+u.searchParams.get('state')+'&code=demo-code';}
+const form=await googleOAuthHandle(req(start),env,user,doFetch);assert.equal(form.headers.get('Referrer-Policy'),'strict-origin');assert.match(await form.text(),/method="post"/);
+assert.equal((await googleOAuthHandle(req(start,'POST','a','null'),env,user,doFetch)).status,403);
 const first=await startOAuth();const wrong=await googleOAuthHandle(req(first,'GET','b'),env,user,doFetch);assert.match(await wrong.text(),/وخت تېر/);assert.equal(callCount,0);
 shouldVerifyProperty=false;const denied=await googleOAuthHandle(req(first),env,user,doFetch);assert.match(await denied.text(),/تایید نه سوه/);assert.equal(await oauthReady(env),false);
-shouldVerifyProperty=true;const second=await startOAuth();assert.equal((await googleOAuthHandle(req(second),env,user,doFetch)).status,303);assert(await oauthReady(env));assert(!secretRow.token.includes(c));
+shouldVerifyProperty=true;const second=await startOAuth();const finish=await googleOAuthHandle(req(second),env,user,doFetch);assert.equal(finish.status,200);assert.match(await finish.text(),/اجازه ثبت سوه/);assert(await oauthReady(env));assert(!secretRow.token.includes(c));
 assert.match(await (await googleOAuthHandle(req(second),env,user,doFetch)).text(),/وخت تېر/);
 assert.equal(await oauthAccess(env,doFetch),'refresh-fixture');assert.equal(await oauthAccess(env,doFetch),'refresh-fixture');
 console.log('Passed: read-only scopes, owner and origin guards, PKCE, replay and wrong browser/property rejection, encryption and refresh.');
