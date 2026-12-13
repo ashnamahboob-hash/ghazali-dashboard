@@ -39,7 +39,10 @@ const connectForm='<form method="post" action="/v1/admin/google-search/connect">
 const disconnectForm='<form method="post" action="/v1/admin/google-search/disconnect"><button type="submit">اړیکه پرې کړه</button></form>';
 async function oauthRequest(params,doFetch){
  const r=await doFetch(TOKEN,{method:'POST',body:new URLSearchParams(params),redirect:'error',signal:AbortSignal.timeout(11000)});
- if(!r.ok)throw Error(r.status===400||r.status===401?'google_reconnect':'google_unavailable');
+ if(!r.ok){
+  const reason=(r.status===400||r.status===401)?(await r.json().catch(()=>null))?.error:null;
+  throw Error(reason==='invalid_client'||reason==='unauthorized_client'?'oauth_client':reason==='invalid_grant'?'oauth_grant':r.status===400||r.status===401?'google_reconnect':'google_unavailable');
+ }
  const x=await r.json();
  if(typeof x?.access_token!=='string'||!x.access_token||x.access_token.length>8192)throw Error('google_auth');
  // A provider response returning an explicit scope list may not expand the grant.
@@ -93,15 +96,30 @@ export async function googleOAuthHandle(req,env,identity,doFetch=fetch){
    const x=await oauthRequest({client_id:client(env),client_secret:env.GSC_OAUTH_CLIENT_SECRET,redirect_uri:CALLBACK,grant_type:'authorization_code',code,code_verifier:row.verifier},doFetch);
    if(typeof x.refresh_token!=='string'||!x.refresh_token||x.refresh_token.length>8192)throw Error('google_reconnect');
    const list=await doFetch('https://www.googleapis.com/webmasters/v3/sites',{headers:{Authorization:'Bearer '+x.access_token},redirect:'error',signal:AbortSignal.timeout(10000)});
-   if(!list.ok||!(await list.json()).siteEntry?.some(x=>x.siteUrl==='sc-domain:ghazalikhazana.com'&&['siteOwner','siteFullUser','siteRestrictedUser'].includes(x.permissionLevel)))throw Error('property_access');
+   if(!list.ok){
+    const err=list.status===403?await list.json().catch(()=>null):null;
+    const disabled=err?.error?.details?.some(x=>x?.reason==='SERVICE_DISABLED')||err?.error?.errors?.some(x=>x?.reason==='accessNotConfigured');
+    throw Error(disabled?'api_disabled':list.status===403?'api_forbidden':'api_unavailable');
+   }
+   if(!(await list.json()).siteEntry?.some(x=>x.siteUrl==='sc-domain:ghazalikhazana.com'&&['siteOwner','siteFullUser','siteRestrictedUser'].includes(x.permissionLevel)))throw Error('property_access');
    await env.DB.batch([
     env.DB.prepare('INSERT INTO admin_gsc_oauth_token(id,client,token,created) VALUES(1,?,?,?) ON CONFLICT(id) DO UPDATE SET client=excluded.client,token=excluded.token,created=excluded.created').bind(client(env),await seal(env,x.refresh_token),now),
     env.DB.prepare("DELETE FROM admin_site_search_stats WHERE key='website-google-search-v1'")
    ]);
    tokenCache=null;
    return page('د ګوګل کنسول د لوستلو اجازه ثبت سوه. د شمېرو لپاره بېرته ډشبورډ ته ولاړ سه.');
-  }catch{
-   return page('د غزالي وېبپاڼې د لوستلو اجازه لا تایید نه سوه. په ګوګل کي هغه حساب وټاکه چي د غزالي کنسول ته لاسرسی لري.',connectForm);
+  }catch(e){
+   const messages={
+    oauth_client:'ګوګل د نښلولو پېژند یا پټ ارزښت ونه مانه. دواړه باید د هماغه یوه ګوګل جوړښت وي. (GSC-CLIENT)',
+    oauth_grant:'ګوګل لنډمهالې اجازه ونه منله. له همدې پاڼې بیا پیل کړه. (GSC-GRANT)',
+    google_reconnect:'ګوګل د نښلولو غوښتنه ونه منله. (GSC-TOKEN)',
+    google_scope:'د ګوګل د لوستلو اجازه له تمې سره برابره نه وه. (GSC-SCOPE)',
+    api_disabled:'په همدې ګوګل پروژه کي د سرچ کنسول خدمت فعال نه دی. (GSC-API-OFF)',
+    api_forbidden:'ګوګل د سرچ کنسول د وېبپاڼو لست ته اجازه ورنه کړه. (GSC-API-403)',
+    api_unavailable:'د ګوګل د سرچ کنسول د وېبپاڼو لست ترلاسه نه سو. (GSC-API)',
+    property_access:'د غزالي ډومین د دې ګوګل حساب د سرچ کنسول په لست کي ونه موندل سو. (GSC-DOMAIN)'
+   };
+   return page(Object.hasOwn(messages,e?.message)?messages[e.message]:'د لوستلو اجازه ثبت نه سوه. (GSC-CONNECT)',connectForm);
   }
  }
  if(path==='/v1/admin/google-search/disconnect'&&req.method==='POST'){
