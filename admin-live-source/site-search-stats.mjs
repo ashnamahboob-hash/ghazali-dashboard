@@ -114,9 +114,27 @@ export async function siteSearchStats(request,env,doFetch=fetch,now=Math.floor(D
  }finally{await env.DB.prepare('UPDATE admin_site_search_stats SET lease_until=0 WHERE key=? AND lease_until=?').bind(id,now+120).run().catch(()=>{});}
 }
 
-export const searchStatsCSS='<style id="gk-search-stats-style">#gk-search-stats{margin:16px 0;min-width:0}#gk-search-stats .gks-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#gk-search-stats .gks-head a{color:inherit;text-decoration:underline}#gk-search-stats .gks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:9px;margin:10px 0}#gk-search-stats .gks-metric{padding:11px;min-width:0;border:1px solid var(--pro-edge,#dbe8e4);background:var(--pro-bg,#f4f8f6);border-radius:10px}#gk-search-stats small,#gk-search-stats .gks-note{color:var(--pro-muted,#596f68);line-height:1.7}#gk-search-stats b{display:block;font-size:1.15rem}#gk-search-stats h3{font-size:1rem;margin:18px 0 4px}#gk-search-stats .gks-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--pro-edge,#dbe8e4);min-width:0;overflow-wrap:anywhere}#gk-search-stats .gks-row a{color:inherit;text-decoration:underline;min-width:0}#gk-search-stats .gks-row b{font-size:.9rem;white-space:nowrap}#gk-search-stats .gks-state{padding:10px 12px;border-radius:9px;background:var(--pro-bg,#f4f8f6);margin-top:12px}#gk-search-stats summary{cursor:pointer;padding:8px 0}#gk-search-stats .gks-state:empty{display:none}</style>';
+export const searchStatsCSS=`<style id="gk-search-stats-style">
+#gk-search-stats{margin:12px 0;min-width:0;padding:clamp(12px,2vw,20px);--gks-accent:var(--pro-accent,#087b61);--gks-edge:var(--pro-edge,#dbe8e4);--gks-soft:var(--pro-bg,#f4f8f6)}
+#gk-search-stats .gks-head,#gk-search-stats .gks-links{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#gk-search-stats .gks-head{justify-content:space-between}#gk-search-stats .gks-links{font-size:.82rem}#gk-search-stats .gks-head a{color:inherit;text-underline-offset:3px}#gk-search-stats h2{margin:0;font-size:1.12rem}
+#gk-search-stats .gks-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:12px;margin:10px 0}
+#gk-search-stats .gks-pane{border:1px solid var(--gks-edge);border-radius:12px;padding:10px 12px;min-width:0}
+#gk-search-stats .gks-caption{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:.85rem;font-weight:700}
+#gk-search-stats select{background:var(--gks-soft);color:inherit;border:1px solid var(--gks-edge);border-radius:8px;padding:4px 7px;font:inherit}
+#gk-search-stats .gks-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:7px 0}
+#gk-search-stats .gks-metric{padding:5px 7px;min-width:0;border-radius:8px;background:var(--gks-soft);overflow-wrap:anywhere}
+#gk-search-stats .gks-metric b{display:block;font-size:1.12rem}#gk-search-stats small,#gk-search-stats .gks-note{color:var(--pro-muted,#596f68);line-height:1.55;font-size:.79rem}#gk-search-stats .gks-note{margin:5px 0}
+#gk-search-stats .gks-barline{display:grid;grid-template-columns:4.4em minmax(0,1fr) 3.3em;align-items:center;gap:6px;font-size:.83rem;margin-top:3px}#gk-search-stats .gks-barline b{text-align:end}
+#gk-search-stats meter{display:block;width:100%;height:.76rem;min-width:0;accent-color:var(--gks-accent)}#gk-search-stats meter::-webkit-meter-bar{background:var(--gks-soft);border:0;border-radius:20px}#gk-search-stats meter::-webkit-meter-optimum-value{background:var(--gks-accent);border-radius:20px}#gk-search-stats meter::-moz-meter-bar{background:var(--gks-accent);border-radius:20px}
+#gk-search-stats .gks-folds{display:grid;gap:4px;margin:6px 0}#gk-search-stats .gks-folds details{background:var(--gks-soft);border-radius:8px;min-width:0}
+#gk-search-stats summary{cursor:pointer;padding:6px 9px;font-size:.84rem;font-weight:650}#gk-search-stats .gks-detail{padding:0 9px 8px}#gk-search-stats .gks-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--gks-edge);overflow-wrap:anywhere}#gk-search-stats .gks-row a{color:inherit}#gk-search-stats .gks-row b{font-size:.82rem}
+#gk-search-stats .gks-state{margin:5px 0 0;color:var(--pro-muted,#596f68);font-size:.76rem}#gk-search-stats .gks-state:empty{display:none}
+@media(max-width:720px){#gk-search-stats .gks-overview{grid-template-columns:1fr;gap:7px}}
+@media(max-width:450px){#gk-search-stats .gks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>`;
 export function gkSearchMarkup(){
- return '<section class="pa-card" id="gk-search-stats" aria-labelledby="gk-search-title"><div class="gks-head"><h2 id="gk-search-title">د ګوګل لټون او د پاڼو ثبت</h2><a href="https://search.google.com/search-console?resource_id=sc-domain%3Aghazalikhazana.com" target="_blank" rel="noopener noreferrer">د ګوګل کنسول خلاص کړه ↗</a> <a href="/v1/admin/google-search/connect">د ګوګل حساب ونښلوه</a></div><p class="gks-note">دا د ګوګل د لټون شمېرې دي، د وېبپاڼې ټولې لیدنې نه دي.</p><div data-gks="body"></div><p class="gks-state" data-gks="state" role="status"></p></section>';
+ return '<section class="pa-card" id="gk-search-stats" aria-labelledby="gk-search-title"><div class="gks-head"><h2 id="gk-search-title">د ګوګل لټون او د پاڼو ثبت</h2><nav class="gks-links" aria-label="د ګوګل د راپور پتي"><a href="https://search.google.com/search-console?resource_id=sc-domain%3Aghazalikhazana.com" target="_blank" rel="noopener noreferrer">د ګوګل کنسول ↗</a><a href="/v1/admin/google-search/connect">د اړیکې تنظیم</a></nav></div><p class="gks-note">یوازې د ګوګل لټون، نه د وېبپاڼې ټولې لیدنې.</p><div data-gks="body"></div><p class="gks-state" data-gks="state" role="status"></p></section>';
 }
 export async function gkSearchBind(){
  const root=document.getElementById('gk-search-stats');
@@ -137,33 +155,49 @@ export async function gkSearchBind(){
   if(!root.isConnected)return;
   if(!r.ok){status.textContent=d.error==='stats_updating'?'شمېرې تازه کېږي؛ لږ وروسته بیا راګرځه.':'احصایه اوس نه لوستل کېږي.';return;}
   const m=d.sitemap,g=d.google;
-  if(m){
-   main.append(el('h3','د وېبپاڼې نقشه'));
-   const a=grid();counter(a,'په نقشه کي ټولي پتي',fmt(m.count));for(const k of Object.keys(langs))counter(a,langs[k],fmt(m.byLanguage?.[k]));main.append(a);
-   note('دا د وېبپاڼې د نقشې شمېر دی، نه په ګوګل کي د ثبت سوو پاڼو شمېر.');
-  }else note('د وېبپاڼې نقشه دا ځل ونه لوستل سوه.');
+  const folds=el('div',undefined,'gks-folds');
+  const fold=label=>{const section=el('details'),contents=el('div',undefined,'gks-detail');section.append(el('summary',label),contents);folds.append(section);return contents;};
   if(g?.state==='ready'){
-   for(const n of [7,28]){
-    const p=g.periods?.[n];main.append(el('h3','د تېرو '+n+' ورځو د ګوګل لټون'));
-    if(!p){note('د دې مودې شمېرې دا ځل ونه لوستل سوې.');continue;}
-    const a=grid();counter(a,'کلیکونه',fmt(p.clicks));counter(a,'په پایلو کي ښکاره کېدنې',fmt(p.impressions));counter(a,'د کلیک کچه',Number.isFinite(p.ctr)?(100*p.ctr).toFixed(1)+'٪':'—');counter(a,'اوسط ځای',Number.isFinite(p.position)?p.position.toFixed(1):'—');main.append(a);note(p.startDate+' تر '+p.endDate);
-   }
-   const details=el('details'); details.append(el('summary','فعالې پاڼې او د څلورو ژبو پرتله'));
-   for(const k of Object.keys(langs)){const x=g.byLanguage?.[k];line(details,langs[k],fmt(x?.clicks)+' کلیکونه · '+fmt(x?.impressions)+' ښکاره کېدنې');}
-   for(const x of g.top||[])line(details,x.url.replace(/^https:\/\/[^/]+/,''),fmt(x.clicks)+' کلیکونه',x.url);
-   main.append(details);
-   const rows=Array.isArray(g.inspections)?g.inspections:[];
-   const checked=rows.filter(x=>x.status!=='unknown');
-   const missing=checked.filter(x=>x.status==='not_indexed');
-   main.append(el('h3','د نوو مفرداتو د ثبت کتنه'));
-   const a=grid();counter(a,'څرګند حالت',fmt(checked.length));counter(a,'ثبت سوي',fmt(checked.length-missing.length));counter(a,'نه دي ثبت',fmt(missing.length));counter(a,'نامعلوم',fmt(rows.length-checked.length));main.append(a);
-   note('دا یوازې د کتل سوو پتو شمېر دی. نامعلوم حالت د نه ثبتېدو مانا نه لري.');
+   const overview=el('div',undefined,'gks-overview'), metrics=el('div',undefined,'gks-pane'), chart=el('div',undefined,'gks-pane');
+   const head=el('div',undefined,'gks-caption'), label=el('label','د لټون شمېرې'), range=el('select');
+   range.id='gks-period';label.htmlFor=range.id;
+   for(const n of [28,7]){const op=el('option',n+' ورځي');op.value=String(n);range.append(op);}
+   if(!g.periods?.[28]&&g.periods?.[7])range.value='7';
+   const a=grid();a.setAttribute('aria-live','polite');const dates=el('small');dates.dir='ltr';
+   head.append(label,range);metrics.append(head,a,dates);
+   const render=()=>{const p=g.periods?.[range.value];a.replaceChildren();
+    counter(a,'ښکاره کېدنې',fmt(p?.impressions));counter(a,'کلیکونه',fmt(p?.clicks));
+    counter(a,'د کلیک کچه',Number.isFinite(p?.ctr)?(100*p.ctr).toFixed(1)+'٪':'—');
+    counter(a,'اوسط ځای',Number.isFinite(p?.position)?p.position.toFixed(1):'—');
+    dates.textContent=p?p.startDate+' – '+p.endDate:'';};
+   range.addEventListener('change',render);render();
+   const chartTitle=el('div','د ژبو ښکاره کېدنې · ۲۸ ورځي','gks-caption');
+   chartTitle.id='gks-language-title';chart.setAttribute('role','group');chart.setAttribute('aria-labelledby',chartTitle.id);chart.append(chartTitle);
+   const names=Object.keys(langs), cap=Math.max(1,...names.map(k=>g.byLanguage?.[k]?.impressions??0));
+   for(const k of names){const total=g.byLanguage?.[k]?.impressions, row=el('div',undefined,'gks-barline'), bar=el('meter');
+    if(Number.isFinite(total)){bar.max=cap;bar.value=total;bar.setAttribute('aria-label',langs[k]+' ښکاره کېدنې');}
+    row.append(el('span',langs[k]),Number.isFinite(total)?bar:el('span'),el('b',fmt(total)));chart.append(row);}
+   overview.append(metrics,chart);main.append(overview);
+   const rows=Array.isArray(g.inspections)?g.inspections:[], checked=rows.filter(x=>x.status!=='unknown'), missing=checked.filter(x=>x.status==='not_indexed');
+   const indexed=checked.length-missing.length, home=rows.find(x=>x.code==='home');
+   const index=fold('د پاڼو ثبت: '+fmt(indexed)+' له '+fmt(rows.length)+' کتنو'+(home?.status==='indexed'?' · کورپاڼه ثبت ده':''));
+   const counts=grid();counter(counts,'څرګند حالت',fmt(checked.length));counter(counts,'ثبت سوي',fmt(indexed));counter(counts,'نه دي ثبت',fmt(missing.length));counter(counts,'نامعلوم',fmt(rows.length-checked.length));index.append(counts);
+   index.append(el('p','دا یوازې د کتل سوو پتو شمېر دی. نامعلوم حالت د نه ثبتېدو مانا نه لري.','gks-note'));
    for(const x of [...missing,...rows.filter(x=>x.status!=='not_indexed')]){
     const group=el('div');line(group,(x.code==='home'?'کورپاڼه':x.code)+' · '+(langs[x.l]||''),{indexed:'ثبت سوې',not_indexed:'نه ده ثبت',unknown:'نامعلوم'}[x.status]||'نامعلوم',x.url);
     if(x.reason||x.lastCrawl)group.append(el('small',(x.reason||'')+(x.lastCrawl?' · وروستۍ کتنه: '+date(x.lastCrawl):'')));
-    main.append(group);
+    index.append(group);
    }
+   const details=fold('فعالې پاڼې او د ژبو د کلیکونو تفصیل');
+   for(const k of names){const x=g.byLanguage?.[k];line(details,langs[k],fmt(x?.clicks)+' کلیکونه · '+fmt(x?.impressions)+' ښکاره کېدنې');}
+   for(const x of g.top||[])line(details,x.url.replace(/^https:\/\/[^/]+/,''),fmt(x.clicks)+' کلیکونه',x.url);
   }
+  if(m){
+   const map=fold('د وېبپاڼې نقشه: '+fmt(m.count)+' پتي'), a=grid();
+   for(const k of Object.keys(langs))counter(a,langs[k],fmt(m.byLanguage?.[k]));map.append(a);
+   map.append(el('p','دا د وېبپاڼې د نقشې شمېر دی، نه په ګوګل کي د ثبت سوو پاڼو شمېر.','gks-note'));
+  }else note('د وېبپاڼې نقشه دا ځل ونه لوستل سوه.');
+  if(folds.childElementCount)main.append(folds);
   const warnings={not_configured:'د ګوګل شمېرې لا نه دي نښلول سوي. د وېبپاڼې د نقشې شمېر جلا ښکاري.',google_permission:'د ګوګل د لوستلو اجازه یا د اړوندې وېبپاڼې لاسرسی نسته.',google_auth:'د ګوګل ننوتلو تنظیمات ونه منل سول.',google_reconnect:'د ګوګل اجازه پای ته رسېدلې؛ حساب بیا ونښلوه.',google_quota:'د ګوګل د غوښتنو حد پوره سوی دی.',google_unavailable:'له ګوګل څخه شمېرې دا ځل ونه لوستل سوې.'};
   status.textContent=(warnings[g?.state]||'')+(d.updatedAt?' وروستی تازه‌والی: '+date(d.updatedAt)+' (کابل).':'')+(d.stale?' پخوانۍ شمېرې ښودل کېږي.':'');
  }catch{if(root.isConnected)status.textContent='شمېرې اوس نه لوستل کېږي.';}
