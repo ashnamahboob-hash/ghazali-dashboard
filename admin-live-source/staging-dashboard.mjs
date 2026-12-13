@@ -138,7 +138,7 @@ async function gkWebsiteAnalytics(request,env){
  }catch{return json({error:'analytics_unavailable'},503);}
 }
 function gkWebAnalyticsMarkup(){
- return '<section class="pa-card" id="gk-web-analytics" aria-labelledby="gk-wa-title"><div class="pa-head gk-wa-head"><h2 id="gk-wa-title">د ویب‌سایټ احصائیه</h2><div class="gk-wa-controls"><select id="gk-wa-period" aria-label="د احصائیې موده"><option value="today">نن ورځ</option><option value="7" selected>تېري ۷ ورځي</option><option value="30">تېري ۳۰ ورځي</option></select><button type="button" id="gk-wa-refresh">تازه کړه</button></div></div><div class="gk-wa-metrics"><div><small>د ویب‌سایټ لیدني</small><b data-wa="website-visits">—</b></div><div><small>د ویب پاڼو کتني</small><b data-wa="website-views">—</b></div><div><small>د ایپ لیدني</small><b data-wa="app-visits">—</b></div><div><small>د ایپ پاڼو کتني</small><b data-wa="app-views">—</b></div></div><div class="gk-wa-charts" id="gk-wa-charts"></div><div class="gk-wa-lists"><div><h3>د ویب‌سایټ د لیدونکو هیوادونه</h3><div id="gk-wa-countries"></div></div><div><h3>زیاتي لیدل سوي ویب پاڼي</h3><div id="gk-wa-paths"></div></div></div><p class="hint gk-wa-note" id="gk-wa-status" role="status" aria-live="polite">احصائیه لوستل کېږي…</p><p class="hint gk-wa-note">لیدني د بېلو کسانو دقیق شمېر نه دی.</p></section>';
+ return '<section class="pa-card" id="gk-web-analytics" aria-labelledby="gk-wa-title"><div class="pa-head gk-wa-head"><h2 id="gk-wa-title">د وېبپاڼې او ایپ لیدني</h2><div class="gk-wa-controls"><select id="gk-wa-period" aria-label="د احصائیې موده"><option value="today">نن ورځ</option><option value="7" selected>تېري ۷ ورځي</option><option value="30">تېري ۳۰ ورځي</option></select><button type="button" id="gk-wa-refresh">تازه کړه</button></div></div><div class="gk-wa-metrics"><div><small>د ویب‌سایټ لیدني</small><b data-wa="website-visits">—</b></div><div><small>د ویب پاڼو کتني</small><b data-wa="website-views">—</b></div><div><small>د ایپ لیدني</small><b data-wa="app-visits">—</b></div><div><small>د ایپ پاڼو کتني</small><b data-wa="app-views">—</b></div></div><div class="gk-wa-charts" id="gk-wa-charts"></div><div class="gk-wa-lists"><details><summary>د لیدنو هېوادونه</summary><div id="gk-wa-countries"></div></details><details><summary>ډېرې کتل سوې پاڼي</summary><div id="gk-wa-paths"></div></details></div><p class="hint gk-wa-note" id="gk-wa-status" role="status" aria-live="polite">احصائیه لوستل کېږي…</p><p class="hint gk-wa-note">لیدني د بېلو کسانو دقیق شمېر نه دی.</p></section>';
 }
 
 function gkWaCharts(root,d){
@@ -146,7 +146,7 @@ function gkWaCharts(root,d){
  const fmt=n=>Number(n).toLocaleString('en-US');
  const mount=root.querySelector('#gk-wa-charts');mount.replaceChildren();
  const panel=(title)=>{const p=make('section','gk-wa-panel');p.append(make('h3','',title));mount.append(p);return p;};
- const devices=panel('د وسایلو له مخي لیدني');
+ const devices=panel('لیدني د وسیلې له مخي');
  const rows=Array.isArray(d.devices)?d.devices:[];
  const labels={mobile:'موبایل',desktop:'کمپیوټر',tablet:'ټبلیټ',other:'نور'};
  const colors={mobile:'#0d9478',desktop:'#477dc2',tablet:'#d4a345',other:'#8693a2'};
@@ -154,10 +154,12 @@ function gkWaCharts(root,d){
   const list=['mobile','desktop','tablet','other'].map(type=>({type,n:rows.filter(r=>r.channel===host&&r.type===type).reduce((s,r)=>s+r.visits,0)}));
   const total=list.reduce((s,r)=>s+r.n,0);
   const group=make('div','gk-wa-device-group');group.append(make('h4','',label));
-  const bar=make('div','gk-wa-stack');bar.setAttribute('aria-label',label+' '+fmt(total));
+  const bar=make('div','gk-wa-stack');bar.setAttribute('aria-hidden','true');
   for(const r of list){if(r.n){const segment=make('span');segment.style.background=colors[r.type];segment.style.width=(r.n/total*100)+'%';segment.title=labels[r.type]+': '+fmt(r.n);bar.append(segment);}}
   group.append(bar);
-  for(const r of list){const line=make('div','gk-wa-device-row'),dot=make('i');dot.style.background=colors[r.type];line.append(dot,make('span','',labels[r.type]),make('b','',fmt(r.n)),make('small','',total?Math.round(r.n/total*100)+'%':'0%'));group.append(line);}
+  const devicesList=make('div','gk-wa-device-list');
+  for(const r of list){const line=make('div','gk-wa-device-row'),dot=make('i');dot.style.background=colors[r.type];dot.setAttribute('aria-hidden','true');line.append(dot,make('span','',labels[r.type]),make('b','',fmt(r.n)),make('small','',total?Math.round(r.n/total*100)+'٪':'—'));devicesList.append(line);}
+  group.append(devicesList);
   devices.append(group);
  }
  const trend=panel(d.period==='today'?'نن ورځ — د لیدنو مقایسه':'د ورځنیو لیدنو بهیر');
@@ -167,8 +169,19 @@ function gkWaCharts(root,d){
  const begin=new Date(d.from),end=new Date(d.updated);const dates=[];
  if(d.period==='today'){dates.push([new Date(begin.getTime()+16200000).toISOString().slice(0,10),{website:d.website.visits,app:d.app.visits}]);}
  else{const b=new Date(begin);b.setUTCHours(0,0,0,0);const e=new Date(end);e.setUTCHours(0,0,0,0);for(let k=0;b<=e&&k<32;k++,b.setUTCDate(b.getUTCDate()+1)){const date=b.toISOString().slice(0,10);dates.push([date,dateMap.get(date)||{website:0,app:0}]);}}
- const max=Math.max(1,...dates.flatMap(([,v])=>[v.website,v.app]));const chart=make('div','gk-wa-trend');chart.dir='ltr';chart.setAttribute('aria-label','د لیدنو ورځنی ګراف');
- for(const [day,v] of dates){const col=make('div','gk-wa-col'),bars=make('div','gk-wa-pair');for(const [key,color] of [['website','#0d9478'],['app','#477dc2']]){const b=make('div','gk-wa-column');b.style.height=(v[key]/max*100)+'%';b.style.background=color;b.title=day+' · '+key+': '+v[key];b.setAttribute('aria-label',b.title);bars.append(b);}const date=make('small','',day.slice(5));col.append(bars,date);chart.append(col);}trend.append(chart);trend.append(make('p','hint','تر ټولو لوړه ورځنۍ شمېره: '+fmt(max)+(d.period==='today'?'':' · نېټې په UTC')));
+ const peak=Math.max(0,...dates.flatMap(([,v])=>[v.website,v.app])),max=Math.max(1,peak);
+ const chart=make('div','gk-wa-trend');chart.dir='ltr';chart.tabIndex=0;chart.setAttribute('role','group');chart.setAttribute('aria-label','د ورځنیو لیدنو چارټ');
+ if(dates.length>12)chart.classList.add('gk-wa-dense');
+ const skip=Math.max(1,Math.ceil(dates.length/8));
+ const accessible=make('details','gk-wa-day-detail');accessible.append(make('summary','','د هرې ورځي شمېرې'));
+ for(const [i,[day,v]] of dates.entries()){
+  const col=make('div','gk-wa-col'),bars=make('div','gk-wa-pair');
+  col.title=day+' · وېبپاڼه: '+fmt(v.website)+' · ایپ: '+fmt(v.app);
+  for(const [key,color] of [['website','#0d9478'],['app','#477dc2']]){const b=make('div','gk-wa-column');b.style.height=(v[key]/max*100)+'%';b.style.background=color;bars.append(b);}
+  const date=make('small','',i%skip===0||i===dates.length-1?day.slice(5):'');col.append(bars,date);chart.append(col);
+  const row=make('div','gk-wa-day-row');row.append(make('span','',day),make('span','','وېبپاڼه '+fmt(v.website)),make('span','','ایپ '+fmt(v.app)));accessible.append(row);
+ }
+ trend.append(chart,make('p','hint','د چارټ پیمانه: ۰ تر '+fmt(peak)+(d.period==='today'?'':' · د ورځو نېټې په همغږي نړیوال وخت دي')),accessible);
 }
 
 function gkBindWebAnalytics(){
@@ -203,6 +216,7 @@ function gkBindWebAnalytics(){
  }
  period.onchange=load;refresh.onclick=load;load();
 }
+function gkReportGrid(){return '<div class="gk-report-grid">'+gkWebAnalyticsMarkup()+gkSearchMarkup()+'</div>';}
 function gkWithWebAnalytics(source){
  const start='function proOverview(){';
  const overview="else if(proScreen==='analytics')h=title('احصایې او راپورونه','د حقیقي ثبتونو ژوندۍ محاسبه.')+stats+charts;";
@@ -210,8 +224,70 @@ function gkWithWebAnalytics(source){
  const bind="$('#ed').innerHTML=h;\nif(proScreen==='settings')";
  const head='</head>';
  if([start,overview,home,bind,head].some(k=>source.split(k).length!==2))return source;
- const css='<style id="gk-wa-style">#gk-web-analytics{margin:16px 0;min-width:0}#gk-web-analytics .gk-wa-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}#gk-web-analytics .gk-wa-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#gk-web-analytics .gk-wa-controls select,#gk-web-analytics .gk-wa-controls button{min-height:40px;font:inherit}#gk-web-analytics .gk-wa-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}#gk-web-analytics .gk-wa-metrics>div{padding:12px;border:1px solid var(--pro-edge,#e2e9e7);border-radius:10px;background:var(--pro-bg,#f4f7f6);min-width:0}#gk-web-analytics small{display:block;color:var(--soft,#637673);font-size:13px}#gk-web-analytics .gk-wa-metrics b{display:block;font-size:25px;color:var(--pro-text,#152b28);font-variant-numeric:tabular-nums}#gk-web-analytics .gk-wa-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}#gk-web-analytics h3{font-size:15px;margin:6px 0}#gk-web-analytics .gk-wa-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--pro-edge,#e2e9e7);padding:7px 0;font-size:14px}#gk-web-analytics .gk-wa-row span{overflow-wrap:anywhere;min-width:0}#gk-web-analytics .gk-wa-row b{flex-shrink:0}#gk-web-analytics .gk-wa-note{font-size:12px;margin:6px 0}@media(max-width:700px){#gk-web-analytics .gk-wa-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#gk-web-analytics .gk-wa-lists{grid-template-columns:1fr;gap:10px}#gk-web-analytics .gk-wa-metrics b{font-size:23px}}</style>';
- return source.replace(head,()=>searchStatsCSS+css+"<style>#gk-web-analytics .gk-wa-head{align-items:center!important}#gk-web-analytics .gk-wa-controls{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;width:auto!important}#gk-web-analytics .gk-wa-controls select{width:auto!important;min-width:130px;max-width:180px;margin:0!important}#gk-web-analytics .gk-wa-controls button{white-space:nowrap;width:auto!important;margin:0!important}#gk-web-analytics .gk-wa-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px;margin:16px 0}#gk-web-analytics .gk-wa-panel,#gk-web-analytics .gk-wa-lists>div{min-width:0;border:1px solid var(--pro-edge,#e2e9e7);padding:16px;border-radius:14px;background:var(--pro-card,#fff)}#gk-web-analytics .gk-wa-metrics>div{border-inline-start:4px solid #0d9478}#gk-web-analytics .gk-wa-metrics>div:nth-child(n+3){border-inline-start-color:#477dc2}#gk-web-analytics .gk-wa-device-group{margin:12px 0}#gk-web-analytics h4{margin:8px 0;font-size:14px}#gk-web-analytics .gk-wa-stack{display:flex;direction:ltr;overflow:hidden;border-radius:8px;background:var(--pro-edge,#e2e9e7);height:13px;margin:8px 0}#gk-web-analytics .gk-wa-device-row{display:grid;grid-template-columns:10px 1fr auto 44px;align-items:center;gap:8px;padding:3px 0}#gk-web-analytics .gk-wa-device-row i,#gk-web-analytics .gk-wa-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}#gk-web-analytics .gk-wa-legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}#gk-web-analytics .gk-wa-legend span{display:flex;align-items:center;gap:6px}#gk-web-analytics .gk-wa-trend{height:210px;display:flex;align-items:stretch;gap:7px;overflow:auto;padding:8px 0}#gk-web-analytics .gk-wa-col{display:flex;flex:1 0 26px;flex-direction:column;min-width:26px;align-items:center}#gk-web-analytics .gk-wa-pair{height:175px;display:flex;align-items:flex-end;gap:3px;width:100%;justify-content:center;border-bottom:1px solid var(--pro-edge,#e2e9e7);background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--pro-edge,#e2e9e7) 25%)}#gk-web-analytics .gk-wa-column{width:40%;max-width:26px;border-radius:5px 5px 0 0}#gk-web-analytics .gk-wa-col small{font-size:10px;white-space:nowrap;margin-top:5px}#gk-web-analytics .gk-wa-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;border:0;padding:8px 0}#gk-web-analytics .gk-wa-bar{grid-column:1/-1;height:7px;border-radius:5px;background:var(--pro-edge,#e2e9e7);overflow:hidden}#gk-web-analytics .gk-wa-bar i{display:block;height:100%;border-radius:5px;background:#0d9478}#gk-wa-paths .gk-wa-bar i{background:#477dc2}@media(max-width:850px){#gk-web-analytics .gk-wa-charts{grid-template-columns:1fr}#gk-web-analytics .gk-wa-panel{padding:12px}}</style>"+head).replace(start,()=>gkWebAnalyticsMarkup.toString()+'\n'+gkWaCharts.toString()+'\n'+gkBindWebAnalytics.toString()+'\n'+gkSearchMarkup.toString()+'\n'+gkSearchBind.toString()+'\n'+start).replace(overview,()=>overview.slice(0,-1)+'+gkWebAnalyticsMarkup()+gkSearchMarkup();').replace(home,()=>"+stats+gkWebAnalyticsMarkup()+gkSearchMarkup()+'<div class=\"pa-split\">'+progress+quick").replace(bind,()=>"$('#ed').innerHTML=h;\nif(document.getElementById('gk-web-analytics'))gkBindWebAnalytics();if(document.getElementById('gk-search-stats'))gkSearchBind();\nif(proScreen==='settings')");
+ const css=`<style id="gk-wa-style">
+.gk-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,455px),1fr));align-items:start;gap:10px;margin:10px 0}
+.gk-report-grid>section#gk-search-stats,.gk-report-grid>section#gk-web-analytics{margin:0;min-width:0;padding:12px;border-radius:13px}
+.gk-report-grid #gk-search-stats .gks-overview{grid-template-columns:minmax(0,1fr);gap:6px;margin:6px 0}
+.gk-report-grid #gk-search-stats .gks-pane{padding:7px 9px}
+.gk-report-grid #gk-search-stats select{min-height:32px;width:auto;margin:0}
+.gk-report-grid #gk-search-stats .gks-grid{margin:5px 0}
+.gk-report-grid #gk-search-stats .gks-metric{padding:4px 6px}
+.gk-report-grid #gk-search-stats .gks-links a{padding:3px 0}
+#gk-web-analytics{--wa-line:var(--pro-edge,#dbe8e4);--wa-soft:var(--pro-bg,#f4f8f6)}
+#gk-web-analytics .gk-wa-head,#gk-web-analytics .gk-wa-controls{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+#gk-web-analytics .gk-wa-head{margin:0}#gk-web-analytics h2{font-size:1.12rem;margin:0}
+#gk-web-analytics .gk-wa-controls select,#gk-web-analytics .gk-wa-controls button{width:auto;max-width:100%;min-height:32px;margin:0;padding:4px 7px;font-size:.82rem}
+#gk-web-analytics .gk-wa-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
+#gk-web-analytics .gk-wa-metrics>div{background:var(--wa-soft);padding:5px 7px;border-radius:8px;border-inline-start:2px solid #0d9478;min-width:0;overflow-wrap:anywhere}
+#gk-web-analytics .gk-wa-metrics>div:nth-child(n+3){border-inline-start-color:#477dc2}
+#gk-web-analytics .gk-wa-metrics b{display:block;font-size:1.12rem;font-variant-numeric:tabular-nums}
+#gk-web-analytics small,#gk-web-analytics .hint{color:var(--pro-muted,var(--soft,#596f68));font-size:.77rem}
+#gk-web-analytics .gk-wa-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px}
+#gk-web-analytics .gk-wa-panel{border:1px solid var(--wa-line);border-radius:9px;min-width:0;padding:7px 9px}
+#gk-web-analytics h3{font-size:.9rem;margin:0 0 4px}#gk-web-analytics h4{font-size:.81rem;margin:4px 0 1px}
+#gk-web-analytics .gk-wa-stack{display:flex;direction:ltr;overflow:hidden;border-radius:8px;background:var(--wa-line);height:7px;margin:3px 0 4px}
+#gk-web-analytics .gk-wa-device-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+#gk-web-analytics .gk-wa-device-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;font-size:.75rem}
+#gk-web-analytics .gk-wa-device-row i,#gk-web-analytics .gk-wa-legend i{width:7px;height:7px;border-radius:2px;display:inline-block;flex:none}
+#gk-web-analytics .gk-wa-legend{display:flex;gap:9px;flex-wrap:wrap;margin:3px 0;font-size:.78rem}
+#gk-web-analytics .gk-wa-legend span{display:flex;align-items:center;gap:4px}
+#gk-web-analytics .gk-wa-trend{height:104px;display:flex;align-items:stretch;gap:3px;overflow:auto;padding:3px 0;scrollbar-width:thin}
+#gk-web-analytics .gk-wa-col{display:flex;flex:1 0 25px;flex-direction:column;align-items:center;min-width:0}
+#gk-web-analytics .gk-wa-dense .gk-wa-col{flex-basis:10px}
+#gk-web-analytics .gk-wa-pair{height:80px;display:flex;align-items:flex-end;gap:1px;width:100%;justify-content:center;border-bottom:1px solid var(--wa-line);background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--wa-line) 25%)}
+#gk-web-analytics .gk-wa-column{width:40%;max-width:20px;border-radius:3px 3px 0 0}
+#gk-web-analytics .gk-wa-col small{font-size:.6rem;white-space:nowrap;margin-top:3px}
+#gk-web-analytics .gk-wa-note,#gk-web-analytics .gk-wa-panel .hint{margin:4px 0 0}
+#gk-web-analytics .gk-wa-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px}
+#gk-web-analytics details{background:var(--wa-soft);border-radius:8px;min-width:0}
+#gk-web-analytics summary{cursor:pointer;padding:5px 7px;font-size:.8rem;font-weight:650}
+#gk-web-analytics .gk-wa-lists details>div{padding:0 7px 5px}
+#gk-web-analytics .gk-wa-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,.65fr) auto;align-items:center;gap:5px;padding:4px 0;font-size:.77rem}
+#gk-web-analytics .gk-wa-row span{min-width:0;overflow-wrap:anywhere}
+#gk-web-analytics .gk-wa-row b{grid-column:3;grid-row:1}
+#gk-web-analytics .gk-wa-bar{grid-column:2;grid-row:1;height:4px;border-radius:4px;background:var(--wa-line);overflow:hidden}
+#gk-web-analytics .gk-wa-bar i{display:block;height:100%;border-radius:4px;background:#0d9478}#gk-web-analytics #gk-wa-paths .gk-wa-bar i{background:#477dc2}
+#gk-web-analytics .gk-wa-day-detail{margin-top:4px}#gk-web-analytics .gk-wa-day-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:.72rem;padding:3px 6px}
+.gk-core-stats>.pa-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.gk-core-stats .pa-stat{padding:8px;min-height:0;border-radius:11px;gap:5px;text-align:start;min-width:0;overflow-wrap:anywhere}
+.gk-core-stats .pa-stat b{font-size:1.25rem}.gk-core-stats .pa-stat small{font-size:.76rem}
+.gk-core-stats .pa-stat small:last-child{display:none}.gk-core-stats .pa-stat .pa-ico{width:30px;height:30px;flex:none}
+.gk-core-charts .pro-split,.gk-core-split{gap:8px;margin:8px 0}
+.gk-core-charts .pro-panel,.gk-core-split>.pro-panel,.gk-core-split>.pa-card{padding:10px;border-radius:12px;min-width:0}
+.gk-core-charts .pro-panel h3,.gk-core-split .pro-panel h3,.gk-core-split .pa-head h2{font-size:.97rem;margin:0 0 6px}
+.gk-core-charts .pro-chart-grid,.gk-core-split .pro-chart-grid{grid-template-columns:minmax(60px,88px) minmax(0,1fr);gap:10px}
+.gk-core-charts .pro-ring,.gk-core-split .pro-ring{width:100%}
+.gk-core-charts .pro-ring b,.gk-core-split .pro-ring b{font-size:1.12rem}
+.gk-core-charts .pro-ring span,.gk-core-split .pro-ring span{font-size:.64rem}
+.gk-core-charts .pro-legend,.gk-core-split .pro-legend{gap:2px}
+.gk-core-charts .pro-legend>div,.gk-core-split .pro-legend>div{padding:3px 0;font-size:.78rem}
+.gk-core-charts .pro-cat-label,.gk-core-split .pro-cat-label{margin:4px 0 1px;font-size:.78rem}
+.gk-core-charts .pro-cat-track,.gk-core-split .pro-cat-track{height:5px}
+.gk-core-split .pa-actions{gap:5px}.gk-core-split .pa-actions button{padding:5px 8px;min-height:34px}
+@media(max-width:540px){.gk-core-stats>.pa-stats,#gk-web-analytics .gk-wa-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){#gk-web-analytics .gk-wa-lists{grid-template-columns:1fr}}
+</style>`;
+ return source.replace(head,()=>searchStatsCSS+css+head).replace(start,()=>[gkWebAnalyticsMarkup,gkWaCharts,gkBindWebAnalytics,gkSearchMarkup,gkSearchBind,gkReportGrid].map(f=>f.toString()).join('\n')+'\n'+start).replace(overview,()=>"else if(proScreen==='analytics')h=title('احصایې او راپورونه','د مفرداتو او لیدنو لنډه کتنه.')+'<div class=\"gk-core-stats\">'+stats+'</div>'+gkReportGrid()+'<div class=\"gk-core-charts\">'+charts+'</div>';").replace(home,()=>"+'<div class=\"gk-core-stats\">'+stats+'</div>'+gkReportGrid()+'<div class=\"pa-split gk-core-split\">'+progress+quick") .replace("+'</div><div class=\"pa-split\">'+cats+card('وروستي فعالیتونه'",()=>"+'</div><div class=\"pa-split gk-core-split\">'+cats+card('وروستي فعالیتونه'").replace(bind,()=>"$('#ed').innerHTML=h;\nif(document.getElementById('gk-web-analytics'))gkBindWebAnalytics();if(document.getElementById('gk-search-stats'))gkSearchBind();\nif(proScreen==='settings')");
 }
 
 export default {async fetch(request,env,ctx){
