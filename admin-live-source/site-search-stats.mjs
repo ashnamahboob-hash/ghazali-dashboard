@@ -34,7 +34,7 @@ async function googleToken(env,doFetch){
  const tok='https://oauth2.googleapis.com/token';
  const unsigned=[{alg:'RS256',typ:'JWT'},{iss:email,scope:'https://www.googleapis.com/auth/webmasters.readonly',aud:tok,iat:now,exp:now+300}].map(x=>b64url(enc.encode(JSON.stringify(x)))).join('.');
  const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,enc.encode(unsigned));
- const r=await doFetch(tok,{method:'POST',body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion:unsigned+'.'+b64url(new Uint8Array(sig))}),redirect:'error',signal:AbortSignal.timeout(10000)});
+ const r=await doFetch(tok,{method:'POST',body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion:unsigned+'.'+b64url(new Uint8Array(sig))}),redirect:'manual',signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error('google_auth');
  const data=await r.json();if(!data.access_token||!Number.isFinite(+data.expires_in))throw Error('google_auth');
  auth={email,token:data.access_token,exp:now+Math.min(3600,+data.expires_in)};return auth.token;
@@ -45,7 +45,7 @@ const entriesSource=async(db)=>{
  return q.results.map(r=>r.code).filter(c=>/^(?:TM-[A-Z]{2}-[0-9]{4,}|IB(?:-[A-Z]+)?[0-9]{4,}|MD[0-9]{4,})$/.test(c));
 };
 async function sitemapSnapshot(env,doFetch){
- const r=await doFetch(HOST+'/sitemap.xml',{redirect:'error',signal:AbortSignal.timeout(9000)});
+ const r=await doFetch(HOST+'/sitemap.xml',{redirect:'manual',signal:AbortSignal.timeout(9000)});
  if(!r.ok)throw Error('site_map');
  const reader=r.body?.getReader();if(!reader)throw Error('site_map');
  let len=0,xml='';const d=new TextDecoder();while(true){const {value,done}=await reader.read();if(done)break;len+=value.length;if(len>3500000){await reader.cancel();throw Error('site_map');}xml+=d.decode(value,{stream:true});}xml+=d.decode();
@@ -69,7 +69,7 @@ export function indexRow(inspected,result){
 }
 async function withGoogle(env,doFetch,preferred){
  const token=await oauthAccess(env,doFetch)||await googleToken(env,doFetch);
- const post=async(url,body)=>{const r=await doFetch(url,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(9500)});if(!r.ok)throw Error(r.status===401||r.status===403?'google_permission':r.status===429?'google_quota':'google_unavailable');return r.json();};
+ const post=async(url,body)=>{const r=await doFetch(url,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},redirect:'manual',signal:AbortSignal.timeout(9500)});if(!r.ok)throw Error(r.status===401||r.status===403?'google_permission':r.status===429?'google_quota':'google_unavailable');return r.json();};
  const search='https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(BASE)+'/searchAnalytics/query';
  const range={7:windowFor(7),28:windowFor(28)};
  const find=async (days,expression=hostRe,top=false)=>{const data=await post(search,{...range[days],type:'web',dataState:'final',...top?{dimensions:['page'],rowLimit:8}:{rowLimit:1},dimensionFilterGroups:[{filters:[{dimension:'page',operator:'includingRegex',expression}]}]});return data.rows||[];};
