@@ -209,10 +209,11 @@ function openPhoto(button){
 }
 document.addEventListener("click",function(e){const b=e.target.closest("[data-photo]");if(b)openPhoto(b)});
 document.addEventListener("contextmenu",function(e){if(e.target.closest(".gk-owned-photo"))e.preventDefault()});
-stagePhotoSlots=function(all){
- var p=H[cur],id=p&&p.taj&&p.taj[0],e=(HERB_PHOTOS&&id&&HERB_PHOTOS[id])||{};
+stagePhotoSlots=function(all,plant){
+ var p=plant||H[cur],id=p&&p.taj&&p.taj[0],e=(HERB_PHOTOS&&id&&HERB_PHOTOS[id])||{};
  var caps={ps:["بشپړ بوټی","پاڼه","ګل","مېوه یا کارېدونکې برخه"],fa:["گیاه کامل","برگ","گل","میوه یا بخش کاربردی"],ur:["مکمل پودا","پتّا","پھول","پھل یا استعمال شدہ حصہ"],en:["Whole plant","Leaf","Flower","Fruit or used part"]}[lang];
  var icons=["sprout","leaf","flower","fruit","fruit"];caps=caps.concat([{ps:"وچه یا کارېدونکې برخه",fa:"خشک یا بخش کاربردی",ur:"خشک یا استعمال شدہ حصہ",en:"Dried or used part"}[lang]]);
+ if(e.partKeys)caps=PH_KEYS.map(function(slot){const i=PH_KEYS.indexOf(e.partKeys[slot]);return i<0?gkPhotoWords().photo:caps[i]});
  var has=PH_KEYS.some(function(k){return e[k]}),first=all?null:PH_KEYS.find(function(k){return e[k]}),hero="";
  if(first){var hi=PH_KEYS.indexOf(first);hero=gkPhotoButton('ps-hero',e[first],caps[hi],e.lic?.[first],id)}
  var row=PH_KEYS.map(function(k,i){

@@ -84,9 +84,11 @@ async function readLibrary(){
    if(x.kind==='full'){
     const slots=['plant','leaf','flower','fruit','used'],labels={'بشپړ بوټی':'plant','پاڼه':'leaf','ګل':'flower','مېوه':'fruit','تخم':'used','ریښه':'used','وچ بوټی':'used','کارېدونکې برخه':'used'};
     const entry={lic:{}};
+    if(/^IB/.test(x.code))entry.partKeys={};
     for(const im of Array.isArray(x.images)?x.images:[]){
      if(!im||typeof im.url!=='string'||!im.url.startsWith('/v1/media?')||!im.license)continue;
      const k=labels[im.label]&&!entry[labels[im.label]]?labels[im.label]:slots.find(v=>!entry[v]);if(!k)break;
+     if(entry.partKeys)entry.partKeys[k]=Object.hasOwn(labels,im.label)?labels[im.label]:null;
      entry[k]=im.url;entry.lic[k]=[im.author,im.license].filter(Boolean).join(' — ');
     }
     entry.licCredit=[...new Set(Object.values(entry.lic))].join(' · ');images[x.code]=entry;

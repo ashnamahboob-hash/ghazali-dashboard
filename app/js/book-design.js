@@ -397,32 +397,6 @@ function gkIbnCompactNote(items,dir){
  return html;
 }
 
-// Ibn entries use the same four compact image slots, even before images are added.
-// When both fruit and used-part photographs exist, keep both in the fourth slot.
-function gkIbnPhotoSlots(plant){
- const code=plant?.taj?.[0]||'',e=window.HERB_PHOTOS?.[code]||{};
- const labels={
-  ps:["بشپړ بوټی","پاڼه","ګل","مېوه یا کارېدونکې برخه","مېوه","کارېدونکې برخه"],
-  fa:["گیاه کامل","برگ","گل","میوه یا بخش کاربردی","میوه","بخش کاربردی"],
-  ur:["مکمل پودا","پتّا","پھول","پھل یا استعمال شدہ حصہ","پھل","استعمال شدہ حصہ"],
-  en:["Whole plant","Leaf","Flower","Fruit or used part","Fruit","Used part"]
- }[lang]||["Whole plant","Leaf","Flower","Fruit or used part","Fruit","Used part"];
- const slots=[['plant'],['leaf'],['flower'],['fruit','used']],icons=['sprout','leaf','flower','fruit'];
- const visibleKeys=slots.flat().filter(k=>e[k]),has=visibleKeys.length>0;
- if(visibleKeys.length===1){const k=visibleKeys[0],parts={plant:0,leaf:1,flower:2,fruit:4,used:5};return '<section class="sec pslots">'+gkPhotoButton('ps-hero',e[k],labels[parts[k]],e.lic?.[k],code)+'</section>';}
- const button=(k,label)=>gkPhotoButton('ps-img',e[k],label,e.lic?.[k],code);
- const row=slots.map((keys,i)=>{
-  const present=keys.filter(k=>e[k]);if(has&&!present.length)return '';
-  const photo=present.length?present.map(k=>button(k,i===3?labels[k==='used'?5:4]:labels[i])).join(''):'<div class="ps-empty" aria-hidden="true">'+ic(icons[i])+'</div>';
-  return '<figure><div class="bk-ibn-photo-slot'+(present.length>1?' bk-ibn-photo-pair':'')+'">'+photo+'</div><figcaption>'+esc(labels[i])+'</figcaption></figure>';
- }).join('');
- const heading=figCopy[lang]?.[1]||figCopy.en[1];
- const soon=!has?'<span class="bk-ibn-photo-soon">'+esc(PH_SOON[lang]||PH_SOON.en)+'</span>':'';
- const cols=has?slots.filter(keys=>keys.some(k=>e[k])).length:4;
- return '<section class="sec pslots bk-ibn-photo-panel"><div class="bk-ibn-photo-head"><h3>'+esc(heading)+'</h3>'+soon+'</div><div class="ps-row" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+row+'</div>'+
-  (e.credit?'<p class="ps-credit">'+esc(e.credit)+'</p>':'')+(e.licCredit?'<p class="ps-credit">📷 '+esc(e.licCredit)+'</p>':'')+'</section>';
-}
-
 function build(plant,previewRecord,indexOnly){
  var code=plant.taj?.[0]||"",isTaj=/^(?:TM-(?:PL|AN|MN|OL|MF)-\d{4}|T\d+)$/i.test(code);
  var stored=wordDetailLayout.records[code];
@@ -559,8 +533,8 @@ function build(plant,previewRecord,indexOnly){
 
  var hasPhoto=false;
  try{var ph=window.HERB_PHOTOS&&window.HERB_PHOTOS[plant.taj[0]];hasPhoto=!!(ph&&PH_KEYS.some(function(k){return ph[k]}))}catch(e){}
- var fig=(hasPhoto||ibn)?'<div class="bk-photos">'+(ibn?gkIbnPhotoSlots(plant):stagePhotoSlots())+'</div>'
-  :'<figure class="bk-plate"><div class="bk-svgbox">'+plate(sci,name)+'</div><figcaption>'+(sci?'<em>'+esc(sci)+'</em>':'')+'</figcaption></figure>';
+ var fig=hasPhoto?'<div class="bk-photos">'+stagePhotoSlots(false,plant)+'</div>'
+  :ibn?'':'<figure class="bk-plate"><div class="bk-svgbox">'+plate(sci,name)+'</div><figcaption>'+(sci?'<em>'+esc(sci)+'</em>':'')+'</figcaption></figure>';
 
  /* references */
  var refs="";try{if(!previewRecord)refs=librarySource(plant).replace(/<h3>.*?<\/h3>/,"")}catch(e){}
