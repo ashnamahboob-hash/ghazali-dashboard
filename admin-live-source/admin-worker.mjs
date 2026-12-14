@@ -71,7 +71,7 @@ async function mediaRequest(request,env,actor,url){
  const row=await env.DB.prepare('SELECT metadata_json FROM entry_images WHERE id=? AND entry_code=?').bind(d.id,d.code).first();if(!row)return json({error:'not_found'},404);
  const prior=JSON.parse(row.metadata_json);if(prior.archived)return json({error:'archived_image'},409);
  const pending=prior.mediaReview==='pending',approving=route==='image-approve';
- if((pending&&!owner)||(published&&!pending)||(approving&&(!owner||!published||!pending)))return json({error:'protected_record'},409);
+ if((pending&&!owner)||(published&&!pending&&!(owner&&route==='image-archive'))||(approving&&(!owner||!published||!pending)))return json({error:'protected_record'},409);
  if(approving&&!reviewablePhoto(prior))return json({error:'image_credit_required'},422);
  const m=approving?{...prior,mediaReview:'approved',hide:false}:route==='image-archive'?{...prior,archived:true,archivedAt:new Date().toISOString()}:imageMetadata(d.patch||{},prior);
  if(pending&&!approving)m.hide=true;

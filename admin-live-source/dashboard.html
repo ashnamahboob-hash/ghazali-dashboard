@@ -202,6 +202,47 @@ label{font-weight:600;letter-spacing:.1px}textarea{border-radius:12px}
 .chip{border-radius:99px}.b{border-radius:99px;padding:0 9px}
 #toast{inset-inline-start:50%;transform:translateX(-50%);bottom:26px;border-radius:99px;padding:10px 24px}
 #gsr{border-radius:14px}#licdlg .lbox{border-radius:18px}
+
+html body #licdlg{box-sizing:border-box;position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:14px;background:#0b232180;backdrop-filter:blur(2px)}
+html body #licdlg .lbox{box-sizing:border-box;width:min(760px,100%);max-width:100%;min-width:0;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);padding:0;gap:0;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;border-radius:16px;font-size:13px;line-height:1.65}
+#licdlg .lbox .lh{flex:none;gap:12px;padding:12px 16px;border-bottom:1px solid var(--gk-dialog-edge,var(--pro-edge))}
+#licdlg .lh b{font-size:16px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#licdlg .lh button[data-x]{flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:0;font-size:20px;line-height:1;border-radius:8px}
+#licdlg .lbox>.seg{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:9px 16px 0;padding:4px;border-radius:10px;background:var(--gk-dialog-soft,var(--pro-bg));border:1px solid var(--gk-dialog-edge,var(--pro-edge))}
+#licdlg .lbox>.seg button{width:100%;min-width:0;min-height:34px;padding:4px 7px;border-radius:7px;font-size:12px;white-space:normal;line-height:1.5}
+html body #licdlg .lbox>.seg button.on{background:var(--gk-dialog-primary,#08745d)!important;color:#fff!important;border-color:var(--gk-dialog-primary,#08745d)!important}
+#licdlg #lbody{box-sizing:border-box;flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px;scrollbar-width:thin}
+#licdlg #lbody>.hint{margin:0 0 10px;font-size:12px;line-height:1.65}
+#licdlg #lbody>.lrow{flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#licdlg #pick{min-height:36px;padding:6px 12px;font-size:13px;border-radius:8px;box-shadow:none}
+#licdlg #pcnt{margin:0;font-size:12px}
+#licdlg #ares{gap:7px;margin:0}
+#licdlg #ares .ar{box-sizing:border-box;grid-template-columns:60px minmax(0,1fr) minmax(110px,150px);gap:9px;padding:8px;border-radius:10px;outline:none;border:1px solid var(--gk-dialog-edge,var(--pro-edge));background:var(--gk-dialog-soft,var(--pro-bg));min-width:0}
+#licdlg #ares .ar.ok{border-color:#60ac96;background:var(--gk-dialog-info-bg,var(--pro-soft))}
+#licdlg #ares .ar.bad{border-color:#c79f6b}
+#licdlg #ares .ar img{width:60px;height:60px;border-radius:7px}
+#licdlg #ares .ar>div{min-width:0}
+#licdlg #ares .ar .nm{font-size:13px;line-height:1.5;word-break:normal;overflow-wrap:anywhere}
+#licdlg #ares .ar .lic,#licdlg #ares .ar .hint{font-size:11px;line-height:1.5;margin:2px 0}
+#licdlg #ares .ar>div:last-child{display:flex;flex-direction:column;gap:5px;grid-column:auto;align-items:stretch}
+#licdlg #ares .ar .ck{justify-content:flex-start;flex-direction:row;font-size:12px;margin:0;gap:6px}
+#licdlg #ares .ar .ck input{min-height:0;width:15px;height:15px}
+#licdlg #ares .ar select{width:100%;min-width:0;min-height:34px;padding:4px 7px;font-size:12px}
+#licdlg #lbody>.gk-lic-details{box-sizing:border-box;margin:10px 0 0;padding:10px 12px;background:transparent;border:1px solid var(--gk-dialog-edge,var(--pro-edge));border-radius:10px;box-shadow:none;transform:none}
+#licdlg .gk-lic-details summary{font-size:13px;font-weight:650;line-height:1.6;cursor:pointer}
+#licdlg .gk-lic-details>p.hint{font-size:11px;line-height:1.6;margin:5px 0 9px}
+#licdlg .gk-license-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin:0;min-width:0}
+#licdlg .gk-license-grid label{margin:0;min-width:0;font-size:12px;font-weight:600;line-height:1.55;gap:4px}
+#licdlg .gk-license-grid .gk-license-source,#licdlg .gk-license-grid #gk-ai-photo-help{grid-column:1/-1}
+#licdlg .gk-license-grid :is(input,select){box-sizing:border-box;width:100%;min-width:0;min-height:36px;height:36px;padding:6px 9px;border-radius:8px;font-size:13px;font-weight:400;line-height:1.5}
+#licdlg .gk-license-grid #lsr{direction:ltr;text-align:left;font-size:12px}
+#licdlg .gk-license-grid #gk-ai-photo-help{margin:0;font-size:11px;line-height:1.6}
+#licdlg #gk-ai-photo-help[hidden],#licdlg #lfooter[hidden]{display:none!important}
+#licdlg #lfooter{box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--gk-dialog-edge,var(--pro-edge));background:var(--gk-dialog-bg,var(--pro-card));box-shadow:0 -6px 18px #0b23210a}
+#licdlg #lfooter button{min-height:38px;min-width:100px;padding:7px 14px;font-size:13px;border-radius:8px;white-space:normal;line-height:1.5}
+#licdlg #lbody .cmf{bottom:0;z-index:2;background:var(--gk-dialog-bg,var(--pro-card))}
+@media(max-width:600px){html body #licdlg{padding:8px}html body #licdlg .lbox{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);border-radius:13px}#licdlg .lbox .lh{padding:9px 11px}#licdlg .lh b{font-size:14px}#licdlg .lbox>.seg{margin:7px 10px 0}#licdlg .lbox>.seg button{font-size:11px;min-height:36px}#licdlg #lbody{padding:10px}#licdlg .gk-license-grid{grid-template-columns:minmax(0,1fr);gap:8px}#licdlg .gk-license-grid :is(input,select){height:40px;min-height:40px}#licdlg #ares .ar{grid-template-columns:48px minmax(0,1fr);gap:7px;padding:7px}#licdlg #ares .ar img{width:48px;height:48px}#licdlg #ares .ar>div:last-child{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}#licdlg #ares .ar select{width:auto;max-width:60%;min-height:34px}#licdlg #lfooter{padding:8px 10px max(8px,env(safe-area-inset-bottom));gap:6px}#licdlg #lfooter button{flex:1;min-width:0;min-height:42px;padding:6px 8px;font-size:12px}}
+
 @media(max-width:900px){button,input,select{min-height:44px}.it{min-height:60px}.fl button{min-height:38px}.box:hover,.stat:hover,.it:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 #app.ed:not(.showtop) #top{display:none}
@@ -394,7 +435,7 @@ aside{background:var(--pro-card)}.it{background:var(--pro-card);border-color:var
 #ed .pe-head #ref{width:auto;max-width:160px;margin:0;font-size:12px}
 .pe-num{font-size:32px;font-weight:750;color:var(--pro-text);direction:ltr;text-align:right;margin:8px 0}.pe-track{height:9px;background:var(--pro-bg);border-radius:8px;overflow:hidden;margin:8px 0}.pe-track span{display:block;height:100%;background:var(--pro-accent);border-radius:8px}
 #ed .pe-groupnav{display:grid;gap:6px;margin:12px 0;overflow:visible;max-height:none}#ed .pe-groupnav button{display:flex;align-items:center;justify-content:space-between;text-align:right;white-space:normal;gap:8px;font-size:12px;border:1px solid var(--pro-edge);border-radius:10px;padding:9px;background:var(--pro-card);color:var(--pro-text)}#ed .pe-groupnav button:hover{background:var(--pro-soft)}
-#ed .pe-side .tb{display:flex;flex-wrap:wrap;gap:5px}#ed .pe-side .tb button{font-size:11px;padding:5px 8px}#ed .pe-photos .thumbs{display:flex;flex-wrap:wrap;margin:10px 0}#ed .pe-photos .imgs{display:grid;grid-template-columns:1fr;gap:8px}#ed .pe-photos .im{width:100%}#ed .pe-photos .im img{max-height:120px;object-fit:contain}#ed .pe-history #hl{margin-top:10px}
+#ed .pe-side .tb{display:flex;flex-wrap:wrap;gap:5px}#ed .pe-side .tb button{font-size:11px;padding:5px 8px}#ed .pe-photos .thumbs{display:flex;flex-wrap:wrap;margin:10px 0}#ed .pe-photos .imgs{display:grid;grid-template-columns:1fr;gap:8px}#ed .pe-photos .im{width:100%}#ed .pe-photos .gk-photo-delete{display:flex;align-items:center;justify-content:center;width:100%;margin-top:7px;border:1px solid #ce8278;color:#b13e30;background:transparent;border-radius:9px;min-height:36px;font-size:12px;white-space:normal}#ed .pe-photos .gk-photo-delete:hover{background:#fae9e7}#ed :is(#gtWhole,#gtIbnSource) .gt-whole-tools #addimg{background:var(--pro-accent,#087d68);border-color:var(--pro-accent,#087d68);color:white;white-space:nowrap}#ed :is(#gtWhole,#gtIbnSource) .gt-whole-tools{align-items:center;min-width:0;max-width:100%}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel{margin:0 0 10px!important;padding:0!important;border:0;background:transparent;box-shadow:none;min-width:0;max-width:100%}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .imgs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0;align-items:start}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .im{box-sizing:border-box;min-width:0;margin:0;padding:6px 9px;display:flex;align-items:center;flex-wrap:wrap;gap:9px;background:var(--pro-bg);border:1px solid var(--pro-edge);border-radius:10px;width:100%}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .im>img{display:block;flex:0 0 68px;width:68px;height:60px;max-height:none;object-fit:cover;border-radius:7px;cursor:zoom-in;margin:0}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-meta{flex:1 1 160px;min-width:0;margin:0;padding:0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-actions{display:flex;flex:0 1 auto;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;min-width:0;max-width:100%}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-actions button,#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-actions select{box-sizing:border-box;min-height:32px!important;height:auto!important;width:auto!important;max-width:100%;margin:0!important;padding:5px 9px!important;border-radius:7px;font-size:12px;white-space:nowrap}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-actions select{min-width:105px;max-width:170px}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-actions [data-photo-review]{font-weight:600}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-actions [data-del]{color:var(--red,#b13e30);border:1px solid #ce8278;background:transparent} @media(max-width:640px){#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .im{padding:6px;gap:6px}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .im>img{flex-basis:52px;width:52px;height:52px}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-meta{flex-basis:100px}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-actions{flex-basis:100%;justify-content:flex-start}#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-actions button,#ed :is(#gtWhole,#gtIbnSource) .gk-top-photo-panel .gk-photo-actions select{min-height:36px!important;flex:1 1 auto}} #ed .pe-photos .im img{max-height:120px;object-fit:contain}#ed .pe-history #hl{margin-top:10px}
 #ed .pe-work details.box{scroll-margin-top:75px}#ed .pe-work details.box summary{font-size:15px;font-weight:700}
 @media(max-width:1250px){.pe-work{grid-template-columns:minmax(0,1fr) 230px}}
 @media(max-width:980px){.pe-work{grid-template-columns:1fr}.pe-side{position:static;max-height:none;overflow:visible}#app.ed #ed{padding:14px}}
@@ -421,6 +462,7 @@ aside{background:var(--pro-card)}.it{background:var(--pro-card);border-color:var
 #app.pro-library .fl button.on{background:var(--pro-soft);color:var(--pro-accent);border-color:var(--pro-accent);box-shadow:none}
 .pl-list-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.pl-list-actions #cnt{color:var(--soft)}.pl-list-actions .danger-tools{margin:0;max-width:300px}.pl-list-actions .danger-tools summary{white-space:nowrap}
 #app.pro-library #list{padding:0;flex:1 1 auto;min-height:120px;min-width:0;border:1px solid var(--pro-edge);border-radius:14px;background:var(--pro-card);overflow:auto}
+.pl-photo-group{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}.pl-photo{display:inline-block;margin:2px 3px;padding:2px 6px;border-radius:9px;font-size:11px;font-weight:600;white-space:nowrap;line-height:1.5}.pl-photo-public{background:#d7f1e4;color:#075b42}.pl-photo-wait{background:#fff0c9;color:#82540a}.pl-photo-neutral{background:var(--pro-bg);color:var(--soft);border:1px solid var(--pro-edge)}
 .pl-table{border-collapse:separate;border-spacing:0;width:100%;min-width:690px;font-size:13px;table-layout:auto;text-align:right;color:var(--pro-text)}
 .pl-table thead{position:sticky;top:0;z-index:2}.pl-table th{padding:13px 12px;background:var(--pro-bg);color:var(--soft);font-weight:600;font-size:12px;border-bottom:1px solid var(--pro-edge);white-space:nowrap}
 #list .pl-table tr.it{display:table-row;margin:0;padding:0;min-height:0;border:0;border-radius:0;background:var(--pro-card);box-shadow:none;transform:none;font-weight:400;color:var(--pro-text)}
@@ -793,7 +835,7 @@ aside{background:var(--pro-card)}.it{background:var(--pro-card);border-color:var
 }
 @media(max-width:350px){#app.ed #ed .ibn-index-meta .grid{grid-template-columns:minmax(0,1fr)}}
 </style>
-</head>
+<style id="gk-ibn-shared-photos">#ed #gtIbnSource .gt-editor-head{justify-content:space-between;margin-bottom:10px}#ed #gtIbnSource .gt-whole-tools{margin-inline-start:auto}#ed #gtIbnSource .gk-top-photo-panel{margin-top:6px!important}#list .ibn-index-table .ibn-status .pl-photo-group{max-width:100%;vertical-align:middle}#list .ibn-index-table .ibn-status .pl-photo{max-width:100%;white-space:normal;overflow-wrap:anywhere}</style></head>
 <body>
 <div id="small">دا ډیشبورډ یوازې په کمپیوټر کې خلاصېږي.</div>
 <div id="login"><svg class="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C10 4 4 9 4 16c0 1.5.4 2.8 1 4 1.2-4.5 4-7.5 8-9.5-3 2.5-5 5.5-6 9.5 1.2.6 2.5 1 4 1 7 0 9-7 9-17z"/></svg><h2>غزالي د طبیعت خزانه</h2><p class="tg">ایډمین ننوتنه</p><input id="em" type="email" placeholder="Email" dir="ltr"><input id="pw" type="password" placeholder="Password" dir="ltr"><button class="p" id="go" style="width:100%;margin-top:8px">ننوتل</button><div style="text-align:center;margin:12px 0;color:var(--muted,#667)">یا</div><button id="google-go" type="button" style="width:100%;padding:12px;border:1px solid #b8c6bd;border-radius:9px;background:white;color:#174a38;font-weight:700;cursor:pointer"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:middle;margin-inline-end:8px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.8 7.18l7.73 6C44.38 38.03 46.98 31.88 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>د Google حساب له لارې ننوتل</button><p id="lerr" style="color:var(--warn)"></p></div>
@@ -901,7 +943,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#admin-profile')&&!a
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!adminMenu.hidden){adminMenu.hidden=true;adminToggle.setAttribute('aria-expanded','false');adminToggle.focus()}});
 
 onAuthStateChanged(auth,async u=>{window.__ghazaliAuthLoading=!!u;const status=$('#lerr');let watchdog=null;if(u){status.textContent='هویت تایید سو؛ د بوټو معلومات بارېږي…';watchdog=setTimeout(()=>{if($('#app').style.display!=='grid')status.textContent='د معلوماتو بارول له ۲۵ ثانیو زیات سول. د Firebase اړیکه یا د ډیشبورډ JavaScript وڅېړئ. F12 → Console کي خطا وګورئ.'},25000)}$('#app').style.display='none';$('#login').style.display='block';if(u){try{if(!['qIQhtAaHJveMzMYPW7w0lWeeywo1', '9eZnG5jrvmfrXiVPUYwOaDVI1E82'].includes(u.uid)){await signOut(auth);$('#lerr').textContent='دا حساب د ډیشبورډ د مدیریت اجازه نه لري. یوازې مجاز مدیر ننوتلای سي.';return;}await load();showAdminProfile(u);$('#login').style.display='none';$('#app').style.display='grid';clearTimeout(watchdog);window.__ghazaliAuthLoading=false}catch(e){clearTimeout(watchdog);window.__ghazaliAuthLoading=false;$('#app').style.display='none';$('#login').style.display='block';const denied=/permission-denied|insufficient.permissions/i.test(String(e?.code||'')+' '+String(e?.message||''));$('#lerr').textContent=denied?'دا حساب د ډیشبورډ د مدیریت اجازه نه لري. یوازې مجاز مدیر ننوتلای سي.':'حساب ته ننوتل بریالي سول، خو د ډیشبورډ معلومات نه خلاصیږي: '+(e?.code||e?.message||'نامعلومه تېروتنه');console.error('Dashboard load failed',e);if(denied)await signOut(auth).catch(()=>{})}}},e=>{$('#lerr').textContent='Firebase د هویت تېروتنه: '+(e?.code||e?.message||'نامعلومه');});
-async function load(){const request=fetch('/v1/admin/entries?view=index',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)}).then(async r=>{if(!r.ok)throw Error('Cloudflare HTTP '+r.status);return r.json()});const x=await request;if(!Array.isArray(x.records))throw Error('Invalid index');const next=Object.fromEntries(x.records.map(r=>[r.code,r]));if(cur&&next[cur.code]){const full=await getDoc(doc(db,'herbs',cur.code));if(full.exists())next[cur.code]=full.data();}DB=next;renderList();fbLoadAll().then(()=>secBar()).catch(e=>console.error('Secondary dashboard data failed',e))}
+async function load(){const request=fetch('/v1/admin/entries?view=index',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)}).then(async r=>{if(!r.ok)throw Error('Cloudflare HTTP '+r.status);return r.json()});const x=await request;if(!Array.isArray(x.records))throw Error('Invalid index');const next=Object.fromEntries(x.records.map(r=>[r.code,r]));if(cur&&next[cur.code]){const full=await getDoc(doc(db,'herbs',cur.code));if(full.exists())next[cur.code]=full.data();}gkPhotoStatus=x.photoStatus||null;DB=next;renderList();fbLoadAll().then(()=>secBar()).catch(e=>console.error('Secondary dashboard data failed',e))}
 function cleanContentLanguages(h){if(h.fields)delete h.fields.ar;return h;}
 
 /* Explicit admin migration. Reads current records, downloads backup first, deletes body paths only. */
@@ -1189,12 +1231,30 @@ function ibnIndexTable(rows){
 const labels=['کوډ','د کتاب مخ','طبقه','اصلي نوم','علمي نوم',LN[lang]+' نوم','سرچینه','وضعیت','سمون'];
 const cell=(label,value,cls='',dir='auto')=>'<td data-ibn-label="'+esc(label)+'" class="'+cls+'" dir="'+dir+'">'+value+'</td>';
 const source=value=>{const s=String(value||'').trim();if(!s)return '—';const links=[...new Set(s.match(/https?:\/\/[^\s|]+/g)||[])];return '<details class="ibn-source"><summary>حواله</summary><div class="ibn-source-detail">'+esc(s).replace(/\n/g,'<br>')+links.map((u,i)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">لینک '+(i+1)+'</a>').join('')+'</div></details>'};
-return '<div class="ibn-index-wrap"><table class="ibn-index-table"><thead><tr>'+labels.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'">'+cell(labels[0],esc(c),'ibn-code','ltr')+cell(labels[1],esc(h.pages||'—'))+cell(labels[2],esc(IBN_CATS[entryCategory(c,h)]||'—'))+cell(labels[3],esc(h.names?.ar||h.originalName||'—'))+cell(labels[4],esc(h.scientific||'—'),'ibn-latin','ltr')+cell(labels[5],'<strong>'+esc(nm(h)||c)+'</strong>','ibn-chosen',dirOf(lang)) +cell(labels[6],source(h.link))+cell(labels[7],'<span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>','ibn-status')+cell(labels[8],'<button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button>')+'</tr>').join('')+(rows.length?'':'<tr><td colspan="9">مفرد ونه موندل سو.</td></tr>')+'</tbody></table></div>';
+return '<div class="ibn-index-wrap"><table class="ibn-index-table"><thead><tr>'+labels.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'">'+cell(labels[0],esc(c),'ibn-code','ltr')+cell(labels[1],esc(h.pages||'—'))+cell(labels[2],esc(IBN_CATS[entryCategory(c,h)]||'—'))+cell(labels[3],esc(h.names?.ar||h.originalName||'—'))+cell(labels[4],esc(h.scientific||'—'),'ibn-latin','ltr')+cell(labels[5],'<strong>'+esc(nm(h)||c)+'</strong>','ibn-chosen',dirOf(lang)) +cell(labels[6],source(h.link))+cell(labels[7],'<span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>'+gkPhotoBadge(c),'ibn-status')+cell(labels[8],'<button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button>')+'</tr>').join('')+(rows.length?'':'<tr><td colspan="9">مفرد ونه موندل سو.</td></tr>')+'</tbody></table></div>';
 }
+let gkPhotoStatus=null,gkPhotoRefreshTimer,gkPhotoRefreshSeq=0;
+function gkPhotoBadge(c){
+ if(gkPhotoStatus===null)return '<span class="pl-photo pl-photo-neutral" title="د عکس وضعیت لا نه دی معلوم">◌ عکس</span>';
+ const p=gkPhotoStatus[c];if(!p||!p.total)return '<span class="pl-photo pl-photo-neutral" title="عکس نسته">▧ عکس نسته</span>';
+ const out=[],n=v=>Number(v)||0;
+ const published=n(p.published),pending=n(p.pending),approved=n(p.approvedUnpublished);
+ if(published)out.push('<span class="pl-photo pl-photo-public" title="خپاره سوي عکسونه: '+published+'">✓ عکس خپور'+(published>1?' '+published:'')+'</span>');
+ if(pending)out.push('<span class="pl-photo pl-photo-wait" title="تأیید ته منتظر عکسونه: '+pending+'">◷ عکس منتظر'+(pending>1?' '+pending:'')+'</span>');
+ if(approved)out.push('<span class="pl-photo pl-photo-public" title="تأیید سوی خو نه خپور">✓ عکس تأیید'+(approved>1?' '+approved:'')+'</span>');
+ if(!out.length)out.push('<span class="pl-photo pl-photo-neutral" title="عکس خوندي دی، خو نه دی خپور">▧ عکس خوندي</span>');
+ return '<span class="pl-photo-group">'+out.join('')+'</span>';
+}
+function gkRefreshPhotos(){
+ clearTimeout(gkPhotoRefreshTimer);
+ const seq=++gkPhotoRefreshSeq;
+ gkPhotoRefreshTimer=setTimeout(async()=>{try{const r=await fetch('/v1/admin/entries?view=photo-status',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const x=await r.json();if(seq!==gkPhotoRefreshSeq||!x.photoStatus)return;gkPhotoStatus=x.photoStatus;if(sec==='lib')renderList()}catch(e){console.warn('Photo status refresh failed',e)}},180);
+}
+document.addEventListener('gk-photo-status-changed',gkRefreshPhotos);
 function plTable(rows){
 if(libraryBook==='ibn')return ibnIndexTable(rows);
 const category={T:'نباتي',A:'حیواني',M:'معدني',O:'روغنیات',F:'مصنوعات'};
-return '<table class="pl-table"><thead><tr><th>مفرد / کوډ</th><th>علمي نوم</th><th>طبقه</th><th>سرچینه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'"><td data-pl-cell="name"><strong>'+esc(nm(h)||c)+'</strong><small class="pl-code">'+esc(c)+'</small></td><td data-pl-cell="latin" class="pl-latin" dir="ltr"'+(String(h.scientific||'').trim()&&String(h.scientific).trim()!=='—'?'':' data-pl-empty')+'>'+esc(h.scientific||'—')+'</td><td data-pl-cell="category" data-pl-label="طبقه">'+esc(category[entryCategory(c,h)]||'نامعلومه')+'</td><td data-pl-cell="source" data-pl-label="سرچینه">'+esc(({taj:'تاج المفردات',ibn:'ابن البیطار',modern:'عصري طبي بوټي'})[codeBook(c)]||'—')+'</td><td data-pl-cell="status"><span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>'+badges(h)+'</td><td data-pl-cell="action"><button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button></td></tr>').join('')+(rows.length?'':'<tr><td colspan="6" class="pl-empty">د دې فلټر مطابق مفرد ونه موندل سو.</td></tr>')+'</tbody></table>';
+return '<table class="pl-table"><thead><tr><th>مفرد / کوډ</th><th>علمي نوم</th><th>طبقه</th><th>سرچینه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'"><td data-pl-cell="name"><strong>'+esc(nm(h)||c)+'</strong><small class="pl-code">'+esc(c)+'</small></td><td data-pl-cell="latin" class="pl-latin" dir="ltr"'+(String(h.scientific||'').trim()&&String(h.scientific).trim()!=='—'?'':' data-pl-empty')+'>'+esc(h.scientific||'—')+'</td><td data-pl-cell="category" data-pl-label="طبقه">'+esc(category[entryCategory(c,h)]||'نامعلومه')+'</td><td data-pl-cell="source" data-pl-label="سرچینه">'+esc(({taj:'تاج المفردات',ibn:'ابن البیطار',modern:'عصري طبي بوټي'})[codeBook(c)]||'—')+'</td><td data-pl-cell="status"><span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>'+badges(h)+gkPhotoBadge(c)+'</td><td data-pl-cell="action"><button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button></td></tr>').join('')+(rows.length?'':'<tr><td colspan="6" class="pl-empty">د دې فلټر مطابق مفرد ونه موندل سو.</td></tr>')+'</tbody></table>';
 }
 function plUpdate(){
 if(!$('#app').classList.contains('pro-library'))return;
@@ -1373,7 +1433,7 @@ function render(){const h=cur;if(!h){home();return}
  ${groupsFor(h).map(([t,ks])=>{const f=ks.filter(k=>ok(h.fields[lang][k])).length;return `<details class="box" data-g="${t}" ${CL.has(t)?'':'open'}><summary>${t}<span class="gc">${f} / ${ks.length}</span></summary>${ks.map(fieldBlock).join('')||'<p class="hint">دلته ډک ځای نشته.</p>'}</details>`}).join('')}
  <div class="box"><h2>د بدلون یادښت او تایید</h2><label>د بدلون یادښت (اختیاري، د تاریخچې لپاره)</label><input id="vnote" placeholder="لکه: د ۱۲ مخ سره پرتله سوه"><div class="hint">نسخه: ${DB[h.code]?.version||0} · وروستی ذخیره: ${DB[h.code]?.updatedBy?esc(DB[h.code].updatedBy):'—'}</div></div>
  <div class="box"><h3>تایید او د ایپ ښودنه</h3>${h.status==='approved'?`<p>✓ دا بوټی <b>تایید سوی</b> دی${DB[h.code]?.approvedAt?' · '+esc(DB[h.code].approvedBy||'')+' · '+new Date(DB[h.code].approvedAt).toLocaleDateString():''}. په ایپ کې به یوازې تایید سوي بوټي ښکاره سي (کله چې ایپ له Firebase سره وتړل سي).</p>`:`<p>دا بوټی لا <b>تایید نه دی سوی</b> (${ST[h.status]}). په ایپ کې به نه ښکاري تر څو حالت «تایید سوی» نه وي.</p>`}<label>د تایید یادونه (اختیاري)</label><input data-p="approvalNote" value="${esc(h.approvalNote)}" placeholder="لکه: د ۱۲–۱۵ مخونو سره پرتله سو"></div>
- </div><div class="pe-stack pe-side"><section class="box pe-progress-card"><h2>د بشپړتیا حالت</h2><div id="pe-percent" class="pe-num"></div><div class="pe-track"><span id="pe-fill"></span></div><p class="hint" id="pe-count"></p></section><section class="box"><h2>د متن برخې</h2><div class="gnav pe-groupnav">${gnav()}</div> <div class="tb"><span class="seg"><button id="fsm" title="کوچنی">A−</button><button id="fsp" title="غټ">A+</button></span>${isIbn(h)?'':`<button id="hide" class="${HIDE?'p':''}">${HIDE?'✓ ':''}یوازې ډک ځایونه</button><button id="colall">ټولې برخې پټې</button><button id="expall">ټولې برخې خلاصې</button>`}</div></section><div class="box pe-photos"><h2>عکسونه او لایسنس</h2>${mediaOnPublished(h)?'<p class="hint">نوي عکسونه جلا مسودې دي. تر تایید مخکي په اپ کي نه ښکاري؛ د مدخل متن نه بدلېږي.</p>':''}<span class="thumbs">${thumbs()}</span><button id="addimg">${mediaOnPublished(h)?'+ د عکس مسوده زیاته کړه':'+ عکس زیات کړئ'}</button><div class="imgs">${imgs.map(i=>`<div class="im"><img src="${i.data}">${licBadge(i)}${!mediaOnPublished(h)||i.pending?`<select data-im="${i.id}">${IMG.map(x=>`<option ${i.label===x?'selected':''}>${x}</option>`).join('')}</select><button data-lic="${i.id}" style="width:100%;margin-top:4px">ليسنس</button><button data-del="${i.id}" style="width:100%;margin-top:4px">ړنګول</button>`:''}${mediaOnPublished(h)&&i.pending&&auth.currentUser?.role==='owner'?`<button class="p" data-photo-review="${i.id}" style="width:100%;margin-top:4px">عکس تایید او خپور کړه</button>`:''}</div>`).join('')||'<span class="hint">لا عکس نشته</span>'}</div></div><section class="box pe-history"><h2>تاریخچه</h2><div id="hl"><p class="hint">د تاریخچې تڼۍ ووهئ.</p></div></section></div></div>`;peProgress();grows()}
+ </div><div class="pe-stack pe-side"><section class="box pe-progress-card"><h2>د بشپړتیا حالت</h2><div id="pe-percent" class="pe-num"></div><div class="pe-track"><span id="pe-fill"></span></div><p class="hint" id="pe-count"></p></section><section class="box"><h2>د متن برخې</h2><div class="gnav pe-groupnav">${gnav()}</div> <div class="tb"><span class="seg"><button id="fsm" title="کوچنی">A−</button><button id="fsp" title="غټ">A+</button></span>${isIbn(h)?'':`<button id="hide" class="${HIDE?'p':''}">${HIDE?'✓ ':''}یوازې ډک ځایونه</button><button id="colall">ټولې برخې پټې</button><button id="expall">ټولې برخې خلاصې</button>`}</div></section><div class="box pe-photos"><h2>عکسونه او لایسنس</h2>${mediaOnPublished(h)?'<p class="hint">نوي عکسونه جلا مسودې دي. تر تایید مخکي په اپ کي نه ښکاري؛ د مدخل متن نه بدلېږي.</p>':''}<span class="thumbs">${thumbs()}</span><button type="button" id="addimg">${mediaOnPublished(h)?'+ د عکس مسوده زیاته کړه':'+ عکس زیات کړئ'}</button><div class="imgs">${imgs.map(i=>`<div class="im"><img src="${i.data}">${licBadge(i)}${!mediaOnPublished(h)||i.pending?`<select data-im="${i.id}">${IMG.map(x=>`<option ${i.label===x?'selected':''}>${x}</option>`).join('')}</select><button data-lic="${i.id}" style="width:100%;margin-top:4px">ليسنس</button>`:''}${canWrite()&&(!mediaOnPublished(h)||auth.currentUser?.role==='owner')?`<button type="button" class="gk-photo-delete" data-del="${i.id}" aria-label="عکس حذف کړه" title="یوازې دا عکس حذف کړه">🗑 عکس حذف کړه</button>`:''}${mediaOnPublished(h)&&i.pending&&auth.currentUser?.role==='owner'?`<button class="p" data-photo-review="${i.id}" style="width:100%;margin-top:4px">عکس تایید او خپور کړه</button>`:''}</div>`).join('')||'<span class="hint">لا عکس نشته</span>'}</div></div><section class="box pe-history"><h2>تاریخچه</h2><div id="hl"><p class="hint">د تاریخچې تڼۍ ووهئ.</p></div></section></div></div>`;peProgress();grows()}
 function grow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight+4,900)+'px'}
 function grows(){document.querySelectorAll('#ed textarea').forEach(grow)}
 function setPath(p,v){const k=p.split('.');let o=cur;for(let i=0;i<k.length-1;i++)o=o[k[i]]??={};o[k[k.length-1]]=v;if(p==='names.ar'&&isIbn(cur))cur.originalName=v}
@@ -1425,7 +1485,7 @@ $('#ed').addEventListener('click',async e=>{const t=e.target.closest('[data-l],[
  else if(t.dataset.photoReview)await approvePhotoDraft(t);
  else if(t.dataset.lic)openDlg('up',t.dataset.lic);
  else if(t.id==='addimg')openDlg(mediaOnPublished(cur)?'up':'inat');
- else if(t.dataset.del){if(confirm('عکس ړنګ سي؟')){await deleteDoc(doc(db,'herbs',cur.code,'images',t.dataset.del));imgs=imgs.filter(i=>i.id!==t.dataset.del);render()}}
+ else if(t.dataset.del){if(!cur||!canWrite()||t.disabled)return;const code=cur.code,id=t.dataset.del;if(!imgs.some(i=>i.id===id))return;if(!confirm('یوازې همدا عکس حذف سي؟ عکس به له ایپ او ویب څخه هم لیرې سي؛ د مفرد متن نه بدلېږي.'))return;t.disabled=true;try{await deleteDoc(doc(db,'herbs',code,'images',id));if(cur?.code===code){imgs=imgs.filter(i=>i.id!==id);render()}gkRefreshPhotos();toast('عکس حذف سو ✓')}catch(e){toast('عکس حذف نه سو: '+(e?.message==='protected_record'?'د حذف اجازه نسته.':'بیا هڅه وکړه.'))}finally{t.disabled=false}}
  else if(t.id==='dl1'){const x=cleanContentLanguages(structuredClone(cur)),txt=JSON.stringify({exportedFrom:'ghazali-entry',entries:[x]},null,1),fn='ghazali-'+cur.code+'-'+new Date().toISOString().slice(0,10)+'.json';
    const plain=()=>{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
    if(window.showSaveFilePicker){try{const fh=await window.showSaveFilePicker({suggestedName:fn,types:[{description:'JSON',accept:{'application/json':['.json']}}]});const w=await fh.createWritable();await w.write(txt);await w.close();toast('ډاونلوډ سو ✓')}catch(er){if(er&&er.name!=='AbortError')plain()}}
@@ -1643,7 +1703,7 @@ async function approvePhotoDraft(btn){
   const r=await fetch('/v1/admin/image-approve',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,id})});
   const result=await r.json();if(!r.ok||result.pending!==false||result.hide!==false)throw Error(result.error||'publish_failed');
   if(cur?.code===code){row.pending=false;row.hide=false;render()}
-  toast('عکس تایید او خپور سو ✓');
+  gkRefreshPhotos();toast('عکس تایید او خپور سو ✓');
  }catch(e){toast(e?.message==='image_credit_required'?'لومړی د عکس سمه سرچینه او لایسنس خوندي کړئ.':'عکس خپور نه سو؛ مسوده پاته ده.')}
  finally{btn.disabled=false}
 }
@@ -1680,25 +1740,26 @@ function closeDlg(){pendFiles.forEach(p=>{try{URL.revokeObjectURL(p.url)}catch(e
 function openDlg(tab='cm',editId=null){
  closeDlg();licEdit=editId;pendFiles=[];
  const o=document.createElement('div');o.id='licdlg';
- o.innerHTML=`<div class="lbox"><div class="lh"><b>${editId?'د عکس ليسنس':'عکس زیات کړئ'}${cur?' · '+esc(cur.code):''}</b><button data-x>×</button></div>${editId?'':'<div class="seg"><button data-tab="inat">iNaturalist</button><button data-tab="cm">د ویکیمېډیا کامنز لټون</button><button data-tab="up">له کمپیوټر</button></div>'}<div id="lbody"></div></div>`;
+ o.innerHTML=`<div class="lbox" role="dialog" aria-modal="true" aria-labelledby="gk-photo-dialog-title"><div class="lh"><b id="gk-photo-dialog-title">${editId?'د عکس لایسنس':'عکس زیات کړه'}${cur?' · '+esc(cur.code):''}</b><button type="button" data-x aria-label="کړکۍ بنده کړه" title="کړکۍ بنده کړه">×</button></div>${editId?'':'<div class="seg"><button data-tab="inat">iNaturalist</button><button data-tab="cm">د ویکیمېډیا کامنز لټون</button><button data-tab="up">له کمپیوټر</button></div>'}<div id="lbody"></div><div id="lfooter" hidden></div></div>`;
  document.body.appendChild(o);
  o.addEventListener('click',onDlg);
  o.addEventListener('input',e=>{if(e.target.id==='lau'||e.target.id==='lsr')arRows()});o.addEventListener('change',e=>{if(e.target.id==='lsel'){syncAiPhotoForm();arRows()}const s=$('#selc');if(s)s.textContent=document.querySelectorAll('#cmres input[data-sel]:checked').length;const t=e.target;if(t.dataset?.ar!==undefined&&pendFiles[+t.dataset.ar])pendFiles[+t.dataset.ar].sel=t.checked;if(t.dataset?.arl!==undefined&&pendFiles[+t.dataset.arl])pendFiles[+t.dataset.arl].label=t.value});
- o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cmq')cmGo();if(e.key==='Escape')closeDlg()});
+ o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cmq')cmGo();if(e.key==='Escape'&&!gallerySaving)closeDlg()});
  showTab(editId?'up':tab)}
 function showTab(t){
  $('#licdlg').querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
- const box=$('#lbody');
+ const box=$('#lbody'),footer=$('#lfooter');footer.replaceChildren();footer.hidden=true;box.scrollTop=0;
  if(t==='cm'||t==='inat'){
   SRC=t;
   box.innerHTML=`<p class="hint">${t==='inat'?'د iNaturalist هغه عکسونه چې د ټولنې له خوا د بوټي نوم یې تایید سوی (research grade) او CC0، CC BY یا CC BY-SA ليسنس لري. بشپړ بوټی، ګل او مېوه مخکې ټاکل کیږي. ليسنس، جوړونکی او لینک ځان په ځان ذخیره کیږي. NC عکسونه نه ښودل کیږي.':'د بوټي لپاره ۴ عکسونه (بشپړ بوټی، پاڼه، ګل، مېوه) په اتوماتیک ډول وړاندیز کیږي. وګورئ چې عکس همدې بوټي ته دی، بیا «زیات کړه» کېکاږئ. یوازې CC0، عامه ملکیت، CC BY او CC BY-SA ښودل کیږي، او ليسنس/جوړونکی/لینک ځان په ځان ذخیره کیږي.'}</p><div class="cmq"><input id="cmq" value="${esc(cur?.scientific||'')}" placeholder="علمي نوم، لکه Aconitum napellus"><button class="p" data-act="cmgo">لټون</button></div>${t==="cm"?'<label class="ck"><input type="checkbox" id="cmplain"> ساده لټون (۴ برخې نه)</label>':''}<div id="cmres"></div>`;
   if(cur?.scientific)cmGo()}
  else{
   const l=licEdit?(imgs.find(i=>i.id===licEdit)?.lic||{}):{};
-  const fields=`<label>ليسنس<select id="lsel"><option value="">— وټاکئ —</option>${LICOPT.map(([v,t])=>`<option value="${esc(v)}" ${l.name===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label>جوړونکی (د عکس خاوند)<input id="lau" value="${esc(l.author||'')}"></label><label>د سرچینې لینک (یا د اجازې ثبوت)<input id="lsr" value="${esc(l.source||'')}" placeholder="https://…"></label><p class="hint" id="gk-ai-photo-help" hidden>دا انتخاب یوازې هغو عکسونو ته دی چي په ChatGPT جوړ سوي وي. لینک د جوړولو وسیله ښيي، نه د اصلي عکس پاڼه.</p>`;
+  const fields=`<div class="gk-license-grid"><label>لایسنس<select id="lsel"><option value="">— وټاکئ —</option>${LICOPT.map(([v,t])=>`<option value="${esc(v)}" ${l.name===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label>جوړونکی (د عکس خاوند)<input id="lau" dir="auto" value="${esc(l.author||'')}"></label><label class="gk-license-source">د سرچینې لینک (یا د اجازې ثبوت)<input id="lsr" dir="ltr" value="${esc(l.source||'')}" placeholder="https://…"></label><p class="hint" id="gk-ai-photo-help" hidden>دا انتخاب یوازې د ChatGPT په وسیله جوړو سوو عکسونو ته دی؛ لینک د جوړولو وسیله ښيي.</p></div>`;
+  const publishButton=auth.currentUser?.role==='owner'&&canWrite()&&mediaOnPublished(cur)&&(!licEdit||imgs.some(i=>i.id===licEdit&&i.pending))?'<button type="button" class="p" data-act="lsavepublish">تایید او خپور کړه</button>':'';
   box.innerHTML=licEdit
-   ?`<p class="hint">د دې عکس ليسنس ستا مسؤلیت دی؛ اپ نشي کولی لاسي معلومات تایید کړي. کله چي لایسنس خوندي کړې، د خپاره مدخل مسوده لا هم جلا تایید غواړي.</p>${fields}<div class="lrow"><button class="p" data-act="lsave">ذخیره</button></div>`
-   :`<p class="hint">عکسونه وټاکئ؛ اپ پخپله چک کوي چې د کارولو وړ دي که نه: (۱) آیا همدا عکس په ویکیمېډیا کامنز کې شته او ليسنس یې څه دی، (۲) آیا د فایل په معلوماتو کې ليسنس یا © لیکل سوی. که هیڅ ونه موندل سي، عکس «ډاډ نشته» ښکاري، ذخیره کیږي خو په ایپ کې نه ښودل کیږي.</p><div class="lrow"><button id="pick" class="pickbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>عکس یا عکسونه وټاکئ</span></button><span class="hint" id="pcnt">هیڅ نه دی ټاکل سوی</span></div><div id="ares"></div><details class="box" open><summary>ليسنس پېژنم یا د مالک اجازه لرم (اختیاري)</summary><p class="hint">دلته معلومات ولیکئ تر څو «ډاډ نشته» عکسونه هم په ایپ کې وښودل سي. دا ستا مسؤلیت دی.</p>${fields}</details><div class="lrow"><button class="p" data-act="lsave">ذخیره</button></div>`;syncAiPhotoForm()}}
+   ?`<p class="hint">د عکس لایسنس او سرچینه ستا مسؤلیت دی.</p>${fields}<div class="lrow"><button type="button" data-act="lsave">${publishButton&&!licEdit?'مسوده خوندي کړه':licEdit?'لایسنس خوندي کړه':'خوندي کړه'}</button>${publishButton}</div>`
+   :`<p class="hint">د فایل او سرچینې لایسنس کتل کېږي. بې معتبر لایسنسه عکس په ایپ کي نه ښکاري.</p><div class="lrow"><button id="pick" class="pickbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>عکس یا عکسونه وټاکئ</span></button><span class="hint" id="pcnt">هیڅ نه دی ټاکل سوی</span></div><div id="ares"></div><details class="box gk-lic-details" open><summary>د لایسنس معلومات / د مالک اجازه</summary><p class="hint">د عکس د لایسنس او اجازې سم معلومات ثبت کړه.</p>${fields}</details><div class="lrow"><button type="button" data-act="lsave">${publishButton&&!licEdit?'مسوده خوندي کړه':licEdit?'لایسنس خوندي کړه':'خوندي کړه'}</button>${publishButton}</div>`;const actions=box.querySelector('[data-act="lsave"]')?.closest('.lrow');if(actions){footer.append(...actions.childNodes);actions.remove();footer.hidden=false}syncAiPhotoForm()}}
 /* ===== iNaturalist: عکسونه چې هر یو یې خپل CC ليسنس لري ===== */
 const INL={'cc0':'CC0 1.0','cc-by':'CC BY','cc-by-sa':'CC BY-SA'};
 let SRC='cm';
@@ -1761,10 +1822,31 @@ function checkForm(f){
  if(f.name!=='Own work'&&!f.source)return'د سرچینې لینک ولیکئ';
  if(f.name!=='Own work'&&f.name!=='Permission'&&!/^https?:\/\//i.test(f.source))return'لینک باید په http یا https پیل سي';
  return''}
-async function licSave(btn){
+function gkPhotoLicenseReady(lic){
+ const l=lic||{};if(!l.author?.trim())return false;
+ if(l.name===GK_AI_PHOTO.name)return l.via==='ai-generated'&&l.source===GK_AI_PHOTO.source;
+ if(l.name==='Own work')return true;
+ if(l.name==='Permission')return Boolean(l.source?.trim());
+ return /^(CC0 1\.0|Public Domain|CC BY(-SA)? [1-4]\.0)$/i.test(l.name||'')&&/^https?:\/\//i.test(l.source||'');
+}
+async function gkPublishSavedPhoto(code,id){
+ const r=await fetch('/v1/admin/image-approve',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,id})});
+ const result=await r.json();if(!r.ok||result.pending!==false||result.hide!==false)throw Error(result.error||'publish_failed');
+ if(cur?.code===code){const row=imgs.find(i=>i.id===id);if(row){row.pending=false;row.hide=false}}
+ gkRefreshPhotos();
+}
+function gkGalleryLicense(p,fl){const lv=p.res.level;if(lv==='ok')return {lic:p.res.lic,hide:false};if(fl&&(lv!=='bad'||fl.name==='Own work'||fl.name==='Permission'))return {lic:fl,hide:false};if(lv==='bad')return null;return {lic:{name:'',author:'',source:'',via:'unverified',note:p.res.notes.join(' | ').slice(0,200)},hide:true}}
+async function licSave(btn,publish=false){
+ if(gallerySaving||galleryPicking)return;
+ if(publish&&(!cur||auth.currentUser?.role!=='owner'||!canWrite()||!mediaOnPublished(cur)))return toast('د خپرولو اجازه نسته.');
  const f=readForm();
  if(licEdit){const er=checkForm(f);if(er)return toast(er);const prior=imgs.find(i=>i.id===licEdit)?.lic?.name||'';if(f.name===GK_AI_PHOTO.name&&(LIC_OK(prior)||prior==='Permission'))return toast('د بل چا د عکس سرچینه مه بدلوئ');const lic={name:f.name,author:f.author,source:f.source,url:'',via:f.name===GK_AI_PHOTO.name?'ai-generated':'manual'};
-  await setDoc(doc(db,'herbs',cur.code,'images',licEdit),{lic,hide:false},{merge:true});const i=imgs.find(x=>x.id===licEdit);if(i){i.lic=lic;i.hide=!!i.pending}closeDlg();render();return toast('ليسنس ذخیره سو ✓')}
+  const code=cur.code,id=licEdit,row=imgs.find(x=>x.id===id);if(publish&&(!row?.pending||!gkPhotoLicenseReady(lic)))return toast('لومړی د عکس معتبر لایسنس او سرچینه وټاکئ.');
+  gallerySaving=true;btn.disabled=true;
+  try{await setDoc(doc(db,'herbs',code,'images',id),{lic,hide:false},{merge:true});if(cur?.code===code){const i=imgs.find(x=>x.id===id);if(i){i.lic=lic;i.hide=!!i.pending}}
+  if(publish){try{await gkPublishSavedPhoto(code,id)}catch(e){render();return toast('لایسنس خوندي سو، خو عکس خپور نه سو؛ بیا هڅه وکړه.')}}
+  closeDlg();render();return toast(publish?'عکس تایید او خپور سو ✓':'ليسنس ذخیره سو ✓')
+  }catch(e){toast('لایسنس خوندي نه سو؛ بیا هڅه وکړه.')}finally{gallerySaving=false;btn.disabled=false}}
  if(galleryPicking)return toast('عکسونه لا لوستل کېږي…');
  if(!pendFiles.length)return toast('لومړی عکس وټاکئ');
  if(pendFiles.some(p=>!p.res))return toast('لا چک روان دی…');
@@ -1774,24 +1856,22 @@ async function licSave(btn){
  if(formOn){const er=checkForm(f);if(er)return toast(er)}
  const fl=formOn?{name:f.name,author:f.author,source:f.source,url:'',via:f.name===GK_AI_PHOTO.name?'ai-generated':'manual'}:null;
  if(gallerySaving||galleryPicking)return;
- const code=cur?.code,failed=[];gallerySaving=true;btn.disabled=true;let n=0,hid=0,skip=0,queued=0;
+ if(publish&&sel.some(i=>{const p=pendFiles[i];if(!p?.res||p.done)return false;const x=gkGalleryLicense(p,fl);return !x||x.hide||!gkPhotoLicenseReady(x.lic)}))return toast('د ټاکلو عکسونو معتبر لایسنس او سرچینه وټاکئ؛ یا یې د مسودې په توګه خوندي کړئ.');
+ const code=cur?.code,failed=[];gallerySaving=true;btn.disabled=true;let n=0,hid=0,skip=0,queued=0,published=0;
  try{
- for(const i of sel){const p=pendFiles[i];if(!p?.f||p.done)continue;const lv=p.res.level;let lic,hide=false;
-  if(lv==='ok')lic=p.res.lic;
-  else if(fl&&(lv!=='bad'||fl.name==='Own work'||fl.name==='Permission'))lic=fl;
-  else if(lv==='bad'){skip++;continue}
-  else{lic={name:'',author:'',source:'',via:'unverified',note:p.res.notes.join(' | ').slice(0,200)};hide=true}
+ for(const i of sel){const p=pendFiles[i];if(!p?.f||p.done)continue;const x=gkGalleryLicense(p,fl);if(!x){skip++;continue}const {lic,hide}=x;
   let img;
-  try{img=await decodeGalleryPhoto(p);if(!code||cur?.code!==code)throw new Error('state_conflict');const saved=await saveBmp(img,lic,p.label||IMG[0],hide);p.done=true;p.sel=false;p.failure='';if(saved.pending)queued++;else{n++;if(hide)hid++}}
+  try{img=await decodeGalleryPhoto(p);if(!code||cur?.code!==code)throw new Error('state_conflict');const saved=await saveBmp(img,lic,p.label||IMG[0],hide);p.done=true;p.sel=false;p.failure='';if(saved.pending){if(publish){try{await gkPublishSavedPhoto(code,saved.id);published++}catch(e){queued++;failed.push('عکس د مسودې په توګه خوندي سو، خو خپور نه سو.')}}else queued++}else{n++;if(hide)hid++;if(publish)failed.push('عکس خوندي سو، خو د مفرد د خپرېدو حالت بدل سوی.')}}
   catch(e){p.failure=galleryError(e);p.sel=true;failed.push(p.failure)}
   finally{img?.close?.()}
  }
- const summary=(queued?queued+' عکس د مسودې په توګه خوندي سو ✓':'')+(n?n+' عکس ذخیره سو ✓':'')+(hid?' · '+hid+' پټ (ليسنس نه دی تاییدسوی)':'')+(skip?' · '+skip+' د حق خوندیتوب له امله رد سو':'');
- if(failed.length){if(n||queued)render();arRows();toast([summary,...new Set(failed)].filter(Boolean).join(' · '));return}
+ const summary=(published?published+' عکس تایید او خپور سو ✓ ':'')+(queued?queued+' عکس د مسودې په توګه خوندي سو ✓':'')+(n?n+' عکس ذخیره سو ✓':'')+(hid?' · '+hid+' پټ (ليسنس نه دی تاییدسوی)':'')+(skip?' · '+skip+' د حق خوندیتوب له امله رد سو':'');
+ if(failed.length){if(n||queued||published)render();arRows();toast([summary,...new Set(failed)].filter(Boolean).join(' · '));return}
  closeDlg();render();if(summary)toast(summary)
  }finally{gallerySaving=false;btn.disabled=false}
 }
 function onDlg(e){
+ if(gallerySaving)return;
  if(e.target.id==='licdlg')return closeDlg();
  const b=e.target.closest('button');if(!b)return;
  if('x' in b.dataset)closeDlg();
@@ -1800,7 +1880,7 @@ function onDlg(e){
  else if(b.dataset.act==='addsel')addSel(false);
  else if(b.dataset.act==='addnext')addSel(true);
  else if(b.dataset.act==='skipnext')goNext();
- else if(b.dataset.act==='lsave')licSave(b);
+ else if(b.dataset.act==='lsave')licSave(b);else if(b.dataset.act==='lsavepublish')licSave(b,true);
  else if(b.id==='pick')$('#imgf').click()}
 $('#imgf').onchange=async e=>{
  const input=e.target,files=[...input.files];if(!files.length||galleryPicking||gallerySaving)return;

@@ -3,9 +3,9 @@ const fail=()=>{throw new Error('Staging: دا عملیات لا نه دي فع�
 const api=async(path,options={})=>{const r=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',redirect:'error'});const data=await r.json();if(!r.ok)throw new Error(data.error||'Cloudflare HTTP '+r.status);return data};
 let writable=false;
 export const canWrite=()=>writable;
-const post=(route,body)=>api('/v1/admin/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const post=async(route,body)=>{const result=await api('/v1/admin/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(/^(image-|publication$|draft-update$|index-publish$|archive-draft$)/.test(route))document.dispatchEvent(new Event('gk-photo-status-changed'));return result};
 export const createDraft=record=>{if(!writable)return fail();return post('drafts',record)};
-export const updateDraft=(record,expectedVersion)=>{if(!writable)return fail();return post('draft-update',{record,expectedVersion})};
+export const updateDraft=(record,expectedVersion)=>{if(record?.__gkIndex)throw Error('Full record required');if(!writable)return fail();return post('draft-update',{record,expectedVersion})};
 export const validateBatch=rows=>post('validate',rows);
 export const importBatch=rows=>{if(!writable)return fail();return post('import',rows)};
 export async function getHistory(code){const x=await api('/v1/admin/history?code='+encodeURIComponent(code));return x.events}
