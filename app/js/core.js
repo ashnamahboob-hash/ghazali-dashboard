@@ -82,7 +82,7 @@ function libraryCategoryMenu(T){
  const compact=(key,label,name,count)=>'<button type="button" class="gk-cat-card" data-library-category="'+key+'"><span class="gk-cat-top"><span class="gk-cat-icon" aria-hidden="true">'+ic(name)+'</span><bdi class="gk-cat-number">'+count+'</bdi></span><strong class="gk-cat-name">'+esc(label)+'</strong></button>';
  const cards=Object.entries(cats).map(([key,item])=>compact(key,item[lang],key==="S"?"crafts":key==="F"?(ibn?"foods":"mortar"):item.icon,counts[key]||0));
  cards.push(compact("all",all,"volumes",entries.length));
- const art=ibn?"ibn-al-baytar-banner-v1.webp":"taj-mufradat-banner-v3.webp";
+ const art=ibn?"ibn-al-baytar-banner-v2.webp":"taj-mufradat-banner-v4.webp";
  app.innerHTML='<div class="gk-cat-view" data-cat-book="'+libraryBook+'">'+bar(esc(libraryBooks[libraryBook][lang]))+search+'<section class="gk-cat-panel" aria-labelledby="gk-cat-heading"><h3 id="gk-cat-heading">'+esc(labels[lang])+'</h3><div class="gk-cat-grid">'+cards.join("")+'</div></section><div class="gk-book-art-slot" aria-hidden="true"><figure class="gk-taj-banner"><img src="website-assets/'+art+'" width="800" height="600" alt="" loading="lazy" decoding="async"></figure></div></div>';
  const select=k=>{rememberPage();libraryCategory=k;letter="";libraryPosition={top:0,letters:0};render();window.scrollTo(0,0);};
  app.querySelectorAll("[data-library-category]").forEach(b=>b.onclick=()=>select(b.dataset.libraryCategory));
