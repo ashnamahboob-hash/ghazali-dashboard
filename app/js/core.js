@@ -54,6 +54,8 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 I.paw='<circle cx="6.5" cy="8" r="1.3"/><circle cx="11" cy="5.5" r="1.3"/><circle cx="16" cy="6.5" r="1.3"/><circle cx="19" cy="10" r="1.3"/><path d="M12 12c-2.4 0-3.3 1.8-5 3.3C4 18.2 6 21 8.5 20.6c1.4-.2 2.2-1 3.5-1s2.1.8 3.5 1c2.5.4 4.5-2.4 1.5-5.3C15.3 13.8 14.4 12 12 12z"/>';
 I.gem='<path d="M6 3h12l4 6-10 12L2 9l4-6z"/><path d="M2 9h20M6 3l6 6 6-6M12 9v12"/>';
 I.droplet='<path d="M12 2C9 6.4 5 11.4 5 15a7 7 0 0 0 14 0c0-3.6-4-8.6-7-13z"/><path d="M9 16c.2 1.3 1 2.2 2.2 2.6"/>';
+I.mortar='<path d="M3 11h18a1 1 0 0 1 0 2h-1c-.6 4.1-3.1 6-8 6s-7.4-1.9-8-6H3a1 1 0 1 1 0-2Z"/><path d="M9 19v2h6v-2m-1-8 4.5-6.7a1.6 1.6 0 0 1 2.7 1.7L18 11"/>';
+I.volumes='<rect x="3.5" y="5" width="4.5" height="14" rx="1"/><rect x="9.5" y="5" width="4.5" height="14" rx="1"/><path d="m16 6.1 2.6-.7a1 1 0 0 1 1.2.7l3 11.4a1 1 0 0 1-.7 1.2l-2.6.7a1 1 0 0 1-1.2-.7l-3-11.4a1 1 0 0 1 .7-1.2Z"/>';
 let libraryPosition = {top:0, letters:0};
 let libraryBook = "";
 let libraryCategory = "";
@@ -70,7 +72,18 @@ function libraryCategoryMenu(T){
  const entries=H.filter(p=>isPublished(p)&&libraryBookOf(p)===libraryBook);
  const labels={ps:"طبقه وټاکئ",fa:"دسته را انتخاب کنید",ur:"قسم منتخب کریں",en:"Choose a category"};
  const button=(k,n,icon,count)=>'<button type="button" data-library-category="'+k+'" style="border:1px solid rgba(154,126,55,.35);border-radius:22px;background:linear-gradient(145deg,rgba(128,166,120,.13),rgba(190,160,75,.07));color:inherit;padding:14px 8px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:'+(k==="all"?"80":"150")+'px;box-shadow:0 5px 14px rgba(25,65,42,.08);cursor:pointer">'+(icon?'<span style="display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:rgba(128,166,120,.15)" class="gk-category-icon" aria-hidden="true">'+ic(icon)+'</span>':'')+'<strong style="font-size:16px">'+esc(n)+'</strong><span style="font-size:30px;font-weight:800;line-height:1.15;color:#a58328;font-variant-numeric:tabular-nums">'+count+'</span></button>';
+ if(libraryBook==="taj"){
+  const counts=entries.reduce((acc,p)=>{const k=libraryCategoryOf(p);if(k)acc[k]=(acc[k]||0)+1;return acc;},{});
+  const search='<div class="search gk-cat-search">'+ic("search")+'<input id="category-search" type="search" placeholder="'+esc(T.ph)+'" aria-label="'+esc(T.ph)+'"></div>';
+  const all={ps:"ټول مدخلونه",fa:"همهٔ مدخل‌ها",ur:"تمام مفردات",en:"All entries"}[lang];
+  const compact=(key,label,name,count)=>'<button type="button" class="gk-cat-card" data-library-category="'+key+'"><span class="gk-cat-top"><span class="gk-cat-icon" aria-hidden="true">'+ic(name)+'</span><bdi class="gk-cat-number">'+count+'</bdi></span><strong class="gk-cat-name">'+esc(label)+'</strong></button>';
+  const cards=Object.entries(libraryCategories).map(([key,item])=>compact(key,item[lang],key==="F"?"mortar":item.icon,counts[key]||0));
+  cards.push(compact("all",all,"volumes",entries.length));
+  app.innerHTML='<div class="gk-cat-view">'+bar(esc(libraryBooks[libraryBook][lang]))+search+'<section class="gk-cat-panel" aria-labelledby="gk-cat-heading"><h3 id="gk-cat-heading">'+esc(labels[lang])+'</h3><div class="gk-cat-grid">'+cards.join("")+'</div></section></div>';
+ }else{
  app.innerHTML=bar(esc(libraryBooks[libraryBook][lang]))+'<div class="search">'+ic("search")+'<input id="category-search" type="search" placeholder="'+esc(T.ph)+'" aria-label="'+esc(T.ph)+'"></div><div class="sec"><h3>'+labels[lang]+'</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+Object.entries(libraryBook==="ibn"?ibnLibraryCategories:libraryCategories).filter(([k])=>k!=="F"||libraryBook==="taj"||libraryBook==="ibn").map(([k,n])=>button(k,n[lang],n.icon,entries.filter(p=>libraryCategoryOf(p)===k).length)).join("")+'</div><div style="display:grid;margin-top:12px">'+button("all",T.all,"",entries.length)+'</div></div>';
+ }
+
  const select=k=>{rememberPage();libraryCategory=k;letter="";libraryPosition={top:0,letters:0};render();window.scrollTo(0,0);};
  app.querySelectorAll("[data-library-category]").forEach(b=>b.onclick=()=>select(b.dataset.libraryCategory));
  document.getElementById("category-search").oninput=function(){const value=this.value;if(!value.trim())return;select("all");q=value;render();const input=document.getElementById("ls");if(input){input.focus();try{input.setSelectionRange(value.length,value.length)}catch(e){}}};

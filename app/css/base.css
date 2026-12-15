@@ -540,3 +540,33 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 #lightbox .gk-lightbox-download-status{color:#ffdcbb;text-align:center;max-width:100%;font-size:13px}
 .gk-owned-photo{-webkit-touch-callout:none;user-select:none}
 .gk-owned-photo img{pointer-events:none}
+
+/* Taj al-Mufradat category chooser: six balanced, compact cards. */
+.gk-cat-view .bar{margin-block:0 10px;gap:9px}
+.gk-cat-view .bar h2{font-size:clamp(17px,4.7vw,21px);line-height:1.55;min-width:0}
+.gk-cat-view .bar .back{flex:none}
+.gk-cat-view .gk-cat-search{margin-block:0 10px;padding-block:0;border-radius:14px;min-height:44px}
+.gk-cat-view .gk-cat-search input{padding-block:8px;font-size:15px}
+.gk-cat-panel{padding:10px;border:1px solid var(--bd);border-radius:20px;background:var(--card)}
+.gk-cat-panel h3{margin:0 2px 8px;font-size:15px;line-height:1.55;color:var(--soft)}
+.gk-cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gk-cat-card{--category-accent:#285b48;min-width:0;min-height:77px;display:grid;align-content:space-between;gap:5px;padding:8px 10px;text-align:start;color:var(--ink);font:inherit;border:1px solid var(--bd);border-radius:15px;background:color-mix(in srgb,var(--card) 92%,var(--category-accent));cursor:pointer;transition:background .15s,border-color .15s}
+.gk-cat-card:is(:hover,:focus-visible){border-color:var(--category-accent);background:color-mix(in srgb,var(--card) 83%,var(--category-accent))}
+.gk-cat-card:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.gk-cat-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.gk-cat-icon{display:grid;place-items:center;flex:none;width:33px;height:33px;border-radius:10px;color:var(--category-accent);background:color-mix(in srgb,var(--card) 79%,var(--category-accent))}
+.gk-cat-icon svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gk-cat-number{color:var(--category-accent);font:750 clamp(19px,5vw,25px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.gk-cat-name{display:block;font-size:clamp(12.5px,3.8vw,15px);line-height:1.4;overflow-wrap:anywhere}
+.gk-cat-card[data-library-category="A"]{--category-accent:#735335}
+.gk-cat-card[data-library-category="M"]{--category-accent:#494c83}
+.gk-cat-card[data-library-category="O"]{--category-accent:#745916}
+.gk-cat-card[data-library-category="F"]{--category-accent:#765182}
+.gk-cat-card[data-library-category="all"]{border-color:color-mix(in srgb,var(--bd) 35%,var(--category-accent));background:color-mix(in srgb,var(--card) 83%,var(--category-accent))}
+:root[data-theme=night] .gk-cat-card{--category-accent:#a8d6b7}
+:root[data-theme=night] .gk-cat-card[data-library-category="A"]{--category-accent:#e0bb95}
+:root[data-theme=night] .gk-cat-card[data-library-category="M"]{--category-accent:#c2c2f5}
+:root[data-theme=night] .gk-cat-card[data-library-category="O"]{--category-accent:#e5ca86}
+:root[data-theme=night] .gk-cat-card[data-library-category="F"]{--category-accent:#dbbce8}
+@media (max-width:360px){.gk-cat-panel{padding:8px}.gk-cat-card{padding-inline:8px}}
+@media (prefers-reduced-motion:reduce){.gk-cat-card{transition:none}}
