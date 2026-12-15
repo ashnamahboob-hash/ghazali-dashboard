@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v114-taj-picture';
+const VERSION = 'gk-shell-v115-book-art';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -24,10 +24,11 @@ const SHELL = [
   'data/images.js',
   ...SCENE_PHOTOS,
   'hero-scenes/credits.html',
-  'website-assets/taj-mufradat-banner-v2.webp',
+  'website-assets/taj-mufradat-banner-v3.webp',
+  'website-assets/ibn-al-baytar-banner-v1.webp',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=23',
+  'css/base.css?v=24',
   'css/theme-palette.css?v=1',
   'css/brand-motion.css?v=2',
   'js/brand-motion.js?v=2',
@@ -38,7 +39,7 @@ const SHELL = [
   'css/book-design.css?v=26',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
-  'js/core.js?v=52',
+  'js/core.js?v=53',
   'js/account-v2.js?v=7',
   'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=11',
@@ -71,8 +72,8 @@ const BOOK_NAVIGATION = new Set([
   local('mufrad-aza').pathname, local('mufrad-aza/').pathname, local('mufrad-aza/index.html').pathname
 ]);
 const CRITICAL = new Set([
-  'app.html','css/base.css?v=23','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
-  'js/core.js?v=52','data/images.js','data/book-shell.js','js/entry-names.js',
+  'app.html','css/base.css?v=24','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
+  'js/core.js?v=53','data/images.js','data/book-shell.js','js/entry-names.js',
   'js/improvements-v2.js?v=11','js/firebase-dashboard.js?v=25','js/mint-lens-init.js',
   'ghazali-logo-256-v1.webp'
 ]);
