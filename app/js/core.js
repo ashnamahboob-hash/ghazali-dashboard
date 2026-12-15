@@ -391,7 +391,7 @@ function plantNames(plant){
  }).join("")+'</dl></div></section>';
 }
 function appEmblem() {
- return '<span class="app-emblem" aria-hidden="true" style="border-radius:0;background:transparent;border:0"><img src="ghazali-logo.png" alt="" width="70" height="70"></span>';
+ return '<span class="app-emblem" aria-hidden="true" style="border-radius:0;background:transparent;border:0"><img src="ghazali-logo-256-v1.webp" alt="" width="70" height="70"></span>';
 }
 var feedbackLabels={ps:"نظریات",fa:"نظرات",ur:"آراء",en:"Feedback"};
 var identBannerTitle={ps:"د طبي بوټو پېژندنه",fa:"شناخت گیاهان دارویی",ur:"طبی جڑی بوٹیوں کی پہچان",en:"Identify Medicinal Herbs"};

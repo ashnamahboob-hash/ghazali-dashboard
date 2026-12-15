@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v110-ibn-photos';
+const VERSION = 'gk-shell-v111-offline-start';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -29,7 +29,7 @@ const SHELL = [
   'css/base.css?v=20',
   'css/theme-palette.css?v=1',
   'css/brand-motion.css?v=2',
-  'js/brand-motion.js?v=1',
+  'js/brand-motion.js?v=2',
   'css/mint-lens.css',
   'css/afghan-plants.css?v=4',
   'css/account-v2.css?v=3',
@@ -37,13 +37,13 @@ const SHELL = [
   'css/book-design.css?v=26',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
-  'js/core.js?v=48',
+  'js/core.js?v=49',
   'js/account-v2.js?v=7',
   'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=11',
   'js/plantnet-id.js?v=3',
   'js/entry-names.js',
-  'js/firebase-dashboard.js?v=24',
+  'js/firebase-dashboard.js?v=25',
   'js/settings-modern.js?v=7',
   'js/hardware-back.js?v=2',
   'js/afghan-plants.js?v=6',
@@ -63,12 +63,17 @@ const SHELL = [
 const local = path => new URL(path, self.registration.scope);
 const APP_DOCUMENT = local('app.html').href;
 const APP_NAVIGATION = new Set([local('app').pathname, local('app.html').pathname]);
+if (self.location.hostname === 'app.ghazalikhazana.com') APP_NAVIGATION.add(local('./').pathname);
+const SHELL_URLS = new Set(SHELL.map(path => local(path).href));
 const BOOK_DOCUMENT = local('mufrad-aza/index.html').href;
 const BOOK_NAVIGATION = new Set([
   local('mufrad-aza').pathname, local('mufrad-aza/').pathname, local('mufrad-aza/index.html').pathname
 ]);
 const CRITICAL = new Set([
-  'app.html', 'css/base.css?v=20', 'js/core.js?v=48', 'data/images.js', 'data/book-shell.js'
+  'app.html','css/base.css?v=20','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
+  'js/core.js?v=49','data/images.js','data/book-shell.js','js/entry-names.js',
+  'js/improvements-v2.js?v=11','js/firebase-dashboard.js?v=25','js/mint-lens-init.js',
+  'ghazali-logo-256-v1.webp'
 ]);
 
 // Cloudflare redirects .html to the clean URL. A followed response cannot be
@@ -84,6 +89,9 @@ async function prefetch(cache, path) {
   const url = local(path);
   const response = await fetch(url.href, {cache: 'reload', credentials: 'omit'});
   if (!response.ok || new URL(response.url || url.href).origin !== url.origin) throw Error(path);
+  const type = response.headers.get('Content-Type') || '';
+  if (/\.(?:m?js)(?:\?|$)/i.test(path) && !/(?:java|ecma)script/i.test(type)) throw Error(path);
+  if (/\.css(?:\?|$)/i.test(path) && !/text\/css/i.test(type)) throw Error(path);
   if (path === 'app.html' && !/text\/html/i.test(response.headers.get('Content-Type') || '')) throw Error(path);
   await cache.put(url.href, path.endsWith('.html') ? offlineNavigation(response) : response);
 }
@@ -92,7 +100,8 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
     await Promise.all([...CRITICAL].map(path => prefetch(cache, path)));
-    await Promise.allSettled(SHELL.filter(path => !CRITICAL.has(path)).map(path => prefetch(cache, path)));
+    const optional = SHELL.filter(path => !CRITICAL.has(path) && !SCENE_PHOTOS.includes(path));
+    await Promise.allSettled(optional.map(path => prefetch(cache, path)));
     await self.skipWaiting();
   })());
 });
@@ -127,12 +136,14 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate' && (APP_NAVIGATION.has(url.pathname) || BOOK_NAVIGATION.has(url.pathname))) {
     const cacheKey = APP_NAVIGATION.has(url.pathname) ? APP_DOCUMENT : BOOK_DOCUMENT;
     event.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      const saved = await cache.match(cacheKey);
+      if (saved) return offlineNavigation(saved);
       try {
         return await fetch(request, {cache: 'no-cache'});
       } catch {
-        const cache = await caches.open(VERSION);
-        const saved = await cache.match(cacheKey);
-        if (saved) return offlineNavigation(saved);
+        const previous = await caches.match(cacheKey);
+        if (previous) return offlineNavigation(previous);
         return new Response('انټرنېټ بند دی. یو ځل اپ له انټرنېټ سره خلاص کړئ.', {
           status: 503,
           headers: {'Content-Type': 'text/plain; charset=utf-8'}
@@ -142,20 +153,18 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Fixed local landscape files are cache-first, so a slideshow tick never revalidates them.
-  if (SCENE_URLS.has(url.href)) {
-    event.respondWith((async () => {
-      try {
-        const cache = await caches.open(VERSION);
-        const saved = await cache.match(request);
-        if (saved) return saved;
-        const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone()).catch(() => {});
-        return response;
-      } catch {
-        return fetch(request);
-      }
-    })());
+  // A release's bundled files are cached as one version; do not revalidate
+  // them on every launch. Install the next version before replacing this one.
+  if (SCENE_URLS.has(url.href) || SHELL_URLS.has(url.href)) {
+    const cachePromise = caches.open(VERSION);
+    const cached = cachePromise.then(cache => cache.match(request));
+    const network = cached.then(saved => saved ? null : fetch(request));
+    event.waitUntil(network.then(async response => {
+      if (response?.ok && !response.redirected) { const copy=response.clone(); await (await cachePromise).put(request,copy); }
+    }).catch(() => {}));
+    event.respondWith(cached.then(async saved => saved || await network).catch(async () =>
+      await caches.match(request) || Response.error()
+    ));
     return;
   }
 

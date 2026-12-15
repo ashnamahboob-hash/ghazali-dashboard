@@ -58,7 +58,7 @@ function applyHerbs(list){
     if(typeof h.family==='string'&&h.family!==rec.family&&h.family){rec.family=h.family;changed=true}
   }
   if(before!==H.filter(isPublished).map(p=>p.taj&&p.taj[0]).join('|'))changed=true;
-  if(changed){try{pickFt();build();if(view!=="regions")render()}catch(e){console.warn(e)}}
+  return changed;
 }
 /* moved to data/lst45.js */
 const is45=c=>c[0]==='T'&&+c.slice(1)<=45;
@@ -72,7 +72,7 @@ const okF=(c,f)=>!!f&&!(is45(c)&&/^Plant Family/i.test(f));
 async function readLibrary(){
  const list=[],images={},seen=new Set();let after='';
  for(;;){
-  const r=await fetch('/v1/entries?limit=50&after='+encodeURIComponent(after),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const r=await fetch('/v1/entries?limit=50&after='+encodeURIComponent(after),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
   if(!r.ok)throw Error('library '+r.status);
   const page=await r.json();if(!Array.isArray(page.entries))throw Error('invalid library response');
   for(const x of page.entries){
@@ -99,21 +99,59 @@ async function readLibrary(){
  }
  return {list,images};
 }
-let loading=false;
+// Public catalogue offline storage. IndexedDB does not share the small
+// localStorage quota used by preferences. Replace only a complete snapshot.
+const HOT_FOR=5*60*1000;
+let loading=false,lastSync=0;
+function openCatalogueDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('gk_public_catalogue',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('snapshots');
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+async function catalogueStore(mode,value){
+ const db=await openCatalogueDB();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('snapshots',mode),store=tx.objectStore('snapshots');
+  const req=mode==='readonly'?store.get('library'):store.put(value,'library');
+  tx.oncomplete=()=>resolve(req.result);
+  tx.onerror=()=>reject(tx.error||req.error);
+  tx.onabort=()=>reject(tx.error||Error('catalogue transaction aborted'));
+ })}finally{db.close()}
+}
 function useCatalogue(data){
  window.HERB_PHOTOS=data.images||{};
  for(const p of H){if(p.taj)p.img='';}
- applyHerbs(data.list);
- try{applyPhotos();if(view!=='regions')render()}catch(e){console.warn(e)}
+ const changed=applyHerbs(data.list);
+ try{applyPhotos();if(changed){pickFt();build()}if(view!=='regions')render()}catch(e){console.warn(e)}
 }
 async function refreshLibrary(){
- if(loading)return;loading=true;
+ if(loading||navigator.onLine===false||Date.now()-lastSync<HOT_FOR)return;
+ loading=true;
  try{
-  const data=await readLibrary();useCatalogue(data);
-  try{localStorage.setItem(CK,JSON.stringify(data));localStorage.removeItem('gk_herbs_cache_v2');localStorage.setItem('gk_last_sync',new Date().toISOString())}catch{}
+  const data=await readLibrary();useCatalogue(data);lastSync=Date.now();
+  try{
+   await catalogueStore('readwrite',{data,syncedAt:lastSync});
+   localStorage.setItem('gk_last_sync',new Date(lastSync).toISOString());
+  }catch(e){console.warn('Offline catalogue could not be saved',e)}
  }catch(e){console.warn('Cloudflare catalogue unavailable',e)}finally{loading=false}
 }
-try{const cached=JSON.parse(localStorage.getItem(CK)||'null');if(cached&&Array.isArray(cached.list))useCatalogue(cached)}catch{}
-refreshLibrary();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLibrary()});
-setInterval(()=>{if(!document.hidden)refreshLibrary()},120000);
+const initialCatalogue=(async()=>{
+ try{
+  const saved=await catalogueStore('readonly');
+  if(saved&&Array.isArray(saved.data?.list)){
+   useCatalogue(saved.data);
+   lastSync=Math.min(Number(saved.syncedAt)||0,Date.now());
+   return;
+  }
+ }catch(e){console.warn('Offline catalogue could not be read',e)}
+ try{const old=JSON.parse(localStorage.getItem(CK)||'null');if(old&&Array.isArray(old.list))useCatalogue(old)}catch{}
+})();
+const refresh=()=>initialCatalogue.then(refreshLibrary);
+if('requestIdleCallback' in window)window.requestIdleCallback(refresh,{timeout:3500});
+else setTimeout(refresh,1200);
+window.addEventListener('online',refresh);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+setInterval(()=>{if(!document.hidden)refresh()},120000);

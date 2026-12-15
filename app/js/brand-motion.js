@@ -4,7 +4,7 @@
   ps:'اپ پرانیستل کېږي…',fa:'برنامه باز می‌شود…',ur:'ایپ کھل رہی ہے…',en:'Opening the app…'
  };
  const escape=s=>String(s).replace(/[&<>"]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k]));
- const source=new URL('../ghazali-logo.png',document.currentScript.src).href;
+ const source=new URL('../ghazali-logo-256-v1.webp',document.currentScript.src).href;
  window.gkLoadingMarkup=(label,live=true)=>'<span class="gk-wait"'+(live?' role="status"':'')+'><span class="gk-wait-mark" aria-hidden="true"><img src="'+escape(source)+'" width="64" height="72" alt=""></span><span class="gk-wait-label">'+escape(label)+'</span></span>';
  const boot=document.getElementById('gk-boot');
  if(!boot)return;
