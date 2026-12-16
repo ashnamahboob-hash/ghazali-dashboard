@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v118-detail-view-only';
+const VERSION = 'gk-shell-v119-detail-after-main';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -42,7 +42,7 @@ const SHELL = [
   'js/core.js?v=54',
   'js/account-v2.js?v=7',
   'js/professional-account.js?v=2',
-  'js/improvements-v2.js?v=13',
+  'js/improvements-v2.js?v=14',
   'js/plantnet-id.js?v=3',
   'js/entry-names.js',
   'js/firebase-dashboard.js?v=25',
@@ -74,7 +74,7 @@ const BOOK_NAVIGATION = new Set([
 const CRITICAL = new Set([
   'app.html','css/base.css?v=24','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
   'js/core.js?v=54','data/images.js','data/book-shell.js','js/entry-names.js',
-  'js/improvements-v2.js?v=13','js/firebase-dashboard.js?v=25','js/mint-lens-init.js',
+  'js/improvements-v2.js?v=14','js/firebase-dashboard.js?v=25','js/mint-lens-init.js',
   'ghazali-logo-256-v1.webp'
 ]);
 

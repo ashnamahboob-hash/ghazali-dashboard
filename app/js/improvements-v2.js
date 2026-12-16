@@ -138,10 +138,10 @@ const GK_PHOTO_WORDS={
  en:{photo:"Image",close:"Close image",ai:"AI-generated illustration"}
 };
 function gkPhotoWords(){return GK_PHOTO_WORDS[lang]||GK_PHOTO_WORDS.en}
-function gkPhotoButton(cls,src,part,credit,code){
+function gkPhotoButton(cls,src,part,credit,code,detail){
  if(/^(TM-(AN|MF|MN|OL)-|IB-[AMOFS])/.test(code||'')&&["بشپړ بوټی","گیاه کامل","مکمل پودا","Whole plant"].includes(part))part=gkPhotoWords().photo;
  const brand=gkCanBrandPhoto(credit);
- return '<button type="button" class="'+cls+(brand?' gk-owned-photo':'')+'" data-photo="'+esc(src)+'" data-part="'+esc(part||'')+'" data-credit="'+esc(credit||'')+'" data-entry="'+esc(code||'')+'" aria-label="'+esc(part||gkPhotoWords().photo)+'"><img loading="lazy" '+(brand?'draggable="false" ':'')+'src="'+esc(src)+'" alt=""></button>';
+ return '<button type="button" class="'+cls+(brand?' gk-owned-photo':'')+'" data-photo="'+esc(src)+'" data-part="'+esc(part||'')+'" data-credit="'+esc(credit||'')+'" data-entry="'+esc(code||'')+'" '+(detail?'data-detail-photo="'+esc(detail.src)+'" data-detail-part="'+esc(detail.part)+'" data-detail-credit="'+esc(detail.credit)+'" ':'')+'aria-label="'+esc(part||gkPhotoWords().photo)+'"><img loading="lazy" '+(brand?'draggable="false" ':'')+'src="'+esc(src)+'" alt=""></button>';
 }
 const GK_PHOTO_SAVE_WORDS={
   ps:{save:"عکس ډاونلوډ کړه",preparing:"عکس چمتو کېږي…",failed:"عکس خوندي نه سو. لږ وروسته بیا هڅه وکړه."},
@@ -176,41 +176,53 @@ const GK_PHOTO_SAVE_WORDS={
   document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
 function openPhoto(button){
- const prior=document.getElementById("lightbox");if(prior)return;
- const words=gkPhotoWords(),credit=button.dataset.credit||"",stored=button.dataset.part||"";
+ if(document.getElementById("lightbox"))return;
+ const words=gkPhotoWords(),saveWords=GK_PHOTO_SAVE_WORDS[lang]||GK_PHOTO_SAVE_WORDS.en;
  const code=button.dataset.entry||"",isNonPlant=/^(TM-(AN|MF|MN|OL)-|IB-[AMOFS])/.test(code);
  const wholePlant=["بشپړ بوټی","گیاه کامل","مکمل پودا","Whole plant"];
- const part=isNonPlant&&wholePlant.includes(stored)?words.photo:stored;
- const isAI=/AI-generated\s*\(ChatGPT\)/i.test(credit);
- const brand=gkCanBrandPhoto(credit),canSave=brand&&button.dataset.noDownload!=="true",saveWords=GK_PHOTO_SAVE_WORDS[lang]||GK_PHOTO_SAVE_WORDS.en;
+ const captions={ps:["د کارېدونکې برخې عکس وګوره","د بشپړ بوټي عکس وګوره"],fa:["نمایش تصویر بخش کاربردی","نمایش تصویر گیاه کامل"],ur:["استعمال ہونے والے حصے کی تصویر دیکھیں","مکمل پودے کی تصویر دیکھیں"],en:["View image of the used part","View image of the whole plant"]}[lang];
+ const primary={src:button.dataset.photo,part:button.dataset.part,credit:button.dataset.credit,noDownload:button.dataset.noDownload==="true"};
+ const detail=button.dataset.detailPhoto?{src:button.dataset.detailPhoto,part:button.dataset.detailPart,credit:button.dataset.detailCredit,noDownload:true}:null;
  const o=document.createElement("div");o.id="lightbox";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",words.photo);
- o.innerHTML='<button class="gk-lightbox-close" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="gk-lightbox-content"><div class="gk-lightbox-image"><img class="gk-lightbox-photo" alt=""><img class="gk-lightbox-watermark" alt="" aria-hidden="true"></div><p class="gk-lightbox-note" dir="auto"></p><button class="gk-lightbox-download" type="button" hidden></button><span class="gk-lightbox-download-status" role="status" hidden></span></div>';
+ o.innerHTML='<button class="gk-lightbox-close" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="gk-lightbox-content"><div class="gk-lightbox-image"><img class="gk-lightbox-photo" alt=""><img class="gk-lightbox-watermark" alt="" aria-hidden="true"></div><p class="gk-lightbox-note" dir="auto"></p><button class="gk-lightbox-switch" type="button" style="position:static;width:auto;height:auto;min-height:44px;padding:8px 18px;border:1px solid #b8d7c7;border-radius:11px;background:#075644;color:white;font:inherit;font-weight:650;cursor:pointer" hidden></button><button class="gk-lightbox-download" type="button" hidden></button><span class="gk-lightbox-download-status" role="status" hidden></span></div>';
  const closeBtn=o.querySelector("button"),photo=o.querySelector(".gk-lightbox-photo"),logo=o.querySelector(".gk-lightbox-watermark"),note=o.querySelector(".gk-lightbox-note");
+ const save=o.querySelector("button.gk-lightbox-download"),status=o.querySelector(".gk-lightbox-download-status"),swap=o.querySelector(".gk-lightbox-switch");
  closeBtn.setAttribute("aria-label",words.close);
- const save=o.querySelector(".gk-lightbox-download"),status=o.querySelector(".gk-lightbox-download-status");
- if(brand){
-  o.classList.add("gk-branded-photo-viewer");o.querySelector(".gk-lightbox-image").addEventListener("contextmenu",e=>e.preventDefault());
-  photo.draggable=false;
- }
- if(canSave){
-  save.hidden=false;save.textContent=saveWords.save;
-  let exportFile;
-  save.addEventListener("click",async()=>{
+ const frame=o.querySelector(".gk-lightbox-image");
+ let showingDetail=false,brand=false,serial=0,exportFile;
+ function paint(){
+  const ticket=++serial,{src,part:stored,credit="",noDownload}=showingDetail?detail:primary;
+  const part=isNonPlant&&wholePlant.includes(stored)?words.photo:stored, isAI=/AI-generated\s*\(ChatGPT\)/i.test(credit);
+  brand=gkCanBrandPhoto(credit);
+  o.classList.toggle("gk-branded-photo-viewer",brand);
+  photo.draggable=!brand;
+  photo.alt=part||words.photo;photo.src=src;
+  note.textContent=[part&&part!==words.photo?part:"",isAI?words.ai:credit].filter(Boolean).join(" · ");note.hidden=!note.textContent;
+  status.hidden=true;exportFile=undefined;
+  save.hidden=!(brand&&!noDownload);save.disabled=false;save.textContent=saveWords.save;
+  if(showingDetail)save.remove();else if(!save.isConnected)status.before(save);
+  swap.hidden=!detail;if(detail)swap.textContent=captions[showingDetail?1:0];
+  save.onclick=save.hidden?null:async()=>{
    if(save.disabled)return;save.disabled=true;save.textContent=saveWords.preparing;status.hidden=true;
-   try{exportFile=exportFile||await gkStampedPhoto(photo);if(o.isConnected)gkSaveStampedPhoto(exportFile,code);}
-   catch(_){if(o.isConnected){status.hidden=false;status.textContent=saveWords.failed}}
-   finally{save.disabled=false;save.textContent=saveWords.save}
-  });
- }else{
-  save.remove();
+   try{const file=exportFile||await gkStampedPhoto(photo);if(ticket===serial&&o.isConnected){exportFile=file;gkSaveStampedPhoto(file,code)}}
+   catch(_){if(ticket===serial&&o.isConnected){status.hidden=false;status.textContent=saveWords.failed}}
+   finally{if(ticket===serial){save.disabled=false;save.textContent=saveWords.save}}
+  };
  }
- photo.alt=part||words.photo;photo.src=button.dataset.photo;logo.src="ghazali-logo-128-v1.webp";
- note.textContent=[part&&part!==words.photo?part:"",isAI?words.ai:credit].filter(Boolean).join(" · ");note.hidden=!note.textContent;
+ swap.onclick=()=>{if(detail){showingDetail=!showingDetail;paint()}};
+ frame.addEventListener("contextmenu",e=>{if(brand)e.preventDefault()});
+ logo.src="ghazali-logo-128-v1.webp";
  function dismiss(){o.remove();document.removeEventListener("keydown",key);if(button.isConnected)button.focus({preventScroll:true})}
  function close(){if(!window.gkPhotoLayer?.close(dismiss))dismiss()}
- function key(e){if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="Tab"){e.preventDefault();(canSave&&!save.disabled&&document.activeElement===closeBtn?save:closeBtn).focus()}}
- closeBtn.onclick=close;o.addEventListener("click",e=>{if(e.target===o||e.target===photo||(brand&&e.target===photo.parentElement))close()});
- document.addEventListener("keydown",key);document.body.appendChild(o);window.gkPhotoLayer?.open(dismiss);closeBtn.focus({preventScroll:true});
+ function key(e){
+  if(e.key==="Escape"){e.preventDefault();close()}
+  else if(e.key==="Tab"){
+   e.preventDefault();const actions=[closeBtn,swap,save].filter(a=>a.isConnected&&!a.hidden&&!a.disabled);
+   const index=actions.indexOf(document.activeElement),next=(index+(e.shiftKey?-1:1)+actions.length)%actions.length;actions[next].focus();
+  }
+ }
+ closeBtn.onclick=close;o.addEventListener("click",e=>{if(e.target===o||e.target===photo||(brand&&e.target===frame))close()});
+ document.addEventListener("keydown",key);document.body.appendChild(o);paint();window.gkPhotoLayer?.open(dismiss);closeBtn.focus({preventScroll:true});
 }
 document.addEventListener("click",function(e){const b=e.target.closest("[data-photo]");if(b)openPhoto(b)});
 document.addEventListener("contextmenu",function(e){if(e.target.closest(".gk-owned-photo"))e.preventDefault()});
@@ -223,9 +235,8 @@ stagePhotoSlots=function(all,plant){
  if(first){var hi=PH_KEYS.indexOf(first);hero=gkPhotoButton('ps-hero',e[first],caps[hi],e.lic?.[first],id)}
  // The separate used-part photo opens at full size only when requested.
  if(/^TM-PL-\d{4}$/.test(id||"")&&e.plant&&e.used&&e.plant!==e.used){
-  var detailAction={ps:"د کارېدونکې برخې عکس وګوره",fa:"نمایش تصویر بخش کاربردی",ur:"استعمال ہونے والے حصے کی تصویر دیکھیں",en:"View image of the used part"}[lang];
-  var detail='<button type="button" class="ps-detail-open" style="display:flex;align-items:center;gap:.5rem;margin:.65rem auto 0;padding:.55rem .9rem;min-height:44px;border:1px solid currentColor;border-radius:999px;color:inherit;background:transparent;font:inherit;cursor:pointer" data-photo="'+esc(e.used)+'" data-part="'+esc(caps[4])+'" data-credit="'+esc(e.lic?.used||"")+'" data-entry="'+esc(id)+'" data-no-download="true" aria-haspopup="dialog">'+esc(detailAction)+'</button>';
-  return '<section class="sec pslots"><h3>'+figCopy[lang][1]+'</h3>'+gkPhotoButton('ps-hero',e.plant,caps[0],e.lic?.plant,id)+detail+(e.lic?.plant?'<p class="ps-credit">📷 '+esc(e.lic.plant)+'</p>':'')+'</section>';
+  var detail={src:e.used,part:caps[4],credit:e.lic?.used||""};
+  return '<section class="sec pslots"><h3>'+figCopy[lang][1]+'</h3>'+gkPhotoButton('ps-hero',e.plant,caps[0],e.lic?.plant,id,detail)+(e.lic?.plant?'<p class="ps-credit">📷 '+esc(e.lic.plant)+'</p>':'')+'</section>';
  }
  var row=PH_KEYS.map(function(k,i){
   if(k===first)return"";
