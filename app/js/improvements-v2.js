@@ -228,6 +228,13 @@ document.addEventListener("click",function(e){const b=e.target.closest("[data-ph
 document.addEventListener("contextmenu",function(e){if(e.target.closest(".gk-owned-photo"))e.preventDefault()});
 stagePhotoSlots=function(all,plant){
  var p=plant||H[cur],id=p&&p.taj&&p.taj[0],e=(HERB_PHOTOS&&id&&HERB_PHOTOS[id])||{};
+ // A Taj used-part photo is not an independent card or a downloadable hero.
+ if(/^TM-PL-\d{4}$/.test(id||"")&&e.used&&!e.plant){
+  var other=PH_KEYS.filter(function(k){return k!=="used"&&e[k]});
+  if(!other.length)return "";
+  var licences={...e.lic};delete licences.used;
+  e={...e,used:null,lic:licences,licCredit:[...new Set(Object.values(licences))].join(" · ")};
+ }
  var caps={ps:["بشپړ بوټی","پاڼه","ګل","مېوه یا کارېدونکې برخه"],fa:["گیاه کامل","برگ","گل","میوه یا بخش کاربردی"],ur:["مکمل پودا","پتّا","پھول","پھل یا استعمال شدہ حصہ"],en:["Whole plant","Leaf","Flower","Fruit or used part"]}[lang];
  var icons=["sprout","leaf","flower","fruit","fruit"];caps=caps.concat([{ps:"وچه یا کارېدونکې برخه",fa:"خشک یا بخش کاربردی",ur:"خشک یا استعمال شدہ حصہ",en:"Dried or used part"}[lang]]);
  if(e.partKeys)caps=PH_KEYS.map(function(slot){const i=PH_KEYS.indexOf(e.partKeys[slot]);return i<0?gkPhotoWords().photo:caps[i]});

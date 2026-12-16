@@ -87,6 +87,7 @@ async function readLibrary(){
     if(/^IB/.test(x.code))entry.partKeys={};
     for(const im of Array.isArray(x.images)?x.images:[]){
      if(!im||typeof im.url!=='string'||!im.url.startsWith('/v1/media?')||!im.license)continue;
+     if(/^TM-PL-\d{4}$/.test(x.code)&&labels[im.label]==="used"&&entry.used)continue;
      const k=labels[im.label]&&!entry[labels[im.label]]?labels[im.label]:slots.find(v=>!entry[v]);if(!k)break;
      if(entry.partKeys)entry.partKeys[k]=Object.hasOwn(labels,im.label)?labels[im.label]:null;
      entry[k]=im.url;entry.lic[k]=[im.author,im.license].filter(Boolean).join(' — ');
