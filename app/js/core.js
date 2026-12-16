@@ -348,16 +348,37 @@ var discoveryLabels={
  ur:["آج کا پودا","حال ہی میں دیکھے گئے پودے","تلاش میں پودے کا اردو یا سائنسی نام لکھیں۔","مزید معلومات","لائبریری کے پودے","آج"],
  en:["Herb of the day","Recently viewed herbs","Search for a herb by its common or scientific name.","More information","Herbs from the library","Today"]
 };
+const HOME_DAILY_HERB_KEY="gk_home_daily_herb_v1";
+const dailyHerbLabels={
+ ps:["نن بوټی","وپېژنئ","نور بوټي"],
+ fa:["گیاه امروز","بیشتر بشناسید","گیاهان دیگر"],
+ ur:["آج کا پودا","جانیے","مزید پودے"],
+ en:["Plant of the day","Explore plant","More plants"]
+};
+function homeDailyHerb(choices,day){
+ if(!choices.length)return null;
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(HOME_DAILY_HERB_KEY)||"null")}catch(_){}
+ const previous=saved&&saved.day===day?choices.find(x=>x.code===saved.code):null;
+ if(previous)return previous;
+ const choice=choices[((day%choices.length)+choices.length)%choices.length];
+ try{localStorage.setItem(HOME_DAILY_HERB_KEY,JSON.stringify({day,code:choice.code}))}catch(_){}
+ return choice;
+}
 function discoveryCards(){
- var labels=discoveryLabels[lang], now=new Date(), recents=recentHerbs.filter(function(j){return isPublished(H[j])});
- var day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
- var choices=H.filter(function(p){return p.img&&isPublished(p)&&!p.s.includes(" / ")}), row="";
- if(choices.length){
-  var n=Math.min(choices.length,8), start=((day%choices.length)+choices.length)%choices.length;
-  row='<section class="herb-row-sec"><h2>'+labels[4]+'</h2><div class="herb-row">'+Array.apply(null,Array(n)).map(function(_,k){
-   var p=choices[(start+k)%choices.length], i=H.indexOf(p);
-   return '<button class="herb-card" onclick="openHerb('+i+')"><span class="herb-card-ph" style="'+bg(p)+'">'+(k===0?'<em class="herb-today">'+labels[5]+'</em>':'')+'</span><b>'+herbDisplay(p)+'</b></button>';
-  }).join("")+'</div></section>';
+ var labels=discoveryLabels[lang]||discoveryLabels.en, daily=dailyHerbLabels[lang]||dailyHerbLabels.en, now=new Date(), recents=recentHerbs.filter(function(j){return isPublished(H[j])});
+ var day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000), photos=window.HERB_PHOTOS||{};
+ var choices=H.flatMap(function(p,i){
+  const code=p?.taj?.[0],src=photos[code]?.plant;
+  return isPublished(p)&&/^(TM-PL-|IB-T|MD)\d{4,}$/.test(code||"")&&typeof src==="string"&&src.startsWith("/v1/media?")?[{p,i,code,src}]:[];
+ }), row="";
+ const choice=homeDailyHerb(choices,day);
+ if(choice){
+  const {p,i,src}=choice, name=herbDisplay(p);
+  row='<section class="home-daily-plant" aria-label="'+esc(daily[0])+'"><button type="button" class="home-daily-card" onclick="openHerb('+i+')">'+
+    '<span class="home-daily-media">'+ic("leaf")+'<img src="'+esc(src)+'" alt="" width="800" height="500" loading="lazy" decoding="async" onerror="this.hidden=true"></span>'+
+    '<span class="home-daily-text"><span class="home-daily-badge">'+esc(daily[0])+'</span><strong dir="auto">'+esc(name)+'</strong><span class="home-daily-cta">'+esc(daily[1])+' <span aria-hidden="true">'+(lang==="en"?'›':'‹')+'</span></span></span></button>'+
+    '<button type="button" class="home-daily-more" onclick="go(\'lib\')">'+esc(daily[2])+' <span aria-hidden="true">'+(lang==="en"?'›':'‹')+'</span></button></section>';
  }
  return row+
  (showRecent&&recents.length?'<section class="discovery"><h2>'+labels[1]+'</h2><div class="recent-herbs">'+recents.map(function(j){
