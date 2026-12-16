@@ -216,6 +216,12 @@ stagePhotoSlots=function(all,plant){
  if(e.partKeys)caps=PH_KEYS.map(function(slot){const i=PH_KEYS.indexOf(e.partKeys[slot]);return i<0?gkPhotoWords().photo:caps[i]});
  var has=PH_KEYS.some(function(k){return e[k]}),first=all?null:PH_KEYS.find(function(k){return e[k]}),hero="";
  if(first){var hi=PH_KEYS.indexOf(first);hero=gkPhotoButton('ps-hero',e[first],caps[hi],e.lic?.[first],id)}
+ // The separate used-part photo opens at full size only when requested.
+ if(/^TM-PL-\d{4}$/.test(id||"")&&e.plant&&e.used&&e.plant!==e.used){
+  var detailAction={ps:"د کارېدونکې برخې عکس وګوره",fa:"نمایش تصویر بخش کاربردی",ur:"استعمال ہونے والے حصے کی تصویر دیکھیں",en:"View image of the used part"}[lang];
+  var detail='<button type="button" class="ps-detail-open" style="display:flex;align-items:center;gap:.5rem;margin:.65rem auto 0;padding:.55rem .9rem;min-height:44px;border:1px solid currentColor;border-radius:999px;color:inherit;background:transparent;font:inherit;cursor:pointer" data-photo="'+esc(e.used)+'" data-part="'+esc(caps[4])+'" data-credit="'+esc(e.lic?.used||"")+'" data-entry="'+esc(id)+'" aria-haspopup="dialog">'+esc(detailAction)+'</button>';
+  return '<section class="sec pslots"><h3>'+figCopy[lang][1]+'</h3>'+gkPhotoButton('ps-hero',e.plant,caps[0],e.lic?.plant,id)+detail+(e.lic?.plant?'<p class="ps-credit">📷 '+esc(e.lic.plant)+'</p>':'')+'</section>';
+ }
  var row=PH_KEYS.map(function(k,i){
   if(k===first)return"";
   if(!e[k]&&(has||k==="used"))return"";

@@ -200,7 +200,9 @@ function renderEntry(r,l){
   if(isIbn&&key==='full_text'&&r.kind==='full'&&typeof r.originalArabic==='string'&&r.originalArabic.trim())sections.push({id:'original-arabic',title:gkOriginalArabicLabels[l],body:r.originalArabic});
   if(note)sections.push({id:'marginal-note',title:note.title,tocTitle:gkIbnNoteLabels[l],body:note.body});
  }
- const media=r.kind==='full'&&Array.isArray(r.images)?r.images.filter(x=>x&&str(x.license)&&safeImage(x.url,code)):[];
+ let media=r.kind==='full'&&Array.isArray(r.images)?r.images.filter(x=>x&&str(x.license)&&safeImage(x.url,code)):[];
+ // On the website, plant entries show only the main published photo.
+ if(/^TM-PL-\d{4}$/.test(code)&&media.length>1)media=[media.find(x=>str(x.label)==='بشپړ بوټی')||media[0]];
  const info=[[t.scientific,str(d.scientific),'la'],[t.family,str(d.family),'la'],[t.source,source,'ar'],[t.pages,str(d.pages),''],[t.code,code,'en']].filter(x=>x[1]);
  const facts='<dl class="gk-entry-facts">'+info.map(([k,v,language])=>'<div><dt>'+esc(k)+'</dt><dd><bdi'+(language?' lang="'+language+'"':'')+'>'+esc(v)+'</bdi></dd></div>').join('')+'</dl>';
  const closePhoto={"en":"Close image","ps":"انځور بند کړه","fa":"بستن تصویر","ur":"تصویر بند کریں"}[l],photoWords={"en":["Download image","Preparing image…","The image could not be prepared. Try again."],"ps":["عکس ډاونلوډ کړه","عکس چمتو کېږي…","عکس چمتو نه سو. بیا هڅه وکړئ."],"fa":["دانلود تصویر","تصویر در حال آماده‌سازی است…","تصویر آماده نشد. دوباره تلاش کنید."],"ur":["تصویر ڈاؤن لوڈ کریں","تصویر تیار ہو رہی ہے…","تصویر تیار نہیں ہوئی۔ دوبارہ کوشش کریں۔"]}[l];
