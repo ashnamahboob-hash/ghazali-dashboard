@@ -254,6 +254,28 @@ var GK_POM_READER=[
  {basis:'Per 100 g of fresh arils', groups:['Vitamins','Minerals','Other nutrients'], benefits:'What the nutrients do', explanations:['Vitamin C supports normal immune function.','Potassium is essential for normal muscle and nerve function.','Fiber helps keep bowel movements regular.'], eating:'How to eat pomegranate', serving:'Eat the fresh arils as they are, scatter them over a salad, or stir them into yogurt.', recipe:'Pomegranate yogurt', ingredients:['1 cup plain yogurt','½ cup pomegranate arils','A few fresh mint leaves'], step:'Put the yogurt in a bowl and stir in the arils and chopped mint.', intro:'A firm rind surrounds the juicy edible arils.', forms:'Fresh arils, juice and anardana', safe:'Food hygiene', refs:'Sources and photo credit'}
 ];
 var GK_POM_MIZAJ=[{"label":"مزاج په دودیز طب کي","note":"د تاج‌المفردات له مخي، د انار مزاج د خوند له ډول سره توپیر لري.","rows":[["خواږه انار","په لومړۍ درجه کي ساړه او لامده دي."],["تروش انار","په دوهمه درجه کي سوړ او وچ دی."],["تروه خواږه انار","په لومړۍ درجه کي ساړه او لامده دي. د حکیم کبیرالدین صاحب په وینا، مزاج یې اعتدال ته مایل دی."]],"credit":"د انار انځور د مصنوعي ځیرکتیا په مرسته جوړ سوی."},{"label":"مزاج در طب سنتی","note":"در تاج‌المفردات، مزاج انار بر اساس نوع مزه فرق دارد.","rows":[["انار شیرین","در درجۀ اول سرد و تر است."],["انار ترش","در درجۀ دوم سرد و خشک است."],["انار میخوش (انار ترش و شیرین)","در درجۀ اول سرد و تر است. به گفتۀ حکیم کبیرالدین، مزاج آن مایل به اعتدال است."]],"credit":"تصویر انار با هوش مصنوعی ساخته شده است."},{"label":"روایتی طب میں مزاج","note":"تاج المفردات میں انار کا مزاج ذائقے کی قسم کے مطابق درج ہے۔","rows":[["انار شیریں","انار شیریں پہلے درجے میں سرد، تر ہے۔"],["انار ترش","سرد و خشک بدرجہ دوئم۔"],["انار میخوش","سرد و تر درجہ اول بقول حکیم کبیر الدین صاحب مائل بہ اعتدال۔"]],"credit":"انار کی تصویر مصنوعی ذہانت سے بنائی گئی ہے۔"},{"label":"Temperament in Unani medicine","note":"Taj al-Mufradat describes temperament separately for each taste category.","rows":[["Sweet pomegranate","Cold and moist in the first degree."],["Sour pomegranate","Cold and dry in the second degree."],["Sweet-and-sour pomegranate","Cold and moist in the first degree. According to Hakim Kabiruddin, its temperament tends towards equilibrium."]],"credit":"Pomegranate image generated with AI."}];
+var GK_FOOD_LAYOUT=[
+ {kind:'مېوه',badge:'طبیعي خوراک',nav:['عمومي کتنه','غذایي ارزښت','کارونه او ګټې','ډولونه او ساتنه'],facts:[['دودیز مزاج','د خوند له ډول سره'],['موسم','منی · کندهار'],['خوراکي برخه','تازه دانې']],modes:['لنډه کتنه','دقیق ارقام'],cols:['افغاني نوم','د ثبت معلومات'],varieties:[['کندهاري','په ملي ټولګه کي په دې نوم څو جلا نمونې ثبت دي.'],['کندهاري مېخوش','په جلال‌اباد کي د ثبت سوې نمونې د پخېدو وخت د اکتوبر درېیمه اوونۍ ده.'],['بې‌دانه','د انارو په افغاني ملي ټولګه کي ثبت نوم دئ.']],expanded:'برخه خلاصه یا بنده کړئ'},
+ {kind:'میوه',badge:'خوراک طبیعی',nav:['نمای کلی','ارزش غذایی','کاربرد و فواید','ارقام و نگهداری'],facts:[['مزاج سنتی','بر اساس نوع مزه'],['فصل','خزان · کندهار'],['بخش خوراکی','دانه‌های تازه']],modes:['نگاه کوتاه','ارقام دقیق'],cols:['نام افغانی','اطلاعات ثبت'],varieties:[['کندهاری','در مجموعۀ ملی چند نمونۀ جداگانه با این نام ثبت شده‌اند.'],['کندهاری میخوش','نمونۀ ثبت‌شده در جلال‌آباد در هفتۀ سوم اکتبر می‌رسد.'],['بیدانه','در مجموعۀ ملی انار افغانستان ثبت شده است.']],expanded:'بخش را باز یا بسته کنید'},
+ {kind:'پھل',badge:'قدرتی غذا',nav:['جائزہ','غذائی قدر','استعمال اور فائدے','اقسام اور ذخیرہ'],facts:[['روایتی مزاج','ذائقے کے مطابق'],['موسم','خزاں · قندھار'],['خوردنی حصہ','تازہ دانے']],modes:['مختصر جائزہ','درست اعداد'],cols:['افغان نام','اندراج کی تفصیل'],varieties:[['قندھاری','قومی ذخیرے میں اس نام سے کئی الگ نمونے درج ہیں۔'],['قندھاری میخوش','جلال آباد میں درج نمونہ اکتوبر کے تیسرے ہفتے میں پکتا ہے۔'],['بے دانہ','افغانستان کے قومی انار ذخیرے میں درج نام ہے۔']],expanded:'حصہ کھولیں یا بند کریں'},
+ {kind:'Fruit',badge:'Whole food',nav:['Overview','Nutrition','Uses & benefits','Varieties & storage'],facts:[['Unani temperament','Depends on taste'],['Harvest','Autumn · Kandahar'],['Edible part','Fresh arils']],modes:['At a glance','Exact amounts'],cols:['Afghan name','Collection record'],varieties:[['Kandahari','The national collection lists several distinct accessions under this name.'],['Kandahari May Khush','The recorded Jalalabad accession matures in the third week of October.'],['Bedana','Registered in Afghanistan’s national pomegranate collection.']],expanded:'Expand or collapse section'}
+];
+function foodDemoOverview(d,f,name,sci,fam,fig){
+ return '<section id="bk-food-overview" class="gk-pom-overview" data-bk-sec="1"><div class="gk-pom-overview-top"><div class="gk-pom-identity"><div class="gk-pom-tags"><span>'+esc(d.kind)+'</span><span>'+esc(d.badge)+'</span></div><h2>'+esc(name)+'</h2>'+(sci?'<p class="gk-pom-latin" dir="ltr"><i>'+esc(sci)+'</i>'+(fam?'<span> · '+esc(fam)+'</span>':'')+'</p>':'')+'</div>'+fig+'</div><p class="gk-pom-overview-intro">'+esc(f.intro)+'</p><dl class="gk-pom-facts">'+d.facts.map(function(row){return '<div><dt>'+esc(row[0])+'</dt><dd>'+esc(row[1])+'</dd></div>'}).join('')+'</dl></section>';
+}
+function foodDemoVarieties(d,pom){
+ return pomRows(pom.tree.slice(0,2))+'<table class="gk-pom-variety-table"><thead><tr>'+d.cols.map(function(c){return '<th scope="col">'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+d.varieties.map(function(row){return '<tr><th scope="row">'+esc(row[0])+'</th><td>'+esc(row[1])+'</td></tr>'}).join('')+'</tbody></table>';
+}
+function foodDemoCard(c){
+ var heading='<h2 class="bk-serif">'+mdIcon(c.icon)+esc(c.t[1])+'</h2>';
+ if(c.id==='bk-food-nutrition')return '<section id="'+c.id+'" class="bk-sec gk-pom-card" data-bk-sec="1"><div class="gk-pom-card-head">'+heading+'</div><div class="gk-pom-card-body">'+c.html+'</div></section>';
+ return '<details open id="'+c.id+'" class="bk-sec gk-pom-card" data-bk-sec="1"><summary class="gk-pom-card-head">'+heading+'<span class="gk-pom-disclosure" aria-hidden="true"></span></summary><div class="gk-pom-card-body">'+c.html+'</div></details>';
+}
+window.gkPomNutritionMode=function(button){
+ var box=button.closest('.gk-pom-nutrition');if(!box)return;
+ var exact=button.dataset.mode==='exact';box.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button))});
+ box.querySelector('.gk-pom-quick-nutrients').hidden=exact;box.querySelector('.gk-pom-full-nutrients').hidden=!exact;
+};
 var GK_POM_EDUCATION=['https://ods.od.nih.gov/factsheets/VitaminC-Consumer/','https://ods.od.nih.gov/factsheets/Potassium-Consumer/','https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition'];
 function pomBenefits(d){return '<ul class="gk-pom-benefits">'+d.explanations.map(function(line){return '<li>'+esc(line)+'</li>'}).join('')+'</ul>'}
 function pomEating(d){return '<p class="gk-pom-serving">'+esc(d.serving)+'</p><article class="gk-pom-recipe"><h3>'+mdIcon('part')+esc(d.recipe)+'</h3><ul>'+d.ingredients.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p>'+esc(d.step)+'</p></article>'}
@@ -274,11 +296,13 @@ function foodNutrition(items,ml,pom){
   unit.mcg=['مایکروګرامه','میکروگرام','مائیکرو گرام','µg'][ml];
   extras.forEach(function(r){if(!rows.some(function(v){return v[0]===r[0]}))rows.push([r[0],r[1][ml],r[2],r[3]])});
   var groups=[['vitamin-c','folate'],['potassium','magnesium','calcium'],['energy','fiber','sugars','carbohydrate','protein','fat']];
-  return '<p class="gk-food-basis gk-pom-basis">'+esc(pom.basis)+'</p><div class="gk-pom-nutrients">'+groups.map(function(keys,i){
+  var mode=GK_FOOD_LAYOUT[ml].modes;
+  var quick=['vitamin-c','potassium','fiber','energy'].map(function(k){return rows.find(function(r){return r[0]===k})}).filter(Boolean);
+  return '<div class="gk-pom-nutrition"><div class="gk-pom-nutri-top"><p class="gk-food-basis gk-pom-basis">'+esc(pom.basis)+'</p><div class="gk-pom-mode"><button type="button" data-mode="simple" aria-controls="gk-pom-nutri-simple" aria-pressed="true" onclick="gkPomNutritionMode(this)">'+esc(mode[0])+'</button><button type="button" data-mode="exact" aria-controls="gk-pom-nutri-exact" aria-pressed="false" onclick="gkPomNutritionMode(this)">'+esc(mode[1])+'</button></div></div><ul id="gk-pom-nutri-simple" class="gk-pom-quick-nutrients">'+quick.map(function(r){return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon[r[0]]+'</svg><div><span>'+esc(r[1])+'</span><strong><bdi>'+esc(r[2])+'</bdi> <small>'+esc(unit[r[3]])+'</small></strong></div></li>'}).join('')+'</ul><div id="gk-pom-nutri-exact" class="gk-pom-full-nutrients" hidden><div class="gk-pom-nutrients">'+groups.map(function(keys,i){
    var picked=keys.map(function(key){return rows.find(function(r){return r[0]===key})}).filter(Boolean);
    if(!picked.length)return '';
    return '<article class="gk-pom-nutrient gk-pom-nutrient-'+i+'"><h3>'+mdIcon(['chem_profile','chem','nutrition'][i])+esc(pom.groups[i])+'</h3><dl>'+picked.map(function(r){return '<div><dt>'+esc(r[1])+'</dt><dd><strong><bdi>'+esc(r[2])+'</bdi></strong> <span>'+esc(unit[r[3]])+'</span></dd></div>'}).join('')+'</dl></article>';
-  }).join('')+'</div>';
+  }).join('')+'</div></div></div>';
  }
  return '<p class="gk-food-basis">'+esc(title)+'</p><ul class="gk-food-grid" role="list">'+rows.map(function(r){return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon[r[0]]+'</svg><span>'+esc(r[1])+'</span><strong><bdi>'+esc(r[2])+'</bdi> <small>'+esc(unit[r[3]])+'</small></strong></li>'}).join('')+'</ul><p class="gk-food-basis">'+esc(['عمومي غذایي شمېرې دي، نه د یوه ځانګړي سیمه‌ییز ډول اندازه.','ارقام عمومی‌اند، نه اندازه‌گیری یک رقم محلی.','یہ عام قدریں ہیں، کسی مقامی قسم کی الگ پیمائش نہیں۔','Generic nutrient values, not measurements of a regional cultivar.'][ml])+'</p>';
 }
@@ -482,7 +506,7 @@ function build(plant,previewRecord,indexOnly){
  Object.keys(LB).forEach(function(k){if(typeof LB[k]==='string')LB[k]=LB[k].replace(/\bHistorical\s+/gi,'').replace(/\s*(?:تاریخي|تاریخی)\s*/g,' ').trim();});
  var has=function(k){return !!(F[k]&&F[k].length)};
  var modern=/^MD\d{4,}$/.test(plant.taj[0]), ml=['ps','fa','ur','en'].indexOf(lang);
- var pomReader=modern&&code==='MD0002'&&has('nutrition')?GK_POM_READER[ml]:null,pomSources="";
+ var pomReader=modern&&code==='MD0002'&&has('nutrition')?GK_POM_READER[ml]:null,pomSources="",foodDemo=pomReader?GK_FOOD_LAYOUT[ml]:null;
  var nameRows=[];try{nameRows=gkEntryNameRows(rec.names?.[lang]||rec.names?.ps||[],lang)}catch(e){}
  if(emptyTaj&&plant.nm?.ur)nameRows=[[{ps:"اردو",fa:"اردو",ur:"اردو",en:"Urdu"}[lang]||"Urdu",plant.nm.ur]];
  
@@ -547,7 +571,7 @@ function build(plant,previewRecord,indexOnly){
    foodChapter('bk-food-eating','eating','leaf',pomEating(pomReader));
    foodChapter('bk-food-forms','forms','leaf',pomRows(pom.forms));
    foodChapter('bk-food-mizaj','temperament','book','<p class="gk-pom-mizaj-note">'+esc(mizaj.note)+'</p>'+pomRows(mizaj.rows));
-   foodChapter('bk-food-identity','a','globe',pomRows(pom.tree));
+   foodChapter('bk-food-identity','a','globe',foodDemoVarieties(foodDemo,pom));
    foodChapter('bk-food-storage','d','box',pomStorage(pom.steps));
    var extra=GK_POM_LINKS.map(function(url,i){return pom.sources[i]+': '+url}).concat(GK_POM_EDUCATION.map(function(url,i){return pomReader.groups[i]+': '+url}),mizaj.rows.map(function(r,i){return 'تاج‌المفردات · '+r[0]+' · '+['TM-PL-0051','TM-PL-0049','TM-PL-0053'][i]+' ('+['9–11','12','11–12'][i]+')'}).concat([mizaj.credit]));
    pomSources=gkReferenceList((foodRefs?foodRefs+'\n':'')+extra.filter(function(x){var at=x.indexOf('https://');return at<0||!foodRefs.includes(x.slice(at))}).join('\n'));
@@ -649,12 +673,18 @@ function build(plant,previewRecord,indexOnly){
  if(pomReader)refsHtml='<footer id="bk-refs" class="bk-refs gk-pom-refs" data-bk-sec="1"><details><summary>'+esc(pomReader.refs)+'</summary><div>'+pomSources+refs+'</div></details></footer>';
 
  /* nav chips */
- var chips=hasNames&&!pomReader?'<button type="button" class="bk-chip on" data-t="bk-names" onclick="bkJump(\'bk-names\')">'+esc(x.other)+'</button>':'';
- chapters.forEach(function(c){chips+='<button type="button" class="bk-chip" data-t="'+c.id+'" onclick="bkJump(\''+c.id+'\')">'+esc(c.t[0])+'</button>'});
- if(pomReader&&hasNames)chips+='<button type="button" class="bk-chip" data-t="bk-names" onclick="bkJump(\'bk-names\')">'+esc(x.other)+'</button>';
- chips+='<button type="button" class="bk-chip" data-t="bk-refs" onclick="bkJump(\'bk-refs\')">'+esc(pomReader?pomReader.refs:x.refs[0])+'</button>';
+ var jumpChip=function(id,label,on){return '<button type="button" class="bk-chip'+(on?' on':'')+'" data-t="'+id+'" onclick="bkJump(\''+id+'\')">'+esc(label)+'</button>'};
+ var chips='';
+ if(foodDemo){
+  ['bk-food-overview','bk-food-nutrition','bk-food-benefits','bk-food-identity'].forEach(function(id,i){chips+=jumpChip(id,foodDemo.nav[i],i===0)});
+ }else{
+  if(hasNames)chips=jumpChip('bk-names',x.other,true);
+  chapters.forEach(function(c){chips+=jumpChip(c.id,c.t[0],false)});
+  chips+=jumpChip('bk-refs',x.refs[0],false);
+ }
 
  var secs=chapters.map(function(c,i){
+  if(foodDemo)return foodDemoCard(c);
   if(c.originalArabic)return gkOriginalArabicCard(code);
   return '<section id="'+c.id+'" class="bk-sec" data-bk-sec="1"><div class="bk-sec-head"><small>'+esc(ibn?"":modern?String(i+1).padStart(2,'0'):x.ords[i]||"")+'</small><h2 class="bk-serif">'+(modern?mdIcon(c.icon):'')+esc(c.t[1])+'</h2></div>'+c.html+'</section>';
  }).join(modern?'':divider());
@@ -670,10 +700,11 @@ function build(plant,previewRecord,indexOnly){
    '<button type="button" class="bk-btn bk-fav'+(isFav?" on":"")+'" onclick="bkFav()" aria-label="'+esc(x.aFav)+'">'+svg("heart")+'</button>'+
    '<button type="button" class="bk-btn" onclick="bkShare()" aria-label="'+esc(x.aShare)+'">'+svg("share")+'</button></div></div>'+
    '<nav class="bk-nav" aria-label="'+esc(x.aNav)+'">'+chips+'</nav><div class="bk-prog" aria-hidden="true"><i></i></div></header>'+
-  '<main class="bk-main"><section class="bk-title"><span class="bk-badge">'+esc(ibn?libraryBooks.ibn[lang]:modern?libraryBooks.modern[lang]:x.badge)+' · '+esc(x.code)+': '+esc(plant.taj[0])+'</span>'+
+  '<main class="bk-main">'+(foodDemo?foodDemoOverview(foodDemo,pomReader,name,sci,fam,fig)+secs+names+refsHtml:
+'<section class="bk-title"><span class="bk-badge">'+esc(ibn?libraryBooks.ibn[lang]:modern?libraryBooks.modern[lang]:x.badge)+' · '+esc(x.code)+': '+esc(plant.taj[0])+'</span>'+
    '<h2 class="bk-serif">'+esc(name)+'</h2>'+
-   (sci||fam?'<p class="bk-sci" dir="ltr">'+(sci?esc(sci):"")+(sci&&fam?" — ":"")+(fam?esc((['کورنۍ','تیره','خاندان','Family'][ml]||'Family'))+': <b>'+esc(fam)+'</b>':"")+'</p>':"")+(pomReader?'<p class="gk-pom-intro">'+esc(pomReader.intro)+'</p>':"")+'</section>'+
-   (previewRecord?'<article class="md-field md-warning" role="note"><h3>'+esc(previewRecord.warning[lang])+'</h3><p><a href="../index.html">'+esc(x.aBack)+'</a></p></article>':'')+fig+(pomReader?secs+names:names+(modern?'':divider())+secs)+refsHtml+'</main></div>';
+   (sci||fam?'<p class="bk-sci" dir="ltr">'+(sci?esc(sci):"")+(sci&&fam?" — ":"")+(fam?esc((['کورنۍ','تیره','خاندان','Family'][ml]||'Family'))+': <b>'+esc(fam)+'</b>':"")+'</p>':"")+'</section>'+
+   (previewRecord?'<article class="md-field md-warning" role="note"><h3>'+esc(previewRecord.warning[lang])+'</h3><p><a href="../index.html">'+esc(x.aBack)+'</a></p></article>':'')+fig+names+(modern?'':divider())+secs+refsHtml)+'</main></div>';
 }
 
 
@@ -700,6 +731,7 @@ window.bkShare=function(){var b=root();if(b&&b.dataset.i!=="-1")shareHerb(+b.dat
 window.bkJump=function(id){
  var el=document.getElementById(id),b=root();if(!el||!b)return;
  if(el.matches("details.bk-original-arabic")){el.open=true;gkLoadOriginalArabic(el);}
+ if(el.matches('details.gk-pom-card'))el.open=true;
  if(el.matches(".bk-ibn-refs")){var details=el.querySelector("details");if(details)details.open=true;}
  var hd=b.querySelector(".bk-head"),y=el.getBoundingClientRect().top+window.scrollY-(hd?hd.getBoundingClientRect().height:0)-8;
  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
@@ -741,7 +773,9 @@ function onScroll(){
  var hd=b.querySelector(".bk-head"),off=(hd?hd.getBoundingClientRect().height:0)+30,act=null;
  [].forEach.call(b.querySelectorAll("[data-bk-sec]"),function(s){if(s.getBoundingClientRect().top<=off)act=s.id});
  if(mx>0&&st>=mx-4)act="bk-refs";
- if(!act)act="bk-names";
+ if(b.classList.contains('gk-pom-reader')){
+  act=({'bk-food-overview':'bk-food-overview','bk-food-nutrition':'bk-food-nutrition','bk-food-benefits':'bk-food-benefits','bk-food-eating':'bk-food-benefits','bk-food-forms':'bk-food-benefits','bk-food-mizaj':'bk-food-benefits','bk-food-identity':'bk-food-identity','bk-food-storage':'bk-food-identity','bk-names':'bk-food-identity','bk-refs':'bk-food-identity'})[act]||'bk-food-overview';
+ }else if(!act)act="bk-names";
  [].forEach.call(b.querySelectorAll(".bk-chip"),function(c){
   var on=c.getAttribute("data-t")===act;
   if(on!==c.classList.contains("on")){c.classList.toggle("on",on);if(on){var n=c.parentNode;try{n.scrollTo({left:c.offsetLeft-n.clientWidth/2+c.clientWidth/2,behavior:"smooth"})}catch(e){}}}
