@@ -210,6 +210,14 @@ var SEED={};
 const MODERN_FIELDS={"chem_profile":["د کیمیاوي اجزاوو چارټ","نمودار اجزای کیمیایی","کیمیائی اجزا کا چارٹ","Chemical composition chart"],"molecular_formulas":["مالیکولي فورمولونه","فرمول‌های مولکولی","سالماتی فارمولے","Molecular formulae"],"chem_reactions":["کیمیاوي تعاملات","واکنش‌های کیمیایی","کیمیائی تعاملات","Chemical reactions"],"mhy":["نباتي پېژندنه","شناخت گیاه‌شناسی","نباتاتی شناخت","Botanical description"],"origin":["جغرافیایي خپرېدنه","پراکندگی جغرافیایی","جغرافیائی پھیلاؤ","Geographical distribution"],"part":["کارېدونکې برخه","بخش مورد استفاده","مستعمل حصہ","Medicinal part"],"macro":["ظاهري ځانګړتیاوي","ویژگی‌های ظاهری","ظاہری خصوصیات","Macroscopic characteristics"],"micro":["مایکروسکوپي ځانګړتیاوي","ویژگی‌های میکروسکوپی","خوردبینی خصوصیات","Microscopic characteristics"],"chem":["کیمیاوي اجزا","اجزای کیمیایی","کیمیائی اجزا","Chemical constituents"],"pharmacology":["فارماکولوژیکي اغېزې","اثرات فارماکولوژیک","فارماکولوجیکل اثرات","Pharmacological effects"],"clinical":["کلینیکي شواهد","شواهد بالینی","طبی تحقیقی شواہد","Clinical evidence"],"use":["طبي استعمالونه","کاربردهای درمانی","طبی استعمالات","Medicinal indications"],"dose":["د خوراک مقدار او طریقه","مقدار و روش مصرف","مقدار اور طریقۂ استعمال","Dosage and administration"],"mzr":["جانبي عوارض","عوارض جانبی","ضمنی اثرات","Adverse effects"],"contraindications":["د استعمال ممانعتونه","موارد منع مصرف","ممانعتِ استعمال","Contraindications"],"interactions":["له درملو سره تعاملات","تداخلات دارویی","دواؤں کے ساتھ تعاملات","Drug interactions"],"safety":["احتیاطي تدابیر","احتیاط‌ها","احتیاطی تدابیر","Precautions"],"quality":["کیفیت او خالصوالی","کیفیت و خلوص","معیار اور خالص پن","Quality and purity"],"storage":["ساتنه","نگهداری","ذخیرہ کرنے کا طریقہ","Storage"],"refs":["علمي سرچینې","منابع علمی","علمی ماخذ","Scientific references"]},MODERN_GROUPS=[[["نباتي پېژندنه او تشخیص","شناخت و تشخیص گیاه","نباتاتی شناخت و تشخیص","Botanical identification"],["mhy","origin","part","macro","micro"]],[["کیمیا او فارماکولوژي","کیمیا و فارماکولوژی","کیمیا اور فارماکولوجی","Chemistry and pharmacology"],["chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical"]],[["طبي استعمال او خوراک","کاربرد و مقدار مصرف","طبی استعمال اور خوراک","Indications and dosage"],["use","dose"]],[["خوندیتوب","ایمنی","حفاظت","Safety"],["mzr","contraindications","interactions","safety"]],[["کیفیت او ساتنه","کیفیت و نگهداری","معیار اور ذخیرہ","Quality and storage"],["quality","storage"]],[["علمي سرچینې","منابع علمی","علمی ماخذ","Scientific references"],["refs"]]],MODERN_CORE=["mhy","part","use","mzr","refs"],MODERN_SOFT=["origin","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","dose","contraindications","interactions","safety","quality","storage"];
 
 /* Modern-only composition profile; ranges are not pie-chart shares. */
+function foodNutrition(items,ml){
+ var icon={energy:'<path d="M13 2 4 14h7l-1 8 10-12h-7z"/>',carbohydrate:'<path d="M4 13c0-5 3-9 8-9s8 4 8 9v5H4zM8 11l2-2m3 2 2-2"/>',protein:'<path d="M6 17 18 7M7 6l11 12"/><circle cx="7" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="6" cy="17" r="2"/>',fat:'<path d="M12 3c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13z"/>',fiber:'<path d="M5 19c4-7 9-9 15-12M10 15C7 8 11 4 21 4c0 9-4 13-11 11z"/>','vitamin-c':'<circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6"/>',potassium:'<path d="m12 3 8 5v8l-8 5-8-5V8zM10 8v8m5-8-5 4 5 4"/>'};
+ var rows=(items||[]).flatMap(function(b){return String(b.text||'').split(/\n/)}).map(function(l){return l.split('|').map(function(v){return v.trim()})}).filter(function(r){return r.length===4&&Object.hasOwn(icon,r[0])&&r[1]&&/^\d+(?:\.\d+)?$/.test(r[2])&&/^(kcal|g|mg)$/.test(r[3])}).slice(0,7);
+ if(!rows.length)return '';
+ var title=['په ۱۰۰ ګرامه تازه خوراکي برخه کي','در هر ۱۰۰ گرام بخش خوراکی تازه','ہر ۱۰۰ گرام تازہ خوردنی حصے میں','Per 100 g of edible raw fruit'][ml];
+ var unit=[{kcal:'کیلوکالوري',g:'ګرامه',mg:'ملي ګرامه'},{kcal:'کیلوکالری',g:'گرام',mg:'میلی‌گرام'},{kcal:'کلوکیلوری',g:'گرام',mg:'ملی گرام'},{kcal:'kcal',g:'g',mg:'mg'}][ml];
+ return '<p class="gk-food-basis">'+esc(title)+'</p><ul class="gk-food-grid" role="list">'+rows.map(function(r){return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon[r[0]]+'</svg><span>'+esc(r[1])+'</span><strong><bdi>'+esc(r[2])+'</bdi> <small>'+esc(unit[r[3]])+'</small></strong></li>'}).join('')+'</ul><p class="gk-food-basis">'+esc(['عمومي غذایي شمېرې دي، نه د یوه ځانګړي سیمه‌ییز ډول اندازه.','ارقام عمومی‌اند، نه اندازه‌گیری یک رقم محلی.','یہ عام قدریں ہیں، کسی مقامی قسم کی الگ پیمائش نہیں۔','Generic nutrient values, not measurements of a regional cultivar.'][ml])+'</p>';
+}
 function modernChemRows(items){
  return (items||[]).flatMap(function(block){return String(block.text||'').split(/\n/)}).map(function(line){
   var p=line.split('|').map(function(x){return x.trim()});
@@ -455,6 +463,20 @@ function build(plant,previewRecord,indexOnly){
   if(body||safety)chapters.push({id:"bk-c1",t:[fullLabel,fullLabel],html:'<div class="bk-ed">'+body+'</div>'+(safety?'<div class="bk-warn">'+safety+'</div>':'')});
   if(plant.hasOriginalArabic===true&&!indexOnly&&!previewRecord)chapters.push({id:"bk-ibn-arabic",t:[(gkOriginalArabicLabels[lang]||gkOriginalArabicLabels.ps)[0]],originalArabic:true});
   if(note)chapters.push({id:"bk-ibn-note",t:[noteLabel,noteLabel],html:'<div class="bk-ed bk-ibn-note" dir="'+noteDir+'" lang="'+noteLang+'">'+note+'</div>'});
+ }else if(modern&&has("nutrition")){
+  var foodLabels={
+   a:["پېژندنه او موسم","شناخت و فصل","پہچان اور موسم","Identification & season"],
+   b:["خوراکي برخه او استعمال","بخش خوراکی و کاربرد","خوردنی حصہ اور استعمال","Edible part & use"],
+   c:["غذایي ارزښت","ارزش غذایی","غذائی قدر","Nutrition"],
+   d:["ساتنه او پاکوالی","نگهداری و پاکیزگی","ذخیرہ اور صفائی","Storage & handling"],
+   e:["سرچینې","منابع","حوالے","Sources"]
+  };
+  var foodChapter=function(id,k,ico,body){if(body)chapters.push({id:id,icon:ico,t:[foodLabels[k][ml],foodLabels[k][ml]],html:body})};
+  foodChapter('bk-food-identity','a','leaf',paras(F.mhy,dir)+paras(F.origin,dir));
+  foodChapter('bk-food-edible','b','leaf',paras(has('use')?F.use:F.part,dir));
+  foodChapter('bk-food-nutrition','c','flask',foodNutrition(F.nutrition,ml));
+  foodChapter('bk-food-storage','d','box',paras(F.storage,dir)+paras(F.mzr,dir));
+  foodChapter('bk-food-sources','e','book',gkReferenceList((F.refs||[]).map(b=>[b.subtitle,b.text].filter(Boolean).join(': ')).join('\n')));
  }else if(modern){
   MODERN_GROUPS.forEach(function(g,i){
    var cards=g[1].map(function(k){
@@ -534,6 +556,7 @@ function build(plant,previewRecord,indexOnly){
  var hasPhoto=false;
  try{var ph=window.HERB_PHOTOS&&window.HERB_PHOTOS[plant.taj[0]];hasPhoto=!!(ph&&PH_KEYS.some(function(k){return ph[k]}))}catch(e){}
  var fig=hasPhoto?'<div class="bk-photos">'+stagePhotoSlots(false,plant)+'</div>'
+  :plant.taj[0]==='MD0002'&&has('nutrition')?'<figure class="bk-plate gk-food-hero"><img width="960" height="639" src="/data/md0002-cc0.jpg" alt="'+esc(name)+'"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Punica_granatum_fruit_Grenade.jpg" rel="noopener noreferrer" target="_blank">Jebulon · CC0</a> · '+esc(['هسپانیه؛ د کندهاري انار عکس نه دی','اسپانیا؛ نه نمونۀ کندهاری','اسپین؛ قندھار کی تصویر نہیں','Spain; not a Kandahari specimen'][ml])+'</figcaption></figure>'
   :ibn?'':'<figure class="bk-plate"><div class="bk-svgbox">'+plate(sci,name)+'</div><figcaption>'+(sci?'<em>'+esc(sci)+'</em>':'')+'</figcaption></figure>';
 
  /* references */
@@ -565,7 +588,7 @@ function build(plant,previewRecord,indexOnly){
    '<nav class="bk-nav" aria-label="'+esc(x.aNav)+'">'+chips+'</nav><div class="bk-prog" aria-hidden="true"><i></i></div></header>'+
   '<main class="bk-main"><section class="bk-title"><span class="bk-badge">'+esc(ibn?libraryBooks.ibn[lang]:modern?libraryBooks.modern[lang]:x.badge)+' · '+esc(x.code)+': '+esc(plant.taj[0])+'</span>'+
    '<h2 class="bk-serif">'+esc(name)+'</h2>'+
-   (sci||fam?'<p class="bk-sci" dir="ltr">'+(sci?esc(sci):"")+(sci&&fam?" — ":"")+(fam?'Family: <b>'+esc(fam)+'</b>':"")+'</p>':"")+'</section>'+
+   (sci||fam?'<p class="bk-sci" dir="ltr">'+(sci?esc(sci):"")+(sci&&fam?" — ":"")+(fam?esc((['کورنۍ','تیره','خاندان','Family'][ml]||'Family'))+': <b>'+esc(fam)+'</b>':"")+'</p>':"")+'</section>'+
    (previewRecord?'<article class="md-field md-warning" role="note"><h3>'+esc(previewRecord.warning[lang])+'</h3><p><a href="../index.html">'+esc(x.aBack)+'</a></p></article>':'')+fig+names+(modern?'':divider())+secs+refsHtml+'</main></div>';
 }
 

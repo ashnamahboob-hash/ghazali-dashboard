@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v121-taj-used-part';
+const VERSION = 'gk-shell-v122-food-nutrition';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -36,7 +36,7 @@ const SHELL = [
   'css/afghan-plants.css?v=4',
   'css/account-v2.css?v=3',
   'css/settings.css?v=3',
-  'css/book-design.css?v=26',
+  'css/book-design.css?v=27',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
   'js/core.js?v=55',
@@ -45,12 +45,12 @@ const SHELL = [
   'js/improvements-v2.js?v=15',
   'js/plantnet-id.js?v=3',
   'js/entry-names.js',
-  'js/firebase-dashboard.js?v=26',
+  'js/firebase-dashboard.js?v=27',
   'js/settings-modern.js?v=7',
   'js/hardware-back.js?v=2',
   'js/afghan-plants.js?v=6',
   'data/molecules.js?v=2',
-  'js/book-design.js?v=38',
+  'js/book-design.js?v=39',
   'js/taj-chem-sheet.js?v=1',
   // Cache this independent section for direct home-screen navigation.
   'mufrad-aza/index.html',
@@ -74,7 +74,7 @@ const BOOK_NAVIGATION = new Set([
 const CRITICAL = new Set([
   'app.html','css/base.css?v=25','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
   'js/core.js?v=55','data/images.js','data/book-shell.js','js/entry-names.js',
-  'js/improvements-v2.js?v=15','js/firebase-dashboard.js?v=26','js/mint-lens-init.js',
+  'js/improvements-v2.js?v=15','js/firebase-dashboard.js?v=27','js/mint-lens-init.js',
   'ghazali-logo-256-v1.webp'
 ]);
 

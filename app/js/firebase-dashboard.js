@@ -12,7 +12,7 @@ function applyHerbs(list){
   const legacyKeys=wordDetailLayout.order;
   for(const h of list){
     const code=h&&h.code;if(!code||(!publicEntryComplete(h)&&!publicTajIndex(h)))continue;
-    const KEYS=/^IB(?:-[TAMOFS])?\d{4,}$/.test(code)?[...new Set([...legacyKeys,...LG.flatMap(l=>Object.keys(h.fields?.[l]||{}))])]:/^MD\d{4,}$/.test(code)?[...new Set([...legacyKeys,...["mhy","origin","part","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","use","dose","mzr","contraindications","interactions","safety","quality","storage","refs"]])]:legacyKeys;
+    const KEYS=/^IB(?:-[TAMOFS])?\d{4,}$/.test(code)?[...new Set([...legacyKeys,...LG.flatMap(l=>Object.keys(h.fields?.[l]||{}))])]:/^MD\d{4,}$/.test(code)?[...new Set([...legacyKeys,...["mhy","origin","part","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","use","dose","mzr","contraindications","interactions","safety","quality","storage","refs","nutrition"]])]:legacyKeys;
     const ibn=/^IB(?:-[TAMOFS])?\d{4,}$/.test(code), nm=h.names||{};if(ibn&&!nm.ar)nm.ar=h.originalName||"";if(h.fields)delete h.fields.ar;
     let p=H.find(x=>x.taj&&x.taj[0]===code),rec=wordDetailLayout.records[code];
     if(!p){

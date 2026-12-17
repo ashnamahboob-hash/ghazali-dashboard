@@ -351,3 +351,6 @@
 .bk.ibn-reader .bk-refs.bk-ibn-refs{margin:0}
 @media(min-width:601px){.bk.ibn-reader .bk-main{padding-inline:18px}}
 @media(max-width:360px){.bk.ibn-reader .bk-main{padding-inline:8px}.bk.ibn-reader .bk-photos{padding-inline:6px}.bk.ibn-reader .bk-ibn-photo-panel .ps-row{gap:4px}}
+
+/* Food catalogue cards; show different units as values, not misleading percentage bars. */
+.bk .gk-food-hero img{display:block;width:100%;height:auto}.bk .gk-food-hero figcaption{font-size:.85em;padding:.6rem;text-align:center}.bk .gk-food-basis{font-size:.92em;color:var(--bk-muted);margin:.55rem 0}.bk .gk-food-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;list-style:none;padding:0;margin:.7rem 0}.bk .gk-food-grid li{border:1px solid var(--bk-border);border-radius:15px;background:var(--bk-card);padding:.68rem;display:grid;gap:.3rem;min-width:0}.bk .gk-food-grid li svg{width:24px;height:24px;color:var(--bk-green)}.bk .gk-food-grid li span{font-size:.94em;line-height:1.45;overflow-wrap:anywhere}.bk .gk-food-grid li strong{font-size:1.26em;color:var(--bk-green);line-height:1.28}.bk .gk-food-grid li small{font-size:.62em;font-weight:600;color:var(--bk-muted)}
