@@ -28,7 +28,8 @@ for(const [k,d] of Object.entries(a2DeleteCopy))Object.assign(authCopy[k],{delet
 function a2DeleteControl(disabled){
  if(window.NativeAccount||!window.gkCloudflareUser)return '';
  const d=a2DeleteCopy[lang]||a2DeleteCopy.en;
- return '<section class="a2-delete"><button type="button" class="a2-delete-open" onclick="document.getElementById(\'a2-delete-dialog\').showModal()"'+disabled+'>'+d.action+'</button>'+((accountBusy||String(accountMessage).startsWith('delete_'))?'<p role="status">'+esc(authStatus())+'</p>':'')+
+ const trash='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg>';
+ return '<section class="a2-delete"><button type="button" class="a2-delete-open" onclick="document.getElementById(\'a2-delete-dialog\').showModal()"'+disabled+'><span class="a2-delete-icon">'+trash+'</span><span>'+d.action+'</span></button>'+((accountBusy||String(accountMessage).startsWith('delete_'))?'<p role="status">'+esc(authStatus())+'</p>':'')+
   '<dialog id="a2-delete-dialog" class="a2-delete-dialog" aria-labelledby="a2-delete-title" aria-describedby="a2-delete-text"><h3 id="a2-delete-title">'+d.action+'</h3><p id="a2-delete-text">'+d.intro+'</p>'+
   '<form method="dialog" class="a2-delete-actions"><button type="submit" class="a2-ghost" autofocus>'+d.cancel+'</button><button type="button" class="a2-delete-confirm" onclick="this.closest(\'dialog\').close();beginAccountAction(\'deleteAccount\')">'+d.confirm+'</button></form></dialog></section>';
 }
