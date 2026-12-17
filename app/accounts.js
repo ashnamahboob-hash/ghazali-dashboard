@@ -91,6 +91,14 @@ window.WebAccount={
  updateName(name){return action(async()=>{const r=await api('account/profile',{...(window.gkProfile||{}),displayName:name});cfUser={...cfUser,displayName:r.profile.displayName};user=cfUser;window.gkWebUser=cfUser;if(window.receiveProfile)window.receiveProfile(r.profile)},'profile_saved')},
  verifyEmail(){return action(async()=>{throw {code:'verify_unavailable'}},'')},
  refresh(){return action(async()=>{const r=await api('account/me');cfUser=normalized(r.user);await changed(cfUser)},'refreshed')},
+ deleteAccount(){return action(async()=>{
+  const uid=cfUser?.uid;if(!uid)throw {code:'sign_in_required'};
+  await api('account/delete',{confirm:true});
+  for(const k of personal){try{localStorage.removeItem(accountKey(k,uid))}catch{}}
+  cfUser=null;serviceToken=null;serviceTokenPending=null;
+  accountMode='login';authDraftEmail='';authDraftName='';
+  await changed(null);
+ },'account_deleted')},
  signOut(){return action(async()=>{if(cfUser)await api('account/logout',{});cfUser=null;serviceToken=null;serviceTokenPending=null;await changed(null)},'signed_out')}
 };
 async function boot(){

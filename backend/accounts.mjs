@@ -136,6 +136,25 @@ export async function accountRequest(request,env){
   return await completeMail(env,request,await readBody(request),path.endsWith('/verify')?'verify_email':'reset_password');
  }
  const u=await session(env,request);if(!u)return reply({error:'sign_in_required'},401);
+ if(path==='/v1/account/delete'&&method==='POST'){
+  if(url.hostname!=='app.ghazalikhazana.com')return reply({error:'not_found'},404);
+  const b=await readBody(request);if(b.confirm!==true)return reply({error:'delete_confirm_required'},400);
+  const proof=await hash(readCookie(request)), cutoff=now()-900;
+  const protectedName=await env.DB.prepare("SELECT 1 AS protected FROM admin_local_roles WHERE lower(email)=lower(?) UNION ALL SELECT 1 FROM app_professional_access WHERE account_id=? AND lower(approved_by)=lower(?) LIMIT 1").bind(u.email,u.id,u.email).first();
+  if(protectedName)return reply({error:'delete_protected'},403);
+  const current=await env.DB.prepare('SELECT 1 FROM app_sessions WHERE account_id=? AND token_hash=? AND created_at>=? AND expires_at>?').bind(u.id,proof,cutoff,now()).first();
+  if(!current)return reply({error:'delete_sign_in_again'},403);
+  const hasMedia=await env.DB.prepare("SELECT 1 FROM app_feedback WHERE account_id=? AND COALESCE(media_key,'')<>'' LIMIT 1").bind(u.id).first();if(hasMedia)return reply({error:'delete_media_support'},409);
+  const target="SELECT a.id FROM app_accounts a JOIN app_sessions s ON s.account_id=a.id WHERE a.id=? AND s.token_hash=? AND s.created_at>=? AND s.expires_at>? AND a.disabled=0 AND NOT EXISTS(SELECT 1 FROM admin_local_roles r WHERE lower(r.email)=lower(a.email)) AND NOT EXISTS(SELECT 1 FROM app_professional_access p WHERE p.account_id=a.id AND lower(p.approved_by)=lower(a.email)) AND NOT EXISTS(SELECT 1 FROM app_feedback f WHERE f.account_id=a.id AND COALESCE(f.media_key,'')<>'')";
+  const args=[u.id,proof,cutoff,now()];
+  const done=await env.DB.batch([
+   env.DB.prepare('DELETE FROM app_feedback WHERE account_id IN ('+target+')').bind(...args),
+   env.DB.prepare('UPDATE official_mail SET account_id=NULL WHERE account_id IN ('+target+')').bind(...args),
+   env.DB.prepare('DELETE FROM app_accounts WHERE id IN ('+target+')').bind(...args)
+  ]);
+  if(!done[2]?.meta?.changes)return reply({error:'delete_sign_in_again'},403);
+  return reply({ok:true},200,{'Set-Cookie':cookie('',0)});
+ }
  if(path==='/v1/account/service-token'&&method==='POST'){
   if(!u.email_verified)return reply({error:'email_verification_required'},403);
   if(!await throttle(env,request,'service-token',u.id,20,900))return reply({error:'too_many_requests'},429);

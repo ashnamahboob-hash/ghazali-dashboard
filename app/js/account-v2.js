@@ -18,6 +18,20 @@ Object.assign(authCopy.ps,{google_failed:'له ګوګل سره ننوتل ونه
 Object.assign(authCopy.fa,{google_failed:'ورود با گوگل انجام نشد. دوباره تلاش کنید یا از ایمیل استفاده کنید.',google_existing:'با این ایمیل حسابی وجود دارد. با ایمیل و رمز عبور وارد شوید.',google_cancelled:'ورود با گوگل لغو شد.',google_unavailable:'ورود با گوگل فعلاً فعال نیست.'});
 Object.assign(authCopy.ur,{google_failed:'گوگل سے لاگ اِن نہیں ہو سکا۔ دوبارہ کوشش کریں یا ای میل استعمال کریں۔',google_existing:'اس ای میل کا اکاؤنٹ پہلے سے موجود ہے۔ ای میل اور پاس ورڈ سے لاگ اِن کریں۔',google_cancelled:'گوگل سے لاگ اِن منسوخ ہو گیا۔',google_unavailable:'گوگل سے لاگ اِن ابھی فعال نہیں ہے۔'});
 Object.assign(authCopy.en,{google_failed:'Google sign-in didn’t work. Try again or use email.',google_existing:'An account with this email already exists. Sign in with your email and password.',google_cancelled:'Google sign-in was canceled.',google_unavailable:'Google sign-in isn’t available right now.'});
+const a2DeleteCopy={
+ ps:{action:'خپل حساب ړنګ کړئ',confirm:'هو، حساب مي ړنګ کړئ',cancel:'بېرته',intro:'ستاسي پروفایل، خوندي سوي بوټي، د کتلو مخینه او د اپ نظرونه د تل لپاره ړنګېږي. دفتر ته لېږل سوي برېښنالیکونه جلا ساتل کېږي.',recent:'د امنیت لپاره له حسابه ووځئ، بیا ننوځئ او د ړنګولو تڼۍ ووهئ.',protected:'دا د مدیریت حساب دی او له دې ځایه نه ړنګېږي.',done:'ستاسي حساب ړنګ سو.',support:'د حساب د ړنګولو لپاره د غزالي له دفتر سره اړیکه ونیسئ.'},
+ fa:{action:'حذف حساب من',confirm:'بله، حسابم حذف شود',cancel:'بازگشت',intro:'پروفایل، گیاهان ذخیره‌شده، تاریخچه و بازخوردهای برنامه برای همیشه حذف می‌شوند. ایمیل‌های فرستاده‌شده به دفتر جداگانه نگهداری می‌شوند.',recent:'برای امنیت، خارج شوید، دوباره وارد شوید و حذف حساب را بزنید.',protected:'حساب مدیریتی از اینجا حذف نمی‌شود.',done:'حساب شما حذف شد.',support:'برای حذف حساب با دفتر غزالی تماس بگیرید.'},
+ ur:{action:'میرا اکاؤنٹ حذف کریں',confirm:'ہاں، میرا اکاؤنٹ حذف کریں',cancel:'واپس',intro:'آپ کا پروفائل، محفوظ پودے، دیکھنے کی تاریخ اور ایپ میں دی گئی آرا ہمیشہ کے لیے حذف ہو جائیں گی۔ دفتر کو بھیجی گئی ای میل الگ محفوظ رہتی ہے۔',recent:'حفاظت کے لیے لاگ آؤٹ کر کے دوبارہ لاگ اِن کریں، پھر اکاؤنٹ حذف کریں۔',protected:'انتظامی اکاؤنٹ یہاں سے حذف نہیں کیا جا سکتا۔',done:'آپ کا اکاؤنٹ حذف ہو گیا۔',support:'اکاؤنٹ حذف کرنے کے لیے غزالی کے دفتر سے رابطہ کریں۔'},
+ en:{action:'Delete my account',confirm:'Yes, delete my account',cancel:'Go back',intro:'Your profile, saved plants, viewing history and app feedback will be permanently deleted. Emails already sent to the office are kept separately.',recent:'For security, sign out, sign back in, then choose Delete my account again.',protected:'Management accounts cannot be deleted here.',done:'Your account was deleted.',support:'Contact the Ghazali office for help deleting this account.'}
+};
+for(const [k,d] of Object.entries(a2DeleteCopy))Object.assign(authCopy[k],{delete_sign_in_again:d.recent,delete_protected:d.protected,delete_media_support:d.support,account_deleted:d.done});
+function a2DeleteControl(disabled){
+ if(window.NativeAccount||!window.gkCloudflareUser)return '';
+ const d=a2DeleteCopy[lang]||a2DeleteCopy.en;
+ return '<section class="a2-delete"><button type="button" class="a2-delete-open" onclick="document.getElementById(\'a2-delete-dialog\').showModal()"'+disabled+'>'+d.action+'</button>'+((accountBusy||String(accountMessage).startsWith('delete_'))?'<p role="status">'+esc(authStatus())+'</p>':'')+
+  '<dialog id="a2-delete-dialog" class="a2-delete-dialog" aria-labelledby="a2-delete-title" aria-describedby="a2-delete-text"><h3 id="a2-delete-title">'+d.action+'</h3><p id="a2-delete-text">'+d.intro+'</p>'+
+  '<form method="dialog" class="a2-delete-actions"><button type="submit" class="a2-ghost" autofocus>'+d.cancel+'</button><button type="button" class="a2-delete-confirm" onclick="this.closest(\'dialog\').close();beginAccountAction(\'deleteAccount\')">'+d.confirm+'</button></form></dialog></section>';
+}
 const a2EditCopy={
  ps:['پروفایل سمول','لغوه کول'],
  fa:['ویرایش پروفایل','لغو'],
@@ -158,7 +172,7 @@ function accountPage(){
    (needProfile?'<div class="a2-welcome"><span class="acct-bic">'+ic('heart')+'</span><span><b>'+c.welcomeTitle+'</b><span>'+c.welcomeText+'</span></span></div>':'')+
    a2profileCard(offline)+
    accountBenefits()+
-   '<button type="button" class="a2-ghost a2-out" onclick="beginAccountAction(\'signOut\')"'+offline+'>'+c.logout+'</button></div>';
+   '<button type="button" class="a2-ghost a2-out" onclick="beginAccountAction(\'signOut\')"'+offline+'>'+c.logout+'</button>'+a2DeleteControl(offline)+'</div>';
  }
  if(accountMode==='signup')accountMode='login';
  const reset=accountMode==='reset',title=c[reset?'reset':'login'], copy=a2AccessCopy[lang]||a2AccessCopy.en;

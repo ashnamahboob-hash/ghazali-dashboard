@@ -88,3 +88,15 @@ html[dir=rtl] .a2-in select{background-position:20px 50%,14px 50%}
 .a2-access-links{margin-block-start:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
 .a2-access-links .a2-link{width:auto;min-height:44px;margin:0;padding-inline:0}
 .a2-access-links .a2-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.a2-delete{padding:10px 0 2px;text-align:center}
+.a2-delete-open{background:none;border:0;cursor:pointer;color:var(--a2-danger,#a62931);font:inherit;font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.a2-delete-open:disabled{opacity:.55;cursor:default}
+.a2-delete p{margin:2px 6px 6px;line-height:1.65}
+.a2-delete-dialog{border:1px solid #ead5d4;border-radius:18px;padding:20px;width:min(90vw,430px);max-width:90vw;color:#1b3129;background:#fffdfb;text-align:start}
+.a2-delete-dialog::backdrop{background:#12221bb3}
+.a2-delete-dialog h3{margin:0 0 8px}
+.a2-delete-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:end;margin-top:15px}
+.a2-delete-actions button{font:inherit;min-height:44px;font-weight:700}
+.a2-delete-confirm{border:0;border-radius:10px;background:#a62931;color:white;padding:8px 14px;cursor:pointer}
+.a2-delete button:focus-visible,.a2-delete-dialog button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
