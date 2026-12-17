@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v130-food-lower';
+const VERSION = 'gk-shell-v131-anar-png';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -22,6 +22,7 @@ const SHELL = [
   'icon-maskable-512.png',
   // Split app shell: styles, data chunks, and JavaScript modules.
   'data/images.js',
+  'data/md0002-fruit.png',
   ...SCENE_PHOTOS,
   'hero-scenes/credits.html',
   'website-assets/taj-mufradat-banner-v4.webp',
@@ -36,7 +37,7 @@ const SHELL = [
   'css/afghan-plants.css?v=4',
   'css/account-v2.css?v=6',
   'css/settings.css?v=3',
-  'css/book-design.css?v=30',
+  'css/book-design.css?v=31',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
   'js/core.js?v=55',
@@ -50,7 +51,7 @@ const SHELL = [
   'js/hardware-back.js?v=2',
   'js/afghan-plants.js?v=6',
   'data/molecules.js?v=2',
-  'js/book-design.js?v=42',
+  'js/book-design.js?v=43',
   'js/taj-chem-sheet.js?v=1',
   // Cache this independent section for direct home-screen navigation.
   'mufrad-aza/index.html',

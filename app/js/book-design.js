@@ -253,7 +253,7 @@ var GK_POM_READER=[
  {basis:'ہر ۱۰۰ گرام تازہ دانوں میں', groups:['وٹامن','معدنیات','دیگر غذائی اجزا'], benefits:'غذائی اجزا کے فائدے', explanations:['وٹامن سی مدافعتی نظام کے معمول کے کام میں مدد دیتا ہے۔','پوٹاشیم پٹھوں اور اعصابی نظام کے معمول کے کام کے لیے ضروری ہے۔','فائبر آنتوں کی باقاعدگی میں مدد دیتا ہے۔'], eating:'انار کیسے کھائیں؟', serving:'تازہ دانے سادہ کھائیں، سلاد پر ڈالیں یا دہی کے ساتھ ملائیں۔', recipe:'انار کا دہی', ingredients:['ایک پیالی سادہ دہی','آدھی پیالی انار کے دانے','تازہ پودینے کے چند پتے'], step:'دہی پیالے میں ڈالیں اور اس میں انار کے دانے اور کٹا ہوا پودینہ ملا دیں۔', intro:'انار کا چھلکا سخت اور اندر کے دانے رس بھرے ہوتے ہیں۔', forms:'تازہ دانے، رس اور انار دانہ', safe:'خوراک کی صفائی', refs:'حوالے اور تصویر کی تفصیل'},
  {basis:'Per 100 g of fresh arils', groups:['Vitamins','Minerals','Other nutrients'], benefits:'What the nutrients do', explanations:['Vitamin C supports normal immune function.','Potassium is essential for normal muscle and nerve function.','Fiber helps keep bowel movements regular.'], eating:'How to eat pomegranate', serving:'Eat the fresh arils as they are, scatter them over a salad, or stir them into yogurt.', recipe:'Pomegranate yogurt', ingredients:['1 cup plain yogurt','½ cup pomegranate arils','A few fresh mint leaves'], step:'Put the yogurt in a bowl and stir in the arils and chopped mint.', intro:'A firm rind surrounds the juicy edible arils.', forms:'Fresh arils, juice and anardana', safe:'Food hygiene', refs:'Sources and photo credit'}
 ];
-var GK_POM_PHOTO='https://commons.wikimedia.org/wiki/File:Punica_granatum_fruit_Grenade.jpg';
+var GK_POM_MIZAJ=[{"label":"مزاج په دودیز طب کي","note":"د تاج‌المفردات له مخي، د انار مزاج د خوند له ډول سره توپیر لري.","rows":[["خواږه انار","په لومړۍ درجه کي ساړه او لامده دي."],["تروش انار","په دوهمه درجه کي سوړ او وچ دی."],["تروه خواږه انار","په لومړۍ درجه کي ساړه او لامده دي. د حکیم کبیرالدین صاحب په وینا، مزاج یې اعتدال ته مایل دی."]],"credit":"د انار انځور د مصنوعي ځیرکتیا په مرسته جوړ سوی."},{"label":"مزاج در طب سنتی","note":"در تاج‌المفردات، مزاج انار بر اساس نوع مزه فرق دارد.","rows":[["انار شیرین","در درجۀ اول سرد و تر است."],["انار ترش","در درجۀ دوم سرد و خشک است."],["انار میخوش (انار ترش و شیرین)","در درجۀ اول سرد و تر است. به گفتۀ حکیم کبیرالدین، مزاج آن مایل به اعتدال است."]],"credit":"تصویر انار با هوش مصنوعی ساخته شده است."},{"label":"روایتی طب میں مزاج","note":"تاج المفردات میں انار کا مزاج ذائقے کی قسم کے مطابق درج ہے۔","rows":[["انار شیریں","انار شیریں پہلے درجے میں سرد، تر ہے۔"],["انار ترش","سرد و خشک بدرجہ دوئم۔"],["انار میخوش","سرد و تر درجہ اول بقول حکیم کبیر الدین صاحب مائل بہ اعتدال۔"]],"credit":"انار کی تصویر مصنوعی ذہانت سے بنائی گئی ہے۔"},{"label":"Temperament in Unani medicine","note":"Taj al-Mufradat describes temperament separately for each taste category.","rows":[["Sweet pomegranate","Cold and moist in the first degree."],["Sour pomegranate","Cold and dry in the second degree."],["Sweet-and-sour pomegranate","Cold and moist in the first degree. According to Hakim Kabiruddin, its temperament tends towards equilibrium."]],"credit":"Pomegranate image generated with AI."}];
 var GK_POM_EDUCATION=['https://ods.od.nih.gov/factsheets/VitaminC-Consumer/','https://ods.od.nih.gov/factsheets/Potassium-Consumer/','https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition'];
 function pomBenefits(d){return '<ul class="gk-pom-benefits">'+d.explanations.map(function(line){return '<li>'+esc(line)+'</li>'}).join('')+'</ul>'}
 function pomEating(d){return '<p class="gk-pom-serving">'+esc(d.serving)+'</p><article class="gk-pom-recipe"><h3>'+mdIcon('part')+esc(d.recipe)+'</h3><ul>'+d.ingredients.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p>'+esc(d.step)+'</p></article>'}
@@ -540,15 +540,17 @@ function build(plant,previewRecord,indexOnly){
   var pom=pomReader?GK_POM_LOWER[ml]:null;
   var foodRefs=(F.refs||[]).map(b=>[b.subtitle,b.text].filter(Boolean).join(': ')).join('\n');
   if(pom){
-   [["benefits",pomReader.benefits],["eating",pomReader.eating],["forms",pomReader.forms],["a",pom.identity],["d",pom.store]].forEach(function(pair){foodLabels[pair[0]]=Array(4).fill(pair[1])});
+   var mizaj=GK_POM_MIZAJ[ml];
+   [["benefits",pomReader.benefits],["eating",pomReader.eating],["forms",pomReader.forms],["temperament",mizaj.label],["a",pom.identity],["d",pom.store]].forEach(function(pair){foodLabels[pair[0]]=Array(4).fill(pair[1])});
    foodChapter('bk-food-nutrition','c','flask',foodNutrition(F.nutrition,ml,pomReader));
    foodChapter('bk-food-benefits','benefits','heart',pomBenefits(pomReader));
    foodChapter('bk-food-eating','eating','leaf',pomEating(pomReader));
    foodChapter('bk-food-forms','forms','leaf',pomRows(pom.forms));
+   foodChapter('bk-food-mizaj','temperament','book','<p class="gk-pom-mizaj-note">'+esc(mizaj.note)+'</p>'+pomRows(mizaj.rows));
    foodChapter('bk-food-identity','a','globe',pomRows(pom.tree));
    foodChapter('bk-food-storage','d','box',pomStorage(pom.steps));
-   var extra=GK_POM_LINKS.map(function(url,i){return pom.sources[i]+': '+url}).concat(GK_POM_EDUCATION.map(function(url,i){return pomReader.groups[i]+': '+url}),['Jebulon · CC0: '+GK_POM_PHOTO]);
-   pomSources=gkReferenceList((foodRefs?foodRefs+'\n':'')+extra.filter(function(x){return !foodRefs.includes(x.slice(x.indexOf('https://')))}).join('\n'));
+   var extra=GK_POM_LINKS.map(function(url,i){return pom.sources[i]+': '+url}).concat(GK_POM_EDUCATION.map(function(url,i){return pomReader.groups[i]+': '+url}),mizaj.rows.map(function(r,i){return 'تاج‌المفردات · '+r[0]+' · '+['TM-PL-0051','TM-PL-0049','TM-PL-0053'][i]+' ('+['9–11','12','11–12'][i]+')'}).concat([mizaj.credit]));
+   pomSources=gkReferenceList((foodRefs?foodRefs+'\n':'')+extra.filter(function(x){var at=x.indexOf('https://');return at<0||!foodRefs.includes(x.slice(at))}).join('\n'));
   }else{
    foodChapter('bk-food-identity','a','leaf',paras(F.mhy,dir)+paras(F.origin,dir));
    foodChapter('bk-food-edible','b','leaf',paras(has('use')?F.use:F.part,dir));
@@ -635,7 +637,7 @@ function build(plant,previewRecord,indexOnly){
  var hasPhoto=false;
  try{var ph=window.HERB_PHOTOS&&window.HERB_PHOTOS[plant.taj[0]];hasPhoto=!!(ph&&PH_KEYS.some(function(k){return ph[k]}))}catch(e){}
  var fig=hasPhoto?'<div class="bk-photos">'+stagePhotoSlots(false,plant)+'</div>'
-  :pomReader?'<figure class="bk-plate gk-food-hero"><img width="960" height="639" src="/data/md0002-cc0.jpg" alt="'+esc(name)+'"></figure>'
+  :pomReader?'<figure class="bk-plate gk-food-hero gk-pom-cutout"><img width="720" height="480" src="/data/md0002-fruit.png" alt="'+esc(name)+'" fetchpriority="high" decoding="async"></figure>'
   :ibn?'':'<figure class="bk-plate"><div class="bk-svgbox">'+plate(sci,name)+'</div><figcaption>'+(sci?'<em>'+esc(sci)+'</em>':'')+'</figcaption></figure>';
 
  /* references */

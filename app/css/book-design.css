@@ -398,3 +398,10 @@
 .bk.gk-pom-reader .gk-pom-steps{list-style:none;counter-reset:gk-pom-step}
 .bk.gk-pom-reader .gk-pom-steps>li{counter-increment:gk-pom-step;position:relative;padding-inline-start:44px}
 .bk.gk-pom-reader .gk-pom-steps>li::before{content:counter(gk-pom-step);position:absolute;inset-inline-start:11px;top:11px;display:grid;place-items:center;inline-size:23px;block-size:23px;border:1px solid var(--bk-border);border-radius:8px;color:var(--bk-green);font:700 .77em/1 system-ui;font-variant-numeric:tabular-nums}
+
+/* Warm, branded stage for the transparent app illustration; keep dark mode readable. */
+.bk.gk-pom-reader .gk-pom-cutout{padding:9px 16px 5px;background:#f7f3e7;border:1px solid #e6deca;border-radius:20px;box-shadow:none}
+.bk.gk-pom-reader[data-paper=night] .gk-pom-cutout{background:#263b32;border-color:#536558}
+.bk.gk-pom-reader .gk-pom-cutout img{width:100%;height:auto;max-height:250px;aspect-ratio:3/2;object-fit:contain;display:block;margin:auto}
+.bk.gk-pom-reader .gk-pom-mizaj-note{margin:0 0 3px;color:var(--bk-muted);font-size:.92em;line-height:1.55}
+.bk.gk-pom-reader #bk-food-mizaj .gk-pom-rows{border-inline-start:3px solid #b09143}
