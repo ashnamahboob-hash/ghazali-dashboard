@@ -80,7 +80,7 @@ window.gkUpload=window.gkCloudflareUpload;
 window.gkSendFb=x=>{if(x&&!x.sent&&cfUser)window.gkCloudflareUpload(x,null)};
 window.WebAccount={
  emailPassword(signup,email,password,name){return action(async()=>{
-  if(signup){await api('account/signup',{email,lang});return;}
+  if(signup)throw {code:'signup_use_google'};
   const result=await api('account/login',{email,password});cfUser=normalized(result.user);await changed(cfUser);
  },signup?'verification_sent':'signed_in')},
  google(){if(googleEnabled)location.assign('/v1/account/google/start')},

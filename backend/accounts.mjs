@@ -124,6 +124,7 @@ export async function accountRequest(request,env){
  if(path==='/v1/account/me'&&method==='GET'){
   const u=await session(env,request);return reply({user:u?publicUser(u):null});
  }
+ if(path==='/v1/account/signup'&&['app.ghazalikhazana.com','ghazali-herbs.ghazalikhazana.workers.dev'].includes(url.hostname))return reply({error:'signup_use_google'},405);
  if(path==='/v1/account/signup'||path==='/v1/account/reset'){
   if(method!=='POST')return reply({error:'method_not_allowed'},405);
   if(!env.RESEND_API_KEY)return reply({error:'email_delivery_not_configured'},503);

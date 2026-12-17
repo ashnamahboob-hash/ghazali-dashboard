@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v125-google-account';
+const VERSION = 'gk-shell-v126-google-signup';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -9,7 +9,7 @@ const SHELL = [
   './',
   'index.html',
   'app.html',
-  'accounts.js?v=12',
+  'accounts.js?v=13',
   'account-utils.mjs',
   'ghazali-gemini.js?v=10',
   'ghazali_all_100_plants_final.json',
@@ -40,7 +40,7 @@ const SHELL = [
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
   'js/core.js?v=55',
-  'js/account-v2.js?v=9',
+  'js/account-v2.js?v=10',
   'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=15',
   'js/plantnet-id.js?v=3',

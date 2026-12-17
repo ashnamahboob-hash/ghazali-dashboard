@@ -9,10 +9,10 @@ Object.assign(authCopy.ur,{profile:'میری پروفائل',profileIntro:'اپ�
 Object.assign(authCopy.en,{profile:'My profile',profileIntro:'Complete your details. They are kept only in your account.',complete:'complete',occupation:'Occupation',organization:'Workplace or school (optional)',province:'Province or country',phone:'Phone number (optional)',choose:'Choose',otherCountry:'Other country',saveProfile:'Save profile',welcomeTitle:'Welcome!',welcomeText:'Complete your profile: choose your occupation and province.',invalid_phone:'Enter a valid number (digits, + and -).',invalid_org:'Use at most 80 characters.',invalid_job:'Choose your occupation.',profile_ok:'Profile saved.',provider_disabled:'This sign-in method is not enabled in Firebase yet.',domain_unauthorized:'This page address is not in Firebase authorized domains.',google_webview:'Google does not allow sign-in inside an in-app browser. Open this page in Chrome, or use email and password.',popup_blocked:'The browser blocked the pop-up. Please try again.',redirecting:'Going to Google…'});
 let a2ProfileDraft={};
 const a2AccessCopy={
- ps:{loginIntro:'په خپل برېښنالیک او پاسورډ حساب ته ننوځئ.',signupIntro:'یوازي خپل برېښنالیک ولیکئ. نوم او پاسورډ د تایید له لینک څخه ټاکئ.',signupSend:'د تایید لینک راولېږئ',resetIntro:'خپل برېښنالیک ولیکئ چي د نوي پاسورډ لینک درولېږو.'},
- fa:{loginIntro:'با ایمیل و رمز عبور خود وارد شوید.',signupIntro:'فقط ایمیل خود را وارد کنید. نام و رمز را از طریق پیوند تأیید تعیین کنید.',signupSend:'ارسال پیوند تأیید',resetIntro:'ایمیل خود را وارد کنید تا پیوند تعیین رمز تازه را بفرستیم.'},
- ur:{loginIntro:'اپنے ای میل اور پاس ورڈ سے لاگ اِن کریں۔',signupIntro:'صرف اپنا ای میل لکھیں۔ تصدیقی لنک سے نام اور پاس ورڈ مقرر کریں۔',signupSend:'تصدیقی لنک بھیجیں',resetIntro:'نئے پاس ورڈ کا لنک حاصل کرنے کے لیے اپنا ای میل لکھیں۔'},
- en:{loginIntro:'Sign in with your email and password.',signupIntro:'Enter your email. Set your name and password from the verification link.',signupSend:'Send verification link',resetIntro:'Enter your email to receive a password reset link.'}
+ ps:{loginIntro:'که پخوانی حساب لرئ، په برېښنالیک او پاسورډ ننوځئ.',resetIntro:'خپل برېښنالیک ولیکئ چي د نوي پاسورډ لینک درولېږو.'},
+ fa:{loginIntro:'اگر حساب قبلی دارید، با ایمیل و رمز عبور وارد شوید.',resetIntro:'ایمیل خود را وارد کنید تا پیوند تعیین رمز تازه را بفرستیم.'},
+ ur:{loginIntro:'اگر پہلے سے اکاؤنٹ ہے تو اپنے ای میل اور پاس ورڈ سے لاگ اِن کریں۔',resetIntro:'نئے پاس ورڈ کا لنک حاصل کرنے کے لیے اپنا ای میل لکھیں۔'},
+ en:{loginIntro:'Already have an account? Sign in with your email and password.',resetIntro:'Enter your email to receive a password reset link.'}
 };
 Object.assign(authCopy.ps,{google_failed:'له ګوګل سره ننوتل ونه سول. بیا هڅه وکړئ یا برېښنالیک وکاروئ.',google_existing:'په دې برېښنالیک لا حساب سته. د برېښنالیک او پاسورډ له لاري ننوځئ.',google_cancelled:'له ګوګل سره ننوتل لغوه سول.',google_unavailable:'د ګوګل لاره اوسمهال فعاله نه ده.'});
 Object.assign(authCopy.fa,{google_failed:'ورود با گوگل انجام نشد. دوباره تلاش کنید یا از ایمیل استفاده کنید.',google_existing:'با این ایمیل حسابی وجود دارد. با ایمیل و رمز عبور وارد شوید.',google_cancelled:'ورود با گوگل لغو شد.',google_unavailable:'ورود با گوگل فعلاً فعال نیست.'});
@@ -43,7 +43,7 @@ window.gkProfile={};window.gkProfileLoaded=false;
 window.receiveProfile=function(p){window.gkProfile=p&&typeof p==='object'?p:{};window.gkProfileLoaded=true;if(view==='usr'||view==='set')render();};
 var pendingView=null,accountNotice='';
 function gkGate(v){
- if(v==='id'&&accountReady&&!accountSignedIn){pendingView='id';accountNotice='id';accountMode='signup';return 'usr';}
+ if(v==='id'&&accountReady&&!accountSignedIn){pendingView='id';accountNotice='id';accountMode='login';return 'usr';}
  if(v!=='usr'){pendingView=null;accountNotice='';}
  return v;
 }
@@ -60,10 +60,10 @@ function gkGate(v){
   if(accountSignedIn&&pendingView){var v=pendingView;pendingView=null;accountNotice='';go(v);}
  };
 })();
-Object.assign(authCopy.ps,{needAccountId:'د بوټو پېژندنې لپاره لومړی حساب جوړ کړئ، یا که لرئ ننوځئ.'});
-Object.assign(authCopy.fa,{needAccountId:'برای شناخت گیاه ابتدا حساب بسازید، یا اگر دارید وارد شوید.'});
-Object.assign(authCopy.ur,{needAccountId:'پودے کی پہچان کے لیے پہلے اکاؤنٹ بنائیں، یا اگر ہے تو لاگ اِن کریں۔'});
-Object.assign(authCopy.en,{needAccountId:'To identify a plant, first create an account, or sign in if you have one.'});
+Object.assign(authCopy.ps,{needAccountId:'د بوټو پېژندنې لپاره لومړی حساب ته ننوځئ.'});
+Object.assign(authCopy.fa,{needAccountId:'برای شناخت گیاه ابتدا وارد حساب خود شوید.'});
+Object.assign(authCopy.ur,{needAccountId:'پودے کی پہچان کے لیے پہلے لاگ اِن کریں۔'});
+Object.assign(authCopy.en,{needAccountId:'Sign in to identify a plant.'});
 function a2svg(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';}
 var A2={
  mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
@@ -160,22 +160,21 @@ function accountPage(){
    accountBenefits()+
    '<button type="button" class="a2-ghost a2-out" onclick="beginAccountAction(\'signOut\')"'+offline+'>'+c.logout+'</button></div>';
  }
- const signup=accountMode==='signup',reset=accountMode==='reset',title=c[reset?'reset':signup?'signup':'login'], copy=a2AccessCopy[lang]||a2AccessCopy.en;
- const native=!!window.NativeAccount,offerGoogle=googleReady&&!reset;
+ if(accountMode==='signup')accountMode='login';
+ const reset=accountMode==='reset',title=c[reset?'reset':'login'], copy=a2AccessCopy[lang]||a2AccessCopy.en;
+ const offerGoogle=googleReady&&!reset;
  return bar(accountLabels[lang][0])+'<div class="a2 a2-access">'+
   '<section class="a2-hero" '+hero+'>'+appEmblem()+'<h3>'+title+'</h3>'+(!accountReady?'<p class="auth-error">'+c.unavailable+'</p>':'')+'</section>'+
   (accountNotice==='id'?'<div class="a2-welcome"><span class="acct-bic">'+ic('cam')+'</span><span><b>'+c.needAccountId+'</b></span></div>':'')+
   '<section class="a2-card">'+
   (offerGoogle?'<button type="button" class="a2-google" onclick="continueWithGoogle()"'+(!googleReady||accountBusy?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>'+c.google+'</span></button><div class="a2-or"><span>'+x.or+'</span></div>':'')+
-  '<p class="acct-help">'+(reset?copy.resetIntro:signup?(native?x.tag:copy.signupIntro):copy.loginIntro)+'</p>'+
+  '<p class="acct-help">'+(reset?copy.resetIntro:copy.loginIntro)+'</p>'+
   '<form id="auth-form" class="a2-form" onsubmit="checkAuthForm(event)">'+
-  (signup&&window.NativeAccount?a2field('auth-name','displayName',c.name,'user','autocomplete="name" maxlength="60" required dir="auto" value="'+esc(authDraftName)+'"'+disabled):'')+
   a2field('auth-email','email',c.email,'mail','type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" required value="'+esc(authDraftEmail)+'"'+disabled)+
-  (!reset&&(!signup||window.NativeAccount)?a2pass('auth-password','password',c.password,signup,disabled)+(signup?'<span class="a2-hint">'+c.hint+'</span>'+a2pass('auth-confirm','confirmPassword',c.confirm,signup,disabled):''):'')+
-  '<button type="submit" class="a2-cta"'+offline+'>'+(reset?c.sendReset:signup?(native?c.signup:copy.signupSend):c.login)+'</button>'+a2status()+'</form>'+
+  (!reset?a2pass('auth-password','password',c.password,false,disabled):'')+
+  '<button type="submit" class="a2-cta"'+offline+'>'+(reset?c.sendReset:c.login)+'</button>'+a2status()+'</form>'+
   '<div class="a2-access-links">'+
-  (reset||signup?'<button type="button" class="a2-link" onclick="changeAccountMode(\'login\')"'+disabled+'>'+c.backLogin+'</button>':
-    '<button type="button" class="a2-link" onclick="changeAccountMode(\'signup\')"'+disabled+'>'+c.signup+'</button>'+
+  (reset?'<button type="button" class="a2-link" onclick="changeAccountMode(\'login\')"'+disabled+'>'+c.backLogin+'</button>':
     '<button type="button" class="a2-link" onclick="changeAccountMode(\'reset\')"'+disabled+'>'+c.forgot+'</button>')+'</div></section>'+
   (window.gkProEntry?.()||'')+'</div>';
 }
