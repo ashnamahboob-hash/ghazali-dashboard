@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v132-food-demo';
+const VERSION = 'gk-shell-v133-food-font';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -23,6 +23,7 @@ const SHELL = [
   // Split app shell: styles, data chunks, and JavaScript modules.
   'data/images.js',
   'data/md0002-fruit.png',
+  'website-assets/gk-naskh-arabic.woff2',
   ...SCENE_PHOTOS,
   'hero-scenes/credits.html',
   'website-assets/taj-mufradat-banner-v4.webp',
@@ -37,7 +38,7 @@ const SHELL = [
   'css/afghan-plants.css?v=4',
   'css/account-v2.css?v=6',
   'css/settings.css?v=3',
-  'css/book-design.css?v=32',
+  'css/book-design.css?v=33',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
   'js/core.js?v=55',

@@ -462,3 +462,23 @@
 .gk-pom-reader .gk-pom-variety-table tbody tr+tr>*{border-top:1px solid var(--bk-border)}
 .gk-pom-reader .gk-pom-refs{margin:0;padding:1px 11px;background:var(--bk-card);border:1px solid var(--bk-border);border-radius:13px}
 .gk-pom-reader .gk-pom-mode button:focus-visible,.gk-pom-reader summary:focus-visible,.gk-pom-reader .bk-chip:focus-visible{outline:2px solid var(--bk-gold);outline-offset:2px}
+
+/* Reader typography: local Naskh for Pashto and Persian; preserve the other languages. */
+@font-face{font-family:"Ghazali Naskh";src:url("../website-assets/gk-naskh-arabic.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]){
+ font-family:"Ghazali Naskh","Noto Naskh Arabic",Tahoma,serif;
+ font-size:var(--bk-fs,17px);font-weight:500;line-height:1.75;
+}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .bk-ttl h1{font-size:1.1em;font-weight:700;line-height:1.3}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .bk-ttl p{font-size:.77em;line-height:1.35}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .bk-chip{font-size:.82em;line-height:1.35;font-weight:600}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-mode button{font-size:.84em;line-height:1.35;font-weight:700}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-identity h2{font-size:2.05em;line-height:1.27;font-weight:700}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-tags span,.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-facts dt{font-size:.78em;line-height:1.42}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-facts dd{font-size:.83em;font-weight:700;line-height:1.45}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-card-head h2{font-size:1.14em;font-weight:700;line-height:1.45}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) :is(.gk-pom-overview-intro,.gk-pom-mizaj-note,.gk-pom-rows dd,.gk-pom-steps p,.gk-pom-variety-table){font-size:.97em;line-height:1.65}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) :is(.gk-pom-rows dt,.gk-pom-steps h3,.gk-pom-nutrient h3,.gk-pom-recipe h3,.gk-pom-refs summary){font-size:1.03em;font-weight:700}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-quick-nutrients span{font-size:.94em}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-latin{font:500 .72em/1.48 system-ui,sans-serif}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) bdi{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
