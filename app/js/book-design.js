@@ -213,17 +213,51 @@ const MODERN_FIELDS={"chem_profile":["د کیمیاوي اجزاوو چارټ","
 var GK_POM_OPEN = [["افغان ډولونه","کندهاري","د افغانستان په ملي ټولګه کي د «کندهاري» په نوم څو جلا نمونې ثبت سوي دي. د یوې نمونې رنګ او خوند پر ټولو مه تطبیقوئ.","کندهاري مېخوش","د AFG6056 نمونې د ننګرهار د جلال‌اباد په ثبت کي د پخېدو وخت د اکتوبر درېیمه اوونۍ ښودل سوی؛ دا د هماغې نمونې ثبت دی، نه د ټولو کندهاري انارو موسم.","بې‌دانه","«بې‌دانه» هم د افغانستان په ملي ټولګه کي ثبت نوم دی. یوازې نوم د زړو د نرموالي یا د خوند د اندازې ثبوت نه دی.","تازه دانې","د کلک پوستکي او سپینو پردو دننه اوبجنې دانې دي. لاندي غذایي جدول د همدغو تازه دانو لپاره دی.","د انار جوس","د بوتل سوي جوس په ۱۰۰ ګرامه کي ۵۴ کیلوکالوري دي. دا د تازه کورني جوس یا کندهاري انار ځانګړې اندازه نه ده.","اناردانه","د تروش انار وچې سوي دانې دي، چي د خوړو د تروشولو او خوند لپاره کارېږي. د تازه دانو شمېرې پر اناردانه نه تطبیقېږي.","د ښه انار ټاکل","د خپل جسامت په پرتله دروند انار غوره کړئ چي پوستکی یې کلک وي او نرم یا خراب ځایونه ونه لري.","بشپړه مېوه او جلا دانې","بشپړ انار په یخچال کي وساتئ. جلا دانې په تړلي لوښي کي یخي وساتئ؛ د اوږدې ساتني لپاره یې کنګل کولای سئ.","حواله","افغان ملي ټولګه","د افغان انارو د بڼي څېړنه","د بوتل سوي جوس غذایي جدول","د اناردانې څېړنه","د انار ټاکل او ساتنه"],["ارقام افغانستان","کندهاری","در مجموعۀ ملی افغانستان چند نمونۀ جداگانه با نام «کندهاری» ثبت شده‌اند. رنگ و مزۀ یک نمونه را به همۀ آن‌ها نسبت ندهید.","کندهاری میخوش","در ثبت نمونۀ AFG6056 در جلال‌آباد ننگرهار، هفتۀ سوم اکتبر زمان رسیدن ذکر شده است. این تاریخ مربوط به همان نمونه است، نه فصل همۀ انارهای کندهاری.","بیدانه","«بیدانه» نیز نام ثبت‌شده در مجموعۀ ملی افغانستان است. نام به‌تنهایی نرمی هسته یا مزه را ثابت نمی‌کند.","دانه‌های تازه","دانه‌های آبدار درون پوست سخت و پرده‌های سفید قرار دارند. جدول غذایی پایین برای همین دانه‌های تازه است.","آب انار","هر ۱۰۰ گرام از آب انار بوتلی ۵۴ کیلوکالری دارد. این رقم برای آب انار تازهٔ خانگی یا انار کندهاری سنجیده نشده است.","اناردانه","دانه‌های خشک‌شدۀ انار ترش برای ترش‌کردن و مزه‌دادن غذا به کار می‌روند. ارقام دانه‌های تازه را به اناردانه تعمیم ندهید.","انتخاب انار","اناری را انتخاب کنید که نسبت به اندازۀ خود سنگین باشد و پوست سفت و بدون بخش نرم یا خراب داشته باشد.","میوۀ سالم و دانه‌های جداشده","انار سالم را در یخچال بگذارید. دانه‌های جداشده را در ظرف دربسته سرد نگه دارید یا برای نگهداری طولانی‌تر منجمد کنید.","منبع","مجموعۀ ملی افغانستان","پژوهش ریخت‌شناسی انار افغانستان","جدول غذایی آب انار بوتلی","پژوهش اناردانه","انتخاب و نگهداری انار"],["افغان اقسام","قندھاری","افغانستان کے قومی ذخیرے میں «قندھاری» نام سے کئی الگ نمونے درج ہیں۔ ایک نمونے کی رنگت اور ذائقہ تمام نمونوں پر لاگو نہ کریں۔","قندھاری میخوش","جلال آباد، ننگرہار میں نمونہ AFG6056 کے ریکارڈ میں اکتوبر کے تیسرے ہفتے کی پختگی درج ہے۔ یہ اسی نمونے کی تاریخ ہے، سب قندھاری اناروں کا موسم نہیں۔","بے دانہ","«بے دانہ» بھی افغان قومی ذخیرے میں ایک درج نام ہے۔ محض نام سے بیج کی نرمی یا ذائقہ ثابت نہیں ہوتا۔","تازہ دانے","سخت چھلکے اور سفید جھلیوں کے اندر رس بھرے دانے ہوتے ہیں۔ نیچے کی غذائی جدول انہی تازہ دانوں کی ہے۔","انار کا رس","بوتل بند انار کے رس کے ۱۰۰ گرام میں ۵۴ کلوکیلوری ہیں۔ یہ تازہ گھریلو رس یا قندھاری انار کی الگ پیمائش نہیں۔","انار دانہ","ترش انار کے خشک دانے کھانوں کو ترشی اور ذائقہ دینے کے لیے استعمال ہوتے ہیں۔ تازہ دانوں کی غذائی قدریں ان پر لاگو نہیں ہوتیں۔","انار کا انتخاب","اپنے حجم کے لحاظ سے بھاری انار چنیں جس کا چھلکا سخت ہو اور نرم یا خراب حصے نہ ہوں۔","سالم پھل اور الگ دانے","سالم پھل یخچال میں رکھیں۔ الگ کیے ہوئے دانے بند برتن میں ٹھنڈے رکھیں؛ زیادہ مدت کے لیے منجمد کر سکتے ہیں۔","حوالہ","افغان قومی ذخیرہ","افغان انار کی ساختی تحقیق","بوتل بند رس کی غذائی جدول","انار دانے کی تحقیق","انار کا انتخاب اور ذخیرہ"],["Afghan varieties","Kandahari","Afghanistan’s national collection records several distinct accessions under the name ‘Kandahari’. Color and flavor from one accession should not be attributed to all of them.","Kandahari May Khush","The record for accession AFG6056 in Jalalabad, Nangarhar, lists maturity in the third week of October. This is one local record, not a calendar for all Kandahari pomegranates.","Bedana","‘Bedana’ is also recorded in the Afghan national collection. The name alone does not establish seed softness or flavor.","Fresh arils","These are the juicy seeds and their translucent covering inside the tough rind and white membranes. The nutrition grid below is for fresh arils.","Pomegranate juice","The USDA bottled-juice sample has 54 kcal per 100 g. This is not a measurement of fresh home-pressed juice or Kandahari fruit.","Anardana","Dried arils of sour pomegranate are used to add tartness and flavor to food. The fresh-aril nutrient values do not apply to anardana.","Choosing a fruit","Pick a fruit that feels heavy for its size, with a firm rind and no soft or visibly spoiled areas.","Whole fruit and separated arils","Refrigerate whole fruit. Keep separated arils chilled in a covered container, or freeze for longer storage.","Source","Afghan national collection","Study of Afghan pomegranate variation","Bottled pomegranate juice nutrient table","Anardana study","Choosing and storing pomegranates"]];
 var GK_POM_LINKS = ["https://om.ciheam.org/om/pdf/a103/a103.pdf#page=58","https://oaj.fupress.net/index.php/ahs/article/view/3072","https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=806","https://ir.cftri.res.in/5560/","https://ucanr.edu/site/uc-master-food-preservers-sonoma-county/article/pomegranates"];
 function pomegranateOpenCards(ml){
- var d=GK_POM_OPEN[ml]||GK_POM_OPEN[0];
- var card=function(i,j,n,k){return '<article class="gk-pom-mini"><h3>'+mdIcon(k)+esc(d[i])+'</h3><p>'+esc(d[j])+'</p>'+(n<0?'':'<a class="gk-pom-cite" href="'+esc(GK_POM_LINKS[n])+'" target="_blank" rel="noopener noreferrer">'+esc(d[17]+': '+d[18+n])+'</a>')+'</article>'};
+ var d=(GK_POM_OPEN[ml]||GK_POM_OPEN[0]).slice();
+ var short=[
+  ['د افغانستان په ملي ټولګه کي د «کندهاري» په نوم څو جلا نمونې ثبت سوي دي.','په جلال‌اباد کي د «کندهاري مېخوش» د ثبت سوې نمونې د پخېدو وخت د اکتوبر درېیمه اوونۍ ده.','«بې‌دانه» د افغانستان په ملي ټولګه کي ثبت سوی نوم دئ.','د بوتل سوي انار جوس په ۱۰۰ ګرامه کي ۵۴ کیلوکالوري لري.','د تروش انار وچې دانې د خوړو د تروشولو او خوند لپاره کارېږي.'],
+  ['در مجموعۀ ملی افغانستان چند نمونۀ جداگانه با نام «کندهاری» ثبت شده‌اند.','نمونۀ ثبت‌شدۀ «کندهاری میخوش» در جلال‌آباد در هفتۀ سوم اکتبر می‌رسد.','«بیدانه» نام ثبت‌شده در مجموعۀ ملی افغانستان است.','هر ۱۰۰ گرام آب انار بوتلی ۵۴ کیلوکالری دارد.','دانه‌های خشک انار ترش برای ترش‌کردن و مزه‌دادن غذا به کار می‌روند.'],
+  ['افغانستان کے قومی ذخیرے میں «قندھاری» نام سے کئی الگ نمونے درج ہیں۔','جلال آباد میں درج «قندھاری میخوش» کا نمونہ اکتوبر کے تیسرے ہفتے میں پکتا ہے۔','«بے دانہ» افغان قومی ذخیرے میں درج نام ہے۔','بوتل بند انار کے رس کے ۱۰۰ گرام میں ۵۴ کلوکیلوری ہیں۔','ترش انار کے خشک دانے کھانوں کو ترشی اور ذائقہ دیتے ہیں۔'],
+  ['Afghanistan’s national collection records several distinct accessions named Kandahari.','The recorded Kandahari May Khush accession in Jalalabad matures in the third week of October.','Bedana is a registered name in Afghanistan’s national collection.','Bottled pomegranate juice contains 54 kcal per 100 g in the USDA reference.','Dried sour pomegranate arils add tartness and flavor to food.']
+ ][ml];
+ [2,4,6,10,12].forEach(function(k,i){d[k]=short[i]});
+ var card=function(i,j,k){return '<article class="gk-pom-mini"><h3>'+mdIcon(k)+esc(d[i])+'</h3><p>'+esc(d[j])+'</p></article>'};
  var pulse=function(s){return '<div class="gk-pom-story">'+s+'</div>'};
- return {varietiesTitle:d[0], varieties:pulse(card(1,2,1,'origin')+card(3,4,0,'origin')+card(5,6,0,'mhy')), forms:pulse(card(7,8,-1,'part')+card(9,10,2,'nutrition')+card(11,12,3,'part')), storage:pulse(card(13,14,4,'quality')+card(15,16,4,'storage')), citations: GK_POM_LINKS.map(function(u,i){return d[18+i]+': '+u}).join('\n')};
+ return {varietiesTitle:d[0], varieties:pulse(card(1,2,'origin')+card(3,4,'origin')+card(5,6,'mhy')), forms:pulse(card(7,8,'part')+card(9,10,'nutrition')+card(11,12,'part')), storage:pulse(card(13,14,'quality')+card(15,16,'storage')), citations: GK_POM_LINKS.map(function(u,i){return d[18+i]+': '+u}).join('\n')};
 }
-function foodNutrition(items,ml){
- var icon={energy:'<path d="M13 2 4 14h7l-1 8 10-12h-7z"/>',carbohydrate:'<path d="M4 13c0-5 3-9 8-9s8 4 8 9v5H4zM8 11l2-2m3 2 2-2"/>',protein:'<path d="M6 17 18 7M7 6l11 12"/><circle cx="7" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="6" cy="17" r="2"/>',fat:'<path d="M12 3c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13z"/>',fiber:'<path d="M5 19c4-7 9-9 15-12M10 15C7 8 11 4 21 4c0 9-4 13-11 11z"/>','vitamin-c':'<circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6"/>',potassium:'<path d="m12 3 8 5v8l-8 5-8-5V8zM10 8v8m5-8-5 4 5 4"/>'};
- var rows=(items||[]).flatMap(function(b){return String(b.text||'').split(/\n/)}).map(function(l){return l.split('|').map(function(v){return v.trim()})}).filter(function(r){return r.length===4&&Object.hasOwn(icon,r[0])&&r[1]&&/^\d+(?:\.\d+)?$/.test(r[2])&&/^(kcal|g|mg)$/.test(r[3])}).slice(0,7);
+var GK_POM_READER=[
+ {basis:'په ۱۰۰ ګرامه تازه دانو کي', groups:['ویټامینونه','منرالونه','نور غذایي مواد'], benefits:'د غذایي موادو ګټې', explanations:['ویټامین سي د بدن د دفاعي سیستم په عادي کار کي برخه لري.','پوتاشیم د عضلو او عصبي سیستم د عادي کار لپاره اړین دئ.','فایبر د کولمو په منظم کار کي مرسته کوي.'], eating:'انار څنګه وخورو؟', serving:'تازه دانې همداسي وخورئ، پر سلاد یې واچوئ، یا یې له مستو سره ګډي کړئ.', recipe:'د انارو مستې', ingredients:['یوه پیاله ساده مستې','نیمه پیاله د انارو دانې','څو پاڼي تازه پودینه'], step:'مستې په کاسه کي واچوئ، دانې او میده سوې پودینه ورسره ګډي کړئ.', intro:'انار کلک پوستکی او دننه اوبجني دانې لري.', forms:'تازه دانې، جوس او اناردانه', safe:'د خوړو پاکوالی', refs:'سرچینې او د عکس پېژندنه'},
+ {basis:'در هر ۱۰۰ گرام دانهٔ تازه', groups:['ویتامین‌ها','مواد معدنی','سایر مواد غذایی'], benefits:'نقش مواد مغذی', explanations:['ویتامین سی به کارکرد طبیعی دستگاه ایمنی کمک می‌کند.','پوتاشیم برای کارکرد طبیعی عضله‌ها و دستگاه عصبی ضروری است.','فیبر به کارکرد منظم روده کمک می‌کند.'], eating:'انار را چگونه بخوریم؟', serving:'دانه‌های تازه را ساده بخورید، روی سالاد بریزید یا با ماست مخلوط کنید.', recipe:'ماست و انار', ingredients:['یک پیاله ماست ساده','نیم پیاله دانهٔ انار','چند برگ نعناع تازه'], step:'ماست را در کاسه بریزید و دانه‌های انار و نعناع خردشده را با آن مخلوط کنید.', intro:'انار پوست سخت و دانه‌های آبدار دارد.', forms:'دانهٔ تازه، آب انار و اناردانه', safe:'بهداشت خوراک', refs:'منابع و مشخصات عکس'},
+ {basis:'ہر ۱۰۰ گرام تازہ دانوں میں', groups:['وٹامن','معدنیات','دیگر غذائی اجزا'], benefits:'غذائی اجزا کے فائدے', explanations:['وٹامن سی مدافعتی نظام کے معمول کے کام میں مدد دیتا ہے۔','پوٹاشیم پٹھوں اور اعصابی نظام کے معمول کے کام کے لیے ضروری ہے۔','فائبر آنتوں کی باقاعدگی میں مدد دیتا ہے۔'], eating:'انار کیسے کھائیں؟', serving:'تازہ دانے سادہ کھائیں، سلاد پر ڈالیں یا دہی کے ساتھ ملائیں۔', recipe:'انار کا دہی', ingredients:['ایک پیالی سادہ دہی','آدھی پیالی انار کے دانے','تازہ پودینے کے چند پتے'], step:'دہی پیالے میں ڈالیں اور اس میں انار کے دانے اور کٹا ہوا پودینہ ملا دیں۔', intro:'انار کا چھلکا سخت اور اندر کے دانے رس بھرے ہوتے ہیں۔', forms:'تازہ دانے، رس اور انار دانہ', safe:'خوراک کی صفائی', refs:'حوالے اور تصویر کی تفصیل'},
+ {basis:'Per 100 g of fresh arils', groups:['Vitamins','Minerals','Other nutrients'], benefits:'What the nutrients do', explanations:['Vitamin C supports normal immune function.','Potassium is essential for normal muscle and nerve function.','Fiber helps keep bowel movements regular.'], eating:'How to eat pomegranate', serving:'Eat the fresh arils as they are, scatter them over a salad, or stir them into yogurt.', recipe:'Pomegranate yogurt', ingredients:['1 cup plain yogurt','½ cup pomegranate arils','A few fresh mint leaves'], step:'Put the yogurt in a bowl and stir in the arils and chopped mint.', intro:'A firm rind surrounds the juicy edible arils.', forms:'Fresh arils, juice and anardana', safe:'Food hygiene', refs:'Sources and photo credit'}
+];
+var GK_POM_PHOTO='https://commons.wikimedia.org/wiki/File:Punica_granatum_fruit_Grenade.jpg';
+var GK_POM_EDUCATION=['https://ods.od.nih.gov/factsheets/VitaminC-Consumer/','https://ods.od.nih.gov/factsheets/Potassium-Consumer/','https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition'];
+function pomBenefits(d){return '<ul class="gk-pom-benefits">'+d.explanations.map(function(line){return '<li>'+esc(line)+'</li>'}).join('')+'</ul>'}
+function pomEating(d){return '<p class="gk-pom-serving">'+esc(d.serving)+'</p><article class="gk-pom-recipe"><h3>'+mdIcon('part')+esc(d.recipe)+'</h3><ul>'+d.ingredients.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p>'+esc(d.step)+'</p></article>'}
+function foodNutrition(items,ml,pom){
+ var icon={energy:'<path d="M13 2 4 14h7l-1 8 10-12h-7z"/>',carbohydrate:'<path d="M4 13c0-5 3-9 8-9s8 4 8 9v5H4zM8 11l2-2m3 2 2-2"/>',protein:'<path d="M6 17 18 7M7 6l11 12"/><circle cx="7" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="6" cy="17" r="2"/>',fat:'<path d="M12 3c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13z"/>',fiber:'<path d="M5 19c4-7 9-9 15-12M10 15C7 8 11 4 21 4c0 9-4 13-11 11z"/>','vitamin-c':'<circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6"/>',sugars:'<path d="m12 3 8 5v8l-8 5-8-5V8zM4 8l8 5 8-5m-8 5v8"/>',potassium:'<path d="m12 3 8 5v8l-8 5-8-5V8zM10 8v8m5-8-5 4 5 4"/>'};
+ var rows=(items||[]).flatMap(function(b){return String(b.text||'').split(/\n/)}).map(function(l){return l.split('|').map(function(v){return v.trim()})}).filter(function(r){return r.length===4&&Object.hasOwn(icon,r[0])&&r[1]&&/^\d+(?:\.\d+)?$/.test(r[2])&&/^(kcal|g|mg)$/.test(r[3])}).slice(0,pom?8:7);
  if(!rows.length)return '';
  var title=['په ۱۰۰ ګرامه تازه خوراکي برخه کي','در هر ۱۰۰ گرام بخش خوراکی تازه','ہر ۱۰۰ گرام تازہ خوردنی حصے میں','Per 100 g of edible raw fruit'][ml];
  var unit=[{kcal:'کیلوکالوري',g:'ګرامه',mg:'ملي ګرامه'},{kcal:'کیلوکالری',g:'گرام',mg:'میلی‌گرام'},{kcal:'کلوکیلوری',g:'گرام',mg:'ملی گرام'},{kcal:'kcal',g:'g',mg:'mg'}][ml];
+ if(pom){
+  // Supplemental values: USDA SR28, NDB 09286, raw edible portion per 100 g.
+  var extras=[
+   ['folate',['فولېټ','فولات','فولیٹ','Folate'],'38','mcg'],
+   ['magnesium',['مګنیزیم','مگنیزیم','میگنیشیم','Magnesium'],'12','mg'],
+   ['calcium',['کلسیم','کلسیم','کیلشیم','Calcium'],'10','mg'],
+   ['sugars',['طبیعي بوره','قند طبیعی','قدرتی شکر','Naturally occurring sugar'],'13.67','g']
+  ];
+  unit.mcg=['مایکروګرامه','میکروگرام','مائیکرو گرام','µg'][ml];
+  extras.forEach(function(r){if(!rows.some(function(v){return v[0]===r[0]}))rows.push([r[0],r[1][ml],r[2],r[3]])});
+  var groups=[['vitamin-c','folate'],['potassium','magnesium','calcium'],['energy','fiber','sugars','carbohydrate','protein','fat']];
+  return '<p class="gk-food-basis gk-pom-basis">'+esc(pom.basis)+'</p><div class="gk-pom-nutrients">'+groups.map(function(keys,i){
+   var picked=keys.map(function(key){return rows.find(function(r){return r[0]===key})}).filter(Boolean);
+   if(!picked.length)return '';
+   return '<article class="gk-pom-nutrient gk-pom-nutrient-'+i+'"><h3>'+mdIcon(['chem_profile','chem','nutrition'][i])+esc(pom.groups[i])+'</h3><dl>'+picked.map(function(r){return '<div><dt>'+esc(r[1])+'</dt><dd><strong><bdi>'+esc(r[2])+'</bdi></strong> <span>'+esc(unit[r[3]])+'</span></dd></div>'}).join('')+'</dl></article>';
+  }).join('')+'</div>';
+ }
  return '<p class="gk-food-basis">'+esc(title)+'</p><ul class="gk-food-grid" role="list">'+rows.map(function(r){return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon[r[0]]+'</svg><span>'+esc(r[1])+'</span><strong><bdi>'+esc(r[2])+'</bdi> <small>'+esc(unit[r[3]])+'</small></strong></li>'}).join('')+'</ul><p class="gk-food-basis">'+esc(['عمومي غذایي شمېرې دي، نه د یوه ځانګړي سیمه‌ییز ډول اندازه.','ارقام عمومی‌اند، نه اندازه‌گیری یک رقم محلی.','یہ عام قدریں ہیں، کسی مقامی قسم کی الگ پیمائش نہیں۔','Generic nutrient values, not measurements of a regional cultivar.'][ml])+'</p>';
 }
 function modernChemRows(items){
@@ -426,6 +460,7 @@ function build(plant,previewRecord,indexOnly){
  Object.keys(LB).forEach(function(k){if(typeof LB[k]==='string')LB[k]=LB[k].replace(/\bHistorical\s+/gi,'').replace(/\s*(?:تاریخي|تاریخی)\s*/g,' ').trim();});
  var has=function(k){return !!(F[k]&&F[k].length)};
  var modern=/^MD\d{4,}$/.test(plant.taj[0]), ml=['ps','fa','ur','en'].indexOf(lang);
+ var pomReader=modern&&code==='MD0002'&&has('nutrition')?GK_POM_READER[ml]:null,pomSources="";
  var nameRows=[];try{nameRows=gkEntryNameRows(rec.names?.[lang]||rec.names?.ps||[],lang)}catch(e){}
  if(emptyTaj&&plant.nm?.ur)nameRows=[[{ps:"اردو",fa:"اردو",ur:"اردو",en:"Urdu"}[lang]||"Urdu",plant.nm.ur]];
  
@@ -480,15 +515,28 @@ function build(plant,previewRecord,indexOnly){
    e:["سرچینې","منابع","حوالے","Sources"]
   };
   var foodChapter=function(id,k,ico,body){if(body)chapters.push({id:id,icon:ico,t:[foodLabels[k][ml],foodLabels[k][ml]],html:body})};
-  var pom=plant.taj[0]==='MD0002'?pomegranateOpenCards(ml):null;
-  foodChapter('bk-food-identity','a','leaf',paras(F.mhy,dir)+paras(F.origin,dir));
-  if(pom){foodLabels.v=[pom.varietiesTitle,pom.varietiesTitle,pom.varietiesTitle,pom.varietiesTitle];foodChapter('bk-food-varieties','v','globe',pom.varieties);}
-  foodChapter('bk-food-edible','b','leaf',paras(has('use')?F.use:F.part,dir)+(pom?pom.forms:''));
-  foodChapter('bk-food-nutrition','c','flask',foodNutrition(F.nutrition,ml));
-  foodChapter('bk-food-storage','d','box',(pom?pom.storage:paras(F.storage,dir))+paras(F.mzr,dir));
+  var pom=pomReader?pomegranateOpenCards(ml):null;
   var foodRefs=(F.refs||[]).map(b=>[b.subtitle,b.text].filter(Boolean).join(': ')).join('\n');
-  if(pom)foodRefs+='\n'+pom.citations.split('\n').filter(function(x){return !foodRefs.includes(x.slice(x.indexOf('https://')))}).join('\n');
-  foodChapter('bk-food-sources','e','book',gkReferenceList(foodRefs));
+  if(pom){
+   foodLabels.v=[pom.varietiesTitle,pom.varietiesTitle,pom.varietiesTitle,pom.varietiesTitle];
+   [["benefits",pomReader.benefits],["eating",pomReader.eating],["forms",pomReader.forms]].forEach(function(pair){foodLabels[pair[0]]=Array(4).fill(pair[1])});
+   foodChapter('bk-food-nutrition','c','flask',foodNutrition(F.nutrition,ml,pomReader));
+   foodChapter('bk-food-benefits','benefits','heart',pomBenefits(pomReader));
+   foodChapter('bk-food-eating','eating','leaf',pomEating(pomReader));
+   foodChapter('bk-food-forms','forms','leaf',pom.forms);
+   foodChapter('bk-food-identity','a','leaf',paras(F.mhy,dir)+paras(F.origin,dir));
+   foodChapter('bk-food-varieties','v','globe',pom.varieties);
+   var hygiene=paras(F.mzr,dir);
+   foodChapter('bk-food-storage','d','box',pom.storage+(hygiene?'<div class="gk-pom-hygiene"><h3>'+esc(pomReader.safe)+'</h3>'+hygiene+'</div>':''));
+   var extra=pom.citations.split('\n').concat(GK_POM_EDUCATION.map(function(url,i){return pomReader.groups[i]+': '+url}),['Jebulon · CC0: '+GK_POM_PHOTO]);
+   pomSources=gkReferenceList((foodRefs?foodRefs+'\n':'')+extra.filter(function(x){return !foodRefs.includes(x.slice(x.indexOf('https://')))}).join('\n'));
+  }else{
+   foodChapter('bk-food-identity','a','leaf',paras(F.mhy,dir)+paras(F.origin,dir));
+   foodChapter('bk-food-edible','b','leaf',paras(has('use')?F.use:F.part,dir));
+   foodChapter('bk-food-nutrition','c','flask',foodNutrition(F.nutrition,ml));
+   foodChapter('bk-food-storage','d','box',paras(F.storage,dir)+paras(F.mzr,dir));
+   foodChapter('bk-food-sources','e','book',gkReferenceList(foodRefs));
+  }
  }else if(modern){
   MODERN_GROUPS.forEach(function(g,i){
    var cards=g[1].map(function(k){
@@ -568,7 +616,7 @@ function build(plant,previewRecord,indexOnly){
  var hasPhoto=false;
  try{var ph=window.HERB_PHOTOS&&window.HERB_PHOTOS[plant.taj[0]];hasPhoto=!!(ph&&PH_KEYS.some(function(k){return ph[k]}))}catch(e){}
  var fig=hasPhoto?'<div class="bk-photos">'+stagePhotoSlots(false,plant)+'</div>'
-  :plant.taj[0]==='MD0002'&&has('nutrition')?'<figure class="bk-plate gk-food-hero"><img width="960" height="639" src="/data/md0002-cc0.jpg" alt="'+esc(name)+'"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Punica_granatum_fruit_Grenade.jpg" rel="noopener noreferrer" target="_blank">Jebulon · CC0</a> · '+esc(['هسپانیه؛ د کندهاري انار عکس نه دی','اسپانیا؛ نه نمونۀ کندهاری','اسپین؛ قندھار کی تصویر نہیں','Spain; not a Kandahari specimen'][ml])+'</figcaption></figure>'
+  :pomReader?'<figure class="bk-plate gk-food-hero"><img width="960" height="639" src="/data/md0002-cc0.jpg" alt="'+esc(name)+'"></figure>'
   :ibn?'':'<figure class="bk-plate"><div class="bk-svgbox">'+plate(sci,name)+'</div><figcaption>'+(sci?'<em>'+esc(sci)+'</em>':'')+'</figcaption></figure>';
 
  /* references */
@@ -577,10 +625,13 @@ function build(plant,previewRecord,indexOnly){
  if(!modern&&has("refs"))refs+=gkReferenceList(F.refs.map(b=>[b.subtitle,b.text].filter(Boolean).join(": ")).join("\n"));
  var refsHtml=ibn?'<footer id="bk-refs" class="bk-refs bk-ibn-refs" data-bk-sec="1"><details><summary>'+esc(x.refs[0])+'</summary><div class="bk-ibn-ref-body">'+ibnNoteRefs+'<div class="bk-ibn-book-ref">'+refs+'</div></div></details></footer>':'<footer id="bk-refs" class="bk-refs" data-bk-sec="1"><h3 class="bk-serif">'+esc(x.refs[1])+'</h3>'+refs+'</footer>';
 
+ if(pomReader)refsHtml='<footer id="bk-refs" class="bk-refs gk-pom-refs" data-bk-sec="1"><details><summary>'+esc(pomReader.refs)+'</summary><div>'+pomSources+refs+'</div></details></footer>';
+
  /* nav chips */
- var chips=hasNames?'<button type="button" class="bk-chip on" data-t="bk-names" onclick="bkJump(\'bk-names\')">'+esc(x.other)+'</button>':'';
+ var chips=hasNames&&!pomReader?'<button type="button" class="bk-chip on" data-t="bk-names" onclick="bkJump(\'bk-names\')">'+esc(x.other)+'</button>':'';
  chapters.forEach(function(c){chips+='<button type="button" class="bk-chip" data-t="'+c.id+'" onclick="bkJump(\''+c.id+'\')">'+esc(c.t[0])+'</button>'});
- chips+='<button type="button" class="bk-chip" data-t="bk-refs" onclick="bkJump(\'bk-refs\')">'+esc(x.refs[0])+'</button>';
+ if(pomReader&&hasNames)chips+='<button type="button" class="bk-chip" data-t="bk-names" onclick="bkJump(\'bk-names\')">'+esc(x.other)+'</button>';
+ chips+='<button type="button" class="bk-chip" data-t="bk-refs" onclick="bkJump(\'bk-refs\')">'+esc(pomReader?pomReader.refs:x.refs[0])+'</button>';
 
  var secs=chapters.map(function(c,i){
   if(c.originalArabic)return gkOriginalArabicCard(code);
@@ -589,7 +640,7 @@ function build(plant,previewRecord,indexOnly){
 
  var paper=ls("gk_bkpaper")||(typeof th!=="undefined"&&th==="night"?"night":"day");
  var fs=+ls("gk_bkfs")||17;if(fs<14||fs>23)fs=17;
- return '<div class="bk'+(modern?' md-monograph':ibn?' ibn-reader':'')+'" dir="'+dir+'" lang="'+lang+'" data-paper="'+paper+'" data-i="'+idx+'" style="--bk-fs:'+fs+'px">'+
+ return '<div class="bk'+(modern?' md-monograph':ibn?' ibn-reader':'')+(pomReader?' gk-pom-reader':'')+'" dir="'+dir+'" lang="'+lang+'" data-paper="'+paper+'" data-i="'+idx+'" style="--bk-fs:'+fs+'px">'+
   '<header class="bk-head"><div class="bk-bar"><div class="bk-left">'+
    '<button type="button" class="bk-btn bk-back" onclick="bkBack()" aria-label="'+esc(x.aBack)+'">'+svg("back")+'</button>'+
    '<div class="bk-ttl"><h1>'+esc(name)+(modern||ibn?'':' — '+esc(x.booklet))+'</h1><p>'+esc(t().title)+'</p></div></div>'+
@@ -600,8 +651,8 @@ function build(plant,previewRecord,indexOnly){
    '<nav class="bk-nav" aria-label="'+esc(x.aNav)+'">'+chips+'</nav><div class="bk-prog" aria-hidden="true"><i></i></div></header>'+
   '<main class="bk-main"><section class="bk-title"><span class="bk-badge">'+esc(ibn?libraryBooks.ibn[lang]:modern?libraryBooks.modern[lang]:x.badge)+' · '+esc(x.code)+': '+esc(plant.taj[0])+'</span>'+
    '<h2 class="bk-serif">'+esc(name)+'</h2>'+
-   (sci||fam?'<p class="bk-sci" dir="ltr">'+(sci?esc(sci):"")+(sci&&fam?" — ":"")+(fam?esc((['کورنۍ','تیره','خاندان','Family'][ml]||'Family'))+': <b>'+esc(fam)+'</b>':"")+'</p>':"")+'</section>'+
-   (previewRecord?'<article class="md-field md-warning" role="note"><h3>'+esc(previewRecord.warning[lang])+'</h3><p><a href="../index.html">'+esc(x.aBack)+'</a></p></article>':'')+fig+names+(modern?'':divider())+secs+refsHtml+'</main></div>';
+   (sci||fam?'<p class="bk-sci" dir="ltr">'+(sci?esc(sci):"")+(sci&&fam?" — ":"")+(fam?esc((['کورنۍ','تیره','خاندان','Family'][ml]||'Family'))+': <b>'+esc(fam)+'</b>':"")+'</p>':"")+(pomReader?'<p class="gk-pom-intro">'+esc(pomReader.intro)+'</p>':"")+'</section>'+
+   (previewRecord?'<article class="md-field md-warning" role="note"><h3>'+esc(previewRecord.warning[lang])+'</h3><p><a href="../index.html">'+esc(x.aBack)+'</a></p></article>':'')+fig+(pomReader?secs+names:names+(modern?'':divider())+secs)+refsHtml+'</main></div>';
 }
 
 

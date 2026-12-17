@@ -357,3 +357,34 @@
 
 /* Expanded fruit entry: information stays visible at every screen size. */
 .bk .gk-pom-story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.66rem;margin:.75rem 0}.bk .gk-pom-mini{padding:.75rem .8rem;border:1px solid var(--bk-border);border-radius:15px;background:var(--bk-card);min-width:0}.bk .gk-pom-mini h3{display:flex;align-items:center;gap:.45rem;color:var(--bk-green);font-size:1.04em;line-height:1.4;margin:0 0 .4rem}.bk .gk-pom-mini h3 .md-icon{width:1.16em;height:1.16em;flex:none}.bk .gk-pom-mini p{margin:0;line-height:1.72;font-size:.95em}.bk .gk-pom-cite{display:inline-block;margin-top:.36rem;font-size:.82em;line-height:1.5;text-underline-offset:.16em}.bk #bk-food-varieties,.bk #bk-food-edible,.bk #bk-food-storage{scroll-margin-top:115px}.bk #bk-food-sources .gk-ref-list{margin-top:.55rem}.bk .gk-food-hero img{aspect-ratio:960/639;object-fit:contain}
+
+/* A food-first reader, scoped to the pomegranate pilot. */
+.bk.gk-pom-reader .bk-main{gap:clamp(12px,3vw,20px)}
+.bk.gk-pom-reader .bk-title{padding-block-end:0;gap:4px}
+.bk.gk-pom-reader .gk-pom-intro{margin:2px 0 0;color:var(--bk-muted);font-size:.92em;line-height:1.55}
+.bk.gk-pom-reader .gk-food-hero{margin:0;overflow:hidden;border-radius:20px;background:#563531}
+.bk.gk-pom-reader .gk-food-hero img{width:100%;height:auto;max-height:330px;object-fit:contain}
+.bk.gk-pom-reader .bk-sec-head small{display:none}
+.bk.gk-pom-reader .bk-sec-head h2{line-height:1.45}
+.bk.gk-pom-reader .gk-pom-basis{justify-self:start;display:inline-block;margin:0;padding:5px 10px;border:1px solid var(--bk-border);border-radius:8px;font-weight:700}
+.bk.gk-pom-reader .gk-pom-nutrients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bk.gk-pom-reader .gk-pom-nutrient{min-width:0;background:var(--bk-card);border:1px solid var(--bk-border);border-radius:14px;padding:10px 11px}
+.bk.gk-pom-reader .gk-pom-nutrient-2{grid-column:1/-1}
+.bk.gk-pom-reader .gk-pom-nutrient h3,.bk.gk-pom-reader .gk-pom-recipe h3{display:flex;align-items:center;gap:7px;margin:0 0 6px;font-size:1em;line-height:1.45;color:var(--bk-green)}
+.bk.gk-pom-reader .gk-pom-nutrient h3 .md-icon,.bk.gk-pom-reader .gk-pom-recipe h3 .md-icon{inline-size:1.1em;block-size:1.1em;flex:none}
+.bk.gk-pom-reader .gk-pom-nutrient dl{margin:0}
+.bk.gk-pom-reader .gk-pom-nutrient dl div{display:flex;justify-content:space-between;align-items:baseline;gap:2px 8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--bk-border)}
+.bk.gk-pom-reader .gk-pom-nutrient dt{font-size:.89em}
+.bk.gk-pom-reader .gk-pom-nutrient dd{margin:0;font-size:.81em;color:var(--bk-muted)}
+.bk.gk-pom-reader .gk-pom-nutrient dd strong{font-variant-numeric:tabular-nums;font-size:1.35em;color:var(--bk-text)}
+.bk.gk-pom-reader .gk-pom-benefits,.bk.gk-pom-reader .gk-pom-recipe ul{margin:0;padding-inline-start:1.25em;display:grid;gap:4px;line-height:1.65}
+.bk.gk-pom-reader .gk-pom-benefits li::marker,.bk.gk-pom-reader .gk-pom-recipe li::marker{color:var(--bk-green)}
+.bk.gk-pom-reader .gk-pom-serving,.bk.gk-pom-reader .gk-pom-recipe p{margin:0;line-height:1.65}
+.bk.gk-pom-reader .gk-pom-recipe{padding:12px;border:1px solid var(--bk-border);background:var(--bk-card);border-radius:14px}
+.bk.gk-pom-reader .gk-pom-recipe p{margin-top:8px;border-top:1px solid var(--bk-border);padding-top:8px}
+.bk.gk-pom-reader .gk-pom-hygiene{padding-inline-start:10px;border-inline-start:2px solid var(--bk-border)}
+.bk.gk-pom-reader .gk-pom-hygiene h3,.bk.gk-pom-reader .gk-pom-hygiene p{margin:.25rem 0;font-size:.92em}
+.bk.gk-pom-reader .gk-pom-refs summary{min-height:44px;padding-block:9px;cursor:pointer;font-weight:750;color:var(--bk-green)}
+.bk.gk-pom-reader .gk-pom-refs details>div{border-top:1px solid var(--bk-border);padding-top:8px;overflow-wrap:anywhere}
+@media(min-width:650px){.bk.gk-pom-reader .gk-pom-nutrients{grid-template-columns:repeat(3,minmax(0,1fr))}.bk.gk-pom-reader .gk-pom-nutrient-2{grid-column:auto}}
+@media(max-width:350px){.bk.gk-pom-reader .gk-pom-nutrient{padding-inline:8px}.bk.gk-pom-reader .gk-pom-nutrient dl div{gap:2px 5px}}
