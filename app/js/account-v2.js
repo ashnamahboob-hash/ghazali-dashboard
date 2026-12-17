@@ -8,6 +8,12 @@ Object.assign(authCopy.fa,{profile:'پروفایل من',profileIntro:'اطلا�
 Object.assign(authCopy.ur,{profile:'میری پروفائل',profileIntro:'اپنی معلومات مکمل کریں۔ یہ صرف آپ کے اکاؤنٹ میں رکھی جاتی ہیں۔',complete:'مکمل',occupation:'پیشہ',organization:'کام کی جگہ یا اسکول (اختیاری)',province:'صوبہ یا ملک',phone:'فون نمبر (اختیاری)',choose:'منتخب کریں',otherCountry:'دوسرا ملک',saveProfile:'پروفائل محفوظ کریں',welcomeTitle:'خوش آمدید!',welcomeText:'اپنی پروفائل مکمل کریں: پیشہ اور صوبہ منتخب کریں۔',invalid_phone:'درست نمبر لکھیں (ہندسے، + اور -)۔',invalid_org:'۸۰ حروف سے زیادہ نہیں لکھ سکتے۔',invalid_job:'اپنا پیشہ منتخب کریں۔',profile_ok:'پروفائل محفوظ ہو گئی۔',provider_disabled:'یہ لاگ اِن طریقہ ابھی Firebase میں فعال نہیں۔',domain_unauthorized:'اس صفحے کا پتہ Firebase کے منظور شدہ ڈومینز میں نہیں۔',google_webview:'Google اندرونی ایپ براؤزر میں لاگ اِن کی اجازت نہیں دیتا۔ یہ صفحہ Chrome میں کھولیں یا ای میل اور پاس ورڈ استعمال کریں۔',popup_blocked:'براؤزر نے پاپ اپ بند کر دیا۔ دوبارہ کوشش کریں۔',redirecting:'Google کی طرف جا رہے ہیں…'});
 Object.assign(authCopy.en,{profile:'My profile',profileIntro:'Complete your details. They are kept only in your account.',complete:'complete',occupation:'Occupation',organization:'Workplace or school (optional)',province:'Province or country',phone:'Phone number (optional)',choose:'Choose',otherCountry:'Other country',saveProfile:'Save profile',welcomeTitle:'Welcome!',welcomeText:'Complete your profile: choose your occupation and province.',invalid_phone:'Enter a valid number (digits, + and -).',invalid_org:'Use at most 80 characters.',invalid_job:'Choose your occupation.',profile_ok:'Profile saved.',provider_disabled:'This sign-in method is not enabled in Firebase yet.',domain_unauthorized:'This page address is not in Firebase authorized domains.',google_webview:'Google does not allow sign-in inside an in-app browser. Open this page in Chrome, or use email and password.',popup_blocked:'The browser blocked the pop-up. Please try again.',redirecting:'Going to Google…'});
 let a2ProfileDraft={};
+const a2AccessCopy={
+ ps:{loginIntro:'په خپل برېښنالیک او پاسورډ حساب ته ننوځئ.',signupIntro:'یوازي خپل برېښنالیک ولیکئ. نوم او پاسورډ د تایید له لینک څخه ټاکئ.',signupSend:'د تایید لینک راولېږئ',resetIntro:'خپل برېښنالیک ولیکئ چي د نوي پاسورډ لینک درولېږو.'},
+ fa:{loginIntro:'با ایمیل و رمز عبور خود وارد شوید.',signupIntro:'فقط ایمیل خود را وارد کنید. نام و رمز را از طریق پیوند تأیید تعیین کنید.',signupSend:'ارسال پیوند تأیید',resetIntro:'ایمیل خود را وارد کنید تا پیوند تعیین رمز تازه را بفرستیم.'},
+ ur:{loginIntro:'اپنے ای میل اور پاس ورڈ سے لاگ اِن کریں۔',signupIntro:'صرف اپنا ای میل لکھیں۔ تصدیقی لنک سے نام اور پاس ورڈ مقرر کریں۔',signupSend:'تصدیقی لنک بھیجیں',resetIntro:'نئے پاس ورڈ کا لنک حاصل کرنے کے لیے اپنا ای میل لکھیں۔'},
+ en:{loginIntro:'Sign in with your email and password.',signupIntro:'Enter your email. Set your name and password from the verification link.',signupSend:'Send verification link',resetIntro:'Enter your email to receive a password reset link.'}
+};
 const a2EditCopy={
  ps:['پروفایل سمول','لغوه کول'],
  fa:['ویرایش پروفایل','لغو'],
@@ -150,20 +156,22 @@ function accountPage(){
    accountBenefits()+
    '<button type="button" class="a2-ghost a2-out" onclick="beginAccountAction(\'signOut\')"'+offline+'>'+c.logout+'</button></div>';
  }
- const signup=accountMode==='signup',reset=accountMode==='reset',title=c[reset?'reset':signup?'signup':'login'];
- return bar(accountLabels[lang][0])+'<div class="a2">'+
-  '<section class="a2-hero" '+hero+'>'+appEmblem()+'<h3>'+title+'</h3><p>'+x.tag+'</p>'+(!accountReady?'<p class="auth-error">'+c.unavailable+'</p>':'')+'</section>'+
-  (window.gkProEntry?.()||'')+
+ const signup=accountMode==='signup',reset=accountMode==='reset',title=c[reset?'reset':signup?'signup':'login'], copy=a2AccessCopy[lang]||a2AccessCopy.en;
+ const native=!!window.NativeAccount,offerGoogle=googleReady&&!reset;
+ return bar(accountLabels[lang][0])+'<div class="a2 a2-access">'+
+  '<section class="a2-hero" '+hero+'>'+appEmblem()+'<h3>'+title+'</h3>'+(!accountReady?'<p class="auth-error">'+c.unavailable+'</p>':'')+'</section>'+
   (accountNotice==='id'?'<div class="a2-welcome"><span class="acct-bic">'+ic('cam')+'</span><span><b>'+c.needAccountId+'</b></span></div>':'')+
   '<section class="a2-card">'+
-  (reset?'<p class="acct-help">'+c.resetHelp+'</p>':'<div class="acct-tabs" role="group"><button type="button" class="'+(!signup?'on':'')+'" aria-pressed="'+(!signup)+'" onclick="changeAccountMode(\'login\')"'+disabled+'>'+c.login+'</button><button type="button" class="'+(signup?'on':'')+'" aria-pressed="'+signup+'" onclick="changeAccountMode(\'signup\')"'+disabled+'>'+c.signup+'</button></div>')+
-  (signup?'<p class="acct-help">'+c.signup_unavailable+'</p>':'')+
+  '<p class="acct-help">'+(reset?copy.resetIntro:signup?(native?x.tag:copy.signupIntro):copy.loginIntro)+'</p>'+
   '<form id="auth-form" class="a2-form" onsubmit="checkAuthForm(event)">'+
   (signup&&window.NativeAccount?a2field('auth-name','displayName',c.name,'user','autocomplete="name" maxlength="60" required dir="auto" value="'+esc(authDraftName)+'"'+disabled):'')+
   a2field('auth-email','email',c.email,'mail','type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" required value="'+esc(authDraftEmail)+'"'+disabled)+
   (!reset&&(!signup||window.NativeAccount)?a2pass('auth-password','password',c.password,signup,disabled)+(signup?'<span class="a2-hint">'+c.hint+'</span>'+a2pass('auth-confirm','confirmPassword',c.confirm,signup,disabled):''):'')+
-  '<button type="submit" class="a2-cta"'+offline+'>'+c[reset?'sendReset':signup?'signup':'login']+'</button>'+a2status()+'</form>'+
-  (!reset?'<div class="a2-or"><span>'+x.or+'</span></div><button type="button" class="a2-google" onclick="continueWithGoogle()"'+(!googleReady||accountBusy?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>'+c.google+'</span></button>':'')+
-  '<button type="button" class="a2-link" onclick="changeAccountMode(\''+(reset?'login':'reset')+'\')"'+disabled+'>'+c[reset?'backLogin':'forgot']+'</button></section>'+
-  accountBenefits()+'</div>';
+  '<button type="submit" class="a2-cta"'+offline+'>'+(reset?c.sendReset:signup?(native?c.signup:copy.signupSend):c.login)+'</button>'+a2status()+'</form>'+
+  (offerGoogle?'<div class="a2-or"><span>'+x.or+'</span></div><button type="button" class="a2-google" onclick="continueWithGoogle()"'+(!googleReady||accountBusy?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>'+c.google+'</span></button>':'')+
+  '<div class="a2-access-links">'+
+  (reset||signup?'<button type="button" class="a2-link" onclick="changeAccountMode(\'login\')"'+disabled+'>'+c.backLogin+'</button>':
+    '<button type="button" class="a2-link" onclick="changeAccountMode(\'signup\')"'+disabled+'>'+c.signup+'</button>'+
+    '<button type="button" class="a2-link" onclick="changeAccountMode(\'reset\')"'+disabled+'>'+c.forgot+'</button>')+'</div></section>'+
+  (window.gkProEntry?.()||'')+'</div>';
 }

@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v123-open-food-cards';
+const VERSION = 'gk-shell-v124-account-access';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -34,13 +34,13 @@ const SHELL = [
   'js/brand-motion.js?v=2',
   'css/mint-lens.css',
   'css/afghan-plants.css?v=4',
-  'css/account-v2.css?v=3',
+  'css/account-v2.css?v=4',
   'css/settings.css?v=3',
   'css/book-design.css?v=28',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
   'js/core.js?v=55',
-  'js/account-v2.js?v=7',
+  'js/account-v2.js?v=8',
   'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=15',
   'js/plantnet-id.js?v=3',

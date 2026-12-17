@@ -79,3 +79,12 @@ html[dir=rtl] .a2-in select{background-position:20px 50%,14px 50%}
 .a2 #a2-profile-form>.a2-intro{margin:0}
 .a2-profile-actions{display:grid;gap:8px}
 .a2 #a2-profile-form:not([hidden])+.a2-status:not(:empty){margin-top:10px}
+
+/* Public account: one task at a time, with text links for alternate routes. */
+.a2-access{max-width:520px;margin-inline:auto}
+.a2-access .a2-hero{padding-block:21px 17px}
+.a2-access .a2-card{padding-block:18px}
+.a2-access .acct-help{margin:0 0 14px;line-height:1.65}
+.a2-access-links{margin-block-start:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.a2-access-links .a2-link{width:auto;min-height:44px;margin:0;padding-inline:0}
+.a2-access-links .a2-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
