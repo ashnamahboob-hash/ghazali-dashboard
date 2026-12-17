@@ -1,3 +1,4 @@
+import {googleAccount} from './google-account.mjs';
 const enc = new TextEncoder();
 const decoder = new TextDecoder();
 const TTL = 60*60*24*14;
@@ -102,6 +103,7 @@ async function completeMail(env,req,b,purpose){
 export async function accountRequest(request,env){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  try{
+ if(path.startsWith('/v1/account/google/'))return await googleAccount(request,env,{throttle,issueSession:newSession});
  if(method==='POST'){
   if(request.headers.get('Origin')!==url.origin)return reply({error:'origin_not_allowed'},403);
   if(!await throttle(env,request,'write','',80,900))return reply({error:'too_many_requests'},429);

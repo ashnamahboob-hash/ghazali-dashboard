@@ -1,6 +1,6 @@
 // Independent Cloudflare account adapter.
 import {accountKey,encodeHerbs,decodeHerbs,authError} from './account-utils.mjs';
-let cfUser=null,user=null,generation=0,dirty=0,ready=false,queue=Promise.resolve();
+let cfUser=null,user=null,generation=0,dirty=0,ready=false,googleEnabled=false,queue=Promise.resolve();
 const personal=new Set(['gk_fav','gk_recent','gk_feedback']);
 const syncCopy={ps:'معلومات په دې وسیله کي خوندي دي؛ آنلاین ساتنه بیا وازمویئ.',fa:'اطلاعات در این دستگاه محفوظ است؛ همگام‌سازی را دوباره امتحان کنید.',ur:'معلومات اس آلے پر محفوظ ہیں؛ دوبارہ کوشش کریں۔',en:'Data is saved on this device. Please retry online sync.'};
 const feedbackPhotoUnavailable={
@@ -25,7 +25,7 @@ function state(message='',failed=false){
  if(!failed)window.gkAuthCode='';
  const u=cfUser;
  window.gkCloudflareUser=cfUser;
- window.receiveAccountState(true,false,!!u,u?.email||'',failed,u?.displayName||'',!!u?.emailVerified,message);
+ window.receiveAccountState(true,googleEnabled,!!u,u?.email||'',failed,u?.displayName||'',!!u?.emailVerified,message);
 }
 function syncError(){if(typeof toast==='function')toast(syncCopy[lang]||syncCopy.en)}
 function snapshot(){return {favorites:encodeHerbs(fav,H),recent:encodeHerbs(recentHerbs,H).slice(0,3)}}
@@ -83,7 +83,7 @@ window.WebAccount={
   if(signup){await api('account/signup',{email,lang});return;}
   const result=await api('account/login',{email,password});cfUser=normalized(result.user);await changed(cfUser);
  },signup?'verification_sent':'signed_in')},
- google(){return action(async()=>{throw {code:'signup_unavailable'}},'')},
+ google(){if(googleEnabled)location.assign('/v1/account/google/start')},
  saveProfile(p){return action(async()=>{
   const result=await api('account/profile',p);cfUser={...cfUser,displayName:result.profile.displayName};user=cfUser;window.gkWebUser=cfUser;if(window.receiveProfile)window.receiveProfile(result.profile);
  },'profile_ok')},
@@ -93,5 +93,18 @@ window.WebAccount={
  refresh(){return action(async()=>{const r=await api('account/me');cfUser=normalized(r.user);await changed(cfUser)},'refreshed')},
  signOut(){return action(async()=>{if(cfUser)await api('account/logout',{});cfUser=null;serviceToken=null;serviceTokenPending=null;await changed(null)},'signed_out')}
 };
-async function boot(){if(window.NativeAccount)return;try{const r=await api('account/me');cfUser=normalized(r.user);await changed(cfUser)}catch{state()}}
+async function boot(){
+ if(window.NativeAccount)return;
+ const url=new URL(location.href), outcome=url.searchParams.get('account');
+ if(['google_ok','google_failed','google_cancelled','google_existing','google_unavailable'].includes(outcome)){
+  url.searchParams.delete('account');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+ }
+ const probe=api('account/google/status').then(r=>{googleEnabled=r.enabled===true;state()}).catch(()=>{});
+ try{const r=await api('account/me');cfUser=normalized(r.user);await changed(cfUser)}catch{state()}
+ await probe;
+ if(outcome==='google_ok'&&cfUser){go('usr');return;}
+ if(['google_ok','google_failed','google_cancelled','google_existing','google_unavailable'].includes(outcome)){
+  accountMode='login';go('usr');state(outcome==='google_ok'?'google_failed':outcome,true);
+ }
+}
 boot();

@@ -14,6 +14,10 @@ const a2AccessCopy={
  ur:{loginIntro:'اپنے ای میل اور پاس ورڈ سے لاگ اِن کریں۔',signupIntro:'صرف اپنا ای میل لکھیں۔ تصدیقی لنک سے نام اور پاس ورڈ مقرر کریں۔',signupSend:'تصدیقی لنک بھیجیں',resetIntro:'نئے پاس ورڈ کا لنک حاصل کرنے کے لیے اپنا ای میل لکھیں۔'},
  en:{loginIntro:'Sign in with your email and password.',signupIntro:'Enter your email. Set your name and password from the verification link.',signupSend:'Send verification link',resetIntro:'Enter your email to receive a password reset link.'}
 };
+Object.assign(authCopy.ps,{google_failed:'له ګوګل سره ننوتل ونه سول. بیا هڅه وکړئ یا برېښنالیک وکاروئ.',google_existing:'په دې برېښنالیک لا حساب سته. د برېښنالیک او پاسورډ له لاري ننوځئ.',google_cancelled:'له ګوګل سره ننوتل لغوه سول.',google_unavailable:'د ګوګل لاره اوسمهال فعاله نه ده.'});
+Object.assign(authCopy.fa,{google_failed:'ورود با گوگل انجام نشد. دوباره تلاش کنید یا از ایمیل استفاده کنید.',google_existing:'با این ایمیل حسابی وجود دارد. با ایمیل و رمز عبور وارد شوید.',google_cancelled:'ورود با گوگل لغو شد.',google_unavailable:'ورود با گوگل فعلاً فعال نیست.'});
+Object.assign(authCopy.ur,{google_failed:'گوگل سے لاگ اِن نہیں ہو سکا۔ دوبارہ کوشش کریں یا ای میل استعمال کریں۔',google_existing:'اس ای میل کا اکاؤنٹ پہلے سے موجود ہے۔ ای میل اور پاس ورڈ سے لاگ اِن کریں۔',google_cancelled:'گوگل سے لاگ اِن منسوخ ہو گیا۔',google_unavailable:'گوگل سے لاگ اِن ابھی فعال نہیں ہے۔'});
+Object.assign(authCopy.en,{google_failed:'Google sign-in didn’t work. Try again or use email.',google_existing:'An account with this email already exists. Sign in with your email and password.',google_cancelled:'Google sign-in was canceled.',google_unavailable:'Google sign-in isn’t available right now.'});
 const a2EditCopy={
  ps:['پروفایل سمول','لغوه کول'],
  fa:['ویرایش پروفایل','لغو'],
@@ -162,13 +166,13 @@ function accountPage(){
   '<section class="a2-hero" '+hero+'>'+appEmblem()+'<h3>'+title+'</h3>'+(!accountReady?'<p class="auth-error">'+c.unavailable+'</p>':'')+'</section>'+
   (accountNotice==='id'?'<div class="a2-welcome"><span class="acct-bic">'+ic('cam')+'</span><span><b>'+c.needAccountId+'</b></span></div>':'')+
   '<section class="a2-card">'+
+  (offerGoogle?'<button type="button" class="a2-google" onclick="continueWithGoogle()"'+(!googleReady||accountBusy?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>'+c.google+'</span></button><div class="a2-or"><span>'+x.or+'</span></div>':'')+
   '<p class="acct-help">'+(reset?copy.resetIntro:signup?(native?x.tag:copy.signupIntro):copy.loginIntro)+'</p>'+
   '<form id="auth-form" class="a2-form" onsubmit="checkAuthForm(event)">'+
   (signup&&window.NativeAccount?a2field('auth-name','displayName',c.name,'user','autocomplete="name" maxlength="60" required dir="auto" value="'+esc(authDraftName)+'"'+disabled):'')+
   a2field('auth-email','email',c.email,'mail','type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" required value="'+esc(authDraftEmail)+'"'+disabled)+
   (!reset&&(!signup||window.NativeAccount)?a2pass('auth-password','password',c.password,signup,disabled)+(signup?'<span class="a2-hint">'+c.hint+'</span>'+a2pass('auth-confirm','confirmPassword',c.confirm,signup,disabled):''):'')+
   '<button type="submit" class="a2-cta"'+offline+'>'+(reset?c.sendReset:signup?(native?c.signup:copy.signupSend):c.login)+'</button>'+a2status()+'</form>'+
-  (offerGoogle?'<div class="a2-or"><span>'+x.or+'</span></div><button type="button" class="a2-google" onclick="continueWithGoogle()"'+(!googleReady||accountBusy?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>'+c.google+'</span></button>':'')+
   '<div class="a2-access-links">'+
   (reset||signup?'<button type="button" class="a2-link" onclick="changeAccountMode(\'login\')"'+disabled+'>'+c.backLogin+'</button>':
     '<button type="button" class="a2-link" onclick="changeAccountMode(\'signup\')"'+disabled+'>'+c.signup+'</button>'+

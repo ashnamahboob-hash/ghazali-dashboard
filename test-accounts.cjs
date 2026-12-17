@@ -9,6 +9,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  const result=(body,status=200)=>({ok:status<400,status,json:async()=>body});
  const fetch=async(path,options={})=>{
   const body=options.body?JSON.parse(options.body):{};
+  if(path==='/v1/account/google/status')return result({enabled:false});
   if(path==='/v1/account/me')return result({user});
   if(path==='/v1/account/login'){user={id:body.email.split('@')[0],email:body.email,displayName:'Test',emailVerified:true};return result({user})}
   if(path==='/v1/account/logout'){user=null;return result({ok:true})}
@@ -16,7 +17,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
   if(path==='/v1/account/preferences'){writes.push({user:user?.id,body});return result({ok:true})}
   return result({error:'unexpected'},404);
  };
- const context={...U,console,Set,Promise,H,fav:[0],recentHerbs:[],lang:'en',view:'usr',render(){},toast(){},fetch,AbortSignal,crypto:globalThis.crypto,
+ const context={...U,console,Set,Promise,H,fav:[0],recentHerbs:[],lang:'en',view:'usr',URL,location:{href:'https://app.ghazalikhazana.com/app'},render(){},toast(){},fetch,AbortSignal,crypto:globalThis.crypto,
  localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}};
  context.window={receiveAccountState(){},addEventListener(){}};
  vm.createContext(context);

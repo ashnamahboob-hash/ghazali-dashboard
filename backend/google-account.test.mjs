@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {googleAccount,googleCallback} from './google-account.mjs';
+const origin=new URL(googleCallback).origin;
+const client='123456-abcdefgh.apps.googleusercontent.com',env={GOOGLE_ACCOUNT_CLIENT_ID:client,GOOGLE_ACCOUNT_CLIENT_SECRET:'test-only'};
+const throttle=async()=>true, issueSession=async()=>new Response(null,{headers:{'Set-Cookie':'session=test'}});
+const call=(path,opts={},e=env)=>googleAccount(new Request(origin+'/v1/account/google/'+path,opts),e,{throttle,issueSession});
+test('configuration gate, origin check, secure state and PKCE, callback mismatch',async()=>{
+ assert.deepEqual(await (await call('status',{},{})).json(),{enabled:false});
+ assert.deepEqual(await (await call('status')).json(),{enabled:true});
+ assert.equal((await googleAccount(new Request('https://ghazalikhazana.com/v1/account/google/status'),env,{})).status,404);
+ const start=await call('start');
+ const redirect=new URL(start.headers.get('Location'));
+ const set=start.headers.get('Set-Cookie');
+ assert.equal(redirect.hostname,'accounts.google.com');
+ assert.equal(redirect.searchParams.get('redirect_uri'),googleCallback);
+ assert.equal(redirect.searchParams.get('code_challenge_method'),'S256');
+ assert.match(set,/Secure; HttpOnly; SameSite=Lax/);
+ assert.match((await call('callback?state=bad',{headers:{Cookie:set.split(';')[0]}})).headers.get('Location'),/account=google_failed/);
+ const good=await call('callback?error=access_denied&state='+redirect.searchParams.get('state'),{headers:{Cookie:set.split(';')[0]}});
+ assert.match(good.headers.get('Location'),/account=google_cancelled/);
+});
