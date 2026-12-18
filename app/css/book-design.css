@@ -490,3 +490,14 @@
 .bk.gk-pom-reader .gk-pom-world-list li{display:flex;align-items:center;gap:.55em;padding:.48em .65em;border:1px solid var(--bk-border);border-radius:11px;background:var(--bk-paper)}
 .bk.gk-pom-reader .gk-pom-world-list li span{display:grid;place-items:center;flex:none;width:1.65em;height:1.65em;border-radius:50%;color:var(--bk-on);background:var(--bk-green);font-weight:750}
 .bk.gk-pom-reader .gk-pom-world-list li strong{color:var(--bk-text)}
+
+/* Food roles: amount stays beside the nutrient; its explanation has a full line. */
+.bk.md-monograph .gk-micro-basis{margin:0 0 .65rem}
+.bk.md-monograph .gk-micro-card{border:1px solid var(--bk-border);border-radius:12px;overflow:hidden;margin:0 0 .75rem;background:var(--bk-card)}
+.bk.md-monograph .gk-micro-card h3{display:flex;align-items:center;gap:.45em;margin:0;padding:.48em .7em;background:var(--bk-green-soft);color:var(--bk-green);font-size:1em}
+.bk.md-monograph .gk-micro-card dl{margin:0;padding:0 .72em}
+.bk.md-monograph .gk-micro-row{padding:.52em 0;line-height:1.55}
+.bk.md-monograph .gk-micro-row+.gk-micro-row{border-top:1px solid var(--bk-border)}
+.bk.md-monograph .gk-micro-row dt{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.08em .55em;color:var(--bk-green)}
+.bk.md-monograph .gk-micro-row dt span{font-size:.82em;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.bk.md-monograph .gk-micro-row dd{margin:.16em 0 0;color:var(--bk-text);font-size:.92em}
