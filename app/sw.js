@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v136-home-library';
+const VERSION = 'gk-shell-v137-home-labels';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -30,7 +30,7 @@ const SHELL = [
   'website-assets/ibn-al-baytar-banner-v2.webp',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=25',
+  'css/base.css?v=26',
   'css/theme-palette.css?v=1',
   'css/brand-motion.css?v=2',
   'js/brand-motion.js?v=2',
@@ -41,7 +41,7 @@ const SHELL = [
   'css/book-design.css?v=35',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
-  'js/core.js?v=56',
+  'js/core.js?v=57',
   'js/account-v2.js?v=12',
   'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=15',
@@ -58,10 +58,10 @@ const SHELL = [
   'mufrad-aza/index.html',
   'mufrad-aza/styles.css?v=9',
   'mufrad-aza/theme-init.js?v=1',
-  'mufrad-aza/gate.js?v=3',
+  'mufrad-aza/gate.js?v=4',
   'mufrad-aza/data.js',
   'mufrad-aza/sabir-data.js',
-  'mufrad-aza/app.js?v=31'
+  'mufrad-aza/app.js?v=32'
 ];
 
 const local = path => new URL(path, self.registration.scope);
@@ -74,8 +74,8 @@ const BOOK_NAVIGATION = new Set([
   local('mufrad-aza').pathname, local('mufrad-aza/').pathname, local('mufrad-aza/index.html').pathname
 ]);
 const CRITICAL = new Set([
-  'app.html','css/base.css?v=25','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
-  'js/core.js?v=56','data/images.js','data/book-shell.js','js/entry-names.js',
+  'app.html','css/base.css?v=26','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
+  'js/core.js?v=57','data/images.js','data/book-shell.js','js/entry-names.js',
   'js/improvements-v2.js?v=15','js/firebase-dashboard.js?v=27','js/mint-lens-init.js',
   'ghazali-logo-256-v1.webp'
 ]);

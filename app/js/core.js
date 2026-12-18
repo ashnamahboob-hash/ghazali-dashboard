@@ -91,7 +91,7 @@ function libraryCategoryMenu(T){
 const libraryBooks = {
  taj:{ps:"تاج المفردات خواص الادویة",fa:"تاج المفردات خواص الادویة",ur:"تاج المفردات خواص الادویة",en:"Taj al-Mufradat Khawas al-Adwiya"},
  ibn:{ps:"الجامع لمفردات الأدوية والأغذية",fa:"الجامع لمفردات الأدوية والأغذية",ur:"الجامع لمفردات الأدوية والأغذية",en:"Al-Jami li-Mufradat al-Adwiya wa-l-Aghdhiya"},
- modern:{ps:"عصري طبي بوټي",fa:"گیاهان دارویی معاصر",ur:"جدید طبی پودے",en:"Modern medicinal plants"}
+ modern:{ps:"بوټي او خواړه",fa:"گیاهان و خوراک‌ها",ur:"پودے اور غذائیں",en:"Plants & Foods"}
 };
 const libraryBookOf=p=>/^IB(?:-[TAMOFS])?\d{4,}$/.test(p?.taj?.[0]||"")?"ibn":/^MD\d{4,}$/.test(p?.taj?.[0]||"")?"modern":"taj";
 const libraryChooseLabels={ps:"سرچینه وټاکئ",fa:"منبع را انتخاب کنید",ur:"ماخذ منتخب کریں",en:"Choose a source"};
@@ -329,6 +329,7 @@ I.spark='<path d="M11 3l1.9 5.4L18 10.3l-5.1 1.9L11 17.6l-1.9-5.4L4 10.3l5.1-1.9
 I.redo='<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>';
 I.gal='<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5L7 20"/>';
 I.pin='<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>';
+I.pharmaBook='<path d="M12 17.5c-2.6-1.6-6-2-9-1v4.7c3-1 6.4-.7 9 1 2.6-1.7 6-2 9-1v-4.7c-3-1-6.4-.6-9 1Zm0 0v4.7M7 9h10v1.5a5 5 0 0 1-10 0V9Zm6 0 4-5a1.5 1.5 0 1 1 2.2 2L16 9"/>';
 I.history='<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M4 5v4h4"/>';
 I.sprout='<path d="M12 21v-8M12 16C5 16 3 12 3 7c5 0 9 3 9 8m0-2c0-6 4-9 9-9 0 5-3 9-9 9"/>';
 I.flask='<path d="M9 3h6m-5 0v6l-5 8a3 3 0 0 0 2.5 4h9A3 3 0 0 0 19 17l-5-8V3M8 14h8"/>';
@@ -391,7 +392,7 @@ var referenceSections={
  ps:{
   unaniHistory:["د طب یوناني تاریخ","د طب یوناني تاریخ","د طب یوناني تاریخي لیکني به دلته خپرې سي."],
   pharmacopoeia:["فارما کوپیا قرابادین","د فارما کوپیا قرابادین سرچینې","د کتاب نوم، چاپ، مخ او اړوندې مدخل به دلته ثبت سي."],
-  qanun:["فارماکوپیای طب یوناني","د فارماکوپیا قانون مفرداعضاء سرچینې","د کتاب نوم، څپرکي، مخونه او اړوندې مدخل به دلته ثبت سي."]
+  qanun:["د طب یوناني فارماکوپیا","د فارماکوپیا قانون مفرداعضاء سرچینې","د کتاب نوم، څپرکي، مخونه او اړوندې مدخل به دلته ثبت سي."]
  },
  fa:{
   unaniHistory:["تاریخ طب یونانی","تاریخ طب یونانی","نوشته‌های تاریخی طب یونانی در این بخش منتشر خواهند شد."],
@@ -555,11 +556,11 @@ function homePage(){
  var scene=currentHomeScene();scheduleHomeScene();
  var homeTitle={"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"};
  var T=t(), a=regionText[lang], labels=homeLabels[lang];
- var tiles=[["regions","pin",a[0]],["modern","sprout",libraryBooks.modern[lang]],["unaniHistory","history",referenceSections[lang].unaniHistory[0]],["qanun","book",referenceSections[lang].qanun[0]]];
+ var tiles=[["regions","pin",a[0]],["modern","sprout",libraryBooks.modern[lang]],["unaniHistory","history",referenceSections[lang].unaniHistory[0]],["qanun","pharmaBook",referenceSections[lang].qanun[0]]];
  return '<section class="home-hero" data-scene="'+scene.id+'"><img class="home-scene-photo" src="'+scene.url+'" alt="" aria-hidden="true" fetchpriority="high">'+'<header class="hdr brand">'+appEmblem()+'</header><div class="home-scene-info"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a></section>'+
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
  '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
- '<div class="grid">'+tiles.map(function(x){
+ '<div class="grid gk-home-categories">'+tiles.map(function(x){
   // A native link works even if a previously cached go() handler is out of date.
   if(x[0]==="qanun"){
    return '<a class="tile" href="mufrad-aza/index.html" style="text-decoration:none" aria-label="'+x[2]+'"><span class="tile-icon" aria-hidden="true">'+ic(x[1])+'</span><span>'+x[2]+'</span></a>';
