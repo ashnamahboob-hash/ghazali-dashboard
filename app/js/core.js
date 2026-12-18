@@ -103,17 +103,16 @@ function librarySourceMenu(T){
  const available=H.filter(isPublished).filter(p=>!q||libraryMatches(p,librarySearchKey(q)));
  const i=["ps","fa","ur","en"].indexOf(lang);
  const copy=[
- ["د طبیعي علومو او طب علمي سرچینې","ټول خپاره سوي مدخلونه","علمي سرچینې","مدخلونه","کتاب خلاص کړه"],
- ["منابع علمی علوم طبیعی و طب","تمام مدخل‌های منتشرشده","منابع علمی","مدخل","کتاب را باز کنید"],
- ["علومِ قدرتی اور طب کے علمی ماخذ","تمام شائع شدہ اندراجات","علمی ماخذ","اندراجات","کتاب کھولیں"],
- ["Scientific sources for natural sciences and medicine","Published entries","Scientific sources","entries","Open collection"]
- ][i]||[];
- const data={taj:{c:"#184a37",d:["حکیم نصیر احمد طارق","حکیم نصیر احمد طارق","حکیم نصیر احمد طارق","Hakim Naseer Ahmad Tariq"]},ibn:{c:"#80652d",d:["ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","Diya al-Din Abu Muhammad Abd Allah ibn Ahmad al-Malaqi (Ibn al-Baytar)"]},modern:{c:"#426b55",d:["معاصر علمي او تحقیقي معلومات","اطلاعات علمی و پژوهشی معاصر","جدید علمی و تحقیقی معلومات","Contemporary scientific research"]}};
- const marks={taj:'<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1zm0 0v15"/>',ibn:'<path d="M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 0v18M10 3v9l3-2 3 2V3"/>',modern:'<path d="M20 3c-11 0-16 4-16 11a6 6 0 0 0 6 6c7 0 11-6 10-17zM3 21 15 9"/>'};
+ ["مدخلونه","کتاب خلاص کړه"],
+ ["مدخل","کتاب را باز کنید"],
+ ["اندراجات","کتاب کھولیں"],
+ ["entries","Open collection"]
+ ][i];
+ const data={taj:{c:"#184a37",d:["حکیم نصیر احمد طارق","حکیم نصیر احمد طارق","حکیم نصیر احمد طارق","Hakim Naseer Ahmad Tariq"]},ibn:{c:"#80652d",d:["ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","Diya al-Din Abu Muhammad Abd Allah ibn Ahmad al-Malaqi (Ibn al-Baytar)"]}};
+ const marks={taj:'<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1zm0 0v15"/>',ibn:'<path d="M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 0v18M10 3v9l3-2 3 2V3"/>'};
  const mark=k=>'<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#eed6a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+marks[k]+'</svg>';
- const stat=(n,l,c)=>'<div style="border:1px solid '+c+';border-radius:14px;padding:14px 8px;text-align:center;min-width:0"><strong style="display:block;color:'+c+';font-size:30px;line-height:1.3;font-variant-numeric:tabular-nums">'+n+'</strong><small style="font-size:12px;line-height:1.5">'+esc(l)+'</small></div>';
- app.innerHTML=bar(T.lib)+'<div style="display:grid;gap:16px;padding:4px 2px 24px"><div class="sec" style="margin:0"><div style="display:flex;align-items:center;gap:12px"><div style="background:#174a38;border-radius:14px;padding:10px;display:grid;place-items:center">'+mark("taj")+'</div><div style="flex:1;min-width:0"><h3 style="font-size:20px;margin:0 0 4px">'+esc(T.lib)+'</h3><small style="line-height:1.6">'+esc(copy[0])+'</small></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">'+stat(available.length,copy[1],"#50846a")+stat(Object.keys(libraryBooks).length,copy[2],"#ac8840")+'</div></div>'+
- Object.entries(libraryBooks).map(([k,n])=>{const d=data[k],count=available.filter(p=>libraryBookOf(p)===k).length;return '<button type="button" data-library-book="'+k+'" class="sec" style="display:block;text-align:start;color:inherit;font:inherit;width:100%;margin:0;padding:16px;border:1px solid rgba(130,115,75,.22);cursor:pointer;border-radius:20px"><div style="display:flex;align-items:center;gap:14px"><div style="flex:none;width:68px;height:88px;background:'+d.c+';border-radius:8px 12px 12px 8px;box-shadow:inset 4px 0 rgba(0,0,0,.14),0 4px 9px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">'+mark(k)+'<span style="width:34px;height:1px;background:#d7ba77"></span></div><div style="flex:1;min-width:0"><strong style="display:block;font-size:17px;line-height:1.65;overflow-wrap:anywhere">'+esc(n[lang])+'</strong><small style="display:block;margin-top:5px;line-height:1.6;opacity:.76">'+esc(d.d[i])+'</small></div></div><div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(130,115,75,.23);display:flex;align-items:center;justify-content:space-between;gap:8px"><span><strong style="font-size:23px;font-variant-numeric:tabular-nums">'+count+'</strong> <small>'+esc(copy[3])+'</small></span><span style="color:#aa8438;font-size:13px;font-weight:700">'+esc(copy[4])+' '+(lang==="en"?"›":"‹")+'</span></div></button>'}).join("")+'</div>';
+ app.innerHTML=bar(T.lib)+'<div style="display:grid;gap:16px;padding:4px 2px 24px">'+
+ Object.entries(libraryBooks).filter(([k])=>k!=="modern").map(([k,n])=>{const d=data[k],count=available.filter(p=>libraryBookOf(p)===k).length;return '<button type="button" data-library-book="'+k+'" class="sec" style="display:block;text-align:start;color:inherit;font:inherit;width:100%;margin:0;padding:16px;border:1px solid rgba(130,115,75,.22);cursor:pointer;border-radius:20px"><div style="display:flex;align-items:center;gap:14px"><div style="flex:none;width:68px;height:88px;background:'+d.c+';border-radius:8px 12px 12px 8px;box-shadow:inset 4px 0 rgba(0,0,0,.14),0 4px 9px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">'+mark(k)+'<span style="width:34px;height:1px;background:#d7ba77"></span></div><div style="flex:1;min-width:0"><strong style="display:block;font-size:17px;line-height:1.65;overflow-wrap:anywhere">'+esc(n[lang])+'</strong><small style="display:block;margin-top:5px;line-height:1.6;opacity:.76">'+esc(d.d[i])+'</small></div></div><div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(130,115,75,.23);display:flex;align-items:center;justify-content:space-between;gap:8px"><span><strong style="font-size:23px;font-variant-numeric:tabular-nums">'+count+'</strong> <small>'+esc(copy[0])+'</small></span><span style="color:#aa8438;font-size:13px;font-weight:700">'+esc(copy[1])+' '+(lang==="en"?"›":"‹")+'</span></div></button>'}).join("")+'</div>';
  app.querySelectorAll("[data-library-book]").forEach(b=>b.onclick=()=>chooseLibraryBook(b.dataset.libraryBook));
 }
 const pageTrail = [];
@@ -134,16 +133,17 @@ function rememberPage() {
  pageTrail.push({view,cur,position,library});
 }
 function go(v,x) {
- v=gkGate(v);
+ const modern=v==="modern";
+ v=gkGate(modern?"lib":v);
  // Qanun Mufrad Aza opens directly; its reader stays in an isolated folder.
  if(v==="qanun"){window.location.assign("mufrad-aza/index.html");return;}
- if(v===view&&cur===null&&x===undefined)return;
+ if(v===view&&cur===null&&x===undefined&&!modern&&!(v==="lib"&&libraryBook))return;
  rememberPage();
  if(v==="home") {
   pageTrail.length=0;
   pickFt();
  }
- if(v==="lib"){libraryBook="";libraryCategory="";q=x===undefined?"":x;letter="";libraryPosition={top:0,letters:0};}
+ if(v==="lib"){libraryBook=modern?"modern":"";libraryCategory="";q=x===undefined?"":x;letter="";libraryPosition={top:0,letters:0};}
  if(v==="lib"&&x!==undefined) {
   q=x;
   letter="";
@@ -215,7 +215,7 @@ function render(){
     h=accountPage();
   }else if(view==="pro"){
     h=window.gkProPage();
-  }else if(view==="health"||view==="compounds"||view==="pharmacopoeia"||view==="qanun"){
+  }else if(view==="health"||view==="compounds"||view==="pharmacopoeia"||view==="unaniHistory"||view==="qanun"){
     var section=ui[lang][view]||referenceSections[lang][view];
     if(view==="qanun"){
       // Recovery route for any restored legacy Qanun screen.
@@ -329,6 +329,7 @@ I.spark='<path d="M11 3l1.9 5.4L18 10.3l-5.1 1.9L11 17.6l-1.9-5.4L4 10.3l5.1-1.9
 I.redo='<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>';
 I.gal='<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5L7 20"/>';
 I.pin='<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>';
+I.history='<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M4 5v4h4"/>';
 I.sprout='<path d="M12 21v-8M12 16C5 16 3 12 3 7c5 0 9 3 9 8m0-2c0-6 4-9 9-9 0 5-3 9-9 9"/>';
 I.flask='<path d="M9 3h6m-5 0v6l-5 8a3 3 0 0 0 2.5 4h9A3 3 0 0 0 19 17l-5-8V3M8 14h8"/>';
 var homeLabels={
@@ -388,20 +389,24 @@ function discoveryCards(){
 }
 var referenceSections={
  ps:{
+  unaniHistory:["د طب یوناني تاریخ","د طب یوناني تاریخ","د طب یوناني تاریخي لیکني به دلته خپرې سي."],
   pharmacopoeia:["فارما کوپیا قرابادین","د فارما کوپیا قرابادین سرچینې","د کتاب نوم، چاپ، مخ او اړوندې مدخل به دلته ثبت سي."],
-  qanun:["فارماکوپیا قانون مفرداعضاء","د فارماکوپیا قانون مفرداعضاء سرچینې","د کتاب نوم، څپرکي، مخونه او اړوندې مدخل به دلته ثبت سي."]
+  qanun:["فارماکوپیای طب یوناني","د فارماکوپیا قانون مفرداعضاء سرچینې","د کتاب نوم، څپرکي، مخونه او اړوندې مدخل به دلته ثبت سي."]
  },
  fa:{
+  unaniHistory:["تاریخ طب یونانی","تاریخ طب یونانی","نوشته‌های تاریخی طب یونانی در این بخش منتشر خواهند شد."],
   pharmacopoeia:["فارماکوپه و قرابادین","منابع فارماکوپه و قرابادین","نام کتاب، چاپ، صفحه و مدخل مربوط در اینجا ثبت می‌شود."],
-  qanun:["فارماکوپیا قانون مفرداعضاء","منابع فارماکوپیا قانون مفرداعضاء","نام کتاب، فصل‌ها، صفحات و مدخل‌های مربوط در اینجا ثبت می‌شوند."]
+  qanun:["فارماکوپۀ طب یونانی","منابع فارماکوپیا قانون مفرداعضاء","نام کتاب، فصل‌ها، صفحات و مدخل‌های مربوط در اینجا ثبت می‌شوند."]
  },
  ur:{
+  unaniHistory:["طبِ یونانی کی تاریخ","طبِ یونانی کی تاریخ","طبِ یونانی کی تاریخی تحریریں یہاں شائع ہوں گی۔"],
   pharmacopoeia:["فارماکوپیا اور قرابادین","فارماکوپیا اور قرابادین کے مآخذ","کتاب، اشاعت، صفحہ اور متعلقہ اندراج یہاں شامل ہوگا۔"],
-  qanun:["فارماکوپیا قانون مفرداعضاء","فارماکوپیا قانون مفرداعضاء کے مآخذ","کتاب، ابواب، صفحات اور متعلقہ اندراجات یہاں شامل ہوں گے۔"]
+  qanun:["طبِ یونانی کی فارماکوپیا","فارماکوپیا قانون مفرداعضاء کے مآخذ","کتاب، ابواب، صفحات اور متعلقہ اندراجات یہاں شامل ہوں گے۔"]
  },
  en:{
+  unaniHistory:["History of Unani Medicine","History of Unani Medicine","Historical articles on Unani medicine will be published here."],
   pharmacopoeia:["Pharmacopoeia & Qarabadin","Pharmacopoeia and Qarabadin sources","Book titles, editions, pages and related entries will appear here."],
-  qanun:["Pharmacopoeia of Qanun Mufrad Aza","Pharmacopoeia of Qanun Mufrad Aza sources","Book titles, chapters, pages and related entries will appear here."]
+  qanun:["Unani Pharmacopoeia","Pharmacopoeia of Qanun Mufrad Aza sources","Book titles, chapters, pages and related entries will appear here."]
  }
 };
 var otherNameLabels={
@@ -549,18 +554,19 @@ window.addEventListener("pageshow",scheduleHomeScene);
 function homePage(){
  var scene=currentHomeScene();scheduleHomeScene();
  var homeTitle={"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"};
- var T=t(), u=ui[lang], a=regionText[lang], labels=homeLabels[lang];
- var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]]];
+ var T=t(), a=regionText[lang], labels=homeLabels[lang];
+ var tiles=[["regions","pin",a[0]],["modern","sprout",libraryBooks.modern[lang]],["unaniHistory","history",referenceSections[lang].unaniHistory[0]],["qanun","book",referenceSections[lang].qanun[0]]];
  return '<section class="home-hero" data-scene="'+scene.id+'"><img class="home-scene-photo" src="'+scene.url+'" alt="" aria-hidden="true" fetchpriority="high">'+'<header class="hdr brand">'+appEmblem()+'</header><div class="home-scene-info"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a></section>'+
- '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
+ '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<div class="grid">'+tiles.map(function(x){
   // A native link works even if a previously cached go() handler is out of date.
   if(x[0]==="qanun"){
    return '<a class="tile" href="mufrad-aza/index.html" style="text-decoration:none" aria-label="'+x[2]+'"><span class="tile-icon" aria-hidden="true">'+ic(x[1])+'</span><span>'+x[2]+'</span></a>';
   }
   return '<button class="tile" onclick="go(\''+x[0]+'\')"><span class="tile-icon" aria-hidden="true">'+ic(x[1])+'</span><span>'+x[2]+'</span></button>';
- }).join("")+'</div>'+discoveryCards();
+ }).join("")+'</div>'+
+ discoveryCards();
 }
 const settingsLabels={
  ps:["لوستل","کتابتون","په کور کې وروستي کتل شوي توکي","د اپ په اړه","معلومات او سرچینه","ازمایښتي نسخه"],
