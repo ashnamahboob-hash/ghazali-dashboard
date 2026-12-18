@@ -420,10 +420,8 @@
 .bk.md-monograph.gk-pom-reader .bk-main{padding:10px 11px 12px;gap:11px}
 .gk-pom-reader .gk-pom-overview{padding:12px;border:1px solid var(--bk-border);border-radius:17px;background:linear-gradient(115deg,var(--gk-pom-warm),var(--bk-paper) 47%,var(--gk-pom-banner));min-width:0}
 .gk-pom-reader .gk-pom-overview-top{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:4px}
-.gk-pom-reader .gk-pom-identity{min-width:0}.gk-pom-reader .gk-pom-tags{display:flex;flex-wrap:wrap;gap:3px}
-.gk-pom-reader .gk-pom-tags span{font-size:.68rem;line-height:1.55;border-radius:20px;padding:3px 7px;background:var(--bk-card);border:1px solid var(--bk-border);color:var(--bk-muted)}
-.gk-pom-reader .gk-pom-tags span:first-child{background:var(--bk-green);color:var(--bk-on);border-color:transparent;font-weight:750}
-.gk-pom-reader .gk-pom-identity h2{color:var(--bk-green);font-size:clamp(27px,8vw,40px);font-weight:850;line-height:1.33;margin:4px 0}
+.gk-pom-reader .gk-pom-identity{min-width:0}
+.gk-pom-reader .gk-pom-identity h2{color:var(--bk-green);font-size:clamp(34px,9vw,52px);font-weight:850;line-height:1.2;margin:4px 0}
 .gk-pom-reader .gk-pom-latin{font-size:.74rem;color:var(--bk-muted);line-height:1.38;text-align:inherit;overflow-wrap:anywhere;unicode-bidi:isolate}
 .gk-pom-reader .gk-pom-overview .gk-pom-cutout{padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
 .gk-pom-reader .gk-pom-overview .gk-pom-cutout img{width:100%;height:auto;max-height:none;filter:drop-shadow(0 5px 5px #683e2a38)}
@@ -473,8 +471,8 @@
 .bk.gk-pom-reader:is([lang=ps],[lang=fa]) .bk-ttl p{font-size:.77em;line-height:1.35}
 .bk.gk-pom-reader:is([lang=ps],[lang=fa]) .bk-chip{font-size:.82em;line-height:1.35;font-weight:600}
 .bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-mode button{font-size:.84em;line-height:1.35;font-weight:700}
-.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-identity h2{font-size:2.05em;line-height:1.27;font-weight:700}
-.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-tags span,.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-facts dt{font-size:.78em;line-height:1.42}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-identity h2{font-size:2.75em;line-height:1.19;font-weight:700}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-facts dt{font-size:.78em;line-height:1.42}
 .bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-facts dd{font-size:.83em;font-weight:700;line-height:1.45}
 .bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-card-head h2{font-size:1.14em;font-weight:700;line-height:1.45}
 .bk.gk-pom-reader:is([lang=ps],[lang=fa]) :is(.gk-pom-overview-intro,.gk-pom-mizaj-note,.gk-pom-rows dd,.gk-pom-steps p,.gk-pom-variety-table){font-size:.97em;line-height:1.65}
