@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v139-pomegranate-latin';
+const VERSION = 'gk-shell-v140-modern-categories';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -23,6 +23,10 @@ const SHELL = [
   // Split app shell: styles, data chunks, and JavaScript modules.
   'data/images.js',
   'data/md0002-fruit.png',
+  'data/modern-categories/fruit.png',
+  'data/modern-categories/vegetable.png',
+  'data/modern-categories/grain.png',
+  'data/modern-categories/medicinal.png',
   'website-assets/gk-naskh-arabic.woff2',
   ...SCENE_PHOTOS,
   'hero-scenes/credits.html',
@@ -30,7 +34,7 @@ const SHELL = [
   'website-assets/ibn-al-baytar-banner-v2.webp',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=26',
+  'css/base.css?v=27',
   'css/theme-palette.css?v=1',
   'css/brand-motion.css?v=2',
   'js/brand-motion.js?v=2',
@@ -41,13 +45,13 @@ const SHELL = [
   'css/book-design.css?v=37',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
-  'js/core.js?v=57',
+  'js/core.js?v=58',
   'js/account-v2.js?v=12',
   'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=15',
   'js/plantnet-id.js?v=3',
   'js/entry-names.js',
-  'js/firebase-dashboard.js?v=27',
+  'js/firebase-dashboard.js?v=28',
   'js/settings-modern.js?v=7',
   'js/hardware-back.js?v=2',
   'js/afghan-plants.js?v=6',
@@ -74,9 +78,9 @@ const BOOK_NAVIGATION = new Set([
   local('mufrad-aza').pathname, local('mufrad-aza/').pathname, local('mufrad-aza/index.html').pathname
 ]);
 const CRITICAL = new Set([
-  'app.html','css/base.css?v=26','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
-  'js/core.js?v=57','data/images.js','data/book-shell.js','js/entry-names.js',
-  'js/improvements-v2.js?v=15','js/firebase-dashboard.js?v=27','js/mint-lens-init.js',
+  'app.html','css/base.css?v=27','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
+  'js/core.js?v=58','data/images.js','data/book-shell.js','js/entry-names.js',
+  'js/improvements-v2.js?v=15','js/firebase-dashboard.js?v=28','js/mint-lens-init.js',
   'ghazali-logo-256-v1.webp'
 ]);
 

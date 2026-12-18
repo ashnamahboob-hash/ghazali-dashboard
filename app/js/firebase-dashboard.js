@@ -22,6 +22,10 @@ function applyHerbs(list){
     }
     const category=ibn?(/^IB-([TAMOFS])\d{4,}$/.exec(code)?.[1]||(["T","A","M","O","F","S"].includes(h.category)?h.category:["T","A","M","O","F","S"].includes(h.type)?h.type:"")):"";
     if(p.libraryCategory!==category){p.libraryCategory=category;changed=true;}
+    if(/^MD\d{4,}$/.test(code)){
+      const modernCat=typeof h.category==="string"?h.category:"";
+      if(p.modernCategory!==modernCat){p.modernCategory=modernCat;changed=true;}
+    }
     p.publicIndexOnly=publicTajIndex(h)&&!publicEntryComplete(h);
     if(p.publicIndexOnly){p.nm.ur=nm.ur;p.taj[1]=nm.ur;p.s=h.scientific||'';p.scientificStatus=h.scientific_status||'';changed=true;}
     p.publicationApproved=true;

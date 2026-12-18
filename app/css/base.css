@@ -602,3 +602,23 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
  .ho .gk-home-categories .tile-icon svg{width:20px;height:20px}
 }
 @media(max-width:319px){.ho .gk-home-categories{grid-template-columns:minmax(0,1fr)}}
+
+/* Four illustrated entry points for the modern catalogue only. */
+.gk-modern-menu{padding-block-end:14px}
+.gk-modern-menu .bar{margin-block-end:10px}
+.gk-modern-search.search{margin-block-end:12px;padding-inline-end:5px}
+.gk-modern-search input{min-width:0}
+.gk-modern-search button{flex:none;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:inherit;cursor:pointer}
+.gk-modern-search button svg{width:21px;height:21px}
+.gk-modern-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.3vw,13px)}
+.gk-modern-card{--gk-cat-tint:#d7a3a7;display:grid;grid-template-rows:minmax(72px,1fr) auto;position:relative;align-items:center;justify-items:stretch;min-width:0;min-height:clamp(132px,38vw,200px);padding:8px 11px 10px;overflow:hidden;border:1px solid var(--bd);border-radius:19px;background:var(--card);background:radial-gradient(ellipse at 50% 19%,color-mix(in srgb,var(--gk-cat-tint) 20%,var(--card)),var(--card) 75%);color:inherit;text-align:start;font:inherit;cursor:pointer}
+.gk-modern-card[data-modern-cat="vegetable"]{--gk-cat-tint:#99b675}
+.gk-modern-card[data-modern-cat="grain"]{--gk-cat-tint:#dfba61}
+.gk-modern-card[data-modern-cat="medicinal"]{--gk-cat-tint:#8cae9e}
+.gk-modern-card img{display:block;width:100%;height:clamp(76px,23vw,123px);margin:0 auto;object-fit:contain;pointer-events:none}
+.gk-modern-card-meta{display:grid;align-content:end;gap:2px;padding-inline-end:17px}
+.gk-modern-card strong{font-size:clamp(14px,4.0vw,20px);line-height:1.4}
+.gk-modern-card small{font-size:clamp(10px,2.9vw,13px);opacity:.79}
+.gk-modern-arrow{position:absolute;inset-inline-end:11px;inset-block-end:12px;color:inherit;font-size:21px;line-height:1;opacity:.72}
+.gk-modern-card:focus-visible,.gk-modern-search button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:319px){.gk-modern-grid{grid-template-columns:minmax(0,1fr)}}

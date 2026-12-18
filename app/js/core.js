@@ -644,9 +644,38 @@ function libraryMatches(p, query) {
  if (p.taj) names.push(...p.taj.slice(0,3));
  return names.some(name => librarySearchKey(String(name??"")).includes(query));
 }
+const modernLibraryCategories={
+ fruit:{ps:"مېوې",fa:"میوه‌ها",ur:"پھل",en:"Fruits"},
+ vegetable:{ps:"سبزیجات",fa:"سبزیجات",ur:"سبزیاں",en:"Vegetables"},
+ grain:{ps:"حبوبات",fa:"غلات و حبوبات",ur:"اناج اور دالیں",en:"Grains & Pulses"},
+ medicinal:{ps:"طبي بوټي",fa:"گیاهان دارویی",ur:"طبی پودے",en:"Medicinal Plants"}
+};
+const modernCategoryAliases=Object.assign(Object.create(null),{
+ fruit:"fruit",fruits:"fruit",vegetable:"vegetable",vegetables:"vegetable",
+ grain:"grain",grains:"grain",cereal:"grain",cereals:"grain",pulse:"grain",pulses:"grain",legume:"grain",legumes:"grain",
+ medicinal:"medicinal","medicinal-plant":"medicinal","medicinal-plants":"medicinal",herb:"medicinal",herbs:"medicinal"
+});
+function modernLibraryCategoryOf(p){
+ const k=String(p.modernCategory||"").trim().toLowerCase().replace(/[ _]+/g,"-");
+ return modernCategoryAliases[k]||({MD0001:"medicinal",MD0002:"fruit"})[p.taj?.[0]]||"";
+}
+function modernLibraryMenu(T){
+ const entries=H.filter(p=>isPublished(p)&&libraryBookOf(p)==="modern");
+ const counts=Object.create(null);
+ for(const p of entries){const k=modernLibraryCategoryOf(p);counts[k]=(counts[k]||0)+1;}
+ const labels={ps:["د بوټو او خوړو لټون","مدخلونه"],fa:["جستجوی گیاهان و خوراک‌ها","مدخل"],ur:["پودے اور غذائیں تلاش کریں","اندراجات"],en:["Search plants and foods","entries"]}[lang];
+ const cards=Object.entries(modernLibraryCategories).map(([id,label])=>{
+  const n=new Intl.NumberFormat(lang).format(counts[id]||0);
+  return '<button class="gk-modern-card" type="button" data-modern-cat="'+id+'"><img src="data/modern-categories/'+id+'.png" width="240" height="180" alt="" decoding="async"><span class="gk-modern-card-meta"><strong>'+esc(label[lang])+'</strong><small><bdi>'+n+'</bdi> '+esc(labels[1])+'</small></span><span class="gk-modern-arrow" aria-hidden="true">'+(lang==="en"?"›":"‹")+'</span></button>';
+ }).join("");
+ app.innerHTML='<div class="gk-modern-menu">'+bar(esc(libraryBooks.modern[lang]))+'<form id="modern-search" class="search gk-modern-search"><input id="modern-query" type="search" placeholder="'+esc(labels[0])+'" aria-label="'+esc(labels[0])+'"><button type="submit" aria-label="'+esc(labels[0])+'">'+ic("search")+'</button></form><div class="gk-modern-grid">'+cards+'</div></div>';
+ const choose=(id,query="")=>{rememberPage();libraryCategory=id;q=query;letter="";libraryPosition={top:0,letters:0};render();window.scrollTo(0,0);};
+ app.querySelectorAll("[data-modern-cat]").forEach(b=>b.onclick=()=>choose(b.dataset.modernCat));
+ document.getElementById("modern-search").onsubmit=e=>{e.preventDefault();const query=document.getElementById("modern-query").value.trim();if(query)choose("all",query);};
+}
 function libraryPage(T) {
  if(!libraryBook)return librarySourceMenu(T);
- if(libraryBook!=="modern"&&!libraryCategory)return libraryCategoryMenu(T);
+ if(!libraryCategory)return libraryBook==="modern"?modernLibraryMenu(T):libraryCategoryMenu(T);
  const counts = new Map();
  const li=["ps","fa","ur","en"].indexOf(lang), modes=[["لیست","کارتونه"],["فهرست","کارت‌ها"],["فہرست","کارڈز"],["List","Grid"]][li];
  let layout="list";try{if(localStorage.getItem("gk_library_layout")==="grid")layout="grid"}catch(e){}
@@ -655,7 +684,7 @@ function libraryPage(T) {
  const compactCard=p=>{const idx=H.indexOf(p),name=herbDisplay(p),scientific=p.s||(p.taj?p.taj[2]:"");return '<button type="button" class="gk-lib-card" onclick="openHerb('+idx+')"><span class="gk-lib-photo ph" style="'+bg(p)+'">'+(p.img||inStage(p)?'':ic("leaf"))+'</span><span class="gk-lib-info"><b>'+esc(name)+'</b>'+(scientific?'<i dir="auto">'+esc(scientific)+'</i>':'')+(!p.publicIndexOnly&&isRich(p)?'<small>✓ '+esc(DONE[lang]||DONE.en)+'</small>':'')+'</span><span class="gk-lib-arrow" aria-hidden="true">'+(lang==="en"?"›":"‹")+'</span></button>'};
  const style='<style>.gk-lib-sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;padding:0 0 6px;background:var(--bg);box-shadow:0 5px 10px rgba(0,0,0,.06)}@supports ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){.gk-lib-sticky{background:transparent;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}}.gk-lib-sticky .bar{position:static;margin-bottom:6px;background:none}.gk-lib-sticky .search{margin:0;border-radius:16px;padding:0 14px;box-shadow:none}.gk-lib-sticky .search input{padding:10px 0}.gk-lib-filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}.gk-lib-sticky .gk-lib-filters{margin:6px 0 0}.gk-lib-sticky #library-letters.gk-lib-alpha{margin:6px 0 0;max-height:min(34vh,220px);overflow-y:auto!important;overscroll-behavior:contain}#library-count.gk-lib-sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.gk-lib-filters .chip{margin:0;white-space:normal}.gk-lib-mode{margin-inline-start:0;display:flex;gap:5px;flex:none}.gk-lib-mode button{border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;padding:8px;display:flex;align-items:center;justify-content:center}.gk-lib-mode button[aria-pressed=true]{background:#d9bd69;color:#174a38;border-color:#d9bd69}.gk-alpha-toggle{display:flex;flex:1 1 auto;min-width:0;min-height:38px;box-sizing:border-box;align-items:center;justify-content:center;gap:6px;padding:5px 8px;margin:0;white-space:nowrap;font-size:14px;border:1px solid rgba(140,155,140,.35);border-radius:12px;background:rgba(130,165,145,.12);color:inherit;font:inherit;cursor:pointer}.gk-alpha-toggle span:last-child{color:#d9bd69}.gk-alpha-toggle[aria-expanded=true] .gk-alpha-chevron{display:inline-block;transform:rotate(180deg)}#library-letters.gk-lib-alpha[hidden]{display:none!important}#library-letters.gk-lib-alpha{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible!important;white-space:normal;padding:7px;margin:0 0 12px;border:1px solid var(--bd);border-radius:16px;background:var(--card)}#library-letters.gk-lib-alpha .chip{box-sizing:border-box;display:grid;grid-template-rows:1fr auto;place-items:center;min-width:0;width:100%;height:38px;padding:3px 0 3px;margin:0;border-radius:7px;text-align:center;line-height:1.05;font-size:15px;font-weight:600;white-space:normal;background:transparent;border:1px solid var(--bd)}#library-letters.gk-lib-alpha .chip.on{background:var(--gold);color:var(--bg);border-color:transparent}#library-letters.gk-lib-alpha .chip:disabled{opacity:.42;cursor:default;border-color:transparent}#library-letters.gk-lib-alpha .chip small{display:block;font-size:10px;font-weight:400;line-height:1;margin:0;font-variant-numeric:tabular-nums;color:inherit}#list.gk-lib-results{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}#list.gk-lib-results[data-layout=grid]{grid-template-columns:repeat(2,minmax(0,1fr))}.gk-lib-card{display:flex;width:100%;min-width:0;align-items:center;gap:10px;padding:9px;border:1px solid rgba(140,155,140,.28);border-radius:18px;background:rgba(130,165,145,.12);color:inherit;text-align:start;font:inherit;cursor:pointer}.gk-lib-photo.ph{display:flex;align-items:center;justify-content:center;flex:none;width:66px;height:66px;border-radius:14px;background-size:cover;background-position:center;overflow:hidden}.gk-lib-photo svg{width:30px;height:30px}.gk-lib-info{flex:1;min-width:0;display:grid;gap:3px}.gk-lib-info b{font-size:17px;line-height:1.5;overflow-wrap:anywhere}.gk-lib-info i{font-size:12px;line-height:1.4;overflow-wrap:anywhere;color:inherit;opacity:.85}.gk-lib-info small{font-size:11px;color:inherit;opacity:.7}.gk-lib-arrow{font-size:22px;color:#b89642}.gk-lib-results[data-layout=grid] .gk-lib-card{flex-direction:column;align-items:stretch}.gk-lib-results[data-layout=grid] .gk-lib-photo.ph{width:100%;height:auto;aspect-ratio:4/3}.gk-lib-results[data-layout=grid] .gk-lib-arrow{display:none}@media(max-width:350px){#library-letters.gk-lib-alpha{grid-template-columns:repeat(6,minmax(0,1fr))}}</style>';
  const collator = new Intl.Collator(libraryBook==="taj"?"ur":lang, {numeric:true, sensitivity:"base",ignorePunctuation:true});
- const entries = H.filter(p=>isPublished(p)&&libraryBookOf(p)===libraryBook&&(libraryBook==="modern"||libraryCategory==="all"||libraryCategoryOf(p)===libraryCategory)).map(plant => {
+ const entries = H.filter(p=>isPublished(p)&&libraryBookOf(p)===libraryBook&&(libraryCategory==="all"||(libraryBook==="modern"?modernLibraryCategoryOf(p):libraryCategoryOf(p))===libraryCategory)).map(plant => {
   const name = herbDisplay(plant);
   const sortName=librarySortName(name);return {plant, name, sortName, initial:libraryInitial(sortName)};
  }).sort((a,b) => collator.compare(a.sortName,b.sortName));
@@ -666,10 +695,10 @@ function libraryPage(T) {
  const alphaLabel=({ps:"الفبا له مخي لټون",fa:"جستجو بر اساس الفبا",ur:"حروف تہجی سے تلاش",en:"Browse by letter"})[lang];
  const chip = (key,label) => '<button class="chip'+(letter===key?' on':'')+
   '" aria-pressed="'+(letter===key)+'" data-letter="'+esc(key)+'">'+label+'</button>';
- app.innerHTML = style+'<div class="gk-lib-sticky">'+bar(esc(libraryBook!=="modern"&&libraryCategories[libraryCategory]?libraryCategories[libraryCategory][lang]:libraryBooks[libraryBook][lang]))+'<div class="search">'+ic("search")+
+ app.innerHTML = style+'<div class="gk-lib-sticky">'+bar(esc((libraryBook==="modern"?modernLibraryCategories[libraryCategory]:libraryCategories[libraryCategory])?.[lang]||libraryBooks[libraryBook][lang]))+'<div class="search">'+ic("search")+
   '<input id="ls" type="search" value="'+esc(q)+'" aria-label="'+esc(T.ph)+'" placeholder="'+esc(T.ph)+'"></div><div class="gk-lib-filters" id="gk-lib-filters">'+chip("",T.all+" "+entries.length)+chip("*done","✓ "+(DONE[lang]||DONE.en)+" "+entries.filter(e=>isRich(e.plant)).length)+'<button type="button" class="gk-alpha-toggle" id="gk-alpha-toggle" title="'+esc(alphaLabel)+'" aria-label="'+esc(alphaLabel)+'" aria-expanded="false" aria-controls="library-letters"><span>'+esc(({ps:"الفبا",fa:"الفبا",ur:"الفبا",en:"A–Z"})[lang])+(letter&&letter!=="*done"?" · "+esc(letter):"")+'</span><span class="gk-alpha-chevron" aria-hidden="true">⌄</span></button>'+'<div class="gk-lib-mode">'+["list","grid"].map((k,j)=>'<button type="button" data-layout-mode="'+k+'" aria-label="'+esc(modes[j])+'" title="'+esc(modes[j])+'" aria-pressed="'+(layout===k)+'">'+iconFor(k)+'</button>').join("")+'</div></div>'+
   '<div class="chips gk-lib-alpha" id="library-letters" hidden>'+letters.map(c=>'<button type="button" class="chip'+(letter===c?' on':'')+'" data-letter="'+esc(c)+'" aria-pressed="'+(letter===c)+'" '+(counts.has(c)?'':'disabled')+'>'+esc(c)+'<small>'+(counts.get(c)||0)+'</small></button>').join("")+'</div></div>'+mzRow()+
-  '<div id="featured">'+(libraryBook!=="modern"&&libraryCategory!=="all"?"":featuredHerbs(T))+'</div><p id="library-count" class="gk-lib-sr-only" aria-live="polite"></p><div id="list" class="gk-lib-results" data-layout="'+layout+'"></div>';
+  '<div id="featured">'+(libraryCategory!=="all"?"":featuredHerbs(T))+'</div><p id="library-count" class="gk-lib-sr-only" aria-live="polite"></p><div id="list" class="gk-lib-results" data-layout="'+layout+'"></div>';
  const update = function () {
   const query = librarySearchKey(q);
   const matches = entries.filter(({plant,initial}) => (!letter || (letter==="*done" ? isRich(plant) : initial===letter)) && mzOK(plant) && libraryMatches(plant,query));
