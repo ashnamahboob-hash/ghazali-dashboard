@@ -650,6 +650,12 @@ const modernLibraryCategories={
  grain:{ps:"حبوبات",fa:"غلات و حبوبات",ur:"اناج اور دالیں",en:"Grains & Pulses"},
  medicinal:{ps:"طبي بوټي",fa:"گیاهان دارویی",ur:"طبی پودے",en:"Medicinal Plants"}
 };
+const modernCategoryGuide={
+ fruit:{ps:"د مېوو غذایي ارزښت او د خوړلو لاري وګورئ.",fa:"ارزش غذایی میوه‌ها و روش‌های مصرف آن‌ها را ببینید.",ur:"پھلوں کی غذائی قدر اور کھانے کے طریقے دیکھیں۔",en:"Explore fruit nutrition and ways to eat it."},
+ vegetable:{ps:"سبزیجات او د پخولو لاري یې وپېژنئ.",fa:"سبزیجات و روش‌های پخت آن‌ها را بشناسید.",ur:"سبزیوں اور ان کے پکانے کے طریقوں کو جانیں۔",en:"Discover vegetables and ways to cook them."},
+ grain:{ps:"غلې او دانې او غذایي ارزښت یې وپېژنئ.",fa:"با غلات، حبوبات و ارزش غذایی آن‌ها آشنا شوید.",ur:"اناج، دالوں اور ان کی غذائی قدر کو جانیں۔",en:"Learn about grains, pulses, and their nutrients."},
+ medicinal:{ps:"طبي بوټي او کارېدونکې برخي یې وپېژنئ.",fa:"گیاهان دارویی و بخش‌های مورد استفادهٔ آن‌ها را بشناسید.",ur:"طبی پودوں اور ان کے استعمال ہونے والے حصوں کو پہچانیں۔",en:"Identify medicinal plants and the parts used."}
+};
 const modernCategoryAliases=Object.assign(Object.create(null),{
  fruit:"fruit",fruits:"fruit",vegetable:"vegetable",vegetables:"vegetable",
  grain:"grain",grains:"grain",cereal:"grain",cereals:"grain",pulse:"grain",pulses:"grain",legume:"grain",legumes:"grain",
@@ -666,7 +672,7 @@ function modernLibraryMenu(T){
  const labels={ps:["د بوټو او خوړو لټون","مدخلونه"],fa:["جستجوی گیاهان و خوراک‌ها","مدخل"],ur:["پودے اور غذائیں تلاش کریں","اندراجات"],en:["Search plants and foods","entries"]}[lang];
  const cards=Object.entries(modernLibraryCategories).map(([id,label])=>{
   const n=new Intl.NumberFormat(lang).format(counts[id]||0);
-  return '<button class="gk-modern-card" type="button" data-modern-cat="'+id+'"><img src="data/modern-categories/'+id+'.png" width="240" height="180" alt="" decoding="async"><span class="gk-modern-card-meta"><strong>'+esc(label[lang])+'</strong><small><bdi>'+n+'</bdi> '+esc(labels[1])+'</small></span><span class="gk-modern-arrow" aria-hidden="true">'+(lang==="en"?"›":"‹")+'</span></button>';
+  return '<button class="gk-modern-card" type="button" data-modern-cat="'+id+'"><img src="data/modern-categories/'+id+'.png" width="240" height="180" alt="" decoding="async"><span class="gk-modern-card-meta"><strong>'+esc(label[lang])+'</strong><span class="gk-modern-guide">'+esc(modernCategoryGuide[id][lang])+'</span><small><bdi>'+n+'</bdi> '+esc(labels[1])+'</small></span><span class="gk-modern-arrow" aria-hidden="true">'+(lang==="en"?"›":"‹")+'</span></button>';
  }).join("");
  app.innerHTML='<div class="gk-modern-menu">'+bar(esc(libraryBooks.modern[lang]))+'<form id="modern-search" class="search gk-modern-search"><input id="modern-query" type="search" placeholder="'+esc(labels[0])+'" aria-label="'+esc(labels[0])+'"><button type="submit" aria-label="'+esc(labels[0])+'">'+ic("search")+'</button></form><div class="gk-modern-grid">'+cards+'</div></div>';
  const choose=(id,query="")=>{rememberPage();libraryCategory=id;q=query;letter="";libraryPosition={top:0,letters:0};render();window.scrollTo(0,0);};

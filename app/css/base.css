@@ -616,7 +616,9 @@ label.camera{display:flex;align-items:center;justify-content:center;text-align:c
 .gk-modern-card[data-modern-cat="grain"]{--gk-cat-tint:#dfba61}
 .gk-modern-card[data-modern-cat="medicinal"]{--gk-cat-tint:#8cae9e}
 .gk-modern-card img{display:block;width:100%;height:clamp(76px,23vw,123px);margin:0 auto;object-fit:contain;pointer-events:none}
-.gk-modern-card-meta{display:grid;align-content:end;gap:2px;padding-inline-end:17px}
+.gk-modern-card-meta{display:grid;align-content:end;gap:3px}
+.gk-modern-guide{display:block;min-block-size:2.8em;font-size:clamp(11px,3.35vw,14px);line-height:1.4;overflow-wrap:anywhere;color:inherit;opacity:.86}
+.gk-modern-card-meta small{padding-inline-end:17px}
 .gk-modern-card strong{font-size:clamp(14px,4.0vw,20px);line-height:1.4}
 .gk-modern-card small{font-size:clamp(10px,2.9vw,13px);opacity:.79}
 .gk-modern-arrow{position:absolute;inset-inline-end:11px;inset-block-end:12px;color:inherit;font-size:21px;line-height:1;opacity:.72}
