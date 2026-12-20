@@ -1,0 +1,12 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {verify}=require('./release-guard.cjs');
+const active={id:'active',main_module:'worker.js',compatibility_date:'2026-11-01',bindings:[{name:'DB',type:'d1'},{name:'ASSETS',type:'assets'}],assets:{config:{run_worker_first:['/app']}}};
+const candidate={...active,id:'candidate'};
+const manifest={'/app.html':{hash:'aabb',size:28}};
+test('matching release is allowed',()=>verify(active,candidate,manifest,manifest));
+test('missing binding is blocked',()=>assert.throws(()=>verify(active,{...candidate,bindings:candidate.bindings.slice(0,1)},manifest,manifest),/bindings/));
+test('missing assets is blocked',()=>assert.throws(()=>verify(active,{...candidate,assets:null},manifest,{}),/assets/));
+test('different asset content is blocked',()=>assert.throws(()=>verify(active,candidate,manifest,{'/app.html':{hash:'ccee',size:28}}),/manifest/));
+test('empty asset inventory is blocked',()=>assert.throws(()=>verify(active,candidate,{},{}),/Missing/));
