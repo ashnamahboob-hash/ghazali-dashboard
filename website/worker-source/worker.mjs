@@ -236,7 +236,7 @@ var worker_default = { async fetch(request, env, ctx) {
     return new Response(null,{status:301,headers:{Location:r.headers.get("Location"),"X-Robots-Tag":"noindex, follow","Cache-Control":"private, no-store"}});
   }
   if (!Object.hasOwn(pages_default, k)) return env.APP.fetch(request);
-  return new Response(request.method === "HEAD" ? null : k.endsWith(".html") ? await perf.page(k) : pages_default[k], { headers: { "Content-Type": types[k.split(".").pop()] || "text/plain", "Cache-Control": privatePage(k) ? "private, no-store" : "no-cache", ...(privatePage(k)?{"X-Robots-Tag":"noindex, follow"}:{}), "X-Content-Type-Options": "nosniff" } });
+  return new Response(request.method === "HEAD" ? null : k.endsWith(".html") ? gkFoodLinks(k, await perf.page(k)) : pages_default[k], { headers: { "Content-Type": types[k.split(".").pop()] || "text/plain", "Cache-Control": privatePage(k) ? "private, no-store" : "no-cache", ...(privatePage(k)?{"X-Robots-Tag":"noindex, follow"}:{}), "X-Content-Type-Options": "nosniff" } });
 } };
 
 const gkPublicFetch=worker_default.fetch.bind(worker_default);
@@ -251,6 +251,22 @@ worker_default.fetch=async function(request,env,ctx){
  if(r.ok&&r.headers.get("Content-Type")?.includes("application/json")&&!r.headers.has("Set-Cookie"))try{const c=r.clone();const h=new Headers(c.headers);h.set("Cache-Control","public,max-age=20");ctx.waitUntil(caches.default.put(key,new Response(c.body,{status:c.status,headers:h})).catch(()=>{}));}catch{}
  return r;
 };
+
+function gkFoodLinks(k, html) {
+  const lang = {"/index.html":"en","/ps/index.html":"ps","/fa/index.html":"fa","/ur/index.html":"ur"}[k];
+  if (!lang) return html;
+  const [title, ...labels] = {
+    ps:["بوټي او خواړه","طبي بوټي","انار","انګور","مڼه","وريجې"],
+    fa:["گیاهان و خوراکی‌ها","گیاهان دارویی","انار","انگور","سیب","برنج"],
+    ur:["پودے اور غذائیں","طبی پودے","انار","انگور","سیب","چاول"],
+    en:["Plants and foods","Medicinal plants","Pomegranate","Grapes","Apple","Rice"]
+  }[lang];
+  const prefix = lang === "en" ? "/" : "/" + lang + "/";
+  const paths = ["herbs/","library/MD0002/","library/MD0003/","library/MD0004/","library/IB-T0026/"];
+  const links = paths.map((path,i) => '<a href="' + prefix + path + '">' + labels[i] + '</a>').join("");
+  const css = ".gk-food+.gk-ribbon{margin-top:0!important}.gk-food{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:16px 12px;background:#f5f7ed;color:#114b39;position:relative}.gk-food strong{font-size:1.2rem;margin-inline-end:10px}.gk-food a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:2px 16px;background:white;border:1px solid #abc9b9;border-radius:24px;color:#124c3b;font-weight:600;text-decoration:none}.gk-food a:first-of-type,.gk-food a:hover,.gk-food a:focus-visible{background:#11533e;color:white}@media(max-width:760px){.gk-food{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.gk-food a:first-of-type,.gk-food strong{grid-column:1/-1;width:100%;text-align:center;margin:0}.gk-food a{padding-inline:12px}}";
+  return html.replace("</head>", "<style>"+css+"</style></head>").replace('<nav class="gk-ribbon"', '<nav class="gk-food" aria-label="'+title+'"><strong>'+title+'</strong>'+links+'</nav><nav class="gk-ribbon"');
+}
 
 export {
   worker_default as default
