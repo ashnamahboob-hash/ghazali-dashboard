@@ -227,7 +227,7 @@ var worker_default = { async fetch(request, env, ctx) {
     return Response.redirect(dest,302);
   }
   const foodIndex=p.match(/^\/(?:((?:ps|fa|ur))\/)?foods\/?$/);
-  if (foodIndex && (request.method==="GET" || request.method==="HEAD")) return gkFoodIndex(request,foodIndex[1]||"en",perf);
+  if (foodIndex && (request.method==="GET" || request.method==="HEAD")) return gkFoodIndex(request,foodIndex[1]||"en",perf,env);
   const entryRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?library\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})\/?$/);
   if (entryRoute) return serveLibraryEntry(request, env, await perf.detailPages((entryRoute[1]?"/"+entryRoute[1]:"")+"/library/index.html"), entryRoute, gkFoodDetail);
   if (p === "/app" || p === "/app.html") return Response.redirect(app + "/app" + u.search, 302);
@@ -333,7 +333,49 @@ function gkFoodGroup(id) {
   return 2;
 }
 const gkCutouts={"MD0002":"/data/md0002-fruit.png","MD0003":"/data/md0003-food-leaves.png","MD0004":"/data/md0004-food-leaves.png","MD0005":"/data/md0005-food-leaves.png","MD0006":"/data/md0006-food-leaves.png","MD0007":"/data/md0007-food-leaves.png","MD0152":"/data/md0152-food-leaves.png","MD0153":"/data/md0153-food-leaves.png","MD0261":"/data/md0261-food-leaves.png","MD0262":"/data/md0262-food-leaves.png","MD0008":"/data/md0008-food-leaves.png","MD0009":"/data/md0009-food-leaves.png","MD0010":"/data/md0010-food-leaves.png","MD0011":"/data/md0011-food-leaves.png","MD0012":"/data/md0012-food-leaves.png","MD0013":"/data/md0013-food-leaves.png","MD0014":"/data/md0014-food-leaves.png","MD0015":"/data/md0015-food-leaves.png","MD0016":"/data/md0016-food-leaves.png","MD0017":"/data/md0017-food-leaves.png"};
-const gkScientific={"MD0001":"Mentha × piperita L.","MD0002":"Punica granatum L.","MD0003":"Vitis vinifera","MD0004":"Malus domestica","MD0005":"Prunus armeniaca","MD0006":"Prunus persica","MD0007":"Ficus carica","MD0008":"Pyrus communis","MD0009":"Cydonia oblonga","MD0010":"Morus nigra","MD0011":"Morus alba","MD0012":"Prunus avium","MD0013":"Prunus cerasus","MD0014":"Prunus domestica","MD0015":"Prunus salicina","MD0016":"Cucumis melo","MD0017":"Citrullus lanatus","MD0018":"Citrus × aurantium f. aurantium","MD0019":"Citrus reticulata","MD0020":"Citrus × limon","MD0021":"Citrus × aurantiifolia","MD0022":"Phoenix dactylifera","MD0023":"Musa acuminata","MD0024":"Mangifera indica","MD0025":"Psidium guajava","MD0026":"Ananas comosus","MD0027":"Carica papaya","MD0028":"Actinidia chinensis var. deliciosa","MD0029":"Diospyros kaki","MD0030":"Persea americana","MD0031":"Fragaria × ananassa","MD0032":"Ziziphus jujuba","MD0033":"Litchi chinensis","MD0034":"Prunus amygdalus","MD0035":"Juglans regia","MD0036":"Pistacia vera","MD0037":"Pinus gerardiana","MD0038":"Corylus avellana","MD0039":"Cocos nucifera","MD0040":"Olea europaea","MD0041":"Musa × paradisiaca","MD0042":"Actinidia chinensis","MD0043":"Diospyros virginiana","MD0044":"Fragaria vesca","MD0045":"Vaccinium corymbosum","MD0046":"Vaccinium angustifolium","MD0047":"Vaccinium macrocarpon","MD0152":"Solanum lycopersicum","MD0153":"Daucus carota","MD0261":"Triticum aestivum","MD0262":"Cicer arietinum","MD0336":"Matricaria chamomilla"};
+// The catalogue and entry layout use approved public records, not the homepage's curated selection.
+const gkFoodKinds=Object.freeze({fruit:2,vegetable:4,grain:5,medicinal:6});
+const gkLocales=["ps","fa","ur","en"];
+function gkFoodRow(r) {
+  const d=r?.data;
+  if(!/^MD\d{4,}$/.test(r?.code||"")||r.kind!=="full"||d?.status!=="approved"||d.sourceBook!=="modern")return null;
+  const key=[d.category,d.type].find(k=>typeof k==="string"&&Object.hasOwn(gkFoodKinds,k));
+  const group=key?gkFoodKinds[key]:gkFoodGroup(Number(r.code.slice(2)));
+  const labels=gkLocales.map(l=>String(d.names?.[l]||d.names?.ps||d.names?.en||r.code));
+  let id="";
+  for(const image of Array.isArray(r.images)?r.images:[]){
+    if(typeof image?.license!=="string"||!image.license.trim()||typeof image.url!=="string")continue;
+    try {
+      const u=new URL(image.url,"https://ghazalikhazana.com"),candidate=u.searchParams.get("id")||"";
+      if(u.origin==="https://ghazalikhazana.com"&&u.pathname==="/v1/media"&&u.searchParams.get("code")===r.code&&/^[a-f0-9-]{36}$/i.test(candidate)){id=candidate;break}
+    }catch{}
+  }
+  return [r.code,...labels,id,String(d.scientific||""),group];
+}
+let gkFoodMemo=null,gkFoodFlight=null;
+async function gkApprovedFoods(env) {
+  if(gkFoodMemo?.env===env.APP&&gkFoodMemo.until>Date.now())return gkFoodMemo.rows;
+  if(gkFoodFlight?.env===env.APP)return gkFoodFlight.promise;
+  const promise=(async()=>{
+    let after="MD";
+    const rows=new Map();
+    for(let i=0;i<25;i++){
+      const u=new URL("/v1/entries","https://ghazalikhazana.com");
+      u.searchParams.set("after",after);u.searchParams.set("limit","100");
+      const response=await env.APP.fetch(new Request(u,{headers:{Accept:"application/json"}}));
+      if(!response.ok)throw Error("Public foods unavailable");
+      const page=await response.json();
+      if(!Array.isArray(page.entries)||!(page.next===null||typeof page.next==="string"&&page.next>after))throw Error("Invalid food page");
+      for(const entry of page.entries){const row=gkFoodRow(entry);if(row)rows.set(row[0],row)}
+      if(page.next===null||page.next>"MD~")return [...rows.values()];
+      after=page.next;
+    }
+    throw Error("Food pagination limit");
+  })();
+  const flight={env:env.APP,promise};gkFoodFlight=flight;
+  try{const rows=await promise;gkFoodMemo={env:env.APP,rows,until:Date.now()+30000};return rows}
+  finally{if(gkFoodFlight===flight)gkFoodFlight=null}
+}
 function gkFoodArt(row) {
   const src=row[5]?"/v1/media?code="+row[0]+"&amp;id="+row[5]:gkCutouts[row[0]];
   return src?'<img loading="lazy" decoding="async" width="240" height="180" alt="" src="'+src+'">':"";
@@ -366,7 +408,7 @@ const gkFoodCategories={
  grain:{ps:"حبوبات",fa:"غلات و حبوبات",ur:"اناج اور دالیں",en:"Grains & Pulses"},
  medicinal:{ps:"طبي بوټي",fa:"گیاهان دارویی",ur:"طبی پودے",en:"Medicinal Plants"}
 };
-function gkDirectory(lang,prefix,t,nameIndex) {
+function gkDirectory(lang,prefix,t,nameIndex,foods) {
   const [search,empty,reset]={
     ps:["نوم، علمي نوم یا کوډ ولټوئ","څه پیدا نه سول","ټولي کټګورۍ"],
     fa:["جستجو با نام، نام علمی یا کد","نتیجه‌ای یافت نشد","همهٔ دسته‌ها"],
@@ -379,11 +421,11 @@ function gkDirectory(lang,prefix,t,nameIndex) {
   }[lang];
   const esc=gkFoodEsc;
   const cards=Object.entries(gkFoodCategories).map(([key,names],i)=>{
-    const id=[2,4,5,6][i],n=gkFoods.filter(r=>gkFoodGroup(+r[0].slice(2))===id).length;
+    const id=[2,4,5,6][i],n=foods.filter(r=>r[7]===id).length;
     return '<a href="#foods-'+id+'"><img src="/data/modern-categories/'+key+'.png?v=2" alt="" width="116" height="100"><strong>'+esc(names[lang])+'</strong><small>'+n+'</small></a>';
   }).join("");
-  const rows=gkFoods.slice().sort((a,b)=>a[nameIndex].localeCompare(b[nameIndex],lang)).map(r=>
-    '<a data-group="foods-'+gkFoodGroup(+r[0].slice(2))+'" href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r).replace(' src=', ' data-src=')+'<span><strong>'+esc(r[nameIndex])+'</strong><i dir="ltr">'+esc(gkScientific[r[0]])+'</i></span><small dir="ltr">'+r[0]+'</small></a>').join("");
+  const rows=foods.slice().sort((a,b)=>a[nameIndex].localeCompare(b[nameIndex],lang)).map(r=>
+    '<a data-group="foods-'+r[7]+'" href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r).replace(' src=', ' data-src=')+'<span><strong>'+esc(r[nameIndex])+'</strong><i dir="ltr">'+esc(r[6])+'</i></span><small dir="ltr">'+r[0]+'</small></a>').join("");
   return `<main id="main" class="shell gf-directory" tabindex="-1"><style>
 .gf-directory{max-width:940px;margin:0 auto;padding:18px 14px 44px;color:#153e32}
 .gf-directory h1{font-size:clamp(1.45rem,4vw,2rem);margin:0 0 16px}
@@ -430,7 +472,7 @@ function gkDirectory(lang,prefix,t,nameIndex) {
 @media(max-width:365px){.gf-directory .gf-categories a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}.gf-directory .gf-categories strong{align-self:center;text-align:center}.gf-directory .gf-categories img{width:66px;height:54px}.gf-directory .gf-categories small{position:absolute;top:2px;inset-inline-start:4px}}
 </style><h1>${t[0]}</h1><div class="gf-categories">${cards}</div>
 <label class="gf-search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" id="gf-query" placeholder="${search}" aria-label="${find} · ${search}" aria-controls="gf-list"></label>
-<div class="gf-summary"><h2 id="gf-status" aria-live="polite">${catalogue} · ${gkFoods.length}</h2><button id="gf-reset" hidden>${reset}</button></div>
+<div class="gf-summary"><h2 id="gf-status" aria-live="polite">${catalogue} · ${foods.length}</h2><button id="gf-reset" hidden>${reset}</button></div>
 <div class="gf-results" id="gf-list">${rows}</div>
 <button id="gf-more" aria-controls="gf-list" hidden>${more}</button>
 <noscript><style>.gf-search{display:none}</style></noscript>
@@ -474,11 +516,10 @@ function restore(){q.value=new URLSearchParams(location.search).get('q')||'';ref
 addEventListener('popstate',restore);addEventListener('hashchange',restore);show();
 })();</script></main>`;
 }
-function gkFoodCards(lang, full) {
+function gkFoodCards(lang) {
   const t=gkFoodsText[lang], prefix=lang==="en"?"/":"/"+lang+"/";
   const nameIndex=["ps","fa","ur","en"].indexOf(lang)+1;
   const card=r=>'<a href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r)+'<span>'+gkFoodEsc(r[nameIndex])+'</span></a>';
-  if(full)return gkDirectory(lang,prefix,t,nameIndex);
   const pics=gkFoods.filter(r=>r[5]);
   const hour=Math.floor((Date.now()+16200000)/3600000);
   const cards=Array.from({length:4},(_,i)=>card(pics[(hour*7+i)%pics.length])).join("");
@@ -490,14 +531,20 @@ function gkFoodLinks(k,html) {
   html=gkModernMenu(html);
   const lang={"/index.html":"en","/ps/index.html":"ps","/fa/index.html":"fa","/ur/index.html":"ur"}[k];
   if(!lang)return html;
-  return html.replace("</head>",gkFoodStyles+"</head>").replace('<section class="gk-featured"',anchor=>gkFoodCards(lang,false)+anchor);
+  return html.replace("</head>",gkFoodStyles+"</head>").replace('<section class="gk-featured"',anchor=>gkFoodCards(lang)+anchor);
 }
-async function gkFoodIndex(request,lang,perf) {
+async function gkFoodIndex(request,lang,perf,env) {
   const prefix=lang==="en"?"/":"/"+lang+"/",t=gkFoodsText[lang];
   if(!request.url.split("?")[0].endsWith("/"))return Response.redirect(new URL(prefix+"foods/",request.url),301);
+  let foods;
+  try{foods=await gkApprovedFoods(env)}
+  catch{
+    const unavailable={ps:"د مدخلونو لړلیک اوس نه خلاصیږي. لږ وروسته بیا هڅه وکړئ.",fa:"فهرست موقتاً در دسترس نیست. کمی بعد دوباره تلاش کنید.",ur:"فہرست عارضی طور پر دستیاب نہیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔",en:"The catalogue is temporarily unavailable. Please try again shortly."};
+    return new Response(request.method==="HEAD"?null:unavailable[lang],{status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","Retry-After":"30"}});
+  }
   const html=(await perf.page(prefix+"library/index.html"))
     .replace(/<script src="\/website-catalog\.js[^"]*" defer><\/script>/g,"")
-    .replace(/<main\b[\s\S]*?<\/main>/,()=>gkFoodCards(lang,true))
+    .replace(/<main\b[\s\S]*?<\/main>/,()=>gkDirectory(lang,prefix,t,gkLocales.indexOf(lang)+1,foods))
     .replace(/<link rel="preload" as="image"[^>]*>/g,"")
     .replace(/<title>.*?<\/title>/,"<title>"+t[0]+" | Ghazali Khazana</title>")
     .replace(/(<meta (?:name="description"|property="og:(?:title|description)") content=")[^"]*/g,(_,a)=>a+t[0]+" · "+t.slice(2,7).join(" · "))
@@ -507,8 +554,8 @@ async function gkFoodIndex(request,lang,perf) {
 }
 
 function gkFoodDetail(html,r,lang) {
-  const row=gkFoods.find(a=>a[0]===r.code);
-  if (!row || r.kind!=="full" || r.data.sourceBook!=="modern" || r.data.status!=="approved") return gkModernMenu(html);
+  const row=gkFoodRow(r);
+  if (!row) return gkModernMenu(html);
   html=gkModernMenu(html,true);
   const t=gkFoodsText[lang],f=r.data.fields?.[lang]||{},prefix=lang==="en"?"/":"/"+lang+"/";
   const esc=gkFoodEsc;
@@ -605,7 +652,7 @@ function gkFoodDetail(html,r,lang) {
   });
   return html.replace("</head>",style+"</head>")
     .replace(/<nav class="gk-entry-toc gk-entry-toc-(?:mobile|desktop)"[^>]*>[\s\S]*?<\/nav>/g,"")
-    .replace(/<a class="gk-entry-back"[^>]*>/,()=>(art?'<div class="gf-art">'+art+'</div>':'')+'<a class="gk-entry-back" href="'+prefix+'foods/#foods-'+gkFoodGroup(+r.code.slice(2))+'" aria-label="'+t[0]+'" title="'+t[0]+'">')
+    .replace(/<a class="gk-entry-back"[^>]*>/,()=>(art?'<div class="gf-art">'+art+'</div>':'')+'<a class="gk-entry-back" href="'+prefix+'foods/#foods-'+row[7]+'" aria-label="'+t[0]+'" title="'+t[0]+'">')
     .replace('<article class="gk-entry-article">',m=>m+panel);
 }
 
