@@ -15,11 +15,17 @@ Ghazali's reference app brings together the Unani works, Afghan medicinal plants
 
 App, website and dashboard are separate surfaces. A CSS or reader change in one is not automatically a change in another. Do not create an extra Worker to fix an existing route. Do not rename or delete an existing Worker just because its name says “staging.” Treat the deployed configuration, not the filename in Git, as proof of which Worker owns a route.
 
+## Keep one place for the work
+
+For an ordinary fix, modify the existing canonical files in place, keep GitHub work on the existing `main` branch, and release to the existing Cloudflare Worker for that surface. Do **not** create extra files, duplicate copies, scratch backups in the repository, helper Workers, or new branches just to land a fix. Use the existing README, tooling, repository history, and Cloudflare version history; keep temporary local checks out of the repository.
+
+Only create a new tracked file, branch, or Worker if the owner explicitly requests or approves that exception. If an existing file or route cannot safely handle the change, report the specific blocker rather than creating an alternate implementation or overwriting the current one.
+
 ## Before editing
 
 1. Define the exact page, behavior, and languages affected. Read the existing behavior and latest deployed configuration. Check git status and preserve unrelated work.
 2. Record the active Cloudflare version and Git commit in a private release record. Compare the source, routes, binding names and types, and complete asset manifest. If those differ, reconcile from the active version into a reviewable update first; do not overwrite live code with an older checkout.
-3. Work in a small diff. Reuse the existing UI and deployment layout. Do not publish content to test the dashboard and do not touch media, credentials, user accounts, or the database for a visual fix.
+3. Work in a small diff in the existing files. Reuse the existing UI and deployment layout. Do not publish content to test the dashboard and do not touch media, credentials, user accounts, or the database for a visual fix.
 4. Keep a verified recovery point for every affected surface. Worker rollback is not a database or media rollback.
 
 ## Data and editorial rules
