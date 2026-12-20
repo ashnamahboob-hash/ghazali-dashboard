@@ -415,6 +415,19 @@ function gkDirectory(lang,prefix,t,nameIndex) {
 .gf-results a:hover,.gf-results a:focus-visible{border-color:#518671;background:#f1f8ef}
 #gf-more{display:block;margin:18px auto 0;min-height:44px;padding-inline:26px}
 @media(max-width:740px){.gf-results{grid-template-columns:minmax(0,1fr)}.gf-results a{padding:8px}.gf-results i{font-size:.84rem}.gf-directory .gf-search input{font-size:16px}}
+.gf-directory .gf-categories a{padding:6px;align-items:center;align-content:center;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:5px;text-align:start;justify-items:start}
+.gf-directory .gf-categories img{grid-row:1/3;width:78px;height:76px}
+.gf-directory .gf-categories strong{align-self:end;line-height:1.4}
+.gf-directory .gf-categories small{position:static;align-self:start;margin-top:3px;font-size:.8rem}
+.gf-directory .gf-results{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gf-directory .gf-results a{flex-direction:column;justify-content:center;gap:3px;text-align:center;padding:8px;box-shadow:0 3px 9px #163d3006}
+.gf-directory .gf-results img{width:100%;height:106px}
+.gf-directory .gf-results strong{font-size:1.12rem;color:#0a4839}
+.gf-directory .gf-results small{margin:0;color:#5e7168;font:12px/1.4 system-ui}
+.gf-directory .gf-results i{font-size:.9rem}
+@media(max-width:900px){.gf-directory .gf-results{grid-template-columns:repeat(3,minmax(0,1fr))}.gf-directory .gf-categories img{width:58px;height:64px}}
+@media(max-width:740px){.gf-directory .gf-categories,.gf-directory .gf-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gf-directory .gf-results img{height:86px}.gf-directory .gf-results strong{font-size:1rem}.gf-directory .gf-results i{font-size:.83rem}.gf-directory .gf-categories img{width:clamp(42px,13vw,70px)}.gf-directory .gf-categories strong{font-size:.94rem;overflow-wrap:anywhere}.gf-directory .gf-categories small{padding:0 7px}}
+@media(max-width:365px){.gf-directory .gf-categories a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}.gf-directory .gf-categories strong{align-self:center;text-align:center}.gf-directory .gf-categories img{width:66px;height:54px}.gf-directory .gf-categories small{position:absolute;top:2px;inset-inline-start:4px}}
 </style><h1>${t[0]}</h1><div class="gf-categories">${cards}</div>
 <label class="gf-search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" id="gf-query" placeholder="${search}" aria-label="${find} · ${search}" aria-controls="gf-list"></label>
 <div class="gf-summary"><h2 id="gf-status" aria-live="polite">${catalogue} · ${gkFoods.length}</h2><button id="gf-reset" hidden>${reset}</button></div>
@@ -511,14 +524,15 @@ function gkFoodDetail(html,r,lang) {
   const table=(title,body)=>body?'<table><caption>'+esc(title)+'</caption><tbody>'+body+'</tbody></table>':"";
   const fold=(title,content)=>content?'<details><summary>'+esc(title)+'</summary>'+content+'</details>':"";
   function chart(text,basis){
-    const groups=["","",""];
+    const groups=["","",""],facts=new Map();
     for(const [key,label,value,unit] of pipes(text)){
       if(!label||!value||!unit)continue;
       const index=/^(vitamin-|folate|beta-carotene)/.test(key)?1:/^(calcium|copper|iodine|iron|magnesium|manganese|phosphorus|potassium|selenium|sodium|zinc)$/.test(key)?2:0;
+      if(["energy","fiber","vitamin-c","potassium"].includes(key))facts.set(key,'<div>'+esc(label)+'<bdi dir="ltr">'+esc(value)+' '+esc(unit)+'</bdi></div>');
       groups[index]+=tr(label,'<bdi dir="ltr">'+esc(value)+' '+esc(unit)+'</bdi>');
     }
     if(!groups.some(Boolean))return "";
-    return '<div class="gf-profile"><h3>'+esc(basis||r.data.names?.[lang]||r.code)+'</h3>'+groups.map((body,i)=>table([base,vitamins,minerals][i],body)).join("")+'</div>';
+    return '<div class="gf-profile"><h3>'+esc(basis||r.data.names?.[lang]||r.code)+'</h3>'+(facts.size?'<div class="gf-facts">'+[...facts.values()].join("")+'</div>':"")+groups.map((body,i)=>table([base,vitamins,minerals][i],body)).join("")+'</div>';
   }
   const primary=chart(f.nutrition_full,f.nutrition_basis)||chart(f.nutrition,f.nutrition_basis);
   const secondary=f.nutrition_secondary_basis?chart(f.nutrition_secondary,f.nutrition_secondary_basis):"";
@@ -551,7 +565,38 @@ function gkFoodDetail(html,r,lang) {
     });
   }
   const panel=body?'<section class="gf-values">'+body+(html.includes('id="field-refs"')?'<a href="#field-refs">'+t[8]+'</a>':'')+'</section>':"";
-  const style='<style>.gk-entry-page .gk-entry-hero{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(64px,19vw,128px) auto;gap:10px;align-items:center}.gk-entry-page .gk-entry-hero:not(:has(.gf-art)){grid-template-columns:minmax(0,1fr) auto}.gk-entry-hero>div:first-child{min-width:0;overflow-wrap:anywhere}.gk-entry-page .gk-entry-hero .gk-entry-back{position:static!important;margin:0!important}.gf-art{position:relative;display:block;overflow:hidden;border-radius:14px;background:#faf8ef}.gf-art :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}.gk-entry-page .gk-entry-layout{display:block!important;max-width:900px;margin-inline:auto}.gf-values{color:#143f35;margin-block-end:24px}.gf-values h2{color:#124b38;margin:0}.gf-values table{border-collapse:collapse;width:100%;margin-block:8px;font-size:1rem}.gf-values caption{text-align:start;padding-block:6px 12px;color:#39584a}.gf-values th,.gf-values td{text-align:start;padding:6px 10px;border-bottom:1px solid #dce5dc;overflow-wrap:anywhere}.gf-values td{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}.gf-values tr:nth-child(odd){background:#eef4eb}.gf-values summary,.gf-values a{display:list-item;color:#154f3c;cursor:pointer;font-weight:700;padding:10px 0}.gf-values a{display:inline-block}.gf-values .gf-profile h3{font-size:1rem;line-height:1.7;margin:10px 0;color:#365746}.gf-values caption{font-weight:700;color:#104b3c;padding:8px 10px;background:#deede4;border-radius:8px 8px 0 0}.gf-values table{table-layout:fixed;margin:10px 0 18px}.gf-values th{width:54%}.gf-values td{white-space:normal}.gf-values .gf-notes th{width:34%}.gf-values .gf-notes td{text-align:start;line-height:1.7}.gf-values details{margin:10px 0;border:1px solid #d2dfd5;border-radius:10px;padding:0 12px}.gf-values summary{min-height:44px}.gf-values details p{font-size:.95rem;line-height:1.7}.gf-values details[open] summary{border-bottom:1px solid #d2dfd5}#field-refs{scroll-margin-top:90px}</style>';
+  const style='<style>.gk-entry-page .gk-entry-hero{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(64px,19vw,128px) auto;gap:10px;align-items:center}.gk-entry-page .gk-entry-hero:not(:has(.gf-art)){grid-template-columns:minmax(0,1fr) auto}.gk-entry-hero>div:first-child{min-width:0;overflow-wrap:anywhere}.gk-entry-page .gk-entry-hero .gk-entry-back{position:static!important;margin:0!important}.gf-art{position:relative;display:block;overflow:hidden;border-radius:14px;background:#faf8ef}.gf-art :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}.gk-entry-page .gk-entry-layout{display:block!important;max-width:900px;margin-inline:auto}.gf-values{color:#143f35;margin-block-end:24px}.gf-values h2{color:#124b38;margin:0}.gf-values table{border-collapse:collapse;width:100%;margin-block:8px;font-size:1rem}.gf-values caption{text-align:start;padding-block:6px 12px;color:#39584a}.gf-values th,.gf-values td{text-align:start;padding:6px 10px;border-bottom:1px solid #dce5dc;overflow-wrap:anywhere}.gf-values td{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}.gf-values tr:nth-child(odd){background:#eef4eb}.gf-values summary,.gf-values a{display:list-item;color:#154f3c;cursor:pointer;font-weight:700;padding:10px 0}.gf-values a{display:inline-block}.gf-values .gf-profile h3{font-size:1rem;line-height:1.7;margin:10px 0;color:#365746}.gf-values caption{font-weight:700;color:#104b3c;padding:8px 10px;background:#deede4;border-radius:8px 8px 0 0}.gf-values table{table-layout:fixed;margin:10px 0 18px}.gf-values th{width:54%}.gf-values td{white-space:normal}.gf-values .gf-notes th{width:34%}.gf-values .gf-notes td{text-align:start;line-height:1.7}.gf-values details{margin:10px 0;border:1px solid #d2dfd5;border-radius:10px;padding:0 12px}.gf-values summary{min-height:44px}.gf-values details p{font-size:.95rem;line-height:1.7}.gf-values details[open] summary{border-bottom:1px solid #d2dfd5}#field-refs{scroll-margin-top:90px}'+`.gk-entry-page{max-width:1100px!important;margin-inline:auto!important}
+.gk-entry-page .gk-entry-hero{grid-template-columns:94px minmax(0,1fr) auto!important;background:linear-gradient(115deg,#fcf5e8,#e7f4ed)!important;border:1px solid #d5e1d7!important;border-radius:18px!important;min-height:0!important;padding:12px 18px!important;margin:0 auto 14px!important;box-shadow:none!important;gap:16px!important}
+.gk-entry-page .gk-entry-hero:not(:has(.gf-art)){grid-template-columns:minmax(0,1fr) auto!important}
+.gk-entry-hero:before,.gk-entry-hero:after{display:none!important}
+.gk-entry-page .gk-entry-hero h1,.gk-entry-page .gk-entry-hero h1 bdi{color:#084b3c!important;font-size:clamp(1.35rem,3vw,2rem)!important;line-height:1.45!important;margin:0!important}
+.gk-entry-page .gk-entry-hero .gk-entry-scientific,.gk-entry-page .gk-entry-hero .gk-entry-scientific bdi{color:#456557!important;font:italic 1rem/1.45 Georgia,serif!important;margin:3px 0 0!important}
+.gk-entry-page .gk-entry-hero .gf-art{order:-1;background:transparent;overflow:hidden}
+.gk-entry-page .gk-entry-hero .gf-art img{width:100%!important;height:auto!important;object-fit:contain!important}
+.gk-entry-page .gk-entry-hero .gk-entry-back{width:42px;height:42px;border-radius:50%;background:#fff!important;color:#11513f!important}
+.gk-entry-page .gk-entry-layout{max-width:100%;width:100%;margin:0 auto}
+.gk-entry-page .gk-entry-article{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.gk-entry-article>*{min-width:0}
+.gk-entry-article>.gf-values,.gk-entry-article>.gk-closed-references,.gk-entry-article>.gk-entry-section:last-child:nth-child(even){grid-column:1/-1}
+.gk-entry-article>.gk-entry-section{margin:0!important;padding:16px!important}
+.gk-entry-article>.gf-values{margin:0;padding:16px;background:#fff;border-radius:17px;border:1px solid #dde5da}
+.gf-values .gf-profile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.gf-values .gf-profile h3,.gf-facts{grid-column:1/-1}
+.gf-values .gf-profile h3{margin:0;font-weight:500}
+.gf-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gf-facts>div{background:#f9f7ef;border:1px solid #ebe6d9;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;color:#4f6257;line-height:1.55;overflow-wrap:anywhere}
+.gf-facts bdi{font:bold 1.12rem/1.55 system-ui;color:#074d3e;align-self:flex-start}
+.gf-values .gf-profile table{margin:0 0 12px;border:1px solid #dae6de;width:100%;min-width:0}
+.gf-values .gf-profile caption{background:#135744;color:white;padding:8px 10px}
+.gf-values .gf-profile table:nth-of-type(2) caption{background:#346858}
+.gf-values .gf-profile table:nth-of-type(3) caption{background:#48664b}
+.gf-values .gf-profile :is(th,td){padding:6px 9px;line-height:1.55;font-size:.96rem;white-space:normal}
+.gf-values .gf-profile td{font-weight:600;color:#164e3e}
+.gf-values .gf-profile td bdi{display:inline-block;max-width:100%}
+.gf-values details{min-width:0}
+@media(max-width:930px){.gf-values .gf-profile{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.gk-entry-page .gk-entry-hero{grid-template-columns:clamp(60px,21vw,92px) minmax(0,1fr) 38px!important;padding:10px!important;gap:7px!important}.gk-entry-page .gk-entry-hero .gk-entry-back{width:36px;height:36px}.gk-entry-page .gk-entry-article,.gf-values .gf-profile{grid-template-columns:minmax(0,1fr)}.gf-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.gf-facts>div{padding:7px}.gf-facts bdi{font-size:1rem}.gk-entry-article>.gf-values{padding:10px}.gf-values .gf-profile :is(th,td){padding:7px 6px}.gf-values details{padding:0 6px}.gk-entry-page .gk-entry-hero .gk-entry-scientific bdi{font-size:.88rem!important}}
+</style>`;
   let art=gkFoodArt(row);
   html=html.replace(/<div class="gk-entry-gallery">([\s\S]*?)<\/div>/,(_,gallery)=>{
     const image=gallery.match(/<a class="gk-photo-open"[\s\S]*?<\/a>/);
