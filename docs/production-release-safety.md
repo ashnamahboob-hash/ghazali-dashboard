@@ -10,4 +10,4 @@ Save Cloudflare version GET responses (no modules needed) as active.json and can
 ```sh
 node tools/release-guard.cjs active.json candidate.json active-assets.json candidate-assets.json
 ```
-This is intentionally fail-closed for a code-only release: the entrypoint, compatibility settings, binding names/types, asset routing and complete manifest must match. It does not deploy anything or prove behavioral correctness. If the release is intentionally changing infrastructure or assets, audit and test that change separately rather than weakening the check.
+This is intentionally fail-closed for a code-only release: the entrypoint, compatibility settings, binding names/types, D1 database and R2 bucket targets, asset routing and complete manifest must match. It does not deploy anything or prove behavioral correctness. If the release is intentionally changing infrastructure or assets, audit and test that change separately rather than weakening the check.
