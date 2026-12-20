@@ -490,7 +490,7 @@ function gkFoodLinks(k,html) {
   html=gkModernMenu(html);
   const lang={"/index.html":"en","/ps/index.html":"ps","/fa/index.html":"fa","/ur/index.html":"ur"}[k];
   if(!lang)return html;
-  return html.replace("</head>",gkFoodStyles+"</head>").replace('<nav class="gk-ribbon"',()=>gkFoodCards(lang,false)+'<nav class="gk-ribbon"');
+  return html.replace("</head>",gkFoodStyles+"</head>").replace('<section class="gk-featured"',anchor=>gkFoodCards(lang,false)+anchor);
 }
 async function gkFoodIndex(request,lang,perf) {
   const prefix=lang==="en"?"/":"/"+lang+"/",t=gkFoodsText[lang];
