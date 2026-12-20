@@ -217,7 +217,7 @@ var worker_default = { async fetch(request, env, ctx) {
   if (p === "/library-featured.json") return serveFeatured(request,env,ctx);
   if (p.startsWith("/v1/")) return env.APP.fetch(request);
   const plantRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?herbs\/([A-Za-z0-9][A-Za-z0-9_-]{0,99})\/?$/);
-  if (plantRoute) return servePlantEntry(request, env, await perf.detailPages((plantRoute[1]?"/"+plantRoute[1]:"")+"/herbs/index.html"), plantRoute);
+  if (plantRoute) return gkPlantMenu(await servePlantEntry(request, env, await perf.detailPages((plantRoute[1]?"/"+plantRoute[1]:"")+"/herbs/index.html"), plantRoute));
   const foodIndex=p.match(/^\/(?:((?:ps|fa|ur))\/)?foods\/?$/);
   if (foodIndex && (request.method==="GET" || request.method==="HEAD")) return gkFoodIndex(request,foodIndex[1]||"en",perf);
   const entryRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?library\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})\/?$/);
@@ -350,13 +350,49 @@ function gkFoodArt(row) {
 }
 
 const gkFoodStyles = '<style>.gk-food+.gk-ribbon{margin-top:0!important}.gk-food{background:#f6f5e9;color:#104237;padding:24px max(4vw,14px);position:relative}.gk-food>div,.gk-food>section,.gk-food>nav,.gk-food>h1{max-width:1100px;margin:0 auto}.gk-food .gf-head,.gk-food nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.gk-food nav{justify-content:start}.gk-food a{color:#10503d;text-decoration:underline;text-underline-offset:4px;padding:8px 0}.gk-food h2,.gk-food h1{color:#103f34;line-height:1.65;margin-block:8px}.gk-food .gf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-block:12px 22px}.gf-grid a{display:flex;flex-direction:column;text-align:center;align-items:center;overflow:hidden;background:#fff;border-radius:16px;border:1px solid #dce3d6;text-decoration:none;padding:0 0 10px;gap:8px;font-weight:700;font-size:1.08rem;line-height:1.7}.gf-grid a:hover,.gf-grid a:focus-visible{outline:3px solid #977139}.gf-grid :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#faf9f1}.gf-grid span{padding-inline:6px}.gk-food .gf-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-block-end:16px}.gk-food .gf-head #gf-title{font-size:clamp(1.25rem,3vw,1.65rem)!important;line-height:1.55;margin:0;padding-inline-start:12px;border-inline-start:3px solid #b98a43;color:#103e33}.gf-head a.gf-all{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;box-sizing:border-box;padding:6px 16px;border-radius:12px;background:#104d40;color:#fff;font-size:.96rem;font-weight:600;line-height:1.5;text-decoration:none;white-space:nowrap}.gf-head a.gf-all:hover{background:#073a30}.gf-head a.gf-all:focus-visible{outline:3px solid #93692e;outline-offset:3px}.gf-head:dir(rtl) .gf-all svg{transform:scaleX(-1)}.gk-food #gf-picks{margin-block:0}.gk-food #gf-picks a{justify-content:flex-start}.gk-food #gf-picks span{margin-block:auto}@media(max-width:400px){.gf-head a.gf-all{font-size:.9rem;gap:5px;padding-inline:11px}.gk-food .gf-head #gf-title{font-size:1.12rem!important;text-wrap:balance;padding-inline-start:8px}}.gk-food section{scroll-margin-top:94px}@media(max-width:680px){.gk-food .gf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gk-food h2{font-size:1.22rem}} </style>';
+function gkModernMenu(html, active=false) {
+  const l=html.match(/<html[^>]*\blang="(ps|fa|ur|en)"/i)?.[1]||"en";
+  const root=l==="en"?"/":"/"+l+"/", title=gkFoodsText[l][0];
+  const url=root+"foods/";
+  const item='<a href="'+url+'"'+(active?' aria-current="page"':'')+'>'+title+'</a>';
+  html=html.replace(/<header\b[\s\S]*?<\/header>/,header=>header.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/g,nav=>{
+    if(nav.includes("hreflang")||nav.includes('href="'+url+'"')) return nav;
+    const start='<a href="'+root+'library/"';
+    if(!nav.includes(start))return nav;
+    if(active) nav=nav.replace(' aria-current="page"',"");
+    return nav.replace(/<a href="\/(?:ps\/|fa\/|ur\/)?library\/"[^>]*>[\s\S]*?<\/a>/,a=>a+item);
+  }));
+  return html.replace(/<button [^>]*data-book="modern"[^>]*>([\s\S]*?)<\/button>/,(_,body)=>
+    '<a class="gk-book-choice gk-book-modern" href="'+url+'" style="text-decoration:none;color:inherit">'+body.replace(/<strong>.*?<\/strong>/,'<strong>'+title+'</strong>').replace(/<span class="gk-book-number"[^>]*>.*?<\/span>/,'<span class="gk-book-number" aria-hidden="true">'+(l==="en"?"→":"←")+'</span>')+'</a>')
+    .replace("</head>",'<style>@media(min-width:1051px) and (max-width:1280px){.gk-header .gk-desktop-nav>a,.site .top>.desktop>a{padding-inline:6px!important;font-size:14px!important}.site .top>.desktop{gap:4px}}header .menu nav,header .gk-mobile-menu nav{max-height:calc(100dvh - 94px);overflow-y:auto}</style></head>');
+}
+async function gkPlantMenu(response) {
+  if(!response.body||!response.headers.get("Content-Type")?.includes("text/html"))return response;
+  const headers=new Headers(response.headers);
+  headers.delete("Content-Length");
+  return new Response(gkModernMenu(await response.text()),{status:response.status,headers});
+}
+function gkDirectory(lang,groups,card,prefix,t) {
+  const [intro,search,all,empty]={
+    ps:["عصري طبي بوټي او خوراکي توکي","په نوم یا کوډ یې ولټوئ","ټول","په دې نوم څه پیدا نه سول."],
+    fa:["گیاهان دارویی و خوراکی‌های معاصر","جستجو با نام یا کد","همه","نتیجه‌ای یافت نشد."],
+    ur:["جدید طبی پودے اور غذائیں","نام یا کوڈ سے تلاش کریں","سب","کوئی نتیجہ نہیں ملا۔"],
+    en:["Modern medicinal plants and foods","Search by name or code","All","No matching entries."]
+  }[lang];
+  const buckets=groups.map(g=>[g,gkFoods.filter(r=>gkFoodGroup(+r[0].slice(2))===g)]);
+  const tabs=buckets.map(([g,rows])=>'<a href="#foods-'+g+'">'+t[g]+' <b>'+rows.length+'</b></a>').join("");
+  const lists=buckets.map(([g,rows])=>'<section id="foods-'+g+'"><h2>'+t[g]+'</h2><div class="gf-grid">'+rows.map(r=>card(r).replace("<a ",'<a data-search="'+gkFoodEsc(r.slice(0,5).join(" "))+'" ')).join("")+'</div></section>').join("");
+  const css='<style>#main.gf-list{min-height:75vh;padding-block:clamp(22px,4vw,52px);background:#faf8ef}.gf-list .gf-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:clamp(16px,3vw,34px);border-radius:18px;background:linear-gradient(115deg,#0a352f,#155949);color:#f9e6b3}.gf-list .gf-banner h1{color:white;font-size:clamp(1.6rem,3.5vw,2.5rem);margin:0}.gf-list input{box-sizing:border-box;flex:1 1 245px;max-width:440px;min-width:0;width:100%;background:white;color:#153e33;border-radius:12px;border:0;padding:10px 16px;min-height:48px;font:inherit}.gf-list .gf-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-block:18px 24px}.gf-list .gf-tabs a{display:flex;align-items:center;justify-content:space-between;gap:5px;background:white;border:1px solid #cadacf;border-radius:12px;text-decoration:none;padding:8px 12px;font-weight:600;min-height:48px;line-height:1.55}.gf-tabs b{font:600 .85rem system-ui;color:inherit;opacity:.8}.gf-list .gf-tabs a[aria-current],.gf-list .gf-tabs a:hover{color:white;background:#135443}.gf-list h2{display:flex;align-items:center;gap:16px;font-size:1.4rem}.gf-list h2:after{content:"";height:1px;flex:1;background:#d6d6c5}.gf-list [hidden]{display:none!important}.gf-list .gf-other{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;text-decoration:none;border:1px solid #a9b9ad;border-radius:10px}.gf-list :focus-visible{outline:3px solid #b88131;outline-offset:3px}@media(max-width:1100px){.gf-list .gf-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.gf-list .gf-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.gf-list .gf-tabs a{font-size:.94rem;padding:7px 10px}.gf-list input{max-width:none}}</style>';
+  const script='<script>(()=>{const main=document.querySelector(".gf-list"),input=main.querySelector("input"),tabs=main.querySelectorAll(".gf-tabs a"),sections=main.querySelectorAll("section");const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").trim();function update(){const hash=location.hash,group=Array.from(sections).find(s=>"#"+s.id===hash);let total=0;tabs.forEach(a=>{if(a.hash===(group?hash:"#all"))a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});for(const s of sections){let count=0;for(const a of s.querySelectorAll("[data-search]")){a.hidden=!norm(a.dataset.search).includes(norm(input.value));if(!a.hidden)count++}s.hidden=!!(group&&group!==s)||!count;if(!s.hidden)total+=count}main.querySelector("[role=status]").hidden=total>0}tabs.forEach(a=>a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();history.pushState(null,"",a.hash);update()}));input.addEventListener("input",update);window.addEventListener("hashchange",update);window.addEventListener("pageshow",update);update()})()</script>';
+  return '<main id="main" class="gk-food gf-list" tabindex="-1">'+css+'<div class="gf-banner"><div><h1>'+t[0]+'</h1>'+intro+'</div><input type="search" aria-label="'+search+'" placeholder="'+search+'"></div><nav class="gf-tabs" aria-label="'+t[0]+'"><a href="#all">'+all+' <b>'+gkFoods.length+'</b></a>'+tabs+'</nav><div role="status" hidden>'+empty+'</div>'+lists+'<div><a class="gf-other" href="'+prefix+'herbs/">'+t[9]+'</a></div>'+script+'</main>';
+}
 function gkFoodCards(lang, full) {
   const t=gkFoodsText[lang], prefix=lang==="en"?"/":"/"+lang+"/";
   const nameIndex=["ps","fa","ur","en"].indexOf(lang)+1;
   const card=r=>'<a href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r)+'<span>'+gkFoodEsc(r[nameIndex])+'</span></a>';
   if(full) {
     const groups=[2,3,4,5,6];
-    return '<main id="main" class="gk-food" tabindex="-1"><h1>'+t[0]+'</h1><nav aria-label="'+t[0]+'">'+groups.map(g=>'<a href="#foods-'+g+'">'+t[g]+'</a>').join('')+'<a href="'+prefix+'herbs/">'+t[9]+'</a></nav>'+groups.map(g=>'<section id="foods-'+g+'"><h2>'+t[g]+'</h2><div class="gf-grid">'+gkFoods.filter(r=>gkFoodGroup(+r[0].slice(2))===g).map(card).join('')+'</div></section>').join('')+'</main>';
+    return gkDirectory(lang,groups,card,prefix,t);
   }
   const pics=gkFoods.filter(r=>r[5]);
   const hour=Math.floor((Date.now()+16200000)/3600000);
@@ -366,6 +402,7 @@ function gkFoodCards(lang, full) {
     '<script>(()=>{const items='+items+',grid=document.getElementById("gf-picks"),prefix="'+prefix+'";let last='+hour+',timer;function tick(){clearTimeout(timer);const now=Date.now()+16200000,h=Math.floor(now/3600000);if(last!==h&&!document.hidden&&!grid.contains(document.activeElement)){Array.from(grid.children).forEach((a,i)=>{const [id,label,file]=items[(h*7+i)%items.length];a.href=prefix+"library/"+id+"/";a.querySelector("img").src="/v1/media?code="+id+"&id="+file;a.querySelector("span").textContent=label});last=h}timer=setTimeout(tick,3600000-now%3600000+50)}grid.addEventListener("focusout",()=>setTimeout(tick,0));document.addEventListener("visibilitychange",tick);window.addEventListener("pageshow",tick);tick()})()</script>';
 }
 function gkFoodLinks(k,html) {
+  html=gkModernMenu(html);
   const lang={"/index.html":"en","/ps/index.html":"ps","/fa/index.html":"fa","/ur/index.html":"ur"}[k];
   if(!lang)return html;
   return html.replace("</head>",gkFoodStyles+"</head>").replace('<nav class="gk-ribbon"',()=>gkFoodCards(lang,false)+'<nav class="gk-ribbon"');
@@ -382,24 +419,68 @@ async function gkFoodIndex(request,lang,perf) {
     .replace(/(<a href="\/(?:ps\/|fa\/|ur\/)?)" hreflang/g,'$1foods/" hreflang')
     .replaceAll('href="'+prefix+'" aria-current="page"','href="'+prefix+'"')
     .replace("</head>",gkFoodStyles+"</head>");
-  return new Response(request.method==="HEAD"?null:html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}});
+  return new Response(request.method==="HEAD"?null:gkModernMenu(html,true),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}});
 }
 
 function gkFoodDetail(html,r,lang) {
   const row=gkFoods.find(a=>a[0]===r.code);
-  if (!row || r.kind!=="full" || r.data.sourceBook!=="modern" || r.data.status!=="approved") return html;
+  if (!row || r.kind!=="full" || r.data.sourceBook!=="modern" || r.data.status!=="approved") return gkModernMenu(html);
+  html=gkModernMenu(html,true);
   const t=gkFoodsText[lang],f=r.data.fields?.[lang]||{},prefix=lang==="en"?"/":"/"+lang+"/";
   const esc=gkFoodEsc;
-  function chart(text,basis) {
-    if(typeof text!=="string")return "";
-    const rows=text.split(/\r?\n/).map(line=>line.split("|")).filter(parts=>parts.length===4&&parts[1]&&/^\d+(?:\.\d+)?$/.test(parts[2])&&["kcal","kJ","g","mg","µg","µg DFE","µg RAE","RE","mg α-TE","IU"].includes(parts[3]));
-    if(!rows.length)return "";
-    return '<table><caption>'+esc(basis||r.data.names?.[lang]||r.code)+'</caption><tbody>'+rows.map(([,label,value,unit])=>'<tr><th scope="row">'+esc(label)+'</th><td><bdi dir="ltr">'+value+' '+esc(unit)+'</bdi></td></tr>').join("")+'</tbody></table>';
+  const [base,vitamins,minerals,production,functions,source,limits]={
+    ps:["انرژي او غذایي مواد","ویټامینونه","منرالونه","د تولید شمېرې","د غذایي موادو دندې","سرچینه","حدود"],
+    fa:["انرژی و مواد غذایی","ویتامین‌ها","مواد معدنی","آمار تولید","نقش مواد مغذی","منبع","محدوده"],
+    ur:["توانائی اور غذائی اجزا","وٹامن","معدنیات","پیداوار کے اعداد و شمار","غذائی اجزا کے افعال","حوالہ","حدود"],
+    en:["Energy and nutrients","Vitamins","Minerals","Production","Nutrient functions","Source","Range"]
+  }[lang];
+  const lines=v=>typeof v==="string"?v.split(/\r?\n/).map(s=>s.trim()).filter(Boolean):[];
+  const pipes=v=>lines(v).map(s=>s.split("|").map(x=>x.trim()));
+  const tr=(a,b)=>'<tr><th scope="row">'+esc(a)+'</th><td>'+b+'</td></tr>';
+  const table=(title,body)=>body?'<table><caption>'+esc(title)+'</caption><tbody>'+body+'</tbody></table>':"";
+  const fold=(title,content)=>content?'<details><summary>'+esc(title)+'</summary>'+content+'</details>':"";
+  function chart(text,basis){
+    const groups=["","",""];
+    for(const [key,label,value,unit] of pipes(text)){
+      if(!label||!value||!unit)continue;
+      const index=/^(vitamin-|folate|beta-carotene)/.test(key)?1:/^(calcium|copper|iodine|iron|magnesium|manganese|phosphorus|potassium|selenium|sodium|zinc)$/.test(key)?2:0;
+      groups[index]+=tr(label,'<bdi dir="ltr">'+esc(value)+' '+esc(unit)+'</bdi>');
+    }
+    if(!groups.some(Boolean))return "";
+    return '<div class="gf-profile"><h3>'+esc(basis||r.data.names?.[lang]||r.code)+'</h3>'+groups.map((body,i)=>table([base,vitamins,minerals][i],body)).join("")+'</div>';
   }
   const primary=chart(f.nutrition_full,f.nutrition_basis)||chart(f.nutrition,f.nutrition_basis);
   const secondary=f.nutrition_secondary_basis?chart(f.nutrition_secondary,f.nutrition_secondary_basis):"";
-  const panel=primary?'<section class="gf-values"><h2>'+t[7]+'</h2>'+primary+(secondary?'<details><summary>'+esc(f.nutrition_secondary_basis)+'</summary>'+secondary+'</details>':'')+(html.includes('id="field-refs"')?'<a href="#field-refs">'+t[8]+'</a>':'')+'</section>':"";
-  const style='<style>.gk-entry-page .gk-entry-hero{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(64px,19vw,128px) auto;gap:10px;align-items:center}.gk-entry-hero>div:first-child{min-width:0;overflow-wrap:anywhere}.gk-entry-page .gk-entry-hero .gk-entry-back{position:static!important;margin:0!important}.gf-art{position:relative;display:block;overflow:hidden;border-radius:14px;background:#faf8ef}.gf-art :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}.gk-entry-page .gk-entry-layout{display:block!important;max-width:900px;margin-inline:auto}.gf-values{color:#143f35;margin-block-end:24px}.gf-values h2{color:#124b38;margin:0}.gf-values table{border-collapse:collapse;width:100%;margin-block:8px;font-size:1rem}.gf-values caption{text-align:start;padding-block:6px 12px;color:#39584a}.gf-values th,.gf-values td{text-align:start;padding:6px 10px;border-bottom:1px solid #dce5dc;overflow-wrap:anywhere}.gf-values td{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}.gf-values tr:nth-child(odd){background:#eef4eb}.gf-values summary,.gf-values a{display:list-item;color:#154f3c;cursor:pointer;font-weight:700;padding:10px 0}.gf-values a{display:inline-block}#field-refs{scroll-margin-top:90px}</style>';
+  let body=primary?'<h2>'+t[7]+'</h2>'+primary+fold(f.nutrition_secondary_basis,secondary):"";
+  const benefits=pipes(f.nutrient_functions).filter(a=>a.length===3&&!a.join("").includes("\uFFFD")).map(([,name,desc])=>tr(name,esc(desc))).join("");
+  if(benefits)body+=fold(functions,'<div class="gf-notes">'+table(functions,benefits)+'</div>');
+  const stats=lines(f.cultivation_stats);
+  if(stats.length){
+    const title=stats.shift(),notes=[];
+    let data="";
+    for(const line of stats){
+      const pair=line.match(/^([^:：]+)[:：]\s*([0-9٠-٩۰-۹][0-9٠-٩۰-۹.,٬٫\s]*)$/);
+      if(pair)data+=tr(pair[1],'<bdi dir="ltr">'+esc(pair[2])+'</bdi>');
+      else notes.push(line);
+    }
+    body+=fold(production,(data?table(title,data):'<p>'+esc(title)+'</p>')+notes.map(line=>'<p>'+esc(line)+'</p>').join(""));
+  }
+  for(const id of ["chem_profile","molecular_formulas","interactions"]){
+    const rows=pipes(f[id]);
+    if(!rows.length||rows.some(a=>a.length!==(id==="molecular_formulas"?3:5)))continue;
+    const pattern=new RegExp('<section [^>]*id="field-'+id+'"><h2>([^<]+)</h2>[\\s\\S]*?</section>');
+    html=html.replace(pattern,(_,heading)=>{
+      const content=rows.map(([name,...values])=>{
+        const url=values.pop();
+        const link=/^https:\/\/[^\s]+$/.test(url)?'<a href="'+esc(url)+'" rel="noopener noreferrer">'+source+'</a>':esc(url);
+        return tr(name,values.map((v,i)=>'<bdi>'+esc(id==="chem_profile"&&i===1?limits+" · "+v:v)+'</bdi>').join("<br>")+"<br>"+link);
+      }).join("");
+      body+='<div class="gf-notes" id="field-'+id+'">'+fold(heading,table(heading,content))+'</div>';
+      return "";
+    });
+  }
+  const panel=body?'<section class="gf-values">'+body+(html.includes('id="field-refs"')?'<a href="#field-refs">'+t[8]+'</a>':'')+'</section>':"";
+  const style='<style>.gk-entry-page .gk-entry-hero{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(64px,19vw,128px) auto;gap:10px;align-items:center}.gk-entry-hero>div:first-child{min-width:0;overflow-wrap:anywhere}.gk-entry-page .gk-entry-hero .gk-entry-back{position:static!important;margin:0!important}.gf-art{position:relative;display:block;overflow:hidden;border-radius:14px;background:#faf8ef}.gf-art :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}.gk-entry-page .gk-entry-layout{display:block!important;max-width:900px;margin-inline:auto}.gf-values{color:#143f35;margin-block-end:24px}.gf-values h2{color:#124b38;margin:0}.gf-values table{border-collapse:collapse;width:100%;margin-block:8px;font-size:1rem}.gf-values caption{text-align:start;padding-block:6px 12px;color:#39584a}.gf-values th,.gf-values td{text-align:start;padding:6px 10px;border-bottom:1px solid #dce5dc;overflow-wrap:anywhere}.gf-values td{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}.gf-values tr:nth-child(odd){background:#eef4eb}.gf-values summary,.gf-values a{display:list-item;color:#154f3c;cursor:pointer;font-weight:700;padding:10px 0}.gf-values a{display:inline-block}.gf-values .gf-profile h3{font-size:1rem;line-height:1.7;margin:10px 0;color:#365746}.gf-values caption{font-weight:700;color:#104b3c;padding:8px 10px;background:#deede4;border-radius:8px 8px 0 0}.gf-values table{table-layout:fixed;margin:10px 0 18px}.gf-values th{width:54%}.gf-values td{white-space:normal}.gf-values .gf-notes th{width:34%}.gf-values .gf-notes td{text-align:start;line-height:1.7}.gf-values details{margin:10px 0;border:1px solid #d2dfd5;border-radius:10px;padding:0 12px}.gf-values summary{min-height:44px}.gf-values details p{font-size:.95rem;line-height:1.7}.gf-values details[open] summary{border-bottom:1px solid #d2dfd5}#field-refs{scroll-margin-top:90px}</style>';
   let art=gkFoodArt(row);
   html=html.replace(/<div class="gk-entry-gallery">([\s\S]*?)<\/div>/,(_,gallery)=>{
     const image=gallery.match(/<a class="gk-photo-open"[\s\S]*?<\/a>/);
