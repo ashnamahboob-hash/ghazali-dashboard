@@ -145,6 +145,8 @@ const gkCategoryModule=String.raw`
 {
  let script=pages_default["/website-catalog.js"];
  const apply=(a,b)=>{if(!script.includes(a))throw Error('catalogue category patch anchor: '+a);script=script.replace(a,b)};
+ apply("nextRecords.set(x.code,x);","if(x.data.sourceBook!=='modern'&&!/^MD[0-9]+$/.test(x.code))nextRecords.set(x.code,x);");
+ apply("const bookIds=['taj','ibn','modern'];","const bookIds=['taj','ibn'];");
  apply("const api='/library-catalog.json';",gkCategoryModule+"\n  const api='/library-catalog.json';");
  apply("letter=(params.get('letter')||'').slice(0,4);","if(classKeys.includes(params.get('category')))chosenClass=params.get('category');letter=(params.get('letter')||'').slice(0,4);");
  apply("u.searchParams.set('book',chosenBook);","u.searchParams.set('book',chosenBook);if(chosenClass!=='all')u.searchParams.set('category',chosenClass);else u.searchParams.delete('category');");
@@ -218,6 +220,12 @@ var worker_default = { async fetch(request, env, ctx) {
   if (p.startsWith("/v1/")) return env.APP.fetch(request);
   const plantRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?herbs\/([A-Za-z0-9][A-Za-z0-9_-]{0,99})\/?$/);
   if (plantRoute) return gkPlantMenu(await servePlantEntry(request, env, await perf.detailPages((plantRoute[1]?"/"+plantRoute[1]:"")+"/herbs/index.html"), plantRoute));
+  if (/^\/(?:(?:ps|ur|fa)\/)?library\/?$/.test(p) && new URL(request.url).searchParams.get("book")==="modern" && ["GET","HEAD"].includes(request.method)) {
+    const dest=new URL(request.url);
+    dest.pathname=p.replace(/library\/?$/,"foods/");
+    dest.searchParams.delete("book");
+    return Response.redirect(dest,302);
+  }
   const foodIndex=p.match(/^\/(?:((?:ps|fa|ur))\/)?foods\/?$/);
   if (foodIndex && (request.method==="GET" || request.method==="HEAD")) return gkFoodIndex(request,foodIndex[1]||"en",perf);
   const entryRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?library\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})\/?$/);
@@ -322,34 +330,14 @@ function gkFoodGroup(id) {
   if (id===1 || id===336) return 6;
   if (id>=261) return 5;
   if (id>=152) return 4;
-  return id>=34 && id<=38 ? 3 : 2;
+  return 2;
 }
+const gkCutouts={"MD0002":"/data/md0002-fruit.png","MD0003":"/data/md0003-food-leaves.png","MD0004":"/data/md0004-food-leaves.png","MD0005":"/data/md0005-food-leaves.png","MD0006":"/data/md0006-food-leaves.png","MD0007":"/data/md0007-food-leaves.png","MD0152":"/data/md0152-food-leaves.png","MD0153":"/data/md0153-food-leaves.png","MD0261":"/data/md0261-food-leaves.png","MD0262":"/data/md0262-food-leaves.png","MD0008":"/data/md0008-food-leaves.png","MD0009":"/data/md0009-food-leaves.png","MD0010":"/data/md0010-food-leaves.png","MD0011":"/data/md0011-food-leaves.png","MD0012":"/data/md0012-food-leaves.png","MD0013":"/data/md0013-food-leaves.png","MD0014":"/data/md0014-food-leaves.png","MD0015":"/data/md0015-food-leaves.png","MD0016":"/data/md0016-food-leaves.png","MD0017":"/data/md0017-food-leaves.png"};
+const gkScientific={"MD0001":"Mentha × piperita L.","MD0002":"Punica granatum L.","MD0003":"Vitis vinifera","MD0004":"Malus domestica","MD0005":"Prunus armeniaca","MD0006":"Prunus persica","MD0007":"Ficus carica","MD0008":"Pyrus communis","MD0009":"Cydonia oblonga","MD0010":"Morus nigra","MD0011":"Morus alba","MD0012":"Prunus avium","MD0013":"Prunus cerasus","MD0014":"Prunus domestica","MD0015":"Prunus salicina","MD0016":"Cucumis melo","MD0017":"Citrullus lanatus","MD0018":"Citrus × aurantium f. aurantium","MD0019":"Citrus reticulata","MD0020":"Citrus × limon","MD0021":"Citrus × aurantiifolia","MD0022":"Phoenix dactylifera","MD0023":"Musa acuminata","MD0024":"Mangifera indica","MD0025":"Psidium guajava","MD0026":"Ananas comosus","MD0027":"Carica papaya","MD0028":"Actinidia chinensis var. deliciosa","MD0029":"Diospyros kaki","MD0030":"Persea americana","MD0031":"Fragaria × ananassa","MD0032":"Ziziphus jujuba","MD0033":"Litchi chinensis","MD0034":"Prunus amygdalus","MD0035":"Juglans regia","MD0036":"Pistacia vera","MD0037":"Pinus gerardiana","MD0038":"Corylus avellana","MD0039":"Cocos nucifera","MD0040":"Olea europaea","MD0041":"Musa × paradisiaca","MD0042":"Actinidia chinensis","MD0043":"Diospyros virginiana","MD0044":"Fragaria vesca","MD0045":"Vaccinium corymbosum","MD0046":"Vaccinium angustifolium","MD0047":"Vaccinium macrocarpon","MD0152":"Solanum lycopersicum","MD0153":"Daucus carota","MD0261":"Triticum aestivum","MD0262":"Cicer arietinum","MD0336":"Matricaria chamomilla"};
 function gkFoodArt(row) {
-  const n=Number(row[0].slice(2));
-  if(row[5]) return '<img loading="lazy" decoding="async" width="240" height="180" alt="" src="/v1/media?code='+row[0]+'&amp;id='+row[5]+'">';
-  // Small vector illustrations for entries with no published media.
-  const palette={2:"#b7283d",3:"#644078",4:"#d93b2b",5:"#ee9424",6:"#ef785b",7:"#633c69",8:"#b2bd38",9:"#e6bb21",10:"#392440",11:"#ddd8a1",12:"#b61632",13:"#ed3432",14:"#633367",15:"#96b43f",16:"#dca643",17:"#347942",152:"#db3928",153:"#ec731d",261:"#c5903b",262:"#d6a363"};
-  const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
-  const c=palette[n];
-  let art='<path d="M60 34Q55 19 69 10" fill="none" stroke="#695038" stroke-width="4"/><path d="M60 23Q37 29 31 7Q54 4 60 23" fill="#46864b"/>';
-  if(n===1) art='<path fill="#368654" d="M61 83Q10 79 19 28Q71 29 61 83M60 65Q51 11 101 9Q111 59 60 65"/><path stroke="#c3df8e" stroke-width="3" fill="none" d="M60 86L59 63L92 20M60 79L27 38"/>';
-  else if(n===336) art=Array.from({length:12},(_,i)=>'<ellipse transform="rotate('+30*i+' 60 46)" cx="60" cy="24" rx="7" ry="16" fill="white" stroke="#daceac"/>').join('')+dot(60,46,15,'#efb426');
-  else if(n===153) art+='<path fill="'+c+'" d="M40 34Q48 15 78 31L43 86Z"/>';
-  else if(n===261) art='<path stroke="#b48a31" stroke-width="3" d="M60 10V86"/>'+Array.from({length:5},(_,i)=>[1,-1].map(d=>'<ellipse fill="'+c+'" transform="translate('+(60+d*9)+' '+(16+12*i)+') rotate('+d*40+')" rx="6" ry="11"/>').join('')).join('');
-  else if(n===262) art=[[40,56],[70,35],[79,64]].map(([x,y])=>dot(x,y,17,c)+dot(x-4,y-5,7,'#ecc695')).join('');
-  else if([3,10,11].includes(n)) art+=Array.from({length:4},(_,i)=>Array.from({length:4-i},(_,j)=>dot(39+14*j+i*7,33+14*i,9,c)+dot(36+14*j+i*7,30+14*i,2,'#ffffff88')).join('')).join('');
-  else if(n===12||n===13) art+='<path d="M37 59L60 21L80 54" fill="none" stroke="#567338" stroke-width="3"/>'+dot(37,60,19,c)+dot(80,55,19,c);
-  else if(n===8||n===7) art+='<path fill="'+c+'" d="M60 18C80 20 65 28 85 49C114 95 6 95 35 49C55 28 40 20 60 18"/>';
-  else {
-    art+=dot(60,52,31,c)+'<ellipse cx="46" cy="40" rx="6" ry="10" fill="#ffffff55"/>';
-    if(n===2) art+='<path fill="#99263a" d="M52 29L46 12L57 17L62 8L66 18L76 12L69 30Z"/>'+dot(77,60,23,'#f9dfbb')+Array.from({length:8},(_,i)=>dot(77+14*Math.cos(i*.785),60+14*Math.sin(i*.785),4,c)).join('')+dot(77,60,6,c);
-    if(n===17||n===16) art+='<path d="M54 24Q30 51 54 80M66 24Q90 51 66 80" stroke="#e3df8877" fill="none" stroke-width="6"/>';
-    if(n===152) art+='<path fill="#347c3e" d="M60 18L82 33L63 29L53 39L55 28L36 33Z"/>';
-  }
-  return '<svg aria-hidden="true" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="81" rx="36" ry="4" fill="#16392718"/>'+art+'</svg>';
+  const src=row[5]?"/v1/media?code="+row[0]+"&amp;id="+row[5]:gkCutouts[row[0]];
+  return src?'<img loading="lazy" decoding="async" width="240" height="180" alt="" src="'+src+'">':"";
 }
-
-const gkFoodStyles = '<style>.gk-food+.gk-ribbon{margin-top:0!important}.gk-food{background:#f6f5e9;color:#104237;padding:24px max(4vw,14px);position:relative}.gk-food>div,.gk-food>section,.gk-food>nav,.gk-food>h1{max-width:1100px;margin:0 auto}.gk-food .gf-head,.gk-food nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.gk-food nav{justify-content:start}.gk-food a{color:#10503d;text-decoration:underline;text-underline-offset:4px;padding:8px 0}.gk-food h2,.gk-food h1{color:#103f34;line-height:1.65;margin-block:8px}.gk-food .gf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-block:12px 22px}.gf-grid a{display:flex;flex-direction:column;text-align:center;align-items:center;overflow:hidden;background:#fff;border-radius:16px;border:1px solid #dce3d6;text-decoration:none;padding:0 0 10px;gap:8px;font-weight:700;font-size:1.08rem;line-height:1.7}.gf-grid a:hover,.gf-grid a:focus-visible{outline:3px solid #977139}.gf-grid :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#faf9f1}.gf-grid span{padding-inline:6px}.gk-food .gf-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-block-end:16px}.gk-food .gf-head #gf-title{font-size:clamp(1.25rem,3vw,1.65rem)!important;line-height:1.55;margin:0;padding-inline-start:12px;border-inline-start:3px solid #b98a43;color:#103e33}.gf-head a.gf-all{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;box-sizing:border-box;padding:6px 16px;border-radius:12px;background:#104d40;color:#fff;font-size:.96rem;font-weight:600;line-height:1.5;text-decoration:none;white-space:nowrap}.gf-head a.gf-all:hover{background:#073a30}.gf-head a.gf-all:focus-visible{outline:3px solid #93692e;outline-offset:3px}.gf-head:dir(rtl) .gf-all svg{transform:scaleX(-1)}.gk-food #gf-picks{margin-block:0}.gk-food #gf-picks a{justify-content:flex-start}.gk-food #gf-picks span{margin-block:auto}@media(max-width:400px){.gf-head a.gf-all{font-size:.9rem;gap:5px;padding-inline:11px}.gk-food .gf-head #gf-title{font-size:1.12rem!important;text-wrap:balance;padding-inline-start:8px}}.gk-food section{scroll-margin-top:94px}@media(max-width:680px){.gk-food .gf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gk-food h2{font-size:1.22rem}} </style>';
 function gkModernMenu(html, active=false) {
   const l=html.match(/<html[^>]*\blang="(ps|fa|ur|en)"/i)?.[1]||"en";
   const root=l==="en"?"/":"/"+l+"/", title=gkFoodsText[l][0];
@@ -362,9 +350,8 @@ function gkModernMenu(html, active=false) {
     if(active) nav=nav.replace(' aria-current="page"',"");
     return nav.replace(/<a href="\/(?:ps\/|fa\/|ur\/)?library\/"[^>]*>[\s\S]*?<\/a>/,a=>a+item);
   }));
-  return html.replace(/<button [^>]*data-book="modern"[^>]*>([\s\S]*?)<\/button>/,(_,body)=>
-    '<a class="gk-book-choice gk-book-modern" href="'+url+'" style="text-decoration:none;color:inherit">'+body.replace(/<strong>.*?<\/strong>/,'<strong>'+title+'</strong>').replace(/<span class="gk-book-number"[^>]*>.*?<\/span>/,'<span class="gk-book-number" aria-hidden="true">'+(l==="en"?"→":"←")+'</span>')+'</a>')
-    .replace("</head>",'<style>@media(min-width:1051px) and (max-width:1280px){.gk-header .gk-desktop-nav>a,.site .top>.desktop>a{padding-inline:6px!important;font-size:14px!important}.site .top>.desktop{gap:4px}}header .menu nav,header .gk-mobile-menu nav{max-height:calc(100dvh - 94px);overflow-y:auto}</style></head>');
+  return html.replace(/<button [^>]*data-book="modern"[^>]*>[\s\S]*?<\/button>/,"")
+    .replace("</head>",'<style>@media(min-width:640px){.gk-books-header .gk-book-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(min-width:1051px) and (max-width:1280px){.gk-header .gk-desktop-nav>a,.site .top>.desktop>a{padding-inline:6px!important;font-size:14px!important}.site .top>.desktop{gap:4px}}header .menu nav,header .gk-mobile-menu nav{max-height:calc(100dvh - 94px);overflow-y:auto}</style></head>');
 }
 async function gkPlantMenu(response) {
   if(!response.body||!response.headers.get("Content-Type")?.includes("text/html"))return response;
@@ -372,28 +359,74 @@ async function gkPlantMenu(response) {
   headers.delete("Content-Length");
   return new Response(gkModernMenu(await response.text()),{status:response.status,headers});
 }
-function gkDirectory(lang,groups,card,prefix,t) {
-  const [intro,search,all,empty]={
-    ps:["عصري طبي بوټي او خوراکي توکي","په نوم یا کوډ یې ولټوئ","ټول","په دې نوم څه پیدا نه سول."],
-    fa:["گیاهان دارویی و خوراکی‌های معاصر","جستجو با نام یا کد","همه","نتیجه‌ای یافت نشد."],
-    ur:["جدید طبی پودے اور غذائیں","نام یا کوڈ سے تلاش کریں","سب","کوئی نتیجہ نہیں ملا۔"],
-    en:["Modern medicinal plants and foods","Search by name or code","All","No matching entries."]
+const gkFoodCategories={
+ fruit:{ps:"مېوې",fa:"میوه‌ها",ur:"پھل",en:"Fruits"},
+ vegetable:{ps:"سبزیجات",fa:"سبزیجات",ur:"سبزیاں",en:"Vegetables"},
+ grain:{ps:"حبوبات",fa:"غلات و حبوبات",ur:"اناج اور دالیں",en:"Grains & Pulses"},
+ medicinal:{ps:"طبي بوټي",fa:"گیاهان دارویی",ur:"طبی پودے",en:"Medicinal Plants"}
+};
+function gkDirectory(lang,prefix,t,nameIndex) {
+  const [search,empty,reset]={
+    ps:["نوم، علمي نوم یا کوډ ولټوئ","څه پیدا نه سول","ټولي کټګورۍ"],
+    fa:["جستجو با نام، نام علمی یا کد","نتیجه‌ای یافت نشد","همهٔ دسته‌ها"],
+    ur:["نام، سائنسی نام یا کوڈ تلاش کریں","کوئی نتیجہ نہیں ملا","تمام زمرے"],
+    en:["Search by name, scientific name or code","No matches","All categories"]
   }[lang];
-  const buckets=groups.map(g=>[g,gkFoods.filter(r=>gkFoodGroup(+r[0].slice(2))===g)]);
-  const tabs=buckets.map(([g,rows])=>'<a href="#foods-'+g+'">'+t[g]+' <b>'+rows.length+'</b></a>').join("");
-  const lists=buckets.map(([g,rows])=>'<section id="foods-'+g+'"><h2>'+t[g]+'</h2><div class="gf-grid">'+rows.map(r=>card(r).replace("<a ",'<a data-search="'+gkFoodEsc(r.slice(0,5).join(" "))+'" ')).join("")+'</div></section>').join("");
-  const css='<style>#main.gf-list{min-height:75vh;padding-block:clamp(22px,4vw,52px);background:#faf8ef}.gf-list .gf-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:clamp(16px,3vw,34px);border-radius:18px;background:linear-gradient(115deg,#0a352f,#155949);color:#f9e6b3}.gf-list .gf-banner h1{color:white;font-size:clamp(1.6rem,3.5vw,2.5rem);margin:0}.gf-list input{box-sizing:border-box;flex:1 1 245px;max-width:440px;min-width:0;width:100%;background:white;color:#153e33;border-radius:12px;border:0;padding:10px 16px;min-height:48px;font:inherit}.gf-list .gf-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-block:18px 24px}.gf-list .gf-tabs a{display:flex;align-items:center;justify-content:space-between;gap:5px;background:white;border:1px solid #cadacf;border-radius:12px;text-decoration:none;padding:8px 12px;font-weight:600;min-height:48px;line-height:1.55}.gf-tabs b{font:600 .85rem system-ui;color:inherit;opacity:.8}.gf-list .gf-tabs a[aria-current],.gf-list .gf-tabs a:hover{color:white;background:#135443}.gf-list h2{display:flex;align-items:center;gap:16px;font-size:1.4rem}.gf-list h2:after{content:"";height:1px;flex:1;background:#d6d6c5}.gf-list [hidden]{display:none!important}.gf-list .gf-other{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;text-decoration:none;border:1px solid #a9b9ad;border-radius:10px}.gf-list :focus-visible{outline:3px solid #b88131;outline-offset:3px}@media(max-width:1100px){.gf-list .gf-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.gf-list .gf-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.gf-list .gf-tabs a{font-size:.94rem;padding:7px 10px}.gf-list input{max-width:none}}</style>';
-  const script='<script>(()=>{const main=document.querySelector(".gf-list"),input=main.querySelector("input"),tabs=main.querySelectorAll(".gf-tabs a"),sections=main.querySelectorAll("section");const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").trim();function update(){const hash=location.hash,group=Array.from(sections).find(s=>"#"+s.id===hash);let total=0;tabs.forEach(a=>{if(a.hash===(group?hash:"#all"))a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});for(const s of sections){let count=0;for(const a of s.querySelectorAll("[data-search]")){a.hidden=!norm(a.dataset.search).includes(norm(input.value));if(!a.hidden)count++}s.hidden=!!(group&&group!==s)||!count;if(!s.hidden)total+=count}main.querySelector("[role=status]").hidden=total>0}tabs.forEach(a=>a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();history.pushState(null,"",a.hash);update()}));input.addEventListener("input",update);window.addEventListener("hashchange",update);window.addEventListener("pageshow",update);update()})()</script>';
-  return '<main id="main" class="gk-food gf-list" tabindex="-1">'+css+'<div class="gf-banner"><div><h1>'+t[0]+'</h1>'+intro+'</div><input type="search" aria-label="'+search+'" placeholder="'+search+'"></div><nav class="gf-tabs" aria-label="'+t[0]+'"><a href="#all">'+all+' <b>'+gkFoods.length+'</b></a>'+tabs+'</nav><div role="status" hidden>'+empty+'</div>'+lists+'<div><a class="gf-other" href="'+prefix+'herbs/">'+t[9]+'</a></div>'+script+'</main>';
+  const esc=gkFoodEsc;
+  const cards=Object.entries(gkFoodCategories).map(([key,names],i)=>{
+    const id=[2,4,5,6][i],n=gkFoods.filter(r=>gkFoodGroup(+r[0].slice(2))===id).length;
+    return '<a href="#foods-'+id+'"><img src="/data/modern-categories/'+key+'.png?v=2" alt="" width="116" height="100"><strong>'+esc(names[lang])+'</strong><small>'+n+'</small></a>';
+  }).join("");
+  const rows=gkFoods.slice().sort((a,b)=>a[nameIndex].localeCompare(b[nameIndex],lang)).map(r=>
+    '<a data-group="foods-'+gkFoodGroup(+r[0].slice(2))+'" href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r)+'<span><strong>'+esc(r[nameIndex])+'</strong><i dir="ltr">'+esc(gkScientific[r[0]])+'</i></span><small dir="ltr">'+r[0]+'</small></a>').join("");
+  return `<main id="main" class="shell gf-directory" tabindex="-1"><style>
+.gf-directory{max-width:940px;margin:0 auto;padding:18px 14px 44px;color:#153e32}
+.gf-directory h1{font-size:clamp(1.45rem,4vw,2rem);margin:0 0 16px}
+.gf-directory a{color:inherit;text-decoration:none}
+.gf-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gf-categories a{position:relative;display:grid;align-content:start;justify-items:center;padding:12px 5px;background:#fafbf5;border:1px solid #cedccf;border-radius:16px;text-align:center;line-height:1.55}
+.gf-categories a:hover,.gf-categories [aria-current],.gf-results a:hover{background:#e3f0e3;border-color:#397058}
+.gf-directory img{object-fit:contain}
+.gf-categories small{position:absolute;inset-inline-start:6px;top:6px;border-radius:20px;background:#16523e;color:white;padding:2px 8px}
+.gf-directory input{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:white;border:1px solid #9fb9aa;border-radius:12px;padding:10px 14px;margin:16px 0}
+.gf-results a{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #ccdcd1}
+.gf-results small{margin-inline-start:auto}
+.gf-results img{width:62px;height:62px}
+.gf-results i{display:block;font:italic .94rem/1.4 Georgia,serif;color:#466555;overflow-wrap:anywhere}
+.gf-directory [hidden]{display:none!important}
+.gf-directory button{font:inherit;background:#15543f;color:white;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+@media(max-width:650px){.gf-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gf-categories img{width:92px;height:78px}.gf-results img{width:48px;height:48px}.gf-results a{gap:7px}}
+</style><h1>${t[0]}</h1><div class="gf-categories">${cards}</div>
+<input type="search" id="gf-query" placeholder="${search}" aria-label="${search}">
+<button id="gf-reset" hidden>${reset}</button><h2 id="gf-status" aria-live="polite"></h2>
+<div class="gf-results">${rows}</div>
+<script>(()=>{
+const q=document.querySelector('#gf-query'),reset=document.querySelector('#gf-reset'),status=document.querySelector('#gf-status');
+const cards=[...document.querySelectorAll('.gf-categories a')],rows=[...document.querySelectorAll('.gf-results a')];
+q.value=new URLSearchParams(location.search).get('q')||'';
+function show(){
+ const card=cards.find(a=>a.hash===location.hash.replace(/^#foods-3$/,'#foods-2'));
+ const term=q.value.trim().toLowerCase();
+ let count=0;
+ for(const a of cards)if(a===card)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+ for(const a of rows){
+   a.hidden=(!card&&!term)||(card&&card.hash!=='#'+a.dataset.group)||!a.textContent.toLowerCase().includes(term);
+   if(!a.hidden)count++;
+ }
+ reset.hidden=!card&&!term;
+ status.textContent=reset.hidden?'':count?(card?card.querySelector('strong').textContent:q.value)+' · '+count:'${empty}';
+}
+q.oninput=show;
+reset.onclick=()=>{q.value='';history.replaceState(null,'',location.pathname);show();cards[0].focus()};
+for(const a of cards)a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();q.value='';if(a.hash!==location.hash||location.search)history.pushState(null,'',location.pathname+a.hash);show()};
+addEventListener('popstate',show);addEventListener('hashchange',show);show();
+})();</script></main>`;
 }
 function gkFoodCards(lang, full) {
   const t=gkFoodsText[lang], prefix=lang==="en"?"/":"/"+lang+"/";
   const nameIndex=["ps","fa","ur","en"].indexOf(lang)+1;
   const card=r=>'<a href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r)+'<span>'+gkFoodEsc(r[nameIndex])+'</span></a>';
-  if(full) {
-    const groups=[2,3,4,5,6];
-    return gkDirectory(lang,groups,card,prefix,t);
-  }
+  if(full)return gkDirectory(lang,prefix,t,nameIndex);
   const pics=gkFoods.filter(r=>r[5]);
   const hour=Math.floor((Date.now()+16200000)/3600000);
   const cards=Array.from({length:4},(_,i)=>card(pics[(hour*7+i)%pics.length])).join("");
@@ -410,15 +443,14 @@ function gkFoodLinks(k,html) {
 async function gkFoodIndex(request,lang,perf) {
   const prefix=lang==="en"?"/":"/"+lang+"/",t=gkFoodsText[lang];
   if(!request.url.split("?")[0].endsWith("/"))return Response.redirect(new URL(prefix+"foods/",request.url),301);
-  const html=(await perf.page(prefix+"index.html"))
+  const html=(await perf.page(prefix+"library/index.html"))
+    .replace(/<script src="\/website-catalog\.js[^"]*" defer><\/script>/g,"")
     .replace(/<main\b[\s\S]*?<\/main>/,()=>gkFoodCards(lang,true))
     .replace(/<link rel="preload" as="image"[^>]*>/g,"")
     .replace(/<title>.*?<\/title>/,"<title>"+t[0]+" | Ghazali Khazana</title>")
     .replace(/(<meta (?:name="description"|property="og:(?:title|description)") content=")[^"]*/g,(_,a)=>a+t[0]+" · "+t.slice(2,7).join(" · "))
-    .replace(/(<(?:link rel="(?:canonical|alternate)"|meta property="og:url")[^>]*https:\/\/ghazalikhazana\.com\/(?:ps\/|fa\/|ur\/)?)"/g,'$1foods/"')
-    .replace(/(<a href="\/(?:ps\/|fa\/|ur\/)?)" hreflang/g,'$1foods/" hreflang')
-    .replaceAll('href="'+prefix+'" aria-current="page"','href="'+prefix+'"')
-    .replace("</head>",gkFoodStyles+"</head>");
+    .replace(/(<(?:link rel="(?:canonical|alternate)"|meta property="og:url")[^>]*https:\/\/ghazalikhazana\.com\/(?:ps\/|fa\/|ur\/)?)library\//g,'$1foods/')
+    .replace(/(<a href="\/(?:ps\/|fa\/|ur\/)?)library\/" hreflang/g,'$1foods/" hreflang');
   return new Response(request.method==="HEAD"?null:gkModernMenu(html,true),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}});
 }
 
@@ -480,7 +512,7 @@ function gkFoodDetail(html,r,lang) {
     });
   }
   const panel=body?'<section class="gf-values">'+body+(html.includes('id="field-refs"')?'<a href="#field-refs">'+t[8]+'</a>':'')+'</section>':"";
-  const style='<style>.gk-entry-page .gk-entry-hero{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(64px,19vw,128px) auto;gap:10px;align-items:center}.gk-entry-hero>div:first-child{min-width:0;overflow-wrap:anywhere}.gk-entry-page .gk-entry-hero .gk-entry-back{position:static!important;margin:0!important}.gf-art{position:relative;display:block;overflow:hidden;border-radius:14px;background:#faf8ef}.gf-art :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}.gk-entry-page .gk-entry-layout{display:block!important;max-width:900px;margin-inline:auto}.gf-values{color:#143f35;margin-block-end:24px}.gf-values h2{color:#124b38;margin:0}.gf-values table{border-collapse:collapse;width:100%;margin-block:8px;font-size:1rem}.gf-values caption{text-align:start;padding-block:6px 12px;color:#39584a}.gf-values th,.gf-values td{text-align:start;padding:6px 10px;border-bottom:1px solid #dce5dc;overflow-wrap:anywhere}.gf-values td{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}.gf-values tr:nth-child(odd){background:#eef4eb}.gf-values summary,.gf-values a{display:list-item;color:#154f3c;cursor:pointer;font-weight:700;padding:10px 0}.gf-values a{display:inline-block}.gf-values .gf-profile h3{font-size:1rem;line-height:1.7;margin:10px 0;color:#365746}.gf-values caption{font-weight:700;color:#104b3c;padding:8px 10px;background:#deede4;border-radius:8px 8px 0 0}.gf-values table{table-layout:fixed;margin:10px 0 18px}.gf-values th{width:54%}.gf-values td{white-space:normal}.gf-values .gf-notes th{width:34%}.gf-values .gf-notes td{text-align:start;line-height:1.7}.gf-values details{margin:10px 0;border:1px solid #d2dfd5;border-radius:10px;padding:0 12px}.gf-values summary{min-height:44px}.gf-values details p{font-size:.95rem;line-height:1.7}.gf-values details[open] summary{border-bottom:1px solid #d2dfd5}#field-refs{scroll-margin-top:90px}</style>';
+  const style='<style>.gk-entry-page .gk-entry-hero{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(64px,19vw,128px) auto;gap:10px;align-items:center}.gk-entry-page .gk-entry-hero:not(:has(.gf-art)){grid-template-columns:minmax(0,1fr) auto}.gk-entry-hero>div:first-child{min-width:0;overflow-wrap:anywhere}.gk-entry-page .gk-entry-hero .gk-entry-back{position:static!important;margin:0!important}.gf-art{position:relative;display:block;overflow:hidden;border-radius:14px;background:#faf8ef}.gf-art :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}.gk-entry-page .gk-entry-layout{display:block!important;max-width:900px;margin-inline:auto}.gf-values{color:#143f35;margin-block-end:24px}.gf-values h2{color:#124b38;margin:0}.gf-values table{border-collapse:collapse;width:100%;margin-block:8px;font-size:1rem}.gf-values caption{text-align:start;padding-block:6px 12px;color:#39584a}.gf-values th,.gf-values td{text-align:start;padding:6px 10px;border-bottom:1px solid #dce5dc;overflow-wrap:anywhere}.gf-values td{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}.gf-values tr:nth-child(odd){background:#eef4eb}.gf-values summary,.gf-values a{display:list-item;color:#154f3c;cursor:pointer;font-weight:700;padding:10px 0}.gf-values a{display:inline-block}.gf-values .gf-profile h3{font-size:1rem;line-height:1.7;margin:10px 0;color:#365746}.gf-values caption{font-weight:700;color:#104b3c;padding:8px 10px;background:#deede4;border-radius:8px 8px 0 0}.gf-values table{table-layout:fixed;margin:10px 0 18px}.gf-values th{width:54%}.gf-values td{white-space:normal}.gf-values .gf-notes th{width:34%}.gf-values .gf-notes td{text-align:start;line-height:1.7}.gf-values details{margin:10px 0;border:1px solid #d2dfd5;border-radius:10px;padding:0 12px}.gf-values summary{min-height:44px}.gf-values details p{font-size:.95rem;line-height:1.7}.gf-values details[open] summary{border-bottom:1px solid #d2dfd5}#field-refs{scroll-margin-top:90px}</style>';
   let art=gkFoodArt(row);
   html=html.replace(/<div class="gk-entry-gallery">([\s\S]*?)<\/div>/,(_,gallery)=>{
     const image=gallery.match(/<a class="gk-photo-open"[\s\S]*?<\/a>/);
@@ -489,7 +521,7 @@ function gkFoodDetail(html,r,lang) {
   });
   return html.replace("</head>",style+"</head>")
     .replace(/<nav class="gk-entry-toc gk-entry-toc-(?:mobile|desktop)"[^>]*>[\s\S]*?<\/nav>/g,"")
-    .replace(/<a class="gk-entry-back"[^>]*>/,()=>'<div class="gf-art">'+art+'</div><a class="gk-entry-back" href="'+prefix+'foods/#foods-'+gkFoodGroup(+r.code.slice(2))+'" aria-label="'+t[0]+'" title="'+t[0]+'">')
+    .replace(/<a class="gk-entry-back"[^>]*>/,()=>(art?'<div class="gf-art">'+art+'</div>':'')+'<a class="gk-entry-back" href="'+prefix+'foods/#foods-'+gkFoodGroup(+r.code.slice(2))+'" aria-label="'+t[0]+'" title="'+t[0]+'">')
     .replace('<article class="gk-entry-article">',m=>m+panel);
 }
 
