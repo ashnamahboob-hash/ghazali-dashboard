@@ -218,8 +218,10 @@ var worker_default = { async fetch(request, env, ctx) {
   if (p.startsWith("/v1/")) return env.APP.fetch(request);
   const plantRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?herbs\/([A-Za-z0-9][A-Za-z0-9_-]{0,99})\/?$/);
   if (plantRoute) return servePlantEntry(request, env, await perf.detailPages((plantRoute[1]?"/"+plantRoute[1]:"")+"/herbs/index.html"), plantRoute);
+  const foodIndex=p.match(/^\/(?:((?:ps|fa|ur))\/)?foods\/?$/);
+  if (foodIndex && (request.method==="GET" || request.method==="HEAD")) return gkFoodIndex(request,foodIndex[1]||"en",perf);
   const entryRoute = p.match(/^\/(?:((?:ps|fa|ur))\/)?library\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})\/?$/);
-  if (entryRoute) return serveLibraryEntry(request, env, await perf.detailPages((entryRoute[1]?"/"+entryRoute[1]:"")+"/library/index.html"), entryRoute);
+  if (entryRoute) return serveLibraryEntry(request, env, await perf.detailPages((entryRoute[1]?"/"+entryRoute[1]:"")+"/library/index.html"), entryRoute, gkFoodDetail);
   if (p === "/app" || p === "/app.html") return Response.redirect(app + "/app" + u.search, 302);
   if (p === "/sw.js" || p === "/manifest.webmanifest" || p === "/ghazali-logo.png" || p === "/ghazali_all_100_plants_final.json" || p.startsWith("/hero-scenes/") || p.startsWith("/css/") || p.startsWith("/js/") || p.startsWith("/data/") || p.startsWith("/mufrad-aza/") || /^\/icon-.*\.png$/.test(p)) return env.APP.fetch(request);
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
@@ -252,20 +254,162 @@ worker_default.fetch=async function(request,env,ctx){
  return r;
 };
 
-function gkFoodLinks(k, html) {
-  const lang = {"/index.html":"en","/ps/index.html":"ps","/fa/index.html":"fa","/ur/index.html":"ur"}[k];
-  if (!lang) return html;
-  const [title, ...labels] = {
-    ps:["بوټي او خواړه","طبي بوټي","انار","انګور","مڼه","وريجې"],
-    fa:["گیاهان و خوراکی‌ها","گیاهان دارویی","انار","انگور","سیب","برنج"],
-    ur:["پودے اور غذائیں","طبی پودے","انار","انگور","سیب","چاول"],
-    en:["Plants and foods","Medicinal plants","Pomegranate","Grapes","Apple","Rice"]
-  }[lang];
-  const prefix = lang === "en" ? "/" : "/" + lang + "/";
-  const paths = ["herbs/","library/MD0002/","library/MD0003/","library/MD0004/","library/IB-T0026/"];
-  const links = paths.map((path,i) => '<a href="' + prefix + path + '">' + labels[i] + '</a>').join("");
-  const css = ".gk-food+.gk-ribbon{margin-top:0!important}.gk-food{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:16px 12px;background:#f5f7ed;color:#114b39;position:relative}.gk-food strong{font-size:1.2rem;margin-inline-end:10px}.gk-food a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:2px 16px;background:white;border:1px solid #abc9b9;border-radius:24px;color:#124c3b;font-weight:600;text-decoration:none}.gk-food a:first-of-type,.gk-food a:hover,.gk-food a:focus-visible{background:#11533e;color:white}@media(max-width:760px){.gk-food{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.gk-food a:first-of-type,.gk-food strong{grid-column:1/-1;width:100%;text-align:center;margin:0}.gk-food a{padding-inline:12px}}";
-  return html.replace("</head>", "<style>"+css+"</style></head>").replace('<nav class="gk-ribbon"', '<nav class="gk-food" aria-label="'+title+'"><strong>'+title+'</strong>'+links+'</nav><nav class="gk-ribbon"');
+// Public modern entries verified against the website catalogue. No draft data or nutrient values here.
+const gkFoods = [
+  ["MD0001","نعناع فلفلي","نعناع فلفلی","فلفلی پودینہ","Peppermint",""],
+  ["MD0002","انار","انار","انار","Pomegranate",""],
+  ["MD0003","انګور","انگور","انگور","Grape",""],
+  ["MD0004","مڼه","سیب","سیب","Apple",""],
+  ["MD0005","زردالو","زردآلو","خوبانی","Apricot",""],
+  ["MD0006","شفتالو","شفتالو، هلو","آڑو","Peach",""],
+  ["MD0007","انځر","انجیر","انجیر","Fig",""],
+  ["MD0008","ناک","گلابی","ناشپاتی","European pear",""],
+  ["MD0009","بهی","به","بہی","Quince",""],
+  ["MD0010","تور توت","شاه‌توت","شہتوت سیاہ","Black mulberry",""],
+  ["MD0011","سپین توت","توت سفید","سفید شہتوت","White mulberry",""],
+  ["MD0012","ګیلاس","گیلاس","میٹھی چیری","Sweet cherry",""],
+  ["MD0013","الو بالو","آلبالو","آلوبالو","Sour cherry",""],
+  ["MD0014","الو بخارا","آلو","آلو بخارا","European plum",""],
+  ["MD0015","شین الو","آلوی ژاپنی","جاپانی آلو","Japanese plum",""],
+  ["MD0016","خټکی","خربوزه","خربوزہ","Melon",""],
+  ["MD0017","هندواڼه","تربوز، هندوانه","تربوز","Watermelon",""],
+  ["MD0018","سنتره","پرتقال","مالٹا","Sweet orange","0c40a4fa-d7dd-43d3-937a-5bcdde020520"],
+  ["MD0019","مالټه","نارنگی","سنگترہ","Mandarin","677e28bf-c356-4fe2-8a64-0e98159cfa1e"],
+  ["MD0020","لیمو","لیموترش","لیموں","Lemon","b7005314-a9da-447c-9590-7c5ae06c6760"],
+  ["MD0021","شین لیمو","لیموی مکزیکی","کاغذی لیموں","Key lime","b58612bf-6642-4a81-90d6-166249623c9d"],
+  ["MD0022","خرما","خرما","کھجور","Date","77041ad1-a862-40c4-9a73-3e08d52d09ef"],
+  ["MD0023","کېله","موز","کیلا","Banana","082328e1-8079-48c0-aaa5-daeb416bfe98"],
+  ["MD0024","ام","انبه","آم","Mango","919f84b5-5a2f-4f07-95cd-495eb8071587"],
+  ["MD0025","امرود","گواوا","امرود","Guava","ca062446-bc64-4ab7-a7f3-8d12b4dbc2e2"],
+  ["MD0026","اناناس","آناناس","انناس","Pineapple","a504eefd-6aad-4bff-8c9c-1c1e3f7c389a"],
+  ["MD0027","پپتا","پاپایا","پپیتا","Papaya","0b3fea0d-dd7d-4ea9-b2b7-a98e8365807e"],
+  ["MD0028","کیوي","کیوی سبز","کیوی","Green kiwifruit","91bd5c94-f40f-4dc3-8ea7-f71de08df508"],
+  ["MD0029","خرمالو","خرمالو","خرمالو","Asian persimmon","51f9dfd9-a305-42a9-a44b-d43f49083036"],
+  ["MD0030","اووکاډو","آووکادو","ایواکاڈو","Avocado","97a63d1c-cfaf-4ced-898e-6d80fde44268"],
+  ["MD0031","ځمکنی توت","توت فرنگی","اسٹرابیری","Garden strawberry","59270e27-b822-4be8-a5b8-522a48015632"],
+  ["MD0032","عناب","عناب","عناب","Chinese jujube","dcb41e09-f50a-4c02-bb28-cfbaabe36971"],
+  ["MD0033","لیچي","لیچی","لیچی","Lychee","c910f7b3-0635-41b3-9796-d3dd11339c88"],
+  ["MD0034","بادام","بادام","بادام","Almond","0ecb9a57-c078-471d-8f9e-da8928b81f19"],
+  ["MD0035","چارمغز","چهارمغز، گردو","اخروٹ","Persian walnut","d21afe48-a1a6-4abc-9aa3-ab0389ccf802"],
+  ["MD0036","پسته","پسته","پستہ","Pistachio","7677647b-892a-47ff-9344-bd137fa72052"],
+  ["MD0037","جلغوزه","جلغوزه","چلغوزہ","Chilgoza pine nut","e2030651-eb44-4bad-abf0-f63cd6b6b1a0"],
+  ["MD0038","فندق","فندق","فندق","Hazelnut","c9697161-47e9-44d9-a98d-37ff9243e3ff"],
+  ["MD0039","ناریال/کوپره","نارگیل","ناریل","Coconut","4b08a9b6-ac97-4380-8553-3c6edb549e5b"],
+  ["MD0040","زیتون","زیتون","زیتون","Olive","670771dd-9c4a-4773-ae72-233793893ed3"],
+  ["MD0041","د پخلي کېله","موز پختنی (پلانتین)","پکانے کا کیلا (پلانٹین)","Cooking banana / plantain","127552c3-3074-4a89-95aa-68dd01e102b4"],
+  ["MD0042","طلايي کیوي","کیوی طلایی","طلائی کیوی","Golden kiwifruit","7e102817-a83a-41c7-9529-5078591f0062"],
+  ["MD0043","امریکايي خرمالو","خرمالوی آمریکایی","امریکی املوک (خرمالو)","American persimmon","abd1e7bc-46f1-4a4f-9af6-99672a4513bb"],
+  ["MD0044","ځنګلي توت‌فرنګي","توت‌فرنگی جنگلی","جنگلی اسٹرابیری","Woodland strawberry","9c703fa0-b142-4c62-aed4-174b3ba213e2"],
+  ["MD0045","د لوړ بوټي بلوبېري","بلوبریِ بوته‌بلند","اونچی جھاڑی کی بلیوبیری","Highbush blueberry","3897cb1e-2f2d-407f-8500-c3ca02ba9778"],
+  ["MD0046","د ټیټ بوټي بلوبېري","بلوبریِ بوته‌کوتاه","چھوٹی جھاڑی کی بلیوبیری","Lowbush blueberry","c126c1cd-7d6b-4d47-9eb9-aac982d2ad68"],
+  ["MD0047","امریکايي کرېنبېري","کرنبری امریکایی","امریکی کرین بیری","American cranberry","651eff2b-87c7-4c9c-9f39-7f9fa95e8f34"],
+  ["MD0152","رومي بانجان","بادنجان رومی، گوجه‌فرنگی","ٹماٹر","Tomato",""],
+  ["MD0153","ګازره","زردک، هویج","گاجر","Carrot",""],
+  ["MD0261","غنم","گندم","گندم","Bread wheat",""],
+  ["MD0262","نخود","نخود","چنا","Chickpea",""],
+  ["MD0336","بابونه، ګل بابونه","بابونه آلمانی","بابونہ جرمن","German chamomile",""]
+];
+const gkFoodsText = {
+  ps:["بوټي او خواړه","ټول وګورئ","مېوې","وچې مېوې او مغز لرونکي توکي","سابه","غلې او دالونه","طبي بوټي","غذایي ارزښت","سرچینې","د افغانستان بوټي","د دې ساعت غوره توکي"],
+  fa:["گیاهان و خوراکی‌ها","مشاهدۀ همه","میوه‌ها","مغزها","سبزی‌ها","غلات و حبوبات","گیاهان دارویی","ارزش غذایی","منابع","گیاهان افغانستان","گزیدۀ این ساعت"],
+  ur:["پودے اور غذائیں","سب دیکھیں","پھل","خشک میوے","سبزیاں","اناج اور دالیں","طبی پودے","غذائی قدر","حوالہ جات","افغانستان کے پودے","اس گھنٹے کا انتخاب"],
+  en:["Plants and foods","Explore all","Fruit","Nuts","Vegetables","Grains and pulses","Medicinal plants","Nutritional values","Sources","Afghan plants","This hour’s picks"]
+};
+function gkFoodEsc(v) {
+  return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+}
+function gkFoodGroup(id) {
+  if (id===1 || id===336) return 6;
+  if (id>=261) return 5;
+  if (id>=152) return 4;
+  return id>=34 && id<=38 ? 3 : 2;
+}
+function gkFoodArt(row) {
+  const n=Number(row[0].slice(2));
+  if(row[5]) return '<img loading="lazy" decoding="async" width="240" height="180" alt="" src="/v1/media?code='+row[0]+'&amp;id='+row[5]+'">';
+  // Small vector illustrations for entries with no published media.
+  const palette={2:"#b7283d",3:"#644078",4:"#d93b2b",5:"#ee9424",6:"#ef785b",7:"#633c69",8:"#b2bd38",9:"#e6bb21",10:"#392440",11:"#ddd8a1",12:"#b61632",13:"#ed3432",14:"#633367",15:"#96b43f",16:"#dca643",17:"#347942",152:"#db3928",153:"#ec731d",261:"#c5903b",262:"#d6a363"};
+  const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+  const c=palette[n];
+  let art='<path d="M60 34Q55 19 69 10" fill="none" stroke="#695038" stroke-width="4"/><path d="M60 23Q37 29 31 7Q54 4 60 23" fill="#46864b"/>';
+  if(n===1) art='<path fill="#368654" d="M61 83Q10 79 19 28Q71 29 61 83M60 65Q51 11 101 9Q111 59 60 65"/><path stroke="#c3df8e" stroke-width="3" fill="none" d="M60 86L59 63L92 20M60 79L27 38"/>';
+  else if(n===336) art=Array.from({length:12},(_,i)=>'<ellipse transform="rotate('+30*i+' 60 46)" cx="60" cy="24" rx="7" ry="16" fill="white" stroke="#daceac"/>').join('')+dot(60,46,15,'#efb426');
+  else if(n===153) art+='<path fill="'+c+'" d="M40 34Q48 15 78 31L43 86Z"/>';
+  else if(n===261) art='<path stroke="#b48a31" stroke-width="3" d="M60 10V86"/>'+Array.from({length:5},(_,i)=>[1,-1].map(d=>'<ellipse fill="'+c+'" transform="translate('+(60+d*9)+' '+(16+12*i)+') rotate('+d*40+')" rx="6" ry="11"/>').join('')).join('');
+  else if(n===262) art=[[40,56],[70,35],[79,64]].map(([x,y])=>dot(x,y,17,c)+dot(x-4,y-5,7,'#ecc695')).join('');
+  else if([3,10,11].includes(n)) art+=Array.from({length:4},(_,i)=>Array.from({length:4-i},(_,j)=>dot(39+14*j+i*7,33+14*i,9,c)+dot(36+14*j+i*7,30+14*i,2,'#ffffff88')).join('')).join('');
+  else if(n===12||n===13) art+='<path d="M37 59L60 21L80 54" fill="none" stroke="#567338" stroke-width="3"/>'+dot(37,60,19,c)+dot(80,55,19,c);
+  else if(n===8||n===7) art+='<path fill="'+c+'" d="M60 18C80 20 65 28 85 49C114 95 6 95 35 49C55 28 40 20 60 18"/>';
+  else {
+    art+=dot(60,52,31,c)+'<ellipse cx="46" cy="40" rx="6" ry="10" fill="#ffffff55"/>';
+    if(n===2) art+='<path fill="#99263a" d="M52 29L46 12L57 17L62 8L66 18L76 12L69 30Z"/>'+dot(77,60,23,'#f9dfbb')+Array.from({length:8},(_,i)=>dot(77+14*Math.cos(i*.785),60+14*Math.sin(i*.785),4,c)).join('')+dot(77,60,6,c);
+    if(n===17||n===16) art+='<path d="M54 24Q30 51 54 80M66 24Q90 51 66 80" stroke="#e3df8877" fill="none" stroke-width="6"/>';
+    if(n===152) art+='<path fill="#347c3e" d="M60 18L82 33L63 29L53 39L55 28L36 33Z"/>';
+  }
+  return '<svg aria-hidden="true" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="81" rx="36" ry="4" fill="#16392718"/>'+art+'</svg>';
+}
+
+const gkFoodStyles = '<style>.gk-food+.gk-ribbon{margin-top:0!important}.gk-food{background:#f6f5e9;color:#104237;padding:24px max(4vw,14px);position:relative}.gk-food>div,.gk-food>section,.gk-food>nav,.gk-food>h1{max-width:1100px;margin:0 auto}.gk-food .gf-head,.gk-food nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.gk-food nav{justify-content:start}.gk-food a{color:#10503d;text-decoration:underline;text-underline-offset:4px;padding:8px 0}.gk-food h2,.gk-food h1{color:#103f34;line-height:1.65;margin-block:8px}.gk-food .gf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-block:12px 22px}.gf-grid a{display:flex;flex-direction:column;text-align:center;align-items:center;overflow:hidden;background:#fff;border-radius:16px;border:1px solid #dce3d6;text-decoration:none;padding:0 0 10px;gap:8px;font-weight:700;font-size:1.08rem;line-height:1.7}.gf-grid a:hover,.gf-grid a:focus-visible{outline:3px solid #977139}.gf-grid :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#faf9f1}.gf-grid span{padding-inline:6px}.gk-food small{color:#557063}.gk-food section{scroll-margin-top:94px}@media(max-width:680px){.gk-food .gf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gk-food h2{font-size:1.22rem}} </style>';
+function gkFoodCards(lang, full) {
+  const t=gkFoodsText[lang], prefix=lang==="en"?"/":"/"+lang+"/";
+  const nameIndex=["ps","fa","ur","en"].indexOf(lang)+1;
+  const card=r=>'<a href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r)+'<span>'+gkFoodEsc(r[nameIndex])+'</span></a>';
+  if(full) {
+    const groups=[2,3,4,5,6];
+    return '<main id="main" class="gk-food" tabindex="-1"><h1>'+t[0]+'</h1><nav aria-label="'+t[0]+'">'+groups.map(g=>'<a href="#foods-'+g+'">'+t[g]+'</a>').join('')+'<a href="'+prefix+'herbs/">'+t[9]+'</a></nav>'+groups.map(g=>'<section id="foods-'+g+'"><h2>'+t[g]+'</h2><div class="gf-grid">'+gkFoods.filter(r=>gkFoodGroup(+r[0].slice(2))===g).map(card).join('')+'</div></section>').join('')+'</main>';
+  }
+  const pics=gkFoods.filter(r=>r[5]);
+  const hour=Math.floor((Date.now()+16200000)/3600000);
+  const cards=Array.from({length:4},(_,i)=>card(pics[(hour*7+i)%pics.length])).join("");
+  const items=JSON.stringify(pics.map(r=>[r[0],r[nameIndex],r[5]])).replaceAll("<","\\u003c");
+  return '<section class="gk-food" aria-labelledby="gf-title"><div class="gf-head"><div><small>'+t[10]+'</small><h2 id="gf-title"><a href="'+prefix+'foods/">'+t[0]+'</a></h2></div><a href="'+prefix+'foods/">'+t[1]+'</a></div><div class="gf-grid" id="gf-picks">'+cards+'</div></section>'+
+    '<script>(()=>{const items='+items+',grid=document.getElementById("gf-picks"),prefix="'+prefix+'";let last='+hour+',timer;function tick(){clearTimeout(timer);const now=Date.now()+16200000,h=Math.floor(now/3600000);if(last!==h&&!document.hidden&&!grid.contains(document.activeElement)){Array.from(grid.children).forEach((a,i)=>{const [id,label,file]=items[(h*7+i)%items.length];a.href=prefix+"library/"+id+"/";a.querySelector("img").src="/v1/media?code="+id+"&id="+file;a.querySelector("span").textContent=label});last=h}timer=setTimeout(tick,3600000-now%3600000+50)}grid.addEventListener("focusout",()=>setTimeout(tick,0));document.addEventListener("visibilitychange",tick);window.addEventListener("pageshow",tick);tick()})()</script>';
+}
+function gkFoodLinks(k,html) {
+  const lang={"/index.html":"en","/ps/index.html":"ps","/fa/index.html":"fa","/ur/index.html":"ur"}[k];
+  if(!lang)return html;
+  return html.replace("</head>",gkFoodStyles+"</head>").replace('<nav class="gk-ribbon"',()=>gkFoodCards(lang,false)+'<nav class="gk-ribbon"');
+}
+async function gkFoodIndex(request,lang,perf) {
+  const prefix=lang==="en"?"/":"/"+lang+"/",t=gkFoodsText[lang];
+  if(!request.url.split("?")[0].endsWith("/"))return Response.redirect(new URL(prefix+"foods/",request.url),301);
+  const html=(await perf.page(prefix+"index.html"))
+    .replace(/<main\b[\s\S]*?<\/main>/,()=>gkFoodCards(lang,true))
+    .replace(/<link rel="preload" as="image"[^>]*>/g,"")
+    .replace(/<title>.*?<\/title>/,"<title>"+t[0]+" | Ghazali Khazana</title>")
+    .replace(/(<meta (?:name="description"|property="og:(?:title|description)") content=")[^"]*/g,(_,a)=>a+t[0]+" · "+t.slice(2,7).join(" · "))
+    .replace(/(<(?:link rel="(?:canonical|alternate)"|meta property="og:url")[^>]*https:\/\/ghazalikhazana\.com\/(?:ps\/|fa\/|ur\/)?)"/g,'$1foods/"')
+    .replace(/(<a href="\/(?:ps\/|fa\/|ur\/)?)" hreflang/g,'$1foods/" hreflang')
+    .replaceAll('href="'+prefix+'" aria-current="page"','href="'+prefix+'"')
+    .replace("</head>",gkFoodStyles+"</head>");
+  return new Response(request.method==="HEAD"?null:html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}});
+}
+
+function gkFoodDetail(html,r,lang) {
+  const row=gkFoods.find(a=>a[0]===r.code);
+  if (!row || r.kind!=="full" || r.data.sourceBook!=="modern" || r.data.status!=="approved") return html;
+  const t=gkFoodsText[lang],f=r.data.fields?.[lang]||{},prefix=lang==="en"?"/":"/"+lang+"/";
+  const esc=gkFoodEsc;
+  function chart(text,basis) {
+    if(typeof text!=="string")return "";
+    const rows=text.split(/\r?\n/).map(line=>line.split("|")).filter(parts=>parts.length===4&&parts[1]&&/^\d+(?:\.\d+)?$/.test(parts[2])&&["kcal","kJ","g","mg","µg","µg DFE","µg RAE","RE","mg α-TE","IU"].includes(parts[3]));
+    if(!rows.length)return "";
+    return '<table><caption>'+esc(basis||r.data.names?.[lang]||r.code)+'</caption><tbody>'+rows.map(([,label,value,unit])=>'<tr><th scope="row">'+esc(label)+'</th><td><bdi dir="ltr">'+value+' '+esc(unit)+'</bdi></td></tr>').join("")+'</tbody></table>';
+  }
+  const primary=chart(f.nutrition_full,f.nutrition_basis)||chart(f.nutrition,f.nutrition_basis);
+  const secondary=f.nutrition_secondary_basis?chart(f.nutrition_secondary,f.nutrition_secondary_basis):"";
+  const panel=primary?'<section class="gf-values"><h2>'+t[7]+'</h2>'+primary+(secondary?'<details><summary>'+esc(f.nutrition_secondary_basis)+'</summary>'+secondary+'</details>':'')+(html.includes('id="field-refs"')?'<a href="#field-refs">'+t[8]+'</a>':'')+'</section>':"";
+  const style='<style>.gk-entry-page .gk-entry-hero{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(64px,19vw,128px) auto;gap:10px;align-items:center}.gk-entry-hero>div:first-child{min-width:0;overflow-wrap:anywhere}.gk-entry-page .gk-entry-hero .gk-entry-back{position:static!important;margin:0!important}.gf-art{position:relative;display:block;overflow:hidden;border-radius:14px;background:#faf8ef}.gf-art :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}.gk-entry-page .gk-entry-layout{display:block!important;max-width:900px;margin-inline:auto}.gf-values{color:#143f35;margin-block-end:24px}.gf-values h2{color:#124b38;margin:0}.gf-values table{border-collapse:collapse;width:100%;margin-block:8px;font-size:1rem}.gf-values caption{text-align:start;padding-block:6px 12px;color:#39584a}.gf-values th,.gf-values td{text-align:start;padding:6px 10px;border-bottom:1px solid #dce5dc;overflow-wrap:anywhere}.gf-values td{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}.gf-values tr:nth-child(odd){background:#eef4eb}.gf-values summary,.gf-values a{display:list-item;color:#154f3c;cursor:pointer;font-weight:700;padding:10px 0}.gf-values a{display:inline-block}#field-refs{scroll-margin-top:90px}</style>';
+  let art=gkFoodArt(row);
+  html=html.replace(/<div class="gk-entry-gallery">([\s\S]*?)<\/div>/,(_,gallery)=>{
+    const image=gallery.match(/<a class="gk-photo-open"[\s\S]*?<\/a>/);
+    if(image) art=image[0].replace('loading="lazy"','loading="eager"');
+    return "";
+  });
+  return html.replace("</head>",style+"</head>")
+    .replace(/<nav class="gk-entry-toc gk-entry-toc-(?:mobile|desktop)"[^>]*>[\s\S]*?<\/nav>/g,"")
+    .replace(/<a class="gk-entry-back"[^>]*>/,()=>'<div class="gf-art">'+art+'</div><a class="gk-entry-back" href="'+prefix+'foods/#foods-'+gkFoodGroup(+r.code.slice(2))+'" aria-label="'+t[0]+'" title="'+t[0]+'">')
+    .replace('<article class="gk-entry-article">',m=>m+panel);
 }
 
 export {
