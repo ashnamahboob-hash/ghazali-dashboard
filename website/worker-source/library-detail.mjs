@@ -234,7 +234,7 @@ function renderEntry(r,l){
  const article='<main id="main" class="shell gk-library gk-entry-page" tabindex="-1"><section class="gk-entry-hero"><div><h1><bdi lang="'+esc(found||l)+'">'+esc(title)+'</bdi></h1>'+(str(d.scientific)?'<p class="gk-entry-scientific"><bdi lang="la" dir="ltr">'+esc(d.scientific)+'</bdi></p>':'')+(r.kind==='index'?'<small class="gk-index-status">'+esc(t.index.split(' — ')[0])+'</small>':'')+'</div><a class="gk-entry-back" href="'+base(l)+'" aria-label="'+esc(t.back)+'" title="'+esc(t.back)+'"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(l==='en'?'M19 12H5m6 6-6-6 6-6':'M5 12h14m-6-6 6 6-6 6')+'"/></svg></a></section><div class="gk-entry-layout"><article class="gk-entry-article">'+intro+bodyBlocks+reference+'</article>'+desktopToc+'</div>'+photoDialog+namesScript+'</main>';
  return {title,description:[title,str(d.scientific),source,str(d.pages)&&t.pages+' '+d.pages].filter(Boolean).join(' · '),main:article};
 }
-export async function serveLibraryEntry(request,env,pages,match){
+export async function serveLibraryEntry(request,env,pages,match,formatFood){
  const l=match[1]||'en',code=match[2],t=labels[l];
  const u=new URL(request.url);
  if(!u.pathname.endsWith('/'))return Response.redirect(new URL(u.pathname+'/'+u.search,u),301);
@@ -258,7 +258,7 @@ export async function serveLibraryEntry(request,env,pages,match){
  }
  else {const title=status===404?t.notFound:t.unavailable;result={title,description:title,main:'<main id="main" class="shell gk-library gk-entry-page" tabindex="-1"><section class="gk-entry-hero"><div><h1>'+esc(title)+'</h1></div><a class="gk-entry-back" href="'+base(l)+'">'+esc(t.back)+'</a></section></main>'}}
  const original=template(pages,l,code,result.title,result.description,result.main,status);
- const {html:h,indexable}=detailSEO(original,{section:'library',language:l,id:code,record:r,status,title:result.title,description:result.description,
+ const {html:h,indexable}=detailSEO(r && formatFood ? formatFood(original,r,l) : original,{section:'library',language:l,id:code,record:r,status,title:result.title,description:result.description,
  source:r?book(r.data):'',scientific:r?str(r.data.scientific):'',otherNames:r&&!gkAbsent(r.data.otherNames?.[l])?str(r.data.otherNames[l]):''});
  return new Response(request.method==='HEAD'?null:h,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(!indexable?{'X-Robots-Tag':'noindex, follow'}:{}),...(status===503?{'Retry-After':'30'}:{})}});
 }
