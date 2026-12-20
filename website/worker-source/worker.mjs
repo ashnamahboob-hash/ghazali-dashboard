@@ -373,13 +373,17 @@ function gkDirectory(lang,prefix,t,nameIndex) {
     ur:["نام، سائنسی نام یا کوڈ تلاش کریں","کوئی نتیجہ نہیں ملا","تمام زمرے"],
     en:["Search by name, scientific name or code","No matches","All categories"]
   }[lang];
+  const [catalogue,more,find]={
+    ps:["د مدخلونو لړلیک","نور مدخلونه","لټون"],fa:["فهرست مدخل‌ها","مدخل‌های بیشتر","جستجو"],
+    ur:["اندراجات کی فہرست","مزید اندراجات","تلاش"],en:["Catalogue","Show more entries","Search"]
+  }[lang];
   const esc=gkFoodEsc;
   const cards=Object.entries(gkFoodCategories).map(([key,names],i)=>{
     const id=[2,4,5,6][i],n=gkFoods.filter(r=>gkFoodGroup(+r[0].slice(2))===id).length;
     return '<a href="#foods-'+id+'"><img src="/data/modern-categories/'+key+'.png?v=2" alt="" width="116" height="100"><strong>'+esc(names[lang])+'</strong><small>'+n+'</small></a>';
   }).join("");
   const rows=gkFoods.slice().sort((a,b)=>a[nameIndex].localeCompare(b[nameIndex],lang)).map(r=>
-    '<a data-group="foods-'+gkFoodGroup(+r[0].slice(2))+'" href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r)+'<span><strong>'+esc(r[nameIndex])+'</strong><i dir="ltr">'+esc(gkScientific[r[0]])+'</i></span><small dir="ltr">'+r[0]+'</small></a>').join("");
+    '<a data-group="foods-'+gkFoodGroup(+r[0].slice(2))+'" href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r).replace(' src=', ' data-src=')+'<span><strong>'+esc(r[nameIndex])+'</strong><i dir="ltr">'+esc(gkScientific[r[0]])+'</i></span><small dir="ltr">'+r[0]+'</small></a>').join("");
   return `<main id="main" class="shell gf-directory" tabindex="-1"><style>
 .gf-directory{max-width:940px;margin:0 auto;padding:18px 14px 44px;color:#153e32}
 .gf-directory h1{font-size:clamp(1.45rem,4vw,2rem);margin:0 0 16px}
@@ -397,30 +401,64 @@ function gkDirectory(lang,prefix,t,nameIndex) {
 .gf-directory [hidden]{display:none!important}
 .gf-directory button{font:inherit;background:#15543f;color:white;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
 @media(max-width:650px){.gf-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gf-categories img{width:92px;height:78px}.gf-results img{width:48px;height:48px}.gf-results a{gap:7px}}
+.gf-search{position:relative;display:block;margin:16px 0 10px}
+.gf-search svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+.gf-directory .gf-search input{margin:0;padding-inline:45px 10px;border:1.5px solid #518671;box-shadow:0 2px 6px #123b3010}
+.gf-search input:focus{outline:3px solid #92c5ab;outline-offset:2px}
+.gf-summary{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.gf-summary h2{margin:0;font-size:1.18rem;color:#164b3e;overflow-wrap:anywhere}
+.gf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.gf-results a{border:1px solid #dce5db;background:white;border-radius:13px;padding:9px 12px;line-height:1.45}
+.gf-results span{min-width:0;overflow-wrap:anywhere}
+.gf-results img{flex:none}
+.gf-results small{font-size:.78rem;color:#446657}
+.gf-results a:hover,.gf-results a:focus-visible{border-color:#518671;background:#f1f8ef}
+#gf-more{display:block;margin:18px auto 0;min-height:44px;padding-inline:26px}
+@media(max-width:740px){.gf-results{grid-template-columns:minmax(0,1fr)}.gf-results a{padding:8px}.gf-results i{font-size:.84rem}.gf-directory .gf-search input{font-size:16px}}
 </style><h1>${t[0]}</h1><div class="gf-categories">${cards}</div>
-<input type="search" id="gf-query" placeholder="${search}" aria-label="${search}">
-<button id="gf-reset" hidden>${reset}</button><h2 id="gf-status" aria-live="polite"></h2>
-<div class="gf-results">${rows}</div>
+<label class="gf-search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" id="gf-query" placeholder="${search}" aria-label="${find} · ${search}" aria-controls="gf-list"></label>
+<div class="gf-summary"><h2 id="gf-status" aria-live="polite">${catalogue} · ${gkFoods.length}</h2><button id="gf-reset" hidden>${reset}</button></div>
+<div class="gf-results" id="gf-list">${rows}</div>
+<button id="gf-more" aria-controls="gf-list" hidden>${more}</button>
+<noscript><style>.gf-search{display:none}</style></noscript>
 <script>(()=>{
 const q=document.querySelector('#gf-query'),reset=document.querySelector('#gf-reset'),status=document.querySelector('#gf-status');
 const cards=[...document.querySelectorAll('.gf-categories a')],rows=[...document.querySelectorAll('.gf-results a')];
 q.value=new URLSearchParams(location.search).get('q')||'';
+const more=document.querySelector('#gf-more');
+let limit=8;
 function show(){
  const card=cards.find(a=>a.hash===location.hash.replace(/^#foods-3$/,'#foods-2'));
  const term=q.value.trim().toLowerCase();
- let count=0;
  for(const a of cards)if(a===card)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+ let count=0;
  for(const a of rows){
-   a.hidden=(!card&&!term)||(card&&card.hash!=='#'+a.dataset.group)||!a.textContent.toLowerCase().includes(term);
-   if(!a.hidden)count++;
+   const match=(!card||card.hash==='#'+a.dataset.group)&&a.textContent.toLowerCase().includes(term);
+   a.hidden=!match||++count>limit;
+   if(!a.hidden){
+     const img=a.querySelector('img[data-src]');
+     if(img){img.src=img.dataset.src;img.removeAttribute('data-src')}
+   }
  }
+ more.hidden=count<=limit;
  reset.hidden=!card&&!term;
- status.textContent=reset.hidden?'':count?(card?card.querySelector('strong').textContent:q.value)+' · '+count:'${empty}';
+ status.textContent=count?(card?card.querySelector('strong').textContent:'${catalogue}')+' · '+count:'${empty}';
 }
-q.oninput=show;
-reset.onclick=()=>{q.value='';history.replaceState(null,'',location.pathname);show();cards[0].focus()};
-for(const a of cards)a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();q.value='';if(a.hash!==location.hash||location.search)history.pushState(null,'',location.pathname+a.hash);show()};
-addEventListener('popstate',show);addEventListener('hashchange',show);show();
+function refresh(){limit=8;show()}
+q.oninput=()=>{
+ const u=new URL(location.href);
+ if(q.value.trim())u.searchParams.set('q',q.value);else u.searchParams.delete('q');
+ history.replaceState(null,'',u);refresh();
+};
+more.onclick=()=>{
+ const before=rows.filter(a=>!a.hidden).length;
+ limit+=8;show();
+ rows.filter(a=>!a.hidden)[before]?.focus({preventScroll:true});
+};
+reset.onclick=()=>{q.value='';history.replaceState(null,'',location.pathname);refresh();q.focus()};
+for(const a of cards)a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();q.value='';if(a.hash!==location.hash||location.search)history.pushState(null,'',location.pathname+a.hash);refresh()};
+function restore(){q.value=new URLSearchParams(location.search).get('q')||'';refresh()}
+addEventListener('popstate',restore);addEventListener('hashchange',restore);show();
 })();</script></main>`;
 }
 function gkFoodCards(lang, full) {
