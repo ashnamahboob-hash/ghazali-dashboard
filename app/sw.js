@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v124-unani-history-native';
+const VERSION = 'gk-shell-v125-history-update';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -184,4 +184,8 @@ self.addEventListener('fetch', event => {
       )
     )
   );
+});
+
+self.addEventListener('message',event=>{
+ if(event.data?.type==='gk-app-release'&&event.ports?.length===1)event.ports[0].postMessage({release:VERSION});
 });

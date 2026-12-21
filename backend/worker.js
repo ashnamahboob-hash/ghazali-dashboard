@@ -72,8 +72,23 @@ async function gkHistoryPublicApi(request,pathname) {
   }
 }
 
+async function gkFreshAppShell(request,env,url){
+ if(!["GET","HEAD"].includes(request.method))return new Response(null,{status:405,headers:{Allow:"GET, HEAD","Cache-Control":"no-store"}});
+ const fresh=new Request(new URL("/app",url),{method:request.method});
+ const served=await env.ASSETS.fetch(fresh);
+ if(!served.ok||served.redirected)return served;
+ const headers=new Headers(served.headers);
+ for(const name of ["etag","content-length","content-encoding","last-modified"])headers.delete(name);
+ headers.set("Cache-Control","no-store");headers.set("X-Robots-Tag","noindex");
+ if(request.method==="HEAD")return new Response(null,{status:served.status,headers});
+ const head='<base href="/"><script>if(location.pathname==="/v1/app-refresh"){const h=new URL(location.href).searchParams.get("view")==="history";history.replaceState(history.state,"","/app");if(h)document.addEventListener("DOMContentLoaded",()=>{if(typeof go==="function")go("unaniHistory")},{once:true});}</script><meta name="robots" content="noindex">';
+ const re=new HTMLRewriter().on("head",{element(el){el.prepend(head,{html:true})}});
+ return re.transform(new Response(served.body,{status:served.status,headers}));
+}
+
 export default {async fetch(request,env){
  const url=new URL(request.url);
+ if(url.hostname==="app.ghazalikhazana.com"&&url.pathname==="/v1/app-refresh")return gkFreshAppShell(request,env,url);
  if(url.pathname.startsWith("/v1/history/"))return gkHistoryPublicApi(request,url.pathname);
  if(!url.pathname.startsWith('/v1/'))return env.ASSETS.fetch(request);
  if(url.pathname.startsWith('/v1/account/')||url.pathname==='/v1/feedback')return accountRequest(request,env);
