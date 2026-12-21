@@ -91,7 +91,7 @@ function libraryCategoryMenu(T){
 const libraryBooks = {
  taj:{ps:"تاج المفردات خواص الادویة",fa:"تاج المفردات خواص الادویة",ur:"تاج المفردات خواص الادویة",en:"Taj al-Mufradat Khawas al-Adwiya"},
  ibn:{ps:"الجامع لمفردات الأدوية والأغذية",fa:"الجامع لمفردات الأدوية والأغذية",ur:"الجامع لمفردات الأدوية والأغذية",en:"Al-Jami li-Mufradat al-Adwiya wa-l-Aghdhiya"},
- modern:{ps:"عصري طبي بوټي",fa:"گیاهان دارویی معاصر",ur:"جدید طبی پودے",en:"Modern medicinal plants"}
+ modern:{ps:"بوټي او خواړه",fa:"گیاهان و خوراک‌ها",ur:"پودے اور غذائیں",en:"Plants & Foods"}
 };
 const libraryBookOf=p=>/^IB(?:-[TAMOFS])?\d{4,}$/.test(p?.taj?.[0]||"")?"ibn":/^MD\d{4,}$/.test(p?.taj?.[0]||"")?"modern":"taj";
 const libraryChooseLabels={ps:"سرچینه وټاکئ",fa:"منبع را انتخاب کنید",ur:"ماخذ منتخب کریں",en:"Choose a source"};
@@ -103,17 +103,16 @@ function librarySourceMenu(T){
  const available=H.filter(isPublished).filter(p=>!q||libraryMatches(p,librarySearchKey(q)));
  const i=["ps","fa","ur","en"].indexOf(lang);
  const copy=[
- ["د طبیعي علومو او طب علمي سرچینې","ټول خپاره سوي مدخلونه","علمي سرچینې","مدخلونه","کتاب خلاص کړه"],
- ["منابع علمی علوم طبیعی و طب","تمام مدخل‌های منتشرشده","منابع علمی","مدخل","کتاب را باز کنید"],
- ["علومِ قدرتی اور طب کے علمی ماخذ","تمام شائع شدہ اندراجات","علمی ماخذ","اندراجات","کتاب کھولیں"],
- ["Scientific sources for natural sciences and medicine","Published entries","Scientific sources","entries","Open collection"]
- ][i]||[];
- const data={taj:{c:"#184a37",d:["حکیم نصیر احمد طارق","حکیم نصیر احمد طارق","حکیم نصیر احمد طارق","Hakim Naseer Ahmad Tariq"]},ibn:{c:"#80652d",d:["ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","Diya al-Din Abu Muhammad Abd Allah ibn Ahmad al-Malaqi (Ibn al-Baytar)"]},modern:{c:"#426b55",d:["معاصر علمي او تحقیقي معلومات","اطلاعات علمی و پژوهشی معاصر","جدید علمی و تحقیقی معلومات","Contemporary scientific research"]}};
- const marks={taj:'<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1zm0 0v15"/>',ibn:'<path d="M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 0v18M10 3v9l3-2 3 2V3"/>',modern:'<path d="M20 3c-11 0-16 4-16 11a6 6 0 0 0 6 6c7 0 11-6 10-17zM3 21 15 9"/>'};
+ ["مدخلونه","کتاب خلاص کړه"],
+ ["مدخل","کتاب را باز کنید"],
+ ["اندراجات","کتاب کھولیں"],
+ ["entries","Open collection"]
+ ][i];
+ const data={taj:{c:"#184a37",d:["حکیم نصیر احمد طارق","حکیم نصیر احمد طارق","حکیم نصیر احمد طارق","Hakim Naseer Ahmad Tariq"]},ibn:{c:"#80652d",d:["ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","ضياء الدين أبو محمد عبد الله بن أحمد الأندلسي المالقي (ابن البيطار)","Diya al-Din Abu Muhammad Abd Allah ibn Ahmad al-Malaqi (Ibn al-Baytar)"]}};
+ const marks={taj:'<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1zm0 0v15"/>',ibn:'<path d="M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 0v18M10 3v9l3-2 3 2V3"/>'};
  const mark=k=>'<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#eed6a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+marks[k]+'</svg>';
- const stat=(n,l,c)=>'<div style="border:1px solid '+c+';border-radius:14px;padding:14px 8px;text-align:center;min-width:0"><strong style="display:block;color:'+c+';font-size:30px;line-height:1.3;font-variant-numeric:tabular-nums">'+n+'</strong><small style="font-size:12px;line-height:1.5">'+esc(l)+'</small></div>';
- app.innerHTML=bar(T.lib)+'<div style="display:grid;gap:16px;padding:4px 2px 24px"><div class="sec" style="margin:0"><div style="display:flex;align-items:center;gap:12px"><div style="background:#174a38;border-radius:14px;padding:10px;display:grid;place-items:center">'+mark("taj")+'</div><div style="flex:1;min-width:0"><h3 style="font-size:20px;margin:0 0 4px">'+esc(T.lib)+'</h3><small style="line-height:1.6">'+esc(copy[0])+'</small></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">'+stat(available.length,copy[1],"#50846a")+stat(Object.keys(libraryBooks).length,copy[2],"#ac8840")+'</div></div>'+
- Object.entries(libraryBooks).map(([k,n])=>{const d=data[k],count=available.filter(p=>libraryBookOf(p)===k).length;return '<button type="button" data-library-book="'+k+'" class="sec" style="display:block;text-align:start;color:inherit;font:inherit;width:100%;margin:0;padding:16px;border:1px solid rgba(130,115,75,.22);cursor:pointer;border-radius:20px"><div style="display:flex;align-items:center;gap:14px"><div style="flex:none;width:68px;height:88px;background:'+d.c+';border-radius:8px 12px 12px 8px;box-shadow:inset 4px 0 rgba(0,0,0,.14),0 4px 9px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">'+mark(k)+'<span style="width:34px;height:1px;background:#d7ba77"></span></div><div style="flex:1;min-width:0"><strong style="display:block;font-size:17px;line-height:1.65;overflow-wrap:anywhere">'+esc(n[lang])+'</strong><small style="display:block;margin-top:5px;line-height:1.6;opacity:.76">'+esc(d.d[i])+'</small></div></div><div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(130,115,75,.23);display:flex;align-items:center;justify-content:space-between;gap:8px"><span><strong style="font-size:23px;font-variant-numeric:tabular-nums">'+count+'</strong> <small>'+esc(copy[3])+'</small></span><span style="color:#aa8438;font-size:13px;font-weight:700">'+esc(copy[4])+' '+(lang==="en"?"›":"‹")+'</span></div></button>'}).join("")+'</div>';
+ app.innerHTML=bar(T.lib)+'<div style="display:grid;gap:16px;padding:4px 2px 24px">'+
+ Object.entries(libraryBooks).filter(([k])=>k!=="modern").map(([k,n])=>{const d=data[k],count=available.filter(p=>libraryBookOf(p)===k).length;return '<button type="button" data-library-book="'+k+'" class="sec" style="display:block;text-align:start;color:inherit;font:inherit;width:100%;margin:0;padding:16px;border:1px solid rgba(130,115,75,.22);cursor:pointer;border-radius:20px"><div style="display:flex;align-items:center;gap:14px"><div style="flex:none;width:68px;height:88px;background:'+d.c+';border-radius:8px 12px 12px 8px;box-shadow:inset 4px 0 rgba(0,0,0,.14),0 4px 9px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">'+mark(k)+'<span style="width:34px;height:1px;background:#d7ba77"></span></div><div style="flex:1;min-width:0"><strong style="display:block;font-size:17px;line-height:1.65;overflow-wrap:anywhere">'+esc(n[lang])+'</strong><small style="display:block;margin-top:5px;line-height:1.6;opacity:.76">'+esc(d.d[i])+'</small></div></div><div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(130,115,75,.23);display:flex;align-items:center;justify-content:space-between;gap:8px"><span><strong style="font-size:23px;font-variant-numeric:tabular-nums">'+count+'</strong> <small>'+esc(copy[0])+'</small></span><span style="color:#aa8438;font-size:13px;font-weight:700">'+esc(copy[1])+' '+(lang==="en"?"›":"‹")+'</span></div></button>'}).join("")+'</div>';
  app.querySelectorAll("[data-library-book]").forEach(b=>b.onclick=()=>chooseLibraryBook(b.dataset.libraryBook));
 }
 const pageTrail = [];
@@ -131,20 +130,20 @@ function rememberPage() {
  const position=pagePosition();
  if(view==="lib"&&cur===null)libraryPosition=position;
  const library = view==="lib" && cur===null ? {q,letter,lang,libraryBook,libraryCategory} : null;
- pageTrail.push({view,cur,position,library,historyRoute:gkHistoryV3View(view)?gkAppHistoryRoute:null});
+ pageTrail.push({view,cur,position,library});
 }
 function go(v,x) {
- v=gkGate(v);
+ const modern=v==="modern";
+ v=gkGate(modern?"lib":v);
  // Qanun Mufrad Aza opens directly; its reader stays in an isolated folder.
  if(v==="qanun"){window.location.assign("mufrad-aza/index.html");return;}
- if(v===view&&cur===null&&x===undefined)return;
+ if(v===view&&cur===null&&x===undefined&&!modern&&!(v==="lib"&&libraryBook))return;
  rememberPage();
- v=gkHistoryV3Prepare(v,x);
  if(v==="home") {
   pageTrail.length=0;
   pickFt();
  }
- if(v==="lib"){libraryBook="";libraryCategory="";q=x===undefined?"":x;letter="";libraryPosition={top:0,letters:0};}
+ if(v==="lib"){libraryBook=modern?"modern":"";libraryCategory="";q=x===undefined?"":x;letter="";libraryPosition={top:0,letters:0};}
  if(v==="lib"&&x!==undefined) {
   q=x;
   letter="";
@@ -152,7 +151,6 @@ function go(v,x) {
  }
  view=v;
  cur=null;
- gkHistoryV3SyncLocation();
  render();
  restorePosition(v==="lib"?libraryPosition:{top:0,letters:0});
 }
@@ -166,8 +164,6 @@ function goBack() {
  if(view==="lib"&&cur===null)libraryPosition=pagePosition();
  view=previous.view;
  cur=previous.cur;
- gkAppHistoryRoute=previous.historyRoute||null;
- gkHistoryV3SyncLocation();
  if(previous.library){
   q=previous.library.q;
   libraryBook=previous.library.libraryBook||"";libraryCategory=previous.library.libraryCategory||"";
@@ -219,9 +215,7 @@ function render(){
     h=accountPage();
   }else if(view==="pro"){
     h=window.gkProPage();
-  }else if(view==="unaniHistory"||view==="unaniHistoryArticle"){
-    gkAppHistoryRender();return;
-  }else if(view==="health"||view==="compounds"||view==="pharmacopoeia"||view==="qanun"){
+  }else if(view==="health"||view==="compounds"||view==="pharmacopoeia"||view==="unaniHistory"||view==="qanun"){
     var section=ui[lang][view]||referenceSections[lang][view];
     if(view==="qanun"){
       // Recovery route for any restored legacy Qanun screen.
@@ -335,6 +329,8 @@ I.spark='<path d="M11 3l1.9 5.4L18 10.3l-5.1 1.9L11 17.6l-1.9-5.4L4 10.3l5.1-1.9
 I.redo='<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>';
 I.gal='<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5L7 20"/>';
 I.pin='<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>';
+I.pharmaBook='<path d="M12 17.5c-2.6-1.6-6-2-9-1v4.7c3-1 6.4-.7 9 1 2.6-1.7 6-2 9-1v-4.7c-3-1-6.4-.6-9 1Zm0 0v4.7M7 9h10v1.5a5 5 0 0 1-10 0V9Zm6 0 4-5a1.5 1.5 0 1 1 2.2 2L16 9"/>';
+I.history='<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M4 5v4h4"/>';
 I.sprout='<path d="M12 21v-8M12 16C5 16 3 12 3 7c5 0 9 3 9 8m0-2c0-6 4-9 9-9 0 5-3 9-9 9"/>';
 I.flask='<path d="M9 3h6m-5 0v6l-5 8a3 3 0 0 0 2.5 4h9A3 3 0 0 0 19 17l-5-8V3M8 14h8"/>';
 var homeLabels={
@@ -392,199 +388,26 @@ function discoveryCards(){
    return '<button onclick="openHerb('+j+')"><span class="recent-photo" style="'+bg(p)+'">'+(p.img?'':ic("leaf"))+'</span><span>'+herbDisplay(p)+'</span></button>';
  }).join("")+'</div></section>':'');
 }
-const gkHistoryV3Locales=new Set(["ps","fa","ur","en"]);
-const gkHistoryV3Eras=new Set(["all","ancient","islamic","modern"]);
-const gkHistoryV3Ids=["01-origins-of-medicine","02-greek-golden-age","03-alexandria-and-galen","04-early-islam-and-umayyads","05-baghdad-and-al-razi","06-maghrib-andalus-ibn-juljul","07-islamic-golden-peak-ibn-sina","08-iran-afghanistan-india-modern","09-sabir-multani-mufrad-aza"];
-const gkHistoryV3Slug=/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
-const gkHistoryV3Origins=new Set(["https://ghazalikhazana.com","https://app.ghazalikhazana.com"]);
-const gkHistoryV3Labels={
- ps:["لیکني را اخیستل کېږي…","لیکني اوس نه خلاصیږي. انټرنېټ وګورئ او بیا هڅه وکړئ.","بیا هڅه وکړئ","لیکنه ونه موندل سوه."],
- fa:["مقاله‌ها در حال بارگیری‌اند…","مقاله‌ها در دسترس نیستند. اتصال اینترنت را بررسی و دوباره تلاش کنید.","تلاش دوباره","مقاله یافت نشد."],
- ur:["مضامین لوڈ ہو رہے ہیں…","مضامین دستیاب نہیں۔ انٹرنیٹ کنکشن دیکھیں اور دوبارہ کوشش کریں۔","دوبارہ کوشش کریں","مضمون نہیں ملا۔"],
- en:["Loading articles…","Articles are unavailable. Check your internet connection and try again.","Try again","Article not found."]
-};
-const gkHistoryV3FixedDomain="https://ghazalikhazana.com";
-const gkHistoryV3Fresh=new Map(),gkHistoryV3Flight=new Map();
-let gkAppHistoryRoute=null,gkHistoryV3Focus=false;
-const gkHistoryV3View=v=>v==="unaniHistory"||v==="unaniHistoryArticle";
-function gkHistoryV3Normalize(r){
- if(!r||!gkHistoryV3Locales.has(r.locale)||typeof r.slug!=="string"||(r.slug&&!gkHistoryV3Slug.test(r.slug))||!gkHistoryV3Eras.has(r.era)||(r.mode!=="overview"&&r.mode!=="")||(r.mode&&r.slug))return null;
- return {locale:r.locale,slug:r.slug,era:r.era,mode:r.mode};
-}
-function gkHistoryV3Parse(u){
- const m=u.pathname.match(/^\/(?:(ps|fa|ur|en)\/)?unani-history(?:\/([a-z0-9-]{1,64}))?\/?$/);
- if(!m)return null;
- let slug=m[2]||"",mode=u.searchParams.get("view")||"";
- if(slug==="00-overview"||slug==="introduction"){slug="";mode="overview";}
- const old=/^article-0([1-9])$/.exec(slug);
- if(old)slug=gkHistoryV3Ids[Number(old[1])-1];
- return gkHistoryV3Normalize({locale:m[1]||"en",slug,era:u.searchParams.get("era")||"all",mode});
-}
-function gkHistoryV3Path(r){
- return "/"+r.locale+"/unani-history/"+(r.slug?r.slug+"/":"")+gkHistoryV3Query(r);
-}
-function gkHistoryV3Query(r){
- const q=new URLSearchParams();
- if(r.era!=="all")q.set("era",r.era);
- if(r.mode)q.set("view",r.mode);
- return q.size?"?"+q.toString():"";
-}
-function gkHistoryV3Prepare(viewName,params){
- if(!gkHistoryV3View(viewName))return viewName;
- gkAppHistoryRoute=gkHistoryV3Normalize(params)||{locale:gkHistoryV3Locales.has(lang)?lang:"ps",slug:"",era:"all",mode:""};
- return gkAppHistoryRoute.slug?"unaniHistoryArticle":"unaniHistory";
-}
-function gkHistoryV3SyncLocation(){
- const live=new URL(location.href);
- const dest=gkHistoryV3View(view)&&gkAppHistoryRoute?gkHistoryV3Path(gkAppHistoryRoute):(gkHistoryV3Parse(live)?"/app":null);
- if(dest&&live.pathname+live.search!==dest)history.replaceState(history.state,"",dest);
-}
-function gkHistoryV3Open(r,focus=false){
- if(gkHistoryV3View(view)&&gkAppHistoryRoute&&gkHistoryV3Path(gkAppHistoryRoute)===gkHistoryV3Path(r))return;
- gkHistoryV3Focus=focus;
- go(r.slug?"unaniHistoryArticle":"unaniHistory",r);
-}
-function gkHistoryV3Fetch(r){
- const address="/v1/history/view/"+r.locale+(r.slug?"/"+r.slug:"")+gkHistoryV3Query(r);
- const cached=gkHistoryV3Fresh.get(address);
- if(cached&&cached.until>Date.now())return Promise.resolve(cached.data);
- if(gkHistoryV3Flight.has(address))return gkHistoryV3Flight.get(address);
- const job=fetch(address,{cache:"no-store",credentials:"omit",headers:{Accept:"application/json"},signal:AbortSignal.timeout(10500)}).then(async response=>{
-   if(response.status===404)return null;
-   if(!response.ok||!response.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))throw Error("History unavailable");
-   const p=await response.json();
-   if(p.locale!==r.locale||p.dir!==(r.locale==="en"?"ltr":"rtl")||typeof p.title!=="string"||p.title.length>600||
-      typeof p.html!=="string"||p.html.length>400000||typeof p.css!=="string"||p.css.length>100000)throw Error("Invalid history view");
-   if(gkHistoryV3Fresh.size>=18)gkHistoryV3Fresh.delete(gkHistoryV3Fresh.keys().next().value);
-   gkHistoryV3Fresh.set(address,{data:p,until:Date.now()+15000});return p;
- }).finally(()=>gkHistoryV3Flight.delete(address));
- gkHistoryV3Flight.set(address,job);
- return job;
-}
-const gkHistoryV3Elements=new Set("a abbr article aside b bdi bdo blockquote br button caption cite code dd details div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hr i img li main mark nav ol p picture q s samp section small source span strong sub summary sup table tbody td th thead time tr u ul wbr svg path rect circle line polyline polygon ellipse g title".split(" "));
-const gkHistoryV3Drop=new Set("script style link meta base iframe object embed form input select textarea template noscript canvas audio video foreignobject".split(" "));
-const gkHistoryV3Attributes=/^(?:class|id|dir|lang|role|aria-[a-z-]+|data-gkh-[a-z0-9-]+|data-lang|data-era|tabindex|title|alt|width|height|loading|decoding|colspan|rowspan|scope|datetime|open|viewbox|xmlns|fill|stroke|stroke-width|stroke-linecap|stroke-linejoin|d|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|points|focusable)$/i;
-function gkHistoryV3SafeMarkup(html,r){
- // Parse in an inert template, then reconstruct only passive layout/content elements.
- const parser=document.createElement("template");
- parser.innerHTML=html;
- const base=new URL(gkHistoryV3Path(r),gkHistoryV3FixedDomain);
- const eligible=u=>u.protocol==="https:"&&gkHistoryV3Origins.has(u.origin);
- const audit=(node,dst)=>{
-  if(node.nodeType===3){dst.append(document.createTextNode(node.nodeValue));return}
-  if(node.nodeType!==1)return;
-  const tag=node.localName.toLowerCase();
-  if(gkHistoryV3Drop.has(tag))return;
-  if(!gkHistoryV3Elements.has(tag)){node.childNodes.forEach(ch=>audit(ch,dst));return}
-  const svg=node.namespaceURI==="http://www.w3.org/2000/svg";
-  const out=svg?document.createElementNS(node.namespaceURI,node.localName):document.createElement(tag);
-  for(const a of node.attributes){
-   if(gkHistoryV3Attributes.test(a.name)&&(!svg||!["fill","stroke"].includes(a.name)||!a.value.includes("("))){
-    out.setAttribute(a.name,a.value);
-   }
-  }
-  if(tag==="button")out.type="button";
-  if(tag==="img"&&node.hasAttribute("src")){
-   try{const u=new URL(node.getAttribute("src"),base);
-     if(eligible(u)||u.origin==="https://admin.ghazalikhazana.com"&&/^\/(?:v1\/history\/cover\/)/.test(u.pathname)){
-       out.setAttribute("src",u.href);out.setAttribute("referrerpolicy","no-referrer");
-     }
-   }catch{}
-  }
-  if(tag==="a"&&node.hasAttribute("href")){
-   const raw=node.getAttribute("href").trim();
-   if(raw.startsWith("#"))out.setAttribute("href",raw);
-   else try{
-    const u=new URL(raw,base), p=eligible(u)?gkHistoryV3Parse(u):null;
-    if(p){out.setAttribute("href",gkHistoryV3Path(p));out.setAttribute("data-gkh-link","");}
-    else if(u.protocol==="https:"&&!node.hasAttribute("data-gkh-link")){
-     out.setAttribute("href",u.href);out.setAttribute("target","_blank");out.setAttribute("rel","noopener noreferrer");
-    }
-   }catch{}
-  }
-  node.childNodes.forEach(ch=>audit(ch,out));dst.append(out);
- };
- const result=document.createDocumentFragment();
- parser.content.childNodes.forEach(n=>audit(n,result));
- return result;
-}
-function gkAppHistoryRender(){
- const r=gkAppHistoryRoute||{locale:gkHistoryV3Locales.has(lang)?lang:"ps",slug:"",era:"all",mode:""}, c=gkHistoryV3Labels[r.locale];
- app.innerHTML=bar(referenceSections[r.locale].unaniHistory[0])+'<style>.app:has(.gk-history-v3-host){max-width:1060px}.gk-history-v3-host{color:var(--ink)}.gk-history-v3-host .gk-history-v3-retry{min-height:44px;padding:.45rem .85rem;font:inherit;color:inherit;background:var(--tile);border:1px solid var(--bd);border-radius:8px;cursor:pointer}</style><section class="gk-history-v3-host"></section>';
- const mount=app.querySelector(".gk-history-v3-host");
- mount.lang=r.locale;mount.dir=r.locale==="en"?"ltr":"rtl";
- const state=(text,retry=false)=>{
-  const p=document.createElement("p");p.className="sec";p.setAttribute("role","status");p.textContent=text;
-  mount.replaceChildren(p);
-  if(retry){
-   const b=document.createElement("button");b.type="button";b.className="gk-history-v3-retry";b.textContent=c[2];
-   b.addEventListener("click",load,{once:true});mount.append(b);
-  }
- };
- const show=p=>{
-  if(!mount.isConnected)return;
-  if(!p){state(c[3]);return}
-  const host=document.createElement("div"), shadow=host.attachShadow({mode:"open"});
-  const css=document.createElement("style");
-  // A stylesheet is isolated in the Shadow DOM; remote imports/URLs are not allowed.
-  if(p.css.replace(/\/\*[\s\S]*?\*\//g,"").match(/@import|\\|url\s*\(/i))throw Error("Unexpected history stylesheet");
-  css.textContent=":host{display:block;color:inherit;font:inherit}"+p.css;
-  const html=gkHistoryV3SafeMarkup(p.html,r);
-  shadow.append(css,html);
-  shadow.addEventListener("click",e=>{
-   const a=e.target.closest?.("a[href]");
-   if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-   const href=a.getAttribute("href");
-   if(href.startsWith("#")){
-    try{const id=decodeURIComponent(href.slice(1)),target=shadow.getElementById(id);
-      if(target){e.preventDefault();target.scrollIntoView({block:"start"});}
-    }catch{}
-    return;
-   }
-   if(!a.hasAttribute("data-gkh-link"))return;
-   const u=new URL(href,location.origin), next=gkHistoryV3Parse(u);
-   if(u.origin===location.origin&&next){e.preventDefault();gkHistoryV3Open(next,true);}
-  });
-  mount.replaceChildren(host);
-  if(gkHistoryV3Focus){
-   gkHistoryV3Focus=false;
-   const heading=shadow.querySelector("h1,[role=heading]");
-   if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
-  }
- };
- const load=()=>{
-   state(c[0]);
-   gkHistoryV3Fetch(r).then(show).catch(()=>{if(mount.isConnected)state(c[1],true);});
- };
- const address="/v1/history/view/"+r.locale+(r.slug?"/"+r.slug:"")+gkHistoryV3Query(r);
- const saved=gkHistoryV3Fresh.get(address);
- if(saved&&saved.until>Date.now()){try{show(saved.data);}catch{state(c[1],true);}}
- else load();
-}
-document.addEventListener("DOMContentLoaded",()=>{
- const r=gkHistoryV3Parse(new URL(location.href));
- if(r)gkHistoryV3Open(r);
-},{once:true});
 var referenceSections={
  ps:{
   unaniHistory:["د طب یوناني تاریخ","د طب یوناني تاریخ","د طب یوناني تاریخي لیکني به دلته خپرې سي."],
   pharmacopoeia:["فارما کوپیا قرابادین","د فارما کوپیا قرابادین سرچینې","د کتاب نوم، چاپ، مخ او اړوندې مدخل به دلته ثبت سي."],
-  qanun:["فارماکوپیا قانون مفرداعضاء","د فارماکوپیا قانون مفرداعضاء سرچینې","د کتاب نوم، څپرکي، مخونه او اړوندې مدخل به دلته ثبت سي."]
+  qanun:["د طب یوناني فارماکوپیا","د فارماکوپیا قانون مفرداعضاء سرچینې","د کتاب نوم، څپرکي، مخونه او اړوندې مدخل به دلته ثبت سي."]
  },
  fa:{
   unaniHistory:["تاریخ طب یونانی","تاریخ طب یونانی","نوشته‌های تاریخی طب یونانی در این بخش منتشر خواهند شد."],
   pharmacopoeia:["فارماکوپه و قرابادین","منابع فارماکوپه و قرابادین","نام کتاب، چاپ، صفحه و مدخل مربوط در اینجا ثبت می‌شود."],
-  qanun:["فارماکوپیا قانون مفرداعضاء","منابع فارماکوپیا قانون مفرداعضاء","نام کتاب، فصل‌ها، صفحات و مدخل‌های مربوط در اینجا ثبت می‌شوند."]
+  qanun:["فارماکوپۀ طب یونانی","منابع فارماکوپیا قانون مفرداعضاء","نام کتاب، فصل‌ها، صفحات و مدخل‌های مربوط در اینجا ثبت می‌شوند."]
  },
  ur:{
   unaniHistory:["طبِ یونانی کی تاریخ","طبِ یونانی کی تاریخ","طبِ یونانی کی تاریخی تحریریں یہاں شائع ہوں گی۔"],
   pharmacopoeia:["فارماکوپیا اور قرابادین","فارماکوپیا اور قرابادین کے مآخذ","کتاب، اشاعت، صفحہ اور متعلقہ اندراج یہاں شامل ہوگا۔"],
-  qanun:["فارماکوپیا قانون مفرداعضاء","فارماکوپیا قانون مفرداعضاء کے مآخذ","کتاب، ابواب، صفحات اور متعلقہ اندراجات یہاں شامل ہوں گے۔"]
+  qanun:["طبِ یونانی کی فارماکوپیا","فارماکوپیا قانون مفرداعضاء کے مآخذ","کتاب، ابواب، صفحات اور متعلقہ اندراجات یہاں شامل ہوں گے۔"]
  },
  en:{
   unaniHistory:["History of Unani Medicine","History of Unani Medicine","Historical articles on Unani medicine will be published here."],
   pharmacopoeia:["Pharmacopoeia & Qarabadin","Pharmacopoeia and Qarabadin sources","Book titles, editions, pages and related entries will appear here."],
-  qanun:["Pharmacopoeia of Qanun Mufrad Aza","Pharmacopoeia of Qanun Mufrad Aza sources","Book titles, chapters, pages and related entries will appear here."]
+  qanun:["Unani Pharmacopoeia","Pharmacopoeia of Qanun Mufrad Aza sources","Book titles, chapters, pages and related entries will appear here."]
  }
 };
 var otherNameLabels={
@@ -732,18 +555,19 @@ window.addEventListener("pageshow",scheduleHomeScene);
 function homePage(){
  var scene=currentHomeScene();scheduleHomeScene();
  var homeTitle={"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"};
- var T=t(), u=ui[lang], a=regionText[lang], labels=homeLabels[lang];
- var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]],["unaniHistory","book",referenceSections[lang].unaniHistory[0]]];
+ var T=t(), a=regionText[lang], labels=homeLabels[lang];
+ var tiles=[["regions","pin",a[0]],["modern","sprout",libraryBooks.modern[lang]],["unaniHistory","history",referenceSections[lang].unaniHistory[0]],["qanun","pharmaBook",referenceSections[lang].qanun[0]]];
  return '<section class="home-hero" data-scene="'+scene.id+'"><img class="home-scene-photo" src="'+scene.url+'" alt="" aria-hidden="true" fetchpriority="high">'+'<header class="hdr brand">'+appEmblem()+'</header><div class="home-scene-info"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a></section>'+
- '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+
- '<div class="grid">'+tiles.map(function(x){
+ '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
+ '<div class="grid gk-home-categories">'+tiles.map(function(x){
   // A native link works even if a previously cached go() handler is out of date.
   if(x[0]==="qanun"){
    return '<a class="tile" href="mufrad-aza/index.html" style="text-decoration:none" aria-label="'+x[2]+'"><span class="tile-icon" aria-hidden="true">'+ic(x[1])+'</span><span>'+x[2]+'</span></a>';
   }
   return '<button class="tile" onclick="go(\''+x[0]+'\')"><span class="tile-icon" aria-hidden="true">'+ic(x[1])+'</span><span>'+x[2]+'</span></button>';
- }).join("")+'</div>'+discoveryCards();
+ }).join("")+'</div>'+
+ discoveryCards();
 }
 const settingsLabels={
  ps:["لوستل","کتابتون","په کور کې وروستي کتل شوي توکي","د اپ په اړه","معلومات او سرچینه","ازمایښتي نسخه"],
@@ -820,9 +644,44 @@ function libraryMatches(p, query) {
  if (p.taj) names.push(...p.taj.slice(0,3));
  return names.some(name => librarySearchKey(String(name??"")).includes(query));
 }
+const modernLibraryCategories={
+ fruit:{ps:"مېوې",fa:"میوه‌ها",ur:"پھل",en:"Fruits"},
+ vegetable:{ps:"سبزیجات",fa:"سبزیجات",ur:"سبزیاں",en:"Vegetables"},
+ grain:{ps:"حبوبات",fa:"غلات و حبوبات",ur:"اناج اور دالیں",en:"Grains & Pulses"},
+ medicinal:{ps:"طبي بوټي",fa:"گیاهان دارویی",ur:"طبی پودے",en:"Medicinal Plants"}
+};
+const modernCategoryGuide={
+ fruit:{ps:"د مېوو غذایي ارزښت او د خوړلو لاري وګورئ.",fa:"ارزش غذایی میوه‌ها و روش‌های مصرف آن‌ها را ببینید.",ur:"پھلوں کی غذائی قدر اور کھانے کے طریقے دیکھیں۔",en:"Explore fruit nutrition and ways to eat it."},
+ vegetable:{ps:"سبزیجات او د پخولو لاري یې وپېژنئ.",fa:"سبزیجات و روش‌های پخت آن‌ها را بشناسید.",ur:"سبزیوں اور ان کے پکانے کے طریقوں کو جانیں۔",en:"Discover vegetables and ways to cook them."},
+ grain:{ps:"غلې او دانې او غذایي ارزښت یې وپېژنئ.",fa:"با غلات، حبوبات و ارزش غذایی آن‌ها آشنا شوید.",ur:"اناج، دالوں اور ان کی غذائی قدر کو جانیں۔",en:"Learn about grains, pulses, and their nutrients."},
+ medicinal:{ps:"طبي بوټي او کارېدونکې برخي یې وپېژنئ.",fa:"گیاهان دارویی و بخش‌های مورد استفادهٔ آن‌ها را بشناسید.",ur:"طبی پودوں اور ان کے استعمال ہونے والے حصوں کو پہچانیں۔",en:"Identify medicinal plants and the parts used."}
+};
+const modernCategoryAliases=Object.assign(Object.create(null),{
+ fruit:"fruit",fruits:"fruit",vegetable:"vegetable",vegetables:"vegetable",
+ grain:"grain",grains:"grain",cereal:"grain",cereals:"grain",pulse:"grain",pulses:"grain",legume:"grain",legumes:"grain",
+ medicinal:"medicinal","medicinal-plant":"medicinal","medicinal-plants":"medicinal",herb:"medicinal",herbs:"medicinal"
+});
+function modernLibraryCategoryOf(p){
+ const k=String(p.modernCategory||"").trim().toLowerCase().replace(/[ _]+/g,"-");
+ return modernCategoryAliases[k]||({MD0001:"medicinal",MD0002:"fruit"})[p.taj?.[0]]||"";
+}
+function modernLibraryMenu(T){
+ const entries=H.filter(p=>isPublished(p)&&libraryBookOf(p)==="modern");
+ const counts=Object.create(null);
+ for(const p of entries){const k=modernLibraryCategoryOf(p);counts[k]=(counts[k]||0)+1;}
+ const labels={ps:["د بوټو او خوړو لټون","مدخلونه"],fa:["جستجوی گیاهان و خوراک‌ها","مدخل"],ur:["پودے اور غذائیں تلاش کریں","اندراجات"],en:["Search plants and foods","entries"]}[lang];
+ const cards=Object.entries(modernLibraryCategories).map(([id,label])=>{
+  const n=new Intl.NumberFormat(lang).format(counts[id]||0);
+  return '<button class="gk-modern-card" type="button" data-modern-cat="'+id+'"><img src="data/modern-categories/'+id+'.png?v=2" width="'+({fruit:290,vegetable:222,grain:290,medicinal:290})[id]+'" height="'+({fruit:273,vegetable:290,grain:282,medicinal:269})[id]+'" alt="" decoding="async"><span class="gk-modern-card-meta"><strong>'+esc(label[lang])+'</strong><span class="gk-modern-guide">'+esc(modernCategoryGuide[id][lang])+'</span><small><bdi>'+n+'</bdi> '+esc(labels[1])+'</small></span><span class="gk-modern-arrow" aria-hidden="true">'+(lang==="en"?"›":"‹")+'</span></button>';
+ }).join("");
+ app.innerHTML='<div class="gk-modern-menu">'+bar(esc(libraryBooks.modern[lang]))+'<form id="modern-search" class="search gk-modern-search"><input id="modern-query" type="search" placeholder="'+esc(labels[0])+'" aria-label="'+esc(labels[0])+'"><button type="submit" aria-label="'+esc(labels[0])+'">'+ic("search")+'</button></form><div class="gk-modern-grid">'+cards+'</div></div>';
+ const choose=(id,query="")=>{rememberPage();libraryCategory=id;q=query;letter="";libraryPosition={top:0,letters:0};render();window.scrollTo(0,0);};
+ app.querySelectorAll("[data-modern-cat]").forEach(b=>b.onclick=()=>choose(b.dataset.modernCat));
+ document.getElementById("modern-search").onsubmit=e=>{e.preventDefault();const query=document.getElementById("modern-query").value.trim();if(query)choose("all",query);};
+}
 function libraryPage(T) {
  if(!libraryBook)return librarySourceMenu(T);
- if(libraryBook!=="modern"&&!libraryCategory)return libraryCategoryMenu(T);
+ if(!libraryCategory)return libraryBook==="modern"?modernLibraryMenu(T):libraryCategoryMenu(T);
  const counts = new Map();
  const li=["ps","fa","ur","en"].indexOf(lang), modes=[["لیست","کارتونه"],["فهرست","کارت‌ها"],["فہرست","کارڈز"],["List","Grid"]][li];
  let layout="list";try{if(localStorage.getItem("gk_library_layout")==="grid")layout="grid"}catch(e){}
@@ -831,7 +690,7 @@ function libraryPage(T) {
  const compactCard=p=>{const idx=H.indexOf(p),name=herbDisplay(p),scientific=p.s||(p.taj?p.taj[2]:"");return '<button type="button" class="gk-lib-card" onclick="openHerb('+idx+')"><span class="gk-lib-photo ph" style="'+bg(p)+'">'+(p.img||inStage(p)?'':ic("leaf"))+'</span><span class="gk-lib-info"><b>'+esc(name)+'</b>'+(scientific?'<i dir="auto">'+esc(scientific)+'</i>':'')+(!p.publicIndexOnly&&isRich(p)?'<small>✓ '+esc(DONE[lang]||DONE.en)+'</small>':'')+'</span><span class="gk-lib-arrow" aria-hidden="true">'+(lang==="en"?"›":"‹")+'</span></button>'};
  const style='<style>.gk-lib-sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;padding:0 0 6px;background:var(--bg);box-shadow:0 5px 10px rgba(0,0,0,.06)}@supports ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){.gk-lib-sticky{background:transparent;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}}.gk-lib-sticky .bar{position:static;margin-bottom:6px;background:none}.gk-lib-sticky .search{margin:0;border-radius:16px;padding:0 14px;box-shadow:none}.gk-lib-sticky .search input{padding:10px 0}.gk-lib-filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}.gk-lib-sticky .gk-lib-filters{margin:6px 0 0}.gk-lib-sticky #library-letters.gk-lib-alpha{margin:6px 0 0;max-height:min(34vh,220px);overflow-y:auto!important;overscroll-behavior:contain}#library-count.gk-lib-sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.gk-lib-filters .chip{margin:0;white-space:normal}.gk-lib-mode{margin-inline-start:0;display:flex;gap:5px;flex:none}.gk-lib-mode button{border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;padding:8px;display:flex;align-items:center;justify-content:center}.gk-lib-mode button[aria-pressed=true]{background:#d9bd69;color:#174a38;border-color:#d9bd69}.gk-alpha-toggle{display:flex;flex:1 1 auto;min-width:0;min-height:38px;box-sizing:border-box;align-items:center;justify-content:center;gap:6px;padding:5px 8px;margin:0;white-space:nowrap;font-size:14px;border:1px solid rgba(140,155,140,.35);border-radius:12px;background:rgba(130,165,145,.12);color:inherit;font:inherit;cursor:pointer}.gk-alpha-toggle span:last-child{color:#d9bd69}.gk-alpha-toggle[aria-expanded=true] .gk-alpha-chevron{display:inline-block;transform:rotate(180deg)}#library-letters.gk-lib-alpha[hidden]{display:none!important}#library-letters.gk-lib-alpha{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible!important;white-space:normal;padding:7px;margin:0 0 12px;border:1px solid var(--bd);border-radius:16px;background:var(--card)}#library-letters.gk-lib-alpha .chip{box-sizing:border-box;display:grid;grid-template-rows:1fr auto;place-items:center;min-width:0;width:100%;height:38px;padding:3px 0 3px;margin:0;border-radius:7px;text-align:center;line-height:1.05;font-size:15px;font-weight:600;white-space:normal;background:transparent;border:1px solid var(--bd)}#library-letters.gk-lib-alpha .chip.on{background:var(--gold);color:var(--bg);border-color:transparent}#library-letters.gk-lib-alpha .chip:disabled{opacity:.42;cursor:default;border-color:transparent}#library-letters.gk-lib-alpha .chip small{display:block;font-size:10px;font-weight:400;line-height:1;margin:0;font-variant-numeric:tabular-nums;color:inherit}#list.gk-lib-results{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}#list.gk-lib-results[data-layout=grid]{grid-template-columns:repeat(2,minmax(0,1fr))}.gk-lib-card{display:flex;width:100%;min-width:0;align-items:center;gap:10px;padding:9px;border:1px solid rgba(140,155,140,.28);border-radius:18px;background:rgba(130,165,145,.12);color:inherit;text-align:start;font:inherit;cursor:pointer}.gk-lib-photo.ph{display:flex;align-items:center;justify-content:center;flex:none;width:66px;height:66px;border-radius:14px;background-size:cover;background-position:center;overflow:hidden}.gk-lib-photo svg{width:30px;height:30px}.gk-lib-info{flex:1;min-width:0;display:grid;gap:3px}.gk-lib-info b{font-size:17px;line-height:1.5;overflow-wrap:anywhere}.gk-lib-info i{font-size:12px;line-height:1.4;overflow-wrap:anywhere;color:inherit;opacity:.85}.gk-lib-info small{font-size:11px;color:inherit;opacity:.7}.gk-lib-arrow{font-size:22px;color:#b89642}.gk-lib-results[data-layout=grid] .gk-lib-card{flex-direction:column;align-items:stretch}.gk-lib-results[data-layout=grid] .gk-lib-photo.ph{width:100%;height:auto;aspect-ratio:4/3}.gk-lib-results[data-layout=grid] .gk-lib-arrow{display:none}@media(max-width:350px){#library-letters.gk-lib-alpha{grid-template-columns:repeat(6,minmax(0,1fr))}}</style>';
  const collator = new Intl.Collator(libraryBook==="taj"?"ur":lang, {numeric:true, sensitivity:"base",ignorePunctuation:true});
- const entries = H.filter(p=>isPublished(p)&&libraryBookOf(p)===libraryBook&&(libraryBook==="modern"||libraryCategory==="all"||libraryCategoryOf(p)===libraryCategory)).map(plant => {
+ const entries = H.filter(p=>isPublished(p)&&libraryBookOf(p)===libraryBook&&(libraryCategory==="all"||(libraryBook==="modern"?modernLibraryCategoryOf(p):libraryCategoryOf(p))===libraryCategory)).map(plant => {
   const name = herbDisplay(plant);
   const sortName=librarySortName(name);return {plant, name, sortName, initial:libraryInitial(sortName)};
  }).sort((a,b) => collator.compare(a.sortName,b.sortName));
@@ -842,10 +701,10 @@ function libraryPage(T) {
  const alphaLabel=({ps:"الفبا له مخي لټون",fa:"جستجو بر اساس الفبا",ur:"حروف تہجی سے تلاش",en:"Browse by letter"})[lang];
  const chip = (key,label) => '<button class="chip'+(letter===key?' on':'')+
   '" aria-pressed="'+(letter===key)+'" data-letter="'+esc(key)+'">'+label+'</button>';
- app.innerHTML = style+'<div class="gk-lib-sticky">'+bar(esc(libraryBook!=="modern"&&libraryCategories[libraryCategory]?libraryCategories[libraryCategory][lang]:libraryBooks[libraryBook][lang]))+'<div class="search">'+ic("search")+
+ app.innerHTML = style+'<div class="gk-lib-sticky">'+bar(esc((libraryBook==="modern"?modernLibraryCategories[libraryCategory]:libraryCategories[libraryCategory])?.[lang]||libraryBooks[libraryBook][lang]))+'<div class="search">'+ic("search")+
   '<input id="ls" type="search" value="'+esc(q)+'" aria-label="'+esc(T.ph)+'" placeholder="'+esc(T.ph)+'"></div><div class="gk-lib-filters" id="gk-lib-filters">'+chip("",T.all+" "+entries.length)+chip("*done","✓ "+(DONE[lang]||DONE.en)+" "+entries.filter(e=>isRich(e.plant)).length)+'<button type="button" class="gk-alpha-toggle" id="gk-alpha-toggle" title="'+esc(alphaLabel)+'" aria-label="'+esc(alphaLabel)+'" aria-expanded="false" aria-controls="library-letters"><span>'+esc(({ps:"الفبا",fa:"الفبا",ur:"الفبا",en:"A–Z"})[lang])+(letter&&letter!=="*done"?" · "+esc(letter):"")+'</span><span class="gk-alpha-chevron" aria-hidden="true">⌄</span></button>'+'<div class="gk-lib-mode">'+["list","grid"].map((k,j)=>'<button type="button" data-layout-mode="'+k+'" aria-label="'+esc(modes[j])+'" title="'+esc(modes[j])+'" aria-pressed="'+(layout===k)+'">'+iconFor(k)+'</button>').join("")+'</div></div>'+
   '<div class="chips gk-lib-alpha" id="library-letters" hidden>'+letters.map(c=>'<button type="button" class="chip'+(letter===c?' on':'')+'" data-letter="'+esc(c)+'" aria-pressed="'+(letter===c)+'" '+(counts.has(c)?'':'disabled')+'>'+esc(c)+'<small>'+(counts.get(c)||0)+'</small></button>').join("")+'</div></div>'+mzRow()+
-  '<div id="featured">'+(libraryBook!=="modern"&&libraryCategory!=="all"?"":featuredHerbs(T))+'</div><p id="library-count" class="gk-lib-sr-only" aria-live="polite"></p><div id="list" class="gk-lib-results" data-layout="'+layout+'"></div>';
+  '<div id="featured">'+(libraryCategory!=="all"?"":featuredHerbs(T))+'</div><p id="library-count" class="gk-lib-sr-only" aria-live="polite"></p><div id="list" class="gk-lib-results" data-layout="'+layout+'"></div>';
  const update = function () {
   const query = librarySearchKey(q);
   const matches = entries.filter(({plant,initial}) => (!letter || (letter==="*done" ? isRich(plant) : initial===letter)) && mzOK(plant) && libraryMatches(plant,query));

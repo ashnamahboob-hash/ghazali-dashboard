@@ -210,6 +210,251 @@ var SEED={};
 const MODERN_FIELDS={"chem_profile":["د کیمیاوي اجزاوو چارټ","نمودار اجزای کیمیایی","کیمیائی اجزا کا چارٹ","Chemical composition chart"],"molecular_formulas":["مالیکولي فورمولونه","فرمول‌های مولکولی","سالماتی فارمولے","Molecular formulae"],"chem_reactions":["کیمیاوي تعاملات","واکنش‌های کیمیایی","کیمیائی تعاملات","Chemical reactions"],"mhy":["نباتي پېژندنه","شناخت گیاه‌شناسی","نباتاتی شناخت","Botanical description"],"origin":["جغرافیایي خپرېدنه","پراکندگی جغرافیایی","جغرافیائی پھیلاؤ","Geographical distribution"],"part":["کارېدونکې برخه","بخش مورد استفاده","مستعمل حصہ","Medicinal part"],"macro":["ظاهري ځانګړتیاوي","ویژگی‌های ظاهری","ظاہری خصوصیات","Macroscopic characteristics"],"micro":["مایکروسکوپي ځانګړتیاوي","ویژگی‌های میکروسکوپی","خوردبینی خصوصیات","Microscopic characteristics"],"chem":["کیمیاوي اجزا","اجزای کیمیایی","کیمیائی اجزا","Chemical constituents"],"pharmacology":["فارماکولوژیکي اغېزې","اثرات فارماکولوژیک","فارماکولوجیکل اثرات","Pharmacological effects"],"clinical":["کلینیکي شواهد","شواهد بالینی","طبی تحقیقی شواہد","Clinical evidence"],"use":["طبي استعمالونه","کاربردهای درمانی","طبی استعمالات","Medicinal indications"],"dose":["د خوراک مقدار او طریقه","مقدار و روش مصرف","مقدار اور طریقۂ استعمال","Dosage and administration"],"mzr":["جانبي عوارض","عوارض جانبی","ضمنی اثرات","Adverse effects"],"contraindications":["د استعمال ممانعتونه","موارد منع مصرف","ممانعتِ استعمال","Contraindications"],"interactions":["له درملو سره تعاملات","تداخلات دارویی","دواؤں کے ساتھ تعاملات","Drug interactions"],"safety":["احتیاطي تدابیر","احتیاط‌ها","احتیاطی تدابیر","Precautions"],"quality":["کیفیت او خالصوالی","کیفیت و خلوص","معیار اور خالص پن","Quality and purity"],"storage":["ساتنه","نگهداری","ذخیرہ کرنے کا طریقہ","Storage"],"refs":["علمي سرچینې","منابع علمی","علمی ماخذ","Scientific references"]},MODERN_GROUPS=[[["نباتي پېژندنه او تشخیص","شناخت و تشخیص گیاه","نباتاتی شناخت و تشخیص","Botanical identification"],["mhy","origin","part","macro","micro"]],[["کیمیا او فارماکولوژي","کیمیا و فارماکولوژی","کیمیا اور فارماکولوجی","Chemistry and pharmacology"],["chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical"]],[["طبي استعمال او خوراک","کاربرد و مقدار مصرف","طبی استعمال اور خوراک","Indications and dosage"],["use","dose"]],[["خوندیتوب","ایمنی","حفاظت","Safety"],["mzr","contraindications","interactions","safety"]],[["کیفیت او ساتنه","کیفیت و نگهداری","معیار اور ذخیرہ","Quality and storage"],["quality","storage"]],[["علمي سرچینې","منابع علمی","علمی ماخذ","Scientific references"],["refs"]]],MODERN_CORE=["mhy","part","use","mzr","refs"],MODERN_SOFT=["origin","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","dose","contraindications","interactions","safety","quality","storage"];
 
 /* Modern-only composition profile; ranges are not pie-chart shares. */
+var GK_POM_LINKS = ["https://om.ciheam.org/om/pdf/a103/a103.pdf#page=58","https://oaj.fupress.net/index.php/ahs/article/view/3072","https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=808","https://ir.cftri.res.in/5560/","https://ucanr.edu/site/uc-master-food-preservers-sonoma-county/article/pomegranates"];
+var GK_POM_LOWER=[
+ {
+  identity:'ونه، موسم او افغاني ډولونه', store:'ټاکنه، مینځل او ساتنه',
+  forms:[['تازه دانې','له کلک پوستکي او سپینو پردو یې جلا کړئ. همدا دانې تازه خوړل کېږي.'],['جوس','له تازه دانو څخه جوړېږي. د بوتل سوي جوس په ۱۰۰ ګرامه کي ۵۴ کیلوکالوري دي.'],['اناردانه','د تروش انار وچې دانې دي. په خوړو کي د تروش خوند لپاره کارېږي.']],
+  tree:[['ونه او مېوه','د انار ګلان ډېری وخت سره وي. مېوه یې ګرده ده، کلک پوستکی او دننه اوبجنې دانې لري. د دانو رنګ او خوند یې له یوه ډول څخه بل ته بدلېږي.'],['د راټولولو موسم','په کندهار کي انار په مني کي ټولېږي.'],['محلي نومونه','«کندهاري» د څو جلا نمونو ګډ نوم دئ. «کندهاري مېخوش» او «بې‌دانه» هم د افغانستان د انارو په ملي ټولګه کي ثبت دي.']],
+  steps:[['ټاکنه','د خپلي اندازې په پرتله دروند انار واخلئ. پوستکی یې باید کلک وي او نرم یا خراب ځای ونه لري.'],['مینځل','له پرې کولو مخکي بشپړ انار په روانو اوبو ووینځئ.'],['ساتنه','بشپړ انار او جلا دانې په یخچال کي وساتئ. دانې په تړلي لوښي کي واچوئ؛ د اوږدې مودې لپاره یې کنګل کړئ.']],
+  sources:['د افغانستان د انارو ملي ټولګه','د افغاني انارو څېړنه','د بوتل سوي جوس غذایي جدول','د اناردانې څېړنه','د انار ټاکنه او ساتنه']
+ },
+ {
+  identity:'درخت، فصل و ارقام افغانستان',store:'انتخاب، شست‌وشو و نگهداری',
+  forms:[['دانه‌های تازه','آن‌ها را از پوست سخت و پرده‌های سفید جدا کنید و به صورت تازه بخورید.'],['آب انار','از دانهٔ تازه تهیه می‌شود. در ۱۰۰ گرام آب انار بوتلی ۵۴ کیلوکالری انرژی وجود دارد.'],['اناردانه','دانهٔ خشک انار ترش است و برای ترش‌کردن غذا به کار می‌رود.']],
+  tree:[['درخت و میوه','درخت یا درختچه معمولاً گل سرخ دارد. میوه گرد است و پوست سخت و دانه‌های آبدار دارد.'],['فصل برداشت','در کندهار انار را در خزان برداشت می‌کنند.'],['نام‌های محلی','«کندهاری» نام مشترک چند نمونه است. «کندهاری میخوش» و «بیدانه» نیز در مجموعۀ ملی انار افغانستان ثبت شده‌اند.']],
+  steps:[['انتخاب','اناری را بگیرید که نسبت به اندازۀ خود سنگین باشد و پوست سفت و بدون جای نرم یا خراب داشته باشد.'],['شست‌وشو','پیش از بریدن، انار کامل را زیر آب روان بشویید.'],['نگهداری','انار کامل و دانه‌های جداشده را در یخچال بگذارید. دانه‌ها را در ظرف دربسته نگه دارید یا برای مدت طولانی‌تر منجمد کنید.']],
+  sources:['مجموعۀ ملی انار افغانستان','پژوهش ارقام انار افغانستان','جدول غذایی آب انار بوتلی','پژوهش اناردانه','انتخاب و نگهداری انار']
+ },
+ {
+  identity:'درخت، موسم اور افغان اقسام',store:'انتخاب، دھلائی اور ذخیرہ',
+  forms:[['تازہ دانے','انہیں سخت چھلکے اور سفید جھلیوں سے الگ کریں اور تازہ کھائیں۔'],['انار کا رس','تازہ دانوں سے نکالا جاتا ہے۔ بوتل بند رس کے ۱۰۰ گرام میں ۵۴ کلوکیلوری توانائی ہوتی ہے۔'],['انار دانہ','ترش انار کے خشک دانے ہیں۔ کھانوں میں کھٹا ذائقہ دینے کے لیے استعمال ہوتے ہیں۔']],
+  tree:[['درخت اور پھل','درخت یا جھاڑی پر عموماً سرخ پھول آتے ہیں۔ پھل گول، چھلکا سخت اور دانے رس بھرے ہوتے ہیں۔'],['فصل','قندھار میں انار خزاں میں توڑے جاتے ہیں۔'],['مقامی نام','«قندھاری» کئی الگ نمونوں کا مشترک نام ہے۔ «قندھاری میخوش» اور «بے دانہ» بھی افغانستان کے قومی ذخیرے میں درج ہیں۔']],
+  steps:[['انتخاب','اپنے حجم کے لحاظ سے بھاری انار چنیں جس کا چھلکا سخت ہو اور کوئی نرم یا خراب حصہ نہ ہو۔'],['دھلائی','کاٹنے سے پہلے پورے انار کو بہتے پانی سے دھوئیں۔'],['ذخیرہ','پورا انار اور الگ دانے فریج میں رکھیں۔ دانے بند برتن میں رکھیں اور زیادہ مدت کے لیے منجمد کریں۔']],
+  sources:['افغانستان کا قومی انار ذخیرہ','افغان انار کی اقسام پر تحقیق','بوتل بند رس کی غذائی جدول','انار دانے کی تحقیق','انار کا انتخاب اور ذخیرہ']
+ },
+ {
+  identity:'Tree, harvest and Afghan varieties',store:'Choose, wash and store',
+  forms:[['Fresh arils','Separate the juicy arils from the tough rind and white membranes. Eat the arils fresh.'],['Juice','Pressed from fresh arils. The USDA reference for bottled juice lists 54 kcal per 100 g.'],['Anardana','Dried arils of sour pomegranate. They add tartness to food.']],
+  tree:[['Tree and fruit','The tree or shrub usually has red flowers. The fruit is round and has a tough rind around juicy arils.'],['Harvest','Pomegranates are harvested in autumn in Kandahar.'],['Local names','Several distinct accessions share the name Kandahari. Kandahari May Khush and Bedana are also recorded in Afghanistan’s national collection.']],
+  steps:[['Choose','Pick a pomegranate that feels heavy for its size, with a firm rind and no soft or damaged spots.'],['Wash','Rinse the whole pomegranate under running water before cutting it.'],['Store','Refrigerate whole fruit and separated arils. Keep arils in a closed container, or freeze for longer storage.']],
+  sources:['Afghanistan’s national pomegranate collection','Research on Afghan pomegranate varieties','Bottled juice nutrient table','Anardana study','Choosing and storing pomegranates']
+ }
+];
+function pomRows(rows){
+ return '<dl class="gk-pom-rows">'+rows.map(function(r){return '<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>'}).join('')+'</dl>';
+}
+function pomStorage(rows){
+ return '<ol class="gk-pom-steps">'+rows.map(function(r){return '<li><h3>'+esc(r[0])+'</h3><p>'+esc(r[1])+'</p></li>'}).join('')+'</ol>';
+}
+var GK_POM_READER=[
+ {basis:'په ۱۰۰ ګرامه تازه دانو کي', groups:['ویټامینونه','منرالونه','نور غذایي مواد'], benefits:'د غذایي موادو ګټې', explanations:['ویټامین سي د بدن د دفاعي سیستم په عادي کار کي برخه لري.','پوتاشیم د عضلو او عصبي سیستم د عادي کار لپاره اړین دئ.','فایبر د کولمو په منظم کار کي مرسته کوي.'], eating:'انار څنګه وخورو؟', serving:'تازه دانې همداسي وخورئ، پر سلاد یې واچوئ، یا یې له مستو سره ګډي کړئ.', recipe:'د انارو مستې', ingredients:['یوه پیاله ساده مستې','نیمه پیاله د انارو دانې','څو پاڼي تازه پودینه'], step:'مستې په کاسه کي واچوئ، دانې او میده سوې پودینه ورسره ګډي کړئ.', intro:'انار کلک پوستکی او دننه اوبجني دانې لري.', forms:'تازه دانې، جوس او اناردانه', safe:'د خوړو پاکوالی', refs:'سرچینې او د عکس پېژندنه'},
+ {basis:'در هر ۱۰۰ گرام دانهٔ تازه', groups:['ویتامین‌ها','مواد معدنی','سایر مواد غذایی'], benefits:'نقش مواد مغذی', explanations:['ویتامین سی به کارکرد طبیعی دستگاه ایمنی کمک می‌کند.','پوتاشیم برای کارکرد طبیعی عضله‌ها و دستگاه عصبی ضروری است.','فیبر به کارکرد منظم روده کمک می‌کند.'], eating:'انار را چگونه بخوریم؟', serving:'دانه‌های تازه را ساده بخورید، روی سالاد بریزید یا با ماست مخلوط کنید.', recipe:'ماست و انار', ingredients:['یک پیاله ماست ساده','نیم پیاله دانهٔ انار','چند برگ نعناع تازه'], step:'ماست را در کاسه بریزید و دانه‌های انار و نعناع خردشده را با آن مخلوط کنید.', intro:'انار پوست سخت و دانه‌های آبدار دارد.', forms:'دانهٔ تازه، آب انار و اناردانه', safe:'بهداشت خوراک', refs:'منابع و مشخصات عکس'},
+ {basis:'ہر ۱۰۰ گرام تازہ دانوں میں', groups:['وٹامن','معدنیات','دیگر غذائی اجزا'], benefits:'غذائی اجزا کے فائدے', explanations:['وٹامن سی مدافعتی نظام کے معمول کے کام میں مدد دیتا ہے۔','پوٹاشیم پٹھوں اور اعصابی نظام کے معمول کے کام کے لیے ضروری ہے۔','فائبر آنتوں کی باقاعدگی میں مدد دیتا ہے۔'], eating:'انار کیسے کھائیں؟', serving:'تازہ دانے سادہ کھائیں، سلاد پر ڈالیں یا دہی کے ساتھ ملائیں۔', recipe:'انار کا دہی', ingredients:['ایک پیالی سادہ دہی','آدھی پیالی انار کے دانے','تازہ پودینے کے چند پتے'], step:'دہی پیالے میں ڈالیں اور اس میں انار کے دانے اور کٹا ہوا پودینہ ملا دیں۔', intro:'انار کا چھلکا سخت اور اندر کے دانے رس بھرے ہوتے ہیں۔', forms:'تازہ دانے، رس اور انار دانہ', safe:'خوراک کی صفائی', refs:'حوالے اور تصویر کی تفصیل'},
+ {basis:'Per 100 g of fresh arils', groups:['Vitamins','Minerals','Other nutrients'], benefits:'What the nutrients do', explanations:['Vitamin C supports normal immune function.','Potassium is essential for normal muscle and nerve function.','Fiber helps keep bowel movements regular.'], eating:'How to eat pomegranate', serving:'Eat the fresh arils as they are, scatter them over a salad, or stir them into yogurt.', recipe:'Pomegranate yogurt', ingredients:['1 cup plain yogurt','½ cup pomegranate arils','A few fresh mint leaves'], step:'Put the yogurt in a bowl and stir in the arils and chopped mint.', intro:'A firm rind surrounds the juicy edible arils.', forms:'Fresh arils, juice and anardana', safe:'Food hygiene', refs:'Sources and photo credit'}
+];
+var GK_POM_MIZAJ=[{"label":"مزاج په یوناني طب کي","note":"د تاج‌المفردات له مخي، د انار مزاج د خوند له ډول سره توپیر لري.","rows":[["خواږه انار","په لومړۍ درجه کي ساړه او لامده دي."],["تروش انار","په دوهمه درجه کي سوړ او وچ دی."],["تروه خواږه انار","په لومړۍ درجه کي ساړه او لامده دي. د حکیم کبیرالدین صاحب په وینا، مزاج یې اعتدال ته مایل دی."]],"credit":"د انار انځور د مصنوعي ځیرکتیا په مرسته جوړ سوی."},{"label":"مزاج در طب یونانی","note":"در تاج‌المفردات، مزاج انار بر اساس نوع مزه فرق دارد.","rows":[["انار شیرین","در درجۀ اول سرد و تر است."],["انار ترش","در درجۀ دوم سرد و خشک است."],["انار میخوش (انار ترش و شیرین)","در درجۀ اول سرد و تر است. به گفتۀ حکیم کبیرالدین، مزاج آن مایل به اعتدال است."]],"credit":"تصویر انار با هوش مصنوعی ساخته شده است."},{"label":"طبِ یونانی میں مزاج","note":"تاج المفردات میں انار کا مزاج ذائقے کی قسم کے مطابق درج ہے۔","rows":[["انار شیریں","انار شیریں پہلے درجے میں سرد، تر ہے۔"],["انار ترش","سرد و خشک بدرجہ دوئم۔"],["انار میخوش","سرد و تر درجہ اول بقول حکیم کبیر الدین صاحب مائل بہ اعتدال۔"]],"credit":"انار کی تصویر مصنوعی ذہانت سے بنائی گئی ہے۔"},{"label":"Temperament in Unani medicine","note":"Taj al-Mufradat describes temperament separately for each taste category.","rows":[["Sweet pomegranate","Cold and moist in the first degree."],["Sour pomegranate","Cold and dry in the second degree."],["Sweet-and-sour pomegranate","Cold and moist in the first degree. According to Hakim Kabiruddin, its temperament tends towards equilibrium."]],"credit":"Pomegranate image generated with AI."}];
+var GK_FOOD_LAYOUT=[
+ {nav:['عمومي کتنه','غذایي ارزښت','کارونه او ګټې','ډولونه او ساتنه'],facts:[['د یوناني طب مزاج','د خوند له ډول سره'],['موسم','منی · کندهار'],['خوراکي برخه','تازه دانې']],modes:['لنډه کتنه','دقیق ارقام'],cols:['افغاني نوم','د ثبت معلومات'],varieties:[['کندهاري','په ملي ټولګه کي په دې نوم څو جلا نمونې ثبت دي.'],['کندهاري مېخوش','په جلال‌اباد کي د ثبت سوې نمونې د پخېدو وخت د اکتوبر درېیمه اوونۍ ده.'],['بې‌دانه','د انارو په افغاني ملي ټولګه کي ثبت نوم دئ.']],expanded:'برخه خلاصه یا بنده کړئ'},
+ {nav:['نمای کلی','ارزش غذایی','کاربرد و فواید','ارقام و نگهداری'],facts:[['مزاج طب یونانی','بر اساس نوع مزه'],['فصل','خزان · کندهار'],['بخش خوراکی','دانه‌های تازه']],modes:['نگاه کوتاه','ارقام دقیق'],cols:['نام افغانی','اطلاعات ثبت'],varieties:[['کندهاری','در مجموعۀ ملی چند نمونۀ جداگانه با این نام ثبت شده‌اند.'],['کندهاری میخوش','نمونۀ ثبت‌شده در جلال‌آباد در هفتۀ سوم اکتبر می‌رسد.'],['بیدانه','در مجموعۀ ملی انار افغانستان ثبت شده است.']],expanded:'بخش را باز یا بسته کنید'},
+ {nav:['جائزہ','غذائی قدر','استعمال اور فائدے','اقسام اور ذخیرہ'],facts:[['طبِ یونانی کا مزاج','ذائقے کے مطابق'],['موسم','خزاں · قندھار'],['خوردنی حصہ','تازہ دانے']],modes:['مختصر جائزہ','درست اعداد'],cols:['افغان نام','اندراج کی تفصیل'],varieties:[['قندھاری','قومی ذخیرے میں اس نام سے کئی الگ نمونے درج ہیں۔'],['قندھاری میخوش','جلال آباد میں درج نمونہ اکتوبر کے تیسرے ہفتے میں پکتا ہے۔'],['بے دانہ','افغانستان کے قومی انار ذخیرے میں درج نام ہے۔']],expanded:'حصہ کھولیں یا بند کریں'},
+ {nav:['Overview','Nutrition','Uses & benefits','Varieties & storage'],facts:[['Unani temperament','Depends on taste'],['Harvest','Autumn · Kandahar'],['Edible part','Fresh arils']],modes:['At a glance','Exact amounts'],cols:['Afghan name','Collection record'],varieties:[['Kandahari','The national collection lists several distinct accessions under this name.'],['Kandahari May Khush','The recorded Jalalabad accession matures in the third week of October.'],['Bedana','Registered in Afghanistan’s national pomegranate collection.']],expanded:'Expand or collapse section'}
+];
+
+function gkModernFieldText(items){
+ return (items||[]).map(function(b){return String(b.text||"")}).join("\n").trim();
+}
+function gkModernNutrientRows(items){
+ var seen=new Set();
+ return gkModernFieldText(items).split(/\r?\n/).map(function(line){
+  var r=line.split("|").map(function(v){return v.trim()});
+  if(r.length!==4||!/^[a-z0-9-]{1,36}$/.test(r[0])||!r[1]||!/^\d+(?:\.\d+)?$/.test(r[2])||!Number.isFinite(+r[2])||!/^(g|mg|mcg|µg|μg|kcal)$/.test(r[3])||seen.has(r[0]))return null;
+  seen.add(r[0]);r[3]=r[3].replace(/^[µμ]g$/,'mcg');
+  return r;
+ }).filter(Boolean).slice(0,80);
+}
+function gkModernNutrientGroup(key){
+ var canonical=({ 'vitamin-b1':'thiamin','vitamin-b2':'riboflavin','vitamin-b3':'niacin','vitamin-b5':'pantothenic-acid'})[key]||key;
+ return Object.hasOwn(GK_MICRO_ROLES,canonical)?GK_MICRO_ROLES[canonical][0]:key.startsWith('vitamin-')||key==='choline'?0:2;
+}
+function gkModernNutritionBasis(basis,ml){
+ var prefix=['په ۱۰۰ ګرامه خوراکي برخه کي','در هر ۱۰۰ گرام بخش خوراکی','فی ۱۰۰ گرام خوردنی حصے میں','Per 100 g of edible portion'][ml];
+ return basis?prefix+' ('+basis.replace(/[.۔]+$/,'')+')':prefix;
+}
+function gkModernUnit(ml,u){
+ return [{kcal:'کیلوکالوري',g:'ګرامه',mg:'ملي ګرامه',mcg:'مایکروګرامه'},{kcal:'کیلوکالری',g:'گرام',mg:'میلی‌گرام',mcg:'میکروگرام'},{kcal:'کلوکیلوری',g:'گرام',mg:'ملی گرام',mcg:'مائیکرو گرام'},{kcal:'kcal',g:'g',mg:'mg',mcg:'µg'}][ml][u]||u;
+}
+// Vitamin identifiers are international; keep the translated heading and lock Latin order in RTL.
+function gkVitaminLabel(key,label,ml){
+ var code=/^vitamin-([a-ek]|b(?:1[012]|[1-9]))$/i.exec(key)?.[1]||
+  ({thiamin:'b1',thiamine:'b1',riboflavin:'b2',niacin:'b3','pantothenic-acid':'b5',pyridoxine:'b6',biotin:'b7',cobalamin:'b12'})[key];
+ if(!code)return esc(label);
+ var lead=['ویټامین','ویتامین','وٹامن','Vitamin'][ml];
+ return esc(lead)+' <bdi dir="ltr" lang="en">'+esc(code.toUpperCase())+'</bdi>';
+}
+// Local fruit-use notes: food portion and use are deliberately separated. Source links stay in the footer.
+const GK_REGIONAL_FRUIT={"MD0002":["pomegranate",["د انار اوبجنې دانې خوړل کېږي. کلک پوستکی او دننه سپیني پردې ځني جلا کړئ.","په کندهار کي له دانو جوس جوړوي. په پاکستان او د هند په هیماچل پردېش کي په خوړو کي اناردانه اچوي چي تروه سي. د ایران په ګیلان کي د انار غلیظه شیره په فسنجان کي کاروي."],["دانه‌های آبدار انار خوراکی‌اند. پوست سخت و پرده‌های سفید را جدا کنید.","دانه‌های تازه را به همان صورت می‌خورند. در کندهار از دانه‌ها آب انار می‌گیرند. در هیماچل پرادش هند از دانهٔ خشک انار ترش (اناردانه) برای ترش‌کردن چتنی استفاده می‌کنند."],["انار کے رسیلے دانے کھائے جاتے ہیں۔ سخت چھلکا اور سفید جھلیاں الگ کریں۔","تازہ دانے سادہ کھائے جاتے ہیں۔ قندھار میں ان سے رس بھی نکالا جاتا ہے۔ بھارتی ہماچل پردیش میں ترش انار کے خشک دانے (انار دانہ) چٹنی میں کھٹاس کے لیے استعمال ہوتے ہیں۔"],["The juicy arils are edible. Separate them from the tough rind and white membranes.","Eat the arils fresh. Juice is made from the arils in Kandahar. In Himachal Pradesh, India, dried sour pomegranate arils (anardana) are used to give chutney a tart taste."]],"MD0003":["raisins",["پخې دانې له وږي جلا کړئ. که زړي لري، د خوړلو پر وخت یې بېلولای سئ.","انګور تازه خوړل کېږي. په افغانستان او پاکستان کي له ځینو ډولونو ممیز هم جوړوي."],["حبه‌های رسیدهٔ انگور خوراکی‌اند. آن‌ها را از خوشه جدا کنید؛ اگر هسته داشته باشند، می‌توانید هنگام خوردن هسته را جدا کنید.","انگور تازه خورده می‌شود. در افغانستان و پاکستان بعضی رقم‌ها را خشک می‌کنند و از آن‌ها کشمش می‌سازند."],["پکے ہوئے انگور کھائے جاتے ہیں۔ دانے گچھے سے الگ کریں۔ اگر بیج ہوں تو کھاتے وقت نکال سکتے ہیں۔","انگور تازہ کھائے جاتے ہیں۔ افغانستان اور پاکستان میں کچھ اقسام خشک کرکے کشمش بنائی جاتی ہے۔"],["The ripe grapes are edible. Pick them off the bunch; seeds can be removed when eating.","Grapes are eaten fresh. In Afghanistan and Pakistan some varieties are dried to make raisins."]],"MD0004":["tnau",["د مڼې منځ او نری پوستکی خوړل کېږي. ډنډر، زړي او د منځ کلکه برخه ځني ليري کړئ.","مڼه تازه خوړل کېږي. په هند کي له مڼې مربا هم جوړوي."],["گوشت و پوست نازک سیب خوراکی‌اند. دم، دانه‌ها و بخش سخت وسط را جدا کنید.","سیب تازه خورده می‌شود. در هند از سیب برای تهیهٔ مربا و قطعات شیرینِ نگهداری‌شدهٔ میوه نیز استفاده می‌کنند."],["سیب کا گودا اور باریک چھلکا کھائے جاتے ہیں۔ ڈنڈی، بیج اور درمیان کا سخت حصہ نکال دیں۔","سیب تازہ کھایا جاتا ہے۔ بھارت میں اسے جام اور میٹھے محفوظ پھل کی تیاری میں بھی استعمال کیا جاتا ہے۔"],["The apple flesh and thin peel are edible. Remove the stem, seeds, and tough core.","Apples are eaten fresh. In India, apples are also used to make jam and sweet fruit preserves."]],"MD0005":["dried",["د زردالو نری پوستکی او د ډبري شاوخوا نرمه برخه خوړل کېږي. کلکه ډبره ځني وباسئ.","زردالو هم تازه خوړل کېږي او هم وچ. په افغانستان کي وچو زردالو ته کشته هم وایي."],["گوشت رسیده و پوست نازک زردآلو خوراکی‌اند. هستهٔ سخت وسط را جدا کنید.","زردآلو را تازه می‌خورند. در افغانستان زردآلو را برای تهیهٔ کِشته خشک می‌کنند. اگر زردآلوی خشک هنوز هسته دارد، آن را جدا کنید."],["خوبانی کا پکا گودا اور باریک چھلکا کھائے جاتے ہیں۔ درمیان کی سخت گٹھلی الگ کریں۔","خوبانی تازہ کھائی جاتی ہے۔ افغانستان میں اسے خشک کرکے کِشتہ بناتے ہیں۔ اگر خشک خوبانی میں گٹھلی موجود ہو تو الگ کریں۔"],["The ripe apricot flesh and thin skin are edible. Remove the hard stone.","Apricots are eaten fresh. In Afghanistan, apricots are dried to make keshta. Remove the stone if it is still present in a dried apricot."]],"MD0006":["tnau",["د شفتالو نرمه برخه او نری پوستکی خوړل کېږي. د منځ کلکه ډبره ځني وباسئ.","شفتالو تازه خوړل کېږي. په هند کي له شفتالو مربا هم جوړوي."],["گوشت شفتالو خوراکی است. پوست نازک آن را نیز می‌توان خورد؛ هستهٔ سخت وسط را جدا کنید.","شفتالوی رسیده تازه خورده می‌شود. در هند از شفتالو مربا نیز تهیه می‌کنند."],["آڑو کا گودا کھایا جاتا ہے۔ باریک چھلکا بھی کھایا جا سکتا ہے؛ درمیان کی سخت گٹھلی نکال دیں۔","پکا آڑو تازہ کھایا جاتا ہے۔ بھارت میں آڑو سے جام بھی بنایا جاتا ہے۔"],["Peach flesh is edible, as is the thin skin. Remove the hard stone.","Ripe peaches are eaten fresh. In India, peaches are also used to make jam."]],"MD0007":["fig",["د پاخه انځر نرم پوستکی او خوږ منځ یې له وړو زړو سره خوړل کېږي. کلک ډنډر ځني ليري کړئ.","انځر هم تازه خوړل کېږي او هم وچ. په افغانستان کي پاخه انځر وچوي او د وچې مېوې په توګه یې ساتي."],["پوست نرم انجیر رسیده و بخش شیرین درون آن با دانه‌های ریز خوراکی‌اند. دم سخت را جدا کنید.","انجیر را تازه یا خشک می‌خورند. انجیر خشک از جمله میوه‌های خشک افغانستان است."],["پکے انجیر کا نرم چھلکا اور اندر کا میٹھا حصہ باریک دانوں سمیت کھائے جاتے ہیں۔ سخت ڈنڈی الگ کریں۔","انجیر تازہ یا خشک کھایا جاتا ہے۔ خشک انجیر افغانستان کی خشک میوہ جات میں شامل ہے۔"],["The soft skin and sweet interior, including the tiny seeds, are edible. Remove the tough stalk.","Figs are eaten fresh or dried. Dried figs are part of Afghanistan’s dried-fruit trade."]],"MD0008":["tnau",["د ناک نرم منځ او پوستکی خوړل کېږي. ډنډر، زړي او د منځ کلکه برخه ځني ليري کړئ.","پوخ ناک تازه خوړل کېږي. په هند کي له ناکه مربا هم جوړوي او ټوټې یې په خوږو اوبو کي هم ساتي."],["گوشت و پوست ناک رسیده خوراکی‌اند. دانه‌ها، دم و بخش سخت وسط را جدا کنید.","ناک رسیده تازه خورده می‌شود. در هند با آن مربا و قطعات شیرینِ نگهداری‌شدهٔ میوه نیز تهیه می‌کنند."],["پکی ناشپاتی کا گودا اور چھلکا کھائے جاتے ہیں۔ بیج، ڈنڈی اور درمیان کا سخت حصہ نکال دیں۔","پکی ناشپاتی تازہ کھائی جاتی ہے۔ بھارت میں اسے جام اور میٹھے محفوظ پھل کے لیے بھی استعمال کرتے ہیں۔"],["The flesh and skin of a ripe pear are edible. Remove the seeds, stalk, and tough core.","Ripe pears are eaten fresh. In India, pears are also used to prepare jam and sweet fruit preserves."]],"MD0009":["quince",["د بهۍ د خوړلو برخه یې د زړو شاوخوا ده. زړي او کلک منځ یې ليري کړئ. د مربا لپاره یې پوستکی هم ایستلای سئ.","بهی اکثره خامه کلکه او تریوه وي. ټوټې یې په لږو اوبو کي پخې کړئ چي نرمي سي؛ مربا هم ځني جوړېږي."],["گوشت به خوراکی است. دانه‌ها و بخش سخت وسط را جدا کنید؛ برای مربا می‌توانید پوست آن را نیز بگیرید.","بسیاری از به‌ها خام سفت و گس‌اند. قطعات آن را بپزید تا نرم شوند؛ از گوشت پختهٔ آن مربا هم تهیه می‌شود."],["بہی کا گودا کھایا جاتا ہے۔ بیج اور درمیان کا سخت حصہ نکال دیں؛ مربے کے لیے چھلکا بھی اتار سکتے ہیں۔","بہی اکثر کچی حالت میں سخت اور کسیلی ہوتی ہے۔ ٹکڑوں کو پکا کر نرم کریں؛ پکے گودے سے مربہ بھی بنتا ہے۔"],["The quince flesh is edible. Remove the seeds and tough core; the peel can also be removed for a preserve.","Raw quince is often hard and astringent. Cook the pieces until soft; the cooked flesh can also be made into a preserve."]],"MD0010":["mulberry",["پاخه تور توت له وړو زړو سره همداسي خوړل کېږي. اوږد ډنډر ځني ليري کړئ.","تور توت تازه خوړل کېږي. په افغانستان کي توت د ډېري مودې لپاره وچوي."],["میوهٔ نرم و رسیدهٔ توت سیاه با دانه‌های ریز خوراکی است. دم بلند را جدا کنید.","توت سیاه رسیده تازه خورده می‌شود. در افغانستان توت به صورت میوهٔ خشک هم آماده می‌شود."],["پکے کالے توت کا نرم پھل باریک دانوں سمیت کھایا جاتا ہے۔ لمبی ڈنڈی الگ کریں۔","پکا کالا توت تازہ کھایا جاتا ہے۔ افغانستان میں توت خشک میوے کی صورت میں بھی تیار کیا جاتا ہے۔"],["The soft ripe black mulberry, including the tiny seeds, is edible. Remove any long stalk.","Ripe black mulberries are eaten fresh. In Afghanistan, mulberries are also prepared as dried fruit."]],"MD0011":["mulberry",["پاخه سپین توت له وړو زړو سره همداسي خوړل کېږي. اوږد ډنډر ځني ليري کړئ.","سپین توت تازه خوړل کېږي. په افغانستان کي توت د وچې مېوې په توګه هم ساتي."],["میوهٔ رسیدهٔ توت سفید با دانه‌های ریز خوراکی است. دم بلند را جدا کنید.","توت سفید رسیده تازه خورده می‌شود. در افغانستان توت به صورت میوهٔ خشک هم آماده می‌شود."],["پکے سفید توت کا پھل باریک دانوں سمیت کھایا جاتا ہے۔ لمبی ڈنڈی الگ کریں۔","پکا سفید توت تازہ کھایا جاتا ہے۔ افغانستان میں توت خشک میوے کی صورت میں بھی تیار کیا جاتا ہے۔"],["The ripe white mulberry, including the tiny seeds, is edible. Remove any long stalk.","Ripe white mulberries are eaten fresh. In Afghanistan, mulberries are also prepared as dried fruit."]],"MD0012":["cherry",["د ګیلاس پوستکی او د ډبري شاوخوا نرمه برخه خوړل کېږي. ډنډر او ډبره ځني ليري کړئ.","خوږ ګیلاس تازه خوړل کېږي. د پاکستان د ګلګت‌بلتستان ګیلاس تازه بازار ته وړل کېږي."],["گوشت و پوست گیلاس خوراکی‌اند. دم و هستهٔ سخت وسط را جدا کنید.","گیلاس تازه خورده می‌شود. گیلاس گلگت‌بلتستان پاکستان به عنوان میوهٔ تازه به بازار عرضه می‌شود."],["میٹھی چیری کا گودا اور چھلکا کھائے جاتے ہیں۔ ڈنڈی اور درمیان کی گٹھلی نکال دیں۔","میٹھی چیری تازہ کھائی جاتی ہے۔ پاکستان کے گلگت بلتستان میں چیری تازہ پھل کے طور پر بازار بھیجی جاتی ہے۔"],["The flesh and skin of sweet cherries are edible. Remove the stem and hard stone.","Sweet cherries are eaten fresh. Cherries from Gilgit-Baltistan, Pakistan, are marketed as fresh fruit."]],"MD0013":["sour",["د الو بالو پوستکی او دننه نرمه برخه خوړل کېږي. ډنډر او د منځ ډبره ځني ليري کړئ.","تازه الو بالو تروش خوند لري. ډبره ځني وباسئ؛ بیا یې تازه خوړلای یا پخولای سئ."],["گوشت و پوست آلبالو خوراکی‌اند. دم و هستهٔ وسط را جدا کنید.","آلبالوی تازه ترش‌مزه است. پس از گرفتن هسته، آن را تازه بخورید یا بپزید."],["آلو بالو کا گودا اور چھلکا کھائے جاتے ہیں۔ ڈنڈی اور گٹھلی الگ کریں۔","تازہ آلو بالو کھٹا ہوتا ہے۔ گٹھلی نکال کر تازہ کھائیں یا پکا لیں۔"],["The flesh and skin of sour cherries are edible. Remove the stem and stone.","Fresh sour cherries are tart. After removing the stones, eat them fresh or cook them."]],"MD0014":["plum",["د پاخه الو بخارا نرم منځ او پوستکی خوړل کېږي. کلکه ډبره ځني ليري کړئ.","الو بخارا هم تازه خوړل کېږي او هم وچ. په پاکستان کي له الو څخه مربا هم جوړوي."],["گوشت و پوست آلوی بخارای رسیده خوراکی‌اند. هستهٔ سخت وسط را جدا کنید.","آلوی بخارا را تازه یا خشک می‌خورند. در پاکستان از آلو مربا هم تهیه می‌شود."],["پکے آلو بخارے کا گودا اور چھلکا کھائے جاتے ہیں۔ درمیان کی سخت گٹھلی نکال دیں۔","آلو بخارا تازہ یا خشک کھایا جاتا ہے۔ پاکستان میں آلو سے جام بھی بنایا جاتا ہے۔"],["The flesh and skin of a ripe European plum are edible. Remove the hard stone.","European plums are eaten fresh or dried. In Pakistan plums are also used to make jam."]],"MD0015":["plum",["د پاخه شنه الو پوستکی او دننه نرمه برخه یې خوړل کېږي. کلکه ډبره ځني وباسئ.","پوخ الو تازه خوړل کېږي. ځیني ډولونه یې تر پخېدو وروسته هم شین پوستکی لري؛ دا له نارس تروش الو سره فرق لري."],["گوشت و پوست آلوی سبزِ رسیده خوراکی‌اند. هستهٔ وسط را جدا کنید. پوست سبز همیشه نشانهٔ نارس‌بودن نیست.","آلوی رسیده تازه خورده می‌شود. کاربرد میوهٔ ترش و نارس با آلوی رسیدهٔ سبزپوست یکسان نیست."],["پکے سبز آلو کا گودا اور چھلکا کھائے جاتے ہیں۔ گٹھلی نکال دیں۔ سبز چھلکا ہمیشہ کچا ہونے کی علامت نہیں۔","پکا آلو تازہ کھایا جاتا ہے۔ کچے کھٹے آلو کا استعمال پکے سبز چھلکے والے آلو جیسا نہیں۔"],["The flesh and skin of a ripe green-skinned plum are edible. Remove the stone. Green skin is not always a sign of immaturity.","Eat ripe plums fresh. The uses of tart unripe fruit should not be confused with those of ripe green-skinned plums."]],"MD0016":["tnau",["د خټکي خوږ منځ خوړل کېږي. کلک پوستکی او زړي یې ليري کړئ.","پوخ خټکی په ټوټو کي تازه خوړل کېږي. په هند کي ترې مربا هم جوړېږي."],["گوشت شیرین درون خربزه خوراکی است. پوست سخت و دانه‌های وسط را جدا کنید.","خربزهٔ رسیده را تکه‌تکه و تازه می‌خورند. در هند از خربزه مربا نیز تهیه می‌کنند."],["خربوزے کا اندرونی میٹھا گودا کھایا جاتا ہے۔ سخت چھلکا اور بیج الگ کریں۔","پکا خربوزہ ٹکڑوں میں تازہ کھایا جاتا ہے۔ بھارت میں خربوزے سے جام بھی تیار کرتے ہیں۔"],["The sweet inner melon flesh is edible. Remove the tough rind and the central seeds.","Ripe muskmelon is eaten fresh in pieces. In India it is also used to make jam."]],"MD0017":["watermelon",["د هندواڼې دننه اوبجنه برخه خوړل کېږي. کلک پوستکی ځني ليري کړئ. که غټ زړي لري، له ټوټو یې وباسئ.","هندواڼه په ټوټو کي تازه خوړل کېږي. له منځه یې جوس هم جوړېږي."],["گوشت آبدار درون تربوز خوراکی است. پوست سخت را جدا کنید و اگر تخم‌های سخت دارد، آن‌ها را از قطعات بیرون بیاورید.","تربوز رسیده را به صورت برش‌های تازه می‌خورند. از گوشت آن آب‌میوه هم می‌گیرند."],["تربوز کا اندرونی رسیلا گودا کھایا جاتا ہے۔ سخت چھلکا الگ کریں اور اگر سخت بیج ہوں تو ٹکڑوں سے نکال دیں۔","پکا تربوز تازہ ٹکڑوں میں کھایا جاتا ہے۔ گودے سے رس بھی نکالا جاتا ہے۔"],["The juicy inner flesh is edible. Remove the hard rind and pick out any hard seeds from the pieces.","Ripe watermelon is eaten fresh in slices. Juice is also made from its flesh."]]};
+const GK_REGIONAL_FRUIT_SOURCES={"pomegranate":["https://mail.gov.af/ps/دکندهار-دکرنې-ریاست-د-انارو-سږنۍ-حاصل-لس-سلنه-زیاته-شوې","https://hpbiodiversity.gov.in/Pdf/Wild%20Edible%20Fruits%20of%20Himachal%20Pradesh.pdf#page=60"],"raisins":["https://boustan.af/facilities/","https://phdec.gov.pk/introduction/"],"tnau":["https://agritech.tnau.ac.in/postharvest/pht_fruits_intro.html"],"dried":["https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/dried-apricot-keshta/","https://boustan.af/facilities/"],"fig":["https://noorazar.af/dehydrated-fruit/","https://dpmea.gov.af/sites/default/files/2025-12/NewsLetter%20%2834%29.pdf#page=2"],"quince":["https://www.tandfonline.com/doi/full/10.1080/10942912.2018.1514631"],"mulberry":["https://boustan.af/facilities/"],"cherry":["https://pc.gov.pk/uploads/report/Cherry_Cluster_Report.pdf#page=31"],"sour":["https://www.tipp.gov.pk/index.php?id=15570&r=tradeInfo%2Fview"],"plum":["https://www.pc.gov.pk/uploads/report/Plum_Cluster_Report.pdf#page=18"],"watermelon":["https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2044754&lang=2&reg=48"]};
+const GK_FRUIT4_HEAD=[["خوراکي برخه","د خوړلو بڼه","د خوړلو مناسب وخت او اندازه","اړین احتیاط او د چمتو کولو لارښوونه"],["بخش خوراکی","شیوهٔ مصرف","زمان و مقدار مناسب مصرف","احتیاط و روش آماده‌سازی"],["خوردنی حصہ","کھانے کا طریقہ","کھانے کا مناسب وقت اور مقدار","ضروری احتیاط اور تیاری کا طریقہ"],["Edible part","How it is eaten","When and how much to eat","Preparation and precautions"]];
+const GK_FRUIT4_PORTION=["د دې مېوې لپاره ځانګړی وخت یا ثابته ورځنۍ اندازه نه ده ټاکل سوې. د هند د خوراک لارښود ۱۰۰ ګرامه د ورځې د ټولو تازه مېوو لپاره ښيي، نه یوازې د دې مېوې لپاره.","برای این میوه ساعت یا مقدار روزانۀ ثابتی تعیین نشده است. در نمونۀ راهنمای تغذیۀ هند، ۱۰۰ گرام برای مجموع میوه‌های تازۀ روز است، نه فقط این میوه.","اس پھل کے لیے کوئی خاص وقت یا مقررہ روزانہ مقدار طے نہیں۔ بھارتی غذائی رہنما کی مثال میں ۱۰۰ گرام دن بھر کے تمام تازہ پھلوں کے لیے ہیں، صرف اس پھل کے لیے نہیں۔","No special time or fixed daily amount is set for this fruit. India’s example meal plan uses 100 g for all fresh fruit that day, not for this fruit alone."];
+const GK_FRUIT4_WASH=["مېوه تر پرې کولو یا خوړلو مخکي په پاکو روانو اوبو ووینځئ.","پیش از بریدن یا خوردن، میوه را با آب پاک روان بشویید.","کاٹنے یا کھانے سے پہلے پھل کو پینے کے صاف بہتے پانی سے دھوئیں۔","Wash the fruit under clean running water before cutting or eating it."];
+const GK_FRUIT4_EXTRA={"MD0002":["که شکره لرئ، تازه دانې تر جوس غوره کړئ او اندازه له خپل خوراکي پلان سره برابره کړئ.","اگر دیابت دارید، دانهٔ تازه را به آب انار ترجیح دهید و مقدار را طبق برنامۀ خوراکی خود تنظیم کنید.","اگر ذیابیطس ہے تو رس کے بجائے تازہ دانے کھائیں اور مقدار اپنے غذائی منصوبے کے مطابق رکھیں۔","If you have diabetes, choose fresh arils rather than juice and follow your meal plan for portion size."],"MD0005":["د زردالو د کلکي ډبري دننه ترخه زړي مه خورئ.","مغز تلخ درون هستۀ سخت زردآلو را نخورید.","خوبانی کی سخت گٹھلی کے اندر کا کڑوا مغز نہ کھائیں۔","Do not eat bitter kernels inside the hard apricot stone."],"MD0016":["پوستکی هم ووینځئ، که څه هم نه یې خورئ.","پوست را هم بشویید، حتی اگر آن را نمی‌خورید.","چھلکا بھی دھوئیں، چاہے اسے کھانا نہ ہو۔","Wash the rind even though you do not eat it."],"MD0017":["شنه پوستکی هم ووینځئ، که څه هم نه یې خورئ.","پوست سبز را هم بشویید، حتی اگر آن را نمی‌خورید.","سبز چھلکا بھی دھوئیں، چاہے اسے کھانا نہ ہو۔","Wash the green rind even though you do not eat it."]};
+const GK_FRUIT4_POM=["په کندهار کي له دانو جوس جوړوي. په پاکستان او د هند په هیماچل پردېش کي په خوړو کي اناردانه اچوي چي تروه سي. د ایران په ګیلان کي د انار غلیظه شیره په فسنجان کي کاروي.","در کندهار از دانه‌ها آب انار می‌گیرند. در پاکستان و هیماچل پرادش هند، اناردانه برای ترش‌کردن غذا به‌کار می‌رود. در گیلان ایران رب انار را به فسنجان می‌افزایند.","قندھار میں دانوں سے رس نکالتے ہیں۔ پاکستان اور بھارتی ہماچل پردیش میں انار دانہ کھٹاس کے لیے استعمال ہوتا ہے۔ ایرانی گیلان میں فسنجان میں انار کا گاڑھا رس ڈالتے ہیں۔","In Kandahar, juice is made from the arils. In Pakistan and Himachal Pradesh, India, anardana adds tartness to food. In Gilan, Iran, pomegranate paste is used in fesenjan."];
+
+function gkRegionalFruitCard(code,record,ml,unani){
+ var local=record[ml+1],extra=Object.hasOwn(GK_FRUIT4_EXTRA,code)?GK_FRUIT4_EXTRA[code][ml]:'';
+ var vals=[local[0],code==='MD0002'?GK_FRUIT4_POM[ml]:local[1],GK_FRUIT4_PORTION[ml],GK_FRUIT4_WASH[ml]+(extra?' '+extra:'')];
+ return '<dl class="gk-pom-rows gk-fruit-four">'+GK_FRUIT4_HEAD[ml].map(function(heading,i){
+  return '<div data-fruit-row="'+(i+1)+'"><dt>'+esc(heading)+'</dt><dd>'+esc(vals[i])+(i===2?unani:'')+'</dd></div>';
+ }).join('')+'</dl>';
+}
+function gkRegionalFruitRefs(record,ml,code){
+ if(!record)return '';
+ var name=['د مېوې د استعمال سرچینه','منبع کاربرد میوه','پھل کے استعمال کا ماخذ','Source for fruit use'][ml];
+ var links=GK_REGIONAL_FRUIT_SOURCES[record[0]].concat([
+  'https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf#page=23',
+  'https://www.fao.org/4/x0799e/x0799e0g.htm'
+ ]);
+ if(code==='MD0002')links.push('https://www.fao.org/4/y1797e/y1797e15.htm','https://pmc.ncbi.nlm.nih.gov/articles/PMC10598818/','https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI07052024P.pdf#page=65');
+ if(code==='MD0005')links.push('https://apps.who.int/food-additives-contaminants-jecfa-database/Home/Chemical/1086');
+ return links.map(function(url,i){return name+' '+(i+1)+': '+url}).join('\n');
+}
+function gkModernFoodChart(rows,ml,basis,key,roles){
+ if(!rows.length)return '';
+ var labels=GK_POM_READER[ml],modes=GK_FOOD_LAYOUT[ml].modes;
+ var preferred=['energy','fiber'].concat(roles||[],['vitamin-a','vitamin-c','potassium','protein','folate']);
+ var choices=Array.from(new Set(preferred.concat(rows.map(function(r){return r[0]})))).map(function(k){return rows.find(function(r){return r[0]===k&&+r[2]>0})}).filter(Boolean).slice(0,4);
+ if(!choices.length)choices=rows.slice(0,4);
+ var name='gk-food-amount-'+key;
+ var cards=[0,1,2].map(function(group){
+  var picked=rows.filter(function(r){return gkModernNutrientGroup(r[0])===group});
+  if(!picked.length)return '';
+  return '<article class="gk-pom-nutrient gk-pom-nutrient-'+group+'"><h3>'+mdIcon(['chem_profile','chem','nutrition'][group])+esc(labels.groups[group])+'</h3><dl>'+picked.map(function(r){
+   return '<div><dt>'+gkVitaminLabel(r[0],r[1],ml)+'</dt><dd><strong><bdi>'+esc(r[2])+'</bdi></strong> <span>'+esc(gkModernUnit(ml,r[3]))+'</span></dd></div>';
+  }).join('')+'</dl></article>';
+ }).join('');
+ return '<div class="gk-pom-nutrition"><div class="gk-pom-nutri-top"><p class="gk-food-basis gk-pom-basis">'+esc(gkModernNutritionBasis(basis,ml))+'</p><div class="gk-pom-mode"><button type="button" data-mode="simple" aria-pressed="true" aria-controls="'+name+'-simple" onclick="gkPomNutritionMode(this)">'+esc(modes[0])+'</button><button type="button" data-mode="exact" aria-pressed="false" aria-controls="'+name+'-exact" onclick="gkPomNutritionMode(this)">'+esc(modes[1])+'</button></div></div><ul class="gk-pom-quick-nutrients" id="'+name+'-simple">'+choices.map(function(r){return '<li>'+mdIcon(['flask','chem','nutrition'][gkModernNutrientGroup(r[0])])+'<div><span>'+gkVitaminLabel(r[0],r[1],ml)+'</span><strong><bdi>'+esc(r[2])+'</bdi> <small>'+esc(gkModernUnit(ml,r[3]))+'</small></strong></div></li>'}).join('')+'</ul><div class="gk-pom-full-nutrients" id="'+name+'-exact" hidden><div class="gk-pom-nutrients">'+cards+'</div></div></div>';
+}
+function gkModernFoodRoles(rows,items,ml){
+ var raw=gkModernFieldText(items).split(/\r?\n/).map(function(l){return l.split('|').map(function(x){return x.trim()})});
+ var seen=new Set();
+ return raw.flatMap(function(x){
+  if(x.length!==3||!x[2]||seen.has(x[0]))return [];
+  var r=rows.find(function(a){return a[0]===x[0]&&+a[2]>0});
+  if(!r)return [];
+  seen.add(x[0]);return [[r[0],r[1],gkModernNutrientGroup(r[0]),x[2]]];
+ }).slice(0,50);
+}
+function gkModernFoodRoleCards(roles,ml){
+ return [0,1,2].map(function(g){
+  var r=roles.filter(function(x){return x[2]===g});
+  if(!r.length)return '';
+  return '<section class="gk-micro-card"><h3>'+mdIcon(g===1?'chem':'flask')+esc(GK_POM_READER[ml].groups[g])+'</h3><dl>'+r.map(function(x){
+   return '<div class="gk-micro-row"><dt><strong>'+gkVitaminLabel(x[0],x[1],ml)+'</strong></dt><dd>'+esc(x[3])+'</dd></div>';
+  }).join('')+'</dl></section>';
+ }).join('');
+}
+function gkModernProduction(items,ml){
+ var lines=gkModernFieldText(items).split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
+ if(!lines.length)return '';
+ var heading=lines.shift(),notes=[];
+ var rows=lines.flatMap(function(s){
+  var m=/^(.{1,80}?)[:：]\s*([\d۰-۹٠-٩][\d۰-۹٠-٩,٬.٫ ]*)\s*$/u.exec(s);
+  if(!m){notes.push(s);return [];}
+  var n=+m[2].replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632))).replace(/[,\s٬]/g,'').replace(/٫/g,'.');
+  if(!Number.isFinite(n)||n<0){notes.push(s);return [];}
+  return [[m[1],m[2].trim(),n]];
+ });
+ var max=Math.max(0,...rows.map(function(r){return r[2]}));
+ if(!rows.length)return '<p>'+esc(heading)+'</p>'+notes.map(function(s){return '<p>'+esc(s)+'</p>'}).join('');
+ return '<p class="gk-pom-world-label">'+esc(heading)+'</p><ol class="gk-food-production">'+rows.map(function(r){
+  var pc=max?Math.min(100,r[2]/max*100):0;
+  return '<li><div><strong>'+esc(r[0])+'</strong><bdi>'+esc(r[1])+'</bdi></div><span aria-hidden="true"><i style="inline-size:'+pc.toFixed(2)+'%"></i></span></li>';
+ }).join('')+'</ol>'+notes.map(function(s){return '<p class="gk-pom-world-label">'+esc(s)+'</p>'}).join('');
+}
+
+// Catalogue-code bindings for the approved-food cutout batch; no generic substitutes.
+const GK_FOOD_CUTOUTS=Object.freeze({"MD0003":"/data/md0003-food-leaves.png","MD0004":"/data/md0004-food-leaves.png","MD0005":"/data/md0005-food-leaves.png","MD0006":"/data/md0006-food-leaves.png","MD0007":"/data/md0007-food-leaves.png","MD0152":"/data/md0152-food-leaves.png","MD0153":"/data/md0153-food-leaves.png","MD0261":"/data/md0261-food-leaves.png","MD0262":"/data/md0262-food-leaves.png","MD0008":"/data/md0008-food-leaves.png","MD0009":"/data/md0009-food-leaves.png","MD0010":"/data/md0010-food-leaves.png","MD0011":"/data/md0011-food-leaves.png","MD0012":"/data/md0012-food-leaves.png","MD0013":"/data/md0013-food-leaves.png","MD0014":"/data/md0014-food-leaves.png","MD0015":"/data/md0015-food-leaves.png","MD0016":"/data/md0016-food-leaves.png","MD0017":"/data/md0017-food-leaves.png"});
+function foodDemoOverview(name,sci,fam,fig){
+ return '<section id="bk-food-overview" class="gk-pom-overview" data-bk-sec="1"><div class="gk-pom-overview-top'+(fig?(fig.includes('gk-food-leaf-cutout')?' gk-food-leaf-layout':''):' gk-food-no-photo')+'"><div class="gk-pom-identity"><h2>'+esc(name)+'</h2>'+(sci?'<p class="gk-pom-latin"><bdi dir="ltr"><i>'+esc(sci)+'</i>'+(fam?'<span> · '+esc(fam)+'</span>':'')+'</bdi></p>':'')+'</div>'+fig+'</div></section>';
+}
+function foodDemoVarieties(d,pom){
+ return pomRows(pom.tree.slice(0,2))+'<table class="gk-pom-variety-table"><thead><tr>'+d.cols.map(function(c){return '<th scope="col">'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+d.varieties.map(function(row){return '<tr><th scope="row">'+esc(row[0])+'</th><td>'+esc(row[1])+'</td></tr>'}).join('')+'</tbody></table>';
+}
+// Country order as listed by UNECE (2022); the source does not give comparable tonnages.
+var GK_POM_WORLD=[
+ ['په نړۍ کي د انارو کرنه','د انارو لوی تولیدوونکي هېوادونه · ۲۰۲۲',['هند','چین','ایران','ترکیه','افغانستان'],'د ملګرو ملتونو اقتصادي کمېسیون (۲۰۲۲)'],
+ ['کشت انار در جهان','کشورهای عمدۀ تولیدکنندۀ انار · ۲۰۲۲',['هند','چین','ایران','ترکیه','افغانستان'],'کمیسیون اقتصادی ملل متحد (۲۰۲۲)'],
+ ['دنیا میں انار کی کاشت','انار پیدا کرنے والے نمایاں ممالک · ۲۰۲۲',['بھارت','چین','ایران','ترکیہ','افغانستان'],'اقوام متحدہ کا اقتصادی کمیشن (۲۰۲۲)'],
+ ['Pomegranate cultivation worldwide','Major pomegranate-producing countries · 2022',['India','China','Iran','Türkiye','Afghanistan'],'UNECE (2022)']
+];
+var GK_POM_WORLD_SOURCE='https://unece.org/media/Sustainable-Development/SDGs/press/365488';
+function pomWorld(d,ml){
+ var ranks=['۱۲۳۴۵','۱۲۳۴۵','۱۲۳۴۵','12345'][ml];
+ return '<p class="gk-pom-world-label">'+esc(d[1])+'</p><ol class="gk-pom-world-list">'+d[2].map(function(country,i){
+  return '<li><span aria-hidden="true">'+ranks[i]+'</span><strong>'+esc(country)+'</strong></li>';
+ }).join('')+'</ol>';
+}
+function foodDemoCard(c){
+ var heading='<h2 class="bk-serif">'+mdIcon(c.icon)+esc(c.t[1])+'</h2>';
+ if(c.id==='bk-food-nutrition')return '<section id="'+c.id+'" class="bk-sec gk-pom-card" data-bk-sec="1"><div class="gk-pom-card-head">'+heading+'</div><div class="gk-pom-card-body">'+c.html+'</div></section>';
+ return '<details open id="'+c.id+'" class="bk-sec gk-pom-card" data-bk-sec="1"><summary class="gk-pom-card-head">'+heading+'<span class="gk-pom-disclosure" aria-hidden="true"></span></summary><div class="gk-pom-card-body">'+c.html+'</div></details>';
+}
+window.gkPomNutritionMode=function(button){
+ var box=button.closest('.gk-pom-nutrition');if(!box)return;
+ var exact=button.dataset.mode==='exact';box.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button))});
+ box.querySelector('.gk-pom-quick-nutrients').hidden=exact;box.querySelector('.gk-pom-full-nutrients').hidden=!exact;
+};
+var GK_POM_EDUCATION=['https://ods.od.nih.gov/factsheets/VitaminC-Consumer/','https://ods.od.nih.gov/factsheets/Potassium-Consumer/','https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition'];
+// Nutrient functions (FDA) are independent of food-specific measured amounts (USDA).
+var GK_MICRO_ROLES={"vitamin-c":[0,["ویټامین سي","ویتامین سی","وٹامن سی","Vitamin C"],["د بدن له دفاعي سیستم سره مرسته کوي او د کولاجن په جوړولو کي ونډه لري؛ کولاجن د پوستکي او زخمونو په رغېدو کي مهم دی.","به کار دستگاه ایمنی کمک می‌کند و در ساخت کلاژن، پروتئینی مهم برای پوست و ترمیم زخم، نقش دارد.","مدافعتی نظام کے کام اور کولیجن بنانے میں مدد دیتا ہے؛ کولیجن جلد اور زخم بھرنے کے لیے اہم ہے.","Supports immune function and helps make collagen, a protein important for skin and wound healing."]],"vitamin-k":[0,["ویټامین کې","ویتامین کا","وٹامن کے","Vitamin K"],["د ویني د ټینګېدو لپاره د اړینو پروټینونو په جوړولو کي ونډه لري او د هډوکو په روغتیا کي مرسته کوي.","در ساخت پروتئین‌های لازم برای لخته‌شدن خون و سلامت استخوان‌ها نقش دارد.","خون جمنے کے لیے ضروری پروٹین بنانے اور ہڈیوں کی صحت میں کردار ادا کرتا ہے.","Helps make the proteins needed for blood clotting and supports bone health."]],"vitamin-e":[0,["ویټامین اې","ویتامین ای","وٹامن ای","Vitamin E"],["د بدن حجرې له اکسیډېټیفي زیان څخه ساتي او د دفاعي سیستم له عادي کار سره مرسته کوي.","از سلول‌ها در برابر آسیب اکسیداتیو محافظت می‌کند و به کار طبیعی دستگاه ایمنی کمک می‌کند.","خلیوں کو آکسیڈیٹیو نقصان سے بچانے اور مدافعتی نظام کے معمول کے کام میں مدد دیتا ہے.","Helps protect cells from oxidative damage and supports normal immune function."]],"folate":[0,["فولېټ (بي ۹)","فولات (ب ۹)","فولیٹ (بی ۹)","Folate (B9)"],["د نویو حجرو د جوړېدو او وېش، او د ویني د سرو حجرو د جوړېدو لپاره اړین دی.","برای ساخت و تقسیم سلول‌های نو و تشکیل گلبول‌های سرخ خون ضروری است.","نئے خلیوں کی تشکیل اور تقسیم، اور سرخ خون کے خلیے بنانے کے لیے ضروری ہے.","Supports the formation and division of new cells and the production of red blood cells."]],"thiamin":[0,["تایامین (بي ۱)","تیامین (ب ۱)","تھایامین (بی ۱)","Thiamin (B1)"],["له خوړو، په ځانګړي ډول له کاربوهایډرېټونو، څخه د انرژۍ په ترلاسه کولو او د اعصابو په عادي کار کي مرسته کوي.","به دریافت انرژی از غذا، به‌ویژه کربوهیدرات‌ها، و کار طبیعی اعصاب کمک می‌کند.","غذا، خاص طور پر کاربوہائیڈریٹ، سے توانائی حاصل کرنے اور اعصاب کے کام میں مدد دیتا ہے.","Helps the body obtain energy from food, particularly carbohydrates, and supports normal nerve function."]],"riboflavin":[0,["ریبوفلاوین (بي ۲)","ریبوفلاوین (ب ۲)","رائبوفلیون (بی ۲)","Riboflavin (B2)"],["بدن ته له خوړو څخه د انرژۍ په ترلاسه کولو او د حجرو په وده او عادي کار کي مرسته کوي.","به دریافت انرژی از غذا و رشد و کار طبیعی سلول‌ها کمک می‌کند.","غذا سے توانائی حاصل کرنے اور خلیوں کی نشوونما اور معمول کے کام میں مدد دیتا ہے.","Helps release energy from food and supports normal cell growth and function."]],"niacin":[0,["نیاسین (بي ۳)","نیاسین (ب ۳)","نیاسین (بی ۳)","Niacin (B3)"],["د خوړو په انرژۍ بدلولو او د هاضمې او اعصابو په عادي کار کي مرسته کوي.","به تبدیل غذا به انرژی و کار طبیعی دستگاه گوارش و اعصاب کمک می‌کند.","غذا کو توانائی میں بدلنے اور نظامِ ہضم اور اعصاب کے معمول کے کام میں مدد دیتا ہے.","Helps convert food into energy and supports normal digestive and nervous system function."]],"pantothenic-acid":[0,["پانتوتینیک اسید (بي ۵)","اسید پانتوتنیک (ب ۵)","پینٹوتھینک ایسڈ (بی ۵)","Pantothenic acid (B5)"],["بدن ترې د خوړو د ماتولو، د انرژۍ د ترلاسه کولو او د غوړو د جوړولو لپاره کار اخلي.","بدن برای تجزیۀ غذا، دریافت انرژی و ساخت چربی‌ها از آن استفاده می‌کند.","جسم اسے غذا توڑنے، توانائی حاصل کرنے اور چکنائیاں بنانے کے لیے استعمال کرتا ہے.","Helps break down food for energy and plays a role in making fats."]],"vitamin-b6":[0,["ویټامین بي ۶","ویتامین ب ۶","وٹامن بی ۶","Vitamin B6"],["له بدن سره د پروټینونو په کارولو، د سرو وینوي حجرو په جوړولو او د اعصابو په عادي کار کي مرسته کوي.","به استفاده از پروتئین‌ها، ساخت گلبول‌های سرخ و کار طبیعی اعصاب کمک می‌کند.","پروٹین کے استعمال، خون کے سرخ خلیے بنانے اور اعصاب کے کام میں مدد دیتا ہے.","Helps the body use protein, form red blood cells and keep the nervous system working normally."]],"potassium":[1,["پوتاشیم","پوتاشیم","پوٹاشیم","Potassium"],["د بدن د مایعاتو په انډول، د عضلو په راټولېدو او د اعصابو د پیغامونو په لېږد کي ونډه لري.","در تعادل مایعات بدن، انقباض عضله و انتقال پیام‌های عصبی نقش دارد.","جسمانی سیالوں کے توازن، پٹھوں کے سکڑنے اور اعصابی پیغامات کی ترسیل میں کردار ادا کرتا ہے.","Helps balance body fluids, contract muscles and transmit nerve signals."]],"phosphorus":[1,["فاسفورس","فسفر","فاسفورس","Phosphorus"],["د هډوکو او غاښونو په جوړښت او په حجرو کي د انرژۍ په زېرمه کولو او کارولو کي برخه لري.","در ساختار استخوان و دندان و در ذخیره و مصرف انرژی سلول نقش دارد.","ہڈیوں اور دانتوں کی ساخت اور خلیوں میں توانائی ذخیرہ اور استعمال کرنے میں کردار ادا کرتا ہے.","Helps form bones and teeth and is involved in storing and using energy within cells."]],"magnesium":[1,["مګنیزیم","مگنیزیم","میگنیشیم","Magnesium"],["د عضلو او اعصابو په عادي کار، د پروټینونو په جوړولو او د انرژۍ په ترلاسه کولو کي مرسته کوي.","به کار طبیعی عضله و اعصاب، ساخت پروتئین و تولید انرژی کمک می‌کند.","پٹھوں اور اعصاب کے کام، پروٹین بنانے اور توانائی پیدا کرنے میں مدد دیتا ہے.","Supports normal muscle and nerve function, protein formation and energy production."]],"calcium":[1,["کلسیم","کلسیم","کیلشیم","Calcium"],["د هډوکو او غاښونو په جوړښت، د عضلو په راټولېدو او د اعصابو د پیغامونو په لېږد کي ونډه لري.","در ساختار استخوان و دندان، انقباض عضله و انتقال پیام‌های عصبی نقش دارد.","ہڈیوں اور دانتوں کی ساخت، پٹھوں کے سکڑنے اور اعصابی پیغامات کی ترسیل میں کردار ادا کرتا ہے.","Helps build bones and teeth and supports muscle contraction and nerve signalling."]],"sodium":[1,["سوډیم","سدیم","سوڈیم","Sodium"],["د بدن د مایعاتو په انډول او د عضلو او اعصابو په عادي کار کي برخه لري.","در تعادل مایعات بدن و کار طبیعی عضله و اعصاب نقش دارد.","جسمانی سیالوں کے توازن اور پٹھوں اور اعصاب کے معمول کے کام میں کردار ادا کرتا ہے.","Helps maintain fluid balance and supports normal muscle and nerve function."]],"zinc":[1,["جست (زنک)","روی (زینک)","زنک","Zinc"],["د دفاعي سیستم په کار، د پروټینونو په جوړولو او د زخم په رغېدو کي برخه لري.","در کار دستگاه ایمنی، ساخت پروتئین و ترمیم زخم نقش دارد.","مدافعتی نظام کے کام، پروٹین بنانے اور زخم بھرنے میں کردار ادا کرتا ہے.","Supports the immune system, protein production and wound healing."]],"iron":[1,["اوسپنه","آهن","آئرن","Iron"],["د هیموګلوبین برخه ده، هغه پروټین چي د ویني په سرو حجرو کي اکسیجن د بدن نورو برخو ته وړي.","بخشی از هموگلوبین است، پروتئینی که اکسیژن را در گلبول‌های سرخ به بخش‌های بدن می‌رساند.","ہیموگلوبن کا حصہ ہے، وہ پروٹین جو سرخ خلیوں میں آکسیجن جسم کے دوسرے حصوں تک پہنچاتا ہے.","Forms part of haemoglobin, the protein in red blood cells that carries oxygen around the body."]],"copper":[1,["مس","مس","تانبا","Copper"],["د اوسپني په کارولو، د انرژۍ په جوړولو او د بدن د نښلوونکو نسجونو په جوړښت کي ونډه لري.","در استفاده از آهن، تولید انرژی و ساخت بافت‌های پیوندی نقش دارد.","آئرن کے استعمال، توانائی کی پیداوار اور جسم کے جڑنے والے بافتوں کی تشکیل میں کردار ادا کرتا ہے.","Helps the body use iron and is involved in energy production and connective tissue formation."]],"manganese":[1,["منګنیز","منگنز","مینگنیز","Manganese"],["د بدن له انزایمونو سره د خوړو د موادو په کارولو او د هډوکو او غضروف په جوړېدو کي مرسته کوي.","به آنزیم‌ها در استفاده از مواد غذایی و به تشکیل استخوان و غضروف کمک می‌کند.","خامروں کو غذائی اجزا استعمال کرنے میں مدد دیتا ہے اور ہڈی اور غضروف کی تشکیل میں کردار ادا کرتا ہے.","Helps enzymes process nutrients and supports bone and cartilage formation."]],"selenium":[1,["سیلینیم","سلنیوم","سیلینیم","Selenium"],["د هغو پروټینونو برخه ده چي حجرې له اکسیډېټیفي زیان څخه ساتي او د تایرایډ د غدې له عادي کار سره مرسته کوي.","بخشی از پروتئین‌هایی است که سلول‌ها را از آسیب اکسیداتیو محافظت می‌کنند و به کار طبیعی تیروئید کمک می‌کنند.","ایسے پروٹین کا حصہ ہے جو خلیوں کو آکسیڈیٹیو نقصان سے بچاتے ہیں اور تھائرائڈ کے کام میں مدد دیتے ہیں.","Forms part of proteins that protect cells from oxidative damage and support normal thyroid function."]]};
+var GK_FOOD_MICRO_PROFILES={MD0002:{"vitamin-c":["10.2","mg"],"vitamin-k":["16.4","mcg"],"vitamin-e":["0.60","mg"],"folate":["38","mcg"],"thiamin":["0.067","mg"],"riboflavin":["0.053","mg"],"niacin":["0.293","mg"],"pantothenic-acid":["0.377","mg"],"vitamin-b6":["0.075","mg"],"potassium":["236","mg"],"phosphorus":["36","mg"],"magnesium":["12","mg"],"calcium":["10","mg"],"sodium":["3","mg"],"zinc":["0.35","mg"],"iron":["0.30","mg"],"copper":["0.158","mg"],"manganese":["0.119","mg"],"selenium":["0.5","mcg"]}};
+var GK_MICRO_ROLE_SOURCE='https://www.accessdata.fda.gov/scripts/InteractiveNutritionFactsLabel/assets/InteractiveNFL_Vitamins%26MineralsChart_October2021.pdf';
+var GK_MICRO_ROLE_CREDIT=['د ویټامینونو او منرالونو دندې: د امریکا د خوړو او درملو اداره','نقش ویتامین‌ها و مواد معدنی: ادارۀ غذا و داروی آمریکا','وٹامن اور معدنیات کے کام: امریکی ادارۂ خوراک و ادویات','Nutrient roles: U.S. Food and Drug Administration'];
+function foodRoleRows(code,ml){
+ var profile=GK_FOOD_MICRO_PROFILES[code]||{};
+ return Object.entries(profile).flatMap(function(pair){
+  var role=GK_MICRO_ROLES[pair[0]],v=pair[1][0],u=pair[1][1];
+  return role&&Number(v)>0&&/^(mg|mcg)$/.test(u)?[[pair[0],role[1][ml],v,u,role[0],role[2][ml]]]:[];
+ });
+}
+function foodNutrientRoles(rows,ml,d){
+ if(!rows.length)return '';
+ var units=[{mg:'ملي ګرامه',mcg:'مایکروګرامه'},{mg:'میلی‌گرام',mcg:'میکروگرام'},{mg:'ملی گرام',mcg:'مائیکرو گرام'},{mg:'mg',mcg:'µg'}][ml];
+ return '<p class="gk-pom-basis gk-micro-basis">'+esc(d.basis)+'</p>'+[0,1].map(function(group){
+  var picked=rows.filter(function(r){return r[4]===group});
+  if(!picked.length)return '';
+  return '<section class="gk-micro-card"><h3>'+mdIcon(group?'chem':'flask')+esc(d.groups[group])+'</h3><dl>'+picked.map(function(r){
+   return '<div class="gk-micro-row" data-nutrient="'+esc(r[0])+'"><dt><strong>'+gkVitaminLabel(r[0],r[1],ml)+'</strong><span><bdi>'+esc(r[2])+'</bdi> '+esc(units[r[3]])+'</span></dt><dd>'+esc(r[5])+'</dd></div>';
+  }).join('')+'</dl></section>';
+ }).join('')+'<ul class="gk-pom-benefits"><li>'+esc(d.explanations[2])+'</li></ul>';
+}
+function pomEating(d){return '<p class="gk-pom-serving">'+esc(d.serving)+'</p><article class="gk-pom-recipe"><h3>'+mdIcon('part')+esc(d.recipe)+'</h3><ul>'+d.ingredients.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p>'+esc(d.step)+'</p></article>'}
+function foodNutrition(items,ml,pom,micronutrients){
+ var icon={energy:'<path d="M13 2 4 14h7l-1 8 10-12h-7z"/>',carbohydrate:'<path d="M4 13c0-5 3-9 8-9s8 4 8 9v5H4zM8 11l2-2m3 2 2-2"/>',protein:'<path d="M6 17 18 7M7 6l11 12"/><circle cx="7" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="6" cy="17" r="2"/>',fat:'<path d="M12 3c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13z"/>',fiber:'<path d="M5 19c4-7 9-9 15-12M10 15C7 8 11 4 21 4c0 9-4 13-11 11z"/>','vitamin-c':'<circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6"/>',sugars:'<path d="m12 3 8 5v8l-8 5-8-5V8zM4 8l8 5 8-5m-8 5v8"/>',potassium:'<path d="m12 3 8 5v8l-8 5-8-5V8zM10 8v8m5-8-5 4 5 4"/>'};
+ var rows=(items||[]).flatMap(function(b){return String(b.text||'').split(/\n/)}).map(function(l){return l.split('|').map(function(v){return v.trim()})}).filter(function(r){return r.length===4&&Object.hasOwn(icon,r[0])&&r[1]&&/^\d+(?:\.\d+)?$/.test(r[2])&&/^(kcal|g|mg)$/.test(r[3])}).slice(0,pom?8:7);
+ if(!rows.length)return '';
+ var title=['په ۱۰۰ ګرامه تازه خوراکي برخه کي','در هر ۱۰۰ گرام بخش خوراکی تازه','ہر ۱۰۰ گرام تازہ خوردنی حصے میں','Per 100 g of edible raw fruit'][ml];
+ var unit=[{kcal:'کیلوکالوري',g:'ګرامه',mg:'ملي ګرامه'},{kcal:'کیلوکالری',g:'گرام',mg:'میلی‌گرام'},{kcal:'کلوکیلوری',g:'گرام',mg:'ملی گرام'},{kcal:'kcal',g:'g',mg:'mg'}][ml];
+ if(pom){
+  // Render the same measured values in the exact chart and in nutrient role cards.
+  unit.mcg=['مایکروګرامه','میکروگرام','مائیکرو گرام','µg'][ml];
+  var micro=micronutrients||[];
+  var sugar=['sugars',['طبیعي بوره','قند طبیعی','قدرتی شکر','Naturally occurring sugar'][ml],'13.67','g'];
+  var override=new Map(micro.map(function(r){return [r[0],r.slice(0,4)]}).concat([[sugar[0],sugar]]));
+  rows=rows.filter(function(r){return !override.has(r[0])}).concat(Array.from(override.values()));
+  var groups=[0,1].map(function(group){return micro.filter(function(r){return r[4]===group}).map(function(r){return r[0]})});
+  groups.push(['energy','fiber','sugars','carbohydrate','protein','fat']);
+  var mode=GK_FOOD_LAYOUT[ml].modes;
+  var quick=['vitamin-c','potassium','fiber','energy'].map(function(k){return rows.find(function(r){return r[0]===k})}).filter(Boolean);
+  return '<div class="gk-pom-nutrition"><div class="gk-pom-nutri-top"><p class="gk-food-basis gk-pom-basis">'+esc(pom.basis)+'</p><div class="gk-pom-mode"><button type="button" data-mode="simple" aria-controls="gk-pom-nutri-simple" aria-pressed="true" onclick="gkPomNutritionMode(this)">'+esc(mode[0])+'</button><button type="button" data-mode="exact" aria-controls="gk-pom-nutri-exact" aria-pressed="false" onclick="gkPomNutritionMode(this)">'+esc(mode[1])+'</button></div></div><ul id="gk-pom-nutri-simple" class="gk-pom-quick-nutrients">'+quick.map(function(r){return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon[r[0]]+'</svg><div><span>'+gkVitaminLabel(r[0],r[1],ml)+'</span><strong><bdi>'+esc(r[2])+'</bdi> <small>'+esc(unit[r[3]])+'</small></strong></div></li>'}).join('')+'</ul><div id="gk-pom-nutri-exact" class="gk-pom-full-nutrients" hidden><div class="gk-pom-nutrients">'+groups.map(function(keys,i){
+   var picked=keys.map(function(key){return rows.find(function(r){return r[0]===key})}).filter(Boolean);
+   if(!picked.length)return '';
+   return '<article class="gk-pom-nutrient gk-pom-nutrient-'+i+'"><h3>'+mdIcon(['chem_profile','chem','nutrition'][i])+esc(pom.groups[i])+'</h3><dl>'+picked.map(function(r){return '<div><dt>'+gkVitaminLabel(r[0],r[1],ml)+'</dt><dd><strong><bdi>'+esc(r[2])+'</bdi></strong> <span>'+esc(unit[r[3]])+'</span></dd></div>'}).join('')+'</dl></article>';
+  }).join('')+'</div></div></div>';
+ }
+ return '<p class="gk-food-basis">'+esc(title)+'</p><ul class="gk-food-grid" role="list">'+rows.map(function(r){return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon[r[0]]+'</svg><span>'+gkVitaminLabel(r[0],r[1],ml)+'</span><strong><bdi>'+esc(r[2])+'</bdi> <small>'+esc(unit[r[3]])+'</small></strong></li>'}).join('')+'</ul><p class="gk-food-basis">'+esc(['عمومي غذایي شمېرې دي، نه د یوه ځانګړي سیمه‌ییز ډول اندازه.','ارقام عمومی‌اند، نه اندازه‌گیری یک رقم محلی.','یہ عام قدریں ہیں، کسی مقامی قسم کی الگ پیمائش نہیں۔','Generic nutrient values, not measurements of a regional cultivar.'][ml])+'</p>';
+}
 function modernChemRows(items){
  return (items||[]).flatMap(function(block){return String(block.text||'').split(/\n/)}).map(function(line){
   var p=line.split('|').map(function(x){return x.trim()});
@@ -342,7 +587,7 @@ var MD_ICONS={
  book:'<path d="M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/>'
 };
 var MD_FIELD_ICONS={mhy:'leaf',origin:'globe',part:'leaf',macro:'eye',micro:'microscope',chem:'flask',chem_profile:'chart',molecular_formulas:'molecule',chem_reactions:'arrows',pharmacology:'pulse',clinical:'clipboard',use:'pill',dose:'pill',mzr:'warning',contraindications:'ban',interactions:'arrows',safety:'shield',quality:'clipboard',storage:'box',refs:'book'};
-function mdIcon(k){return '<svg class="md-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(MD_ICONS[MD_FIELD_ICONS[k]||k]||MD_ICONS.book)+'</svg>';}
+function mdIcon(k){if(k==='nutrition')k='chem_profile';return '<svg class="md-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(MD_ICONS[MD_FIELD_ICONS[k]||k]||MD_ICONS.book)+'</svg>';}
 
 
 var gkOriginalArabicLabels={"ps":["عربي اصلي متن","عربي متن را اخیستل کېږي…","متن ترلاسه نه سو؛ کړکۍ وتړه او بیا یې خلاصه کړه."],"fa":["متن اصلی عربی","متن عربی در حال دریافت است…","متن دریافت نشد؛ بخش را ببندید و دوباره باز کنید."],"ur":["اصل عربی متن","عربی متن حاصل کیا جا رہا ہے…","متن حاصل نہیں ہوا؛ حصہ بند کر کے دوبارہ کھولیں۔"],"en":["Original Arabic text","Loading Arabic text…","Unable to load the text. Close and reopen this section."]};
@@ -410,6 +655,16 @@ function build(plant,previewRecord,indexOnly){
  Object.keys(LB).forEach(function(k){if(typeof LB[k]==='string')LB[k]=LB[k].replace(/\bHistorical\s+/gi,'').replace(/\s*(?:تاریخي|تاریخی)\s*/g,' ').trim();});
  var has=function(k){return !!(F[k]&&F[k].length)};
  var modern=/^MD\d{4,}$/.test(plant.taj[0]), ml=['ps','fa','ur','en'].indexOf(lang);
+ var pomReader=modern&&code==='MD0002'&&has('nutrition')?GK_POM_READER[ml]:null,pomSources="",foodDemo=pomReader?GK_FOOD_LAYOUT[ml]:null;
+ var modernShared=modern&&!pomReader&&ml>=0&&!indexOnly,modernRefs='';
+ var modernFood=modernShared&&(has('nutrition_full')||has('nutrition')||has('nutrition_panel_pending')||['fruit','vegetable','grain'].includes(plant.modernCategory||rec.category));
+ var regional=modern&&ml>=0?GK_REGIONAL_FRUIT[code]:null;
+ var foodBasis=gkModernFieldText(F.nutrition_basis),modernMizaj=gkModernFieldText(F.mzj);
+ var mzHead=['د طب یوناني مزاج','مزاج در طب یونانی','طبِ یونانی کا مزاج','Temperament in Unani medicine'][ml];
+ if(modernShared){
+  foodDemo={nav:GK_FOOD_LAYOUT[ml].nav};
+  modernRefs=gkReferenceList((F.refs||[]).map(function(b){return [b.subtitle,b.text].filter(Boolean).join(': ')}).concat(gkRegionalFruitRefs(regional,ml,code)).filter(Boolean).join('\n'));
+ }
  var nameRows=[];try{nameRows=gkEntryNameRows(rec.names?.[lang]||rec.names?.ps||[],lang)}catch(e){}
  if(emptyTaj&&plant.nm?.ur)nameRows=[[{ps:"اردو",fa:"اردو",ur:"اردو",en:"Urdu"}[lang]||"Urdu",plant.nm.ur]];
  
@@ -455,9 +710,78 @@ function build(plant,previewRecord,indexOnly){
   if(body||safety)chapters.push({id:"bk-c1",t:[fullLabel,fullLabel],html:'<div class="bk-ed">'+body+'</div>'+(safety?'<div class="bk-warn">'+safety+'</div>':'')});
   if(plant.hasOriginalArabic===true&&!indexOnly&&!previewRecord)chapters.push({id:"bk-ibn-arabic",t:[(gkOriginalArabicLabels[lang]||gkOriginalArabicLabels.ps)[0]],originalArabic:true});
   if(note)chapters.push({id:"bk-ibn-note",t:[noteLabel,noteLabel],html:'<div class="bk-ed bk-ibn-note" dir="'+noteDir+'" lang="'+noteLang+'">'+note+'</div>'});
+ }else if(modern&&(pomReader||modernFood||has("nutrition"))){
+  var foodLabels={
+   a:["پېژندنه او موسم","شناخت و فصل","پہچان اور موسم","Identification & season"],
+   b:["خوراکي برخه او استعمال","بخش خوراکی و کاربرد","خوردنی حصہ اور استعمال","Edible part & use"],
+   c:["غذایي ارزښت","ارزش غذایی","غذائی قدر","Nutrition"],
+   d:["ساتنه او پاکوالی","نگهداری و پاکیزگی","ذخیرہ اور صفائی","Storage & handling"],
+   e:["سرچینې","منابع","حوالے","Sources"]
+  };
+  var foodChapter=function(id,k,ico,body){if(body)chapters.push({id:id,icon:ico,t:[foodLabels[k][ml],foodLabels[k][ml]],html:body})};
+  var pom=pomReader?GK_POM_LOWER[ml]:null;
+  var regionalUnani='';
+  if(regional){
+   var m=GK_POM_MIZAJ[ml], pending=['مزاج لا نه دی ثبت سوی.','مزاج هنوز ثبت نشده است.','مزاج ابھی درج نہیں ہوا۔','Temperament has not been recorded yet.'][ml];
+   var u=paras(F.mzj,dir)||(pomReader?'<p>'+esc(m.note)+'</p>'+pomRows(m.rows):'');
+   regionalUnani='<details id="bk-food-mizaj" class="gk-fruit-unani" style="margin-block-start:.5rem"><summary>'+esc(mzHead)+'</summary>'+(u||'<p>'+esc(pending)+'</p>')+'</details>';
+  }
+  var foodRefs=(F.refs||[]).map(b=>[b.subtitle,b.text].filter(Boolean).join(': ')).concat(gkRegionalFruitRefs(regional,ml,code)).filter(Boolean).join('\n');
+  if(pom){
+   var mizaj=GK_POM_MIZAJ[ml],micro=foodRoleRows(code,ml);
+   [["benefits",pomReader.benefits],["eating",pomReader.eating],["forms",pomReader.forms],["temperament",mizaj.label],["a",pom.identity],["d",pom.store]].forEach(function(pair){foodLabels[pair[0]]=Array(4).fill(pair[1])});
+   foodChapter('bk-food-nutrition','c','flask',foodNutrition(F.nutrition,ml,pomReader,micro));
+   foodChapter('bk-food-benefits','benefits','heart',foodNutrientRoles(micro,ml,pomReader));
+   foodChapter('bk-food-eating','b','leaf',gkRegionalFruitCard(code,regional,ml,regionalUnani));
+   foodChapter('bk-food-forms','forms','leaf',pomRows(pom.forms));
+   foodChapter('bk-food-identity','a','globe',foodDemoVarieties(foodDemo,pom));
+   foodChapter('bk-food-storage','d','box',pomStorage(pom.steps));
+   var world=GK_POM_WORLD[ml];
+   foodLabels.world=Array(4).fill(world[0]);
+   foodChapter('bk-food-world','world','globe',pomWorld(world,ml));
+   var extra=GK_POM_LINKS.map(function(url,i){return pom.sources[i]+': '+url}).concat([GK_MICRO_ROLE_CREDIT[ml]+': '+GK_MICRO_ROLE_SOURCE, ['خوراکي فایبر','فیبر غذایی','غذائی ریشہ','Dietary fibre'][ml]+': '+GK_POM_EDUCATION[2]],mizaj.rows.map(function(r,i){return 'تاج‌المفردات · '+r[0]+' · '+['TM-PL-0051','TM-PL-0049','TM-PL-0053'][i]+' ('+['9–11','12','11–12'][i]+')'}).concat([world[3]+': '+GK_POM_WORLD_SOURCE,mizaj.credit]));
+   pomSources=gkReferenceList((foodRefs?foodRefs+'\n':'')+extra.filter(function(x){var at=x.indexOf('https://');return at<0||!foodRefs.includes(x.slice(at))}).join('\n'));
+  }else{
+   var textBy=function(field){return gkModernFieldText(F[field]);};
+   var worldRaw=textBy('cultivation_stats'),origin=textBy('origin'),use=textBy('use');
+   if(worldRaw&&origin.includes(worldRaw))origin=origin.replace(worldRaw,'').trim();
+   if(modernMizaj&&origin.includes(mzHead+': '+modernMizaj))origin=origin.replace(mzHead+': '+modernMizaj,'').trim();
+   var raw=F.nutrition_full||F.nutrition||F.nutrition_panel_pending, nv=gkModernNutrientRows(raw);
+   var secondary=gkModernNutrientRows(F.nutrition_secondary),roles=gkModernFoodRoles(nv,F.nutrient_functions,ml);
+   var input=use.split(/\r?\n+/);
+   // First-batch manuscripts duplicate generated numbers and role summaries in the use field.
+   // Only remove those mechanically duplicated paragraphs if their own data panels are present.
+   if(input.length>1&&nv.length&&foodBasis){
+    var prefix=gkModernNutritionBasis('',ml);
+    var altText=textBy('food_forms');
+    var coreRoles=new Set(roles.map(function(r){return r[3]}));
+    input=input.filter(function(t,i){
+     var clean=t.trim();
+     if(!i)return true;
+     if(clean===altText&&secondary.length)return false;
+     if(clean.startsWith(prefix+' (')&&clean.includes(foodBasis.replace(/[.۔]+$/,'')))return false;
+     if(clean&&clean.split(/\r?\n/).every(function(line){return coreRoles.has(line.trim())}))return false;
+     return true;
+    });
+   }
+   var foodCopy=input.join('\n\n').trim();
+   foodLabels.benefits=[GK_POM_READER[0].benefits,GK_POM_READER[1].benefits,GK_POM_READER[2].benefits,GK_POM_READER[3].benefits];
+   foodLabels.forms=['د خوراک بله بڼه','شکل دیگر خوراک','خوراک کی دوسری صورت','Another food form'];
+   foodLabels.temperament=GK_POM_MIZAJ.map(function(v){return v.label});
+   foodLabels.world=['په نړۍ کي تولید','تولید در جهان','دنیا میں پیداوار','Production worldwide'];
+   foodChapter('bk-food-nutrition','c','flask',gkModernFoodChart(nv,ml,foodBasis,'primary',roles.map(function(r){return r[0]})));
+   foodChapter('bk-food-benefits','benefits','heart',gkModernFoodRoleCards(roles,ml));
+   foodChapter('bk-food-edible','b','leaf',regional?gkRegionalFruitCard(code,regional,ml,regionalUnani):paras(foodCopy?[{text:foodCopy}]:F.part,dir));
+   foodChapter('bk-food-forms','forms','nutrition',secondary.length?gkModernFoodChart(secondary,ml,textBy('nutrition_secondary_basis'),'secondary'):paras(F.food_forms,dir));
+   foodChapter('bk-food-identity','a','globe',pomRows([[['پېژندنه','شناخت','پہچان','Identification'][ml],textBy('mhy')], [ ['سیمه او موسم','منطقه و فصل','علاقہ اور موسم','Region and season'][ml],origin]].filter(function(r){return r[1]})));
+   foodChapter('bk-food-storage','d','box',paras(F.storage,dir)+paras(F.mzr,dir));
+   foodChapter('bk-food-world','world','globe',gkModernProduction(F.cultivation_stats,ml));
+   if(!modernShared)foodChapter('bk-food-sources','e','book',gkReferenceList(foodRefs));
+  }
  }else if(modern){
   MODERN_GROUPS.forEach(function(g,i){
    var cards=g[1].map(function(k){
+    if(modernShared&&k==='refs')return '';
     var content=k==='chem_profile'?modernChemHtml(F[k],ml,F.molecular_formulas):k==='molecular_formulas'?modernMolecules(F[k],F.chem_profile,ml):k==='interactions'?(has(k)?modernInteractions(F[k],ml):''):k==='refs'?gkReferenceList((F[k]||[]).map(b=>[b.subtitle,b.text].filter(Boolean).join(': ')).join('\n')):paras(F[k],dir);
     if(!content)return '';
     return '<article class="md-field md-field-'+k+'" data-field="'+k+'"><h3>'+mdIcon(k)+esc(MODERN_FIELDS[k][ml])+'</h3><div class="md-field-body">'+content+'</div></article>';
@@ -524,6 +848,13 @@ function build(plant,previewRecord,indexOnly){
  })();
 
  }
+ if((modernShared||pomReader)&&!regional){
+  const mizaj=GK_POM_MIZAJ[ml];
+  const legacy=pomReader?'<p class="gk-pom-mizaj-note">'+esc(mizaj.note)+'</p>'+pomRows(mizaj.rows):'';
+  const pending=['مزاج لا نه دی ثبت سوی.','مزاج هنوز ثبت نشده است.','مزاج ابھی درج نہیں ہوا۔','Temperament has not been recorded yet.'][ml];
+  const body=paras(F.mzj,dir)||legacy||'<p class="gk-pom-mizaj-note">'+esc(pending)+'</p>';
+  chapters.push({id:'bk-food-mizaj',icon:'book',t:[mzHead,mzHead],html:body});
+ }
  /* names + photos */
  var hasNames=nameRows.length||!gkAbsent(rec.name_notes?.[lang]);
  var names=hasNames?'<section id="bk-names" class="bk-names" data-bk-sec="1"><div class="bk-names-head"><h3 class="bk-serif">'+esc(x.other)+'</h3></div>'+
@@ -533,8 +864,10 @@ function build(plant,previewRecord,indexOnly){
 
  var hasPhoto=false;
  try{var ph=window.HERB_PHOTOS&&window.HERB_PHOTOS[plant.taj[0]];hasPhoto=!!(ph&&PH_KEYS.some(function(k){return ph[k]}))}catch(e){}
+ const cutout=pomReader?'/data/md0002-fruit.png':modernShared&&Object.hasOwn(GK_FOOD_CUTOUTS,code)?GK_FOOD_CUTOUTS[code]:'';
  var fig=hasPhoto?'<div class="bk-photos">'+stagePhotoSlots(false,plant)+'</div>'
-  :ibn?'':'<figure class="bk-plate"><div class="bk-svgbox">'+plate(sci,name)+'</div><figcaption>'+(sci?'<em>'+esc(sci)+'</em>':'')+'</figcaption></figure>';
+  :cutout?'<figure class="bk-plate gk-food-hero gk-pom-cutout'+(pomReader?'':' gk-food-leaf-cutout')+'"><img width="'+(pomReader?720:480)+'" height="'+(pomReader?480:320)+'" src="'+cutout+'" alt="'+esc(name)+'" fetchpriority="high" decoding="async"></figure>'
+  :ibn||modernShared?'':'<figure class="bk-plate"><div class="bk-svgbox">'+plate(sci,name)+'</div><figcaption>'+(sci?'<em>'+esc(sci)+'</em>':'')+'</figcaption></figure>';
 
  /* references */
  var refs="";try{if(!previewRecord)refs=librarySource(plant).replace(/<h3>.*?<\/h3>/,"")}catch(e){}
@@ -542,19 +875,35 @@ function build(plant,previewRecord,indexOnly){
  if(!modern&&has("refs"))refs+=gkReferenceList(F.refs.map(b=>[b.subtitle,b.text].filter(Boolean).join(": ")).join("\n"));
  var refsHtml=ibn?'<footer id="bk-refs" class="bk-refs bk-ibn-refs" data-bk-sec="1"><details><summary>'+esc(x.refs[0])+'</summary><div class="bk-ibn-ref-body">'+ibnNoteRefs+'<div class="bk-ibn-book-ref">'+refs+'</div></div></details></footer>':'<footer id="bk-refs" class="bk-refs" data-bk-sec="1"><h3 class="bk-serif">'+esc(x.refs[1])+'</h3>'+refs+'</footer>';
 
+ if(pomReader)refsHtml='<footer id="bk-refs" class="bk-refs gk-pom-refs" data-bk-sec="1"><details><summary>'+esc(pomReader.refs)+'</summary><div>'+pomSources+refs+'</div></details></footer>';
+ if(modernShared)refsHtml=modernRefs||refs?'<footer id="bk-refs" class="bk-refs gk-pom-refs" data-bk-sec="1"><details><summary>'+esc(x.refs[0])+'</summary><div>'+modernRefs+refs+'</div></details></footer>':'';
+
  /* nav chips */
- var chips=hasNames?'<button type="button" class="bk-chip on" data-t="bk-names" onclick="bkJump(\'bk-names\')">'+esc(x.other)+'</button>':'';
- chapters.forEach(function(c){chips+='<button type="button" class="bk-chip" data-t="'+c.id+'" onclick="bkJump(\''+c.id+'\')">'+esc(c.t[0])+'</button>'});
- chips+='<button type="button" class="bk-chip" data-t="bk-refs" onclick="bkJump(\'bk-refs\')">'+esc(x.refs[0])+'</button>';
+ var jumpChip=function(id,label,on){return '<button type="button" class="bk-chip'+(on?' on':'')+'" data-t="'+id+'" onclick="bkJump(\''+id+'\')">'+esc(label)+'</button>'};
+ var chips='';
+ if(pomReader){
+  ['bk-food-overview','bk-food-nutrition','bk-food-benefits','bk-food-identity'].forEach(function(id,i){chips+=jumpChip(id,foodDemo.nav[i],i===0)});
+  if(regional){var c=chapters.find(function(c){return c.id==='bk-food-eating'});if(c)chips+=jumpChip(c.id,c.t[0],false);}
+  if(!regional)chips+=jumpChip('bk-food-mizaj',mzHead,false);
+ }else if(modernShared){
+  chips=jumpChip('bk-food-overview',foodDemo.nav[0],true);
+  chapters.forEach(function(c){chips+=jumpChip(c.id,c.t[0],false)});
+  if(refsHtml)chips+=jumpChip('bk-refs',x.refs[0],false);
+ }else{
+  if(hasNames)chips=jumpChip('bk-names',x.other,true);
+  chapters.forEach(function(c){chips+=jumpChip(c.id,c.t[0],false)});
+  chips+=jumpChip('bk-refs',x.refs[0],false);
+ }
 
  var secs=chapters.map(function(c,i){
+  if(foodDemo)return foodDemoCard(c);
   if(c.originalArabic)return gkOriginalArabicCard(code);
   return '<section id="'+c.id+'" class="bk-sec" data-bk-sec="1"><div class="bk-sec-head"><small>'+esc(ibn?"":modern?String(i+1).padStart(2,'0'):x.ords[i]||"")+'</small><h2 class="bk-serif">'+(modern?mdIcon(c.icon):'')+esc(c.t[1])+'</h2></div>'+c.html+'</section>';
  }).join(modern?'':divider());
 
  var paper=ls("gk_bkpaper")||(typeof th!=="undefined"&&th==="night"?"night":"day");
  var fs=+ls("gk_bkfs")||17;if(fs<14||fs>23)fs=17;
- return '<div class="bk'+(modern?' md-monograph':ibn?' ibn-reader':'')+'" dir="'+dir+'" lang="'+lang+'" data-paper="'+paper+'" data-i="'+idx+'" style="--bk-fs:'+fs+'px">'+
+ return '<div class="bk'+(modern?' md-monograph':ibn?' ibn-reader':'')+(foodDemo?' gk-pom-reader':'')+'" dir="'+dir+'" lang="'+lang+'" data-paper="'+paper+'" data-i="'+idx+'" style="--bk-fs:'+fs+'px">'+
   '<header class="bk-head"><div class="bk-bar"><div class="bk-left">'+
    '<button type="button" class="bk-btn bk-back" onclick="bkBack()" aria-label="'+esc(x.aBack)+'">'+svg("back")+'</button>'+
    '<div class="bk-ttl"><h1>'+esc(name)+(modern||ibn?'':' — '+esc(x.booklet))+'</h1><p>'+esc(t().title)+'</p></div></div>'+
@@ -563,10 +912,11 @@ function build(plant,previewRecord,indexOnly){
    '<button type="button" class="bk-btn bk-fav'+(isFav?" on":"")+'" onclick="bkFav()" aria-label="'+esc(x.aFav)+'">'+svg("heart")+'</button>'+
    '<button type="button" class="bk-btn" onclick="bkShare()" aria-label="'+esc(x.aShare)+'">'+svg("share")+'</button></div></div>'+
    '<nav class="bk-nav" aria-label="'+esc(x.aNav)+'">'+chips+'</nav><div class="bk-prog" aria-hidden="true"><i></i></div></header>'+
-  '<main class="bk-main"><section class="bk-title"><span class="bk-badge">'+esc(ibn?libraryBooks.ibn[lang]:modern?libraryBooks.modern[lang]:x.badge)+' · '+esc(x.code)+': '+esc(plant.taj[0])+'</span>'+
+  '<main class="bk-main">'+(foodDemo?foodDemoOverview(name,sci,fam,fig)+secs+names+refsHtml:
+'<section class="bk-title"><span class="bk-badge">'+esc(ibn?libraryBooks.ibn[lang]:modern?libraryBooks.modern[lang]:x.badge)+' · '+esc(x.code)+': '+esc(plant.taj[0])+'</span>'+
    '<h2 class="bk-serif">'+esc(name)+'</h2>'+
-   (sci||fam?'<p class="bk-sci" dir="ltr">'+(sci?esc(sci):"")+(sci&&fam?" — ":"")+(fam?'Family: <b>'+esc(fam)+'</b>':"")+'</p>':"")+'</section>'+
-   (previewRecord?'<article class="md-field md-warning" role="note"><h3>'+esc(previewRecord.warning[lang])+'</h3><p><a href="../index.html">'+esc(x.aBack)+'</a></p></article>':'')+fig+names+(modern?'':divider())+secs+refsHtml+'</main></div>';
+   (sci||fam?'<p class="bk-sci" dir="ltr">'+(sci?esc(sci):"")+(sci&&fam?" — ":"")+(fam?esc((['کورنۍ','تیره','خاندان','Family'][ml]||'Family'))+': <b>'+esc(fam)+'</b>':"")+'</p>':"")+'</section>'+
+   (previewRecord?'<article class="md-field md-warning" role="note"><h3>'+esc(previewRecord.warning[lang])+'</h3><p><a href="../index.html">'+esc(x.aBack)+'</a></p></article>':'')+fig+names+(modern?'':divider())+secs+refsHtml)+'</main></div>';
 }
 
 
@@ -593,6 +943,7 @@ window.bkShare=function(){var b=root();if(b&&b.dataset.i!=="-1")shareHerb(+b.dat
 window.bkJump=function(id){
  var el=document.getElementById(id),b=root();if(!el||!b)return;
  if(el.matches("details.bk-original-arabic")){el.open=true;gkLoadOriginalArabic(el);}
+ if(el.matches('details.gk-pom-card'))el.open=true;
  if(el.matches(".bk-ibn-refs")){var details=el.querySelector("details");if(details)details.open=true;}
  var hd=b.querySelector(".bk-head"),y=el.getBoundingClientRect().top+window.scrollY-(hd?hd.getBoundingClientRect().height:0)-8;
  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
@@ -634,7 +985,9 @@ function onScroll(){
  var hd=b.querySelector(".bk-head"),off=(hd?hd.getBoundingClientRect().height:0)+30,act=null;
  [].forEach.call(b.querySelectorAll("[data-bk-sec]"),function(s){if(s.getBoundingClientRect().top<=off)act=s.id});
  if(mx>0&&st>=mx-4)act="bk-refs";
- if(!act)act="bk-names";
+ if(b.classList.contains('gk-pom-reader')){
+  act=({'bk-food-overview':'bk-food-overview','bk-food-nutrition':'bk-food-nutrition','bk-food-benefits':'bk-food-benefits','bk-food-eating':'bk-food-benefits','bk-food-forms':'bk-food-benefits','bk-food-mizaj':'bk-food-benefits','bk-food-identity':'bk-food-identity','bk-food-storage':'bk-food-identity','bk-names':'bk-food-identity','bk-refs':'bk-food-identity'})[act]||'bk-food-overview';
+ }else if(!act)act="bk-names";
  [].forEach.call(b.querySelectorAll(".bk-chip"),function(c){
   var on=c.getAttribute("data-t")===act;
   if(on!==c.classList.contains("on")){c.classList.toggle("on",on);if(on){var n=c.parentNode;try{n.scrollTo({left:c.offsetLeft-n.clientWidth/2+c.clientWidth/2,behavior:"smooth"})}catch(e){}}}

@@ -2,7 +2,7 @@
 
 Ghazali's reference app brings together the Unani works, Afghan medicinal plants and modern food entries. This README is the starting point for maintainers and coding agents.
 
-> **Production hold:** This checkout is not yet a complete mirror of the live Cloudflare app and dashboard. Do not deploy it wholesale. The live app contains later catalogue, image and nutrition fixes; the checked-out asset bundle must not replace it. See [Release safety](docs/production-release-safety.md).
+> **Release safeguard:** For the public app, this checkout records the verified Worker #714, its recovered public app files, and matching routing. Cloudflare does not expose the complete original asset manifest, so this is not proof of whole-release parity; the website and dashboard are separate. The app build watches only app paths and can upload a candidate, not publish it automatically. Do not deploy this checkout wholesale. See [Release safety](docs/production-release-safety.md).
 
 ## Which surface are you changing?
 

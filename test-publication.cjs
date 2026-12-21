@@ -18,7 +18,11 @@ context.applyHerbs([record('T100')]);assert.equal(context.H.filter(context.isPub
 context.applyHerbs([]);assert.equal(context.H.filter(context.isPublished).length,0,'removed records hidden');
 console.log('Passed: approval, four-language completeness, index exclusion, old cache filtering, withdrawal and republication.');
 
-const syncCode=firebase.slice(firebase.indexOf('function decodeCataloguePage'),firebase.indexOf('function openCatalogueDB'));
+const worker=fs.readFileSync('backend/worker.js','utf8');
+const catalogueDeclaration=worker.split('\n').find(line=>line.startsWith('const GK_INCREMENTAL_CATALOGUE='));
+assert(catalogueDeclaration, 'Worker serves the current incremental catalogue bundle');
+const catalogue=JSON.parse(catalogueDeclaration.slice(catalogueDeclaration.indexOf('=')+1).replace(/;\s*$/, ''));
+const syncCode=catalogue.slice(catalogue.indexOf('function decodeCataloguePage'),catalogue.indexOf('function openCatalogueDB'));
 const shown=[],downloads=[];
 let fail=false;
 const sync=vm.createContext({

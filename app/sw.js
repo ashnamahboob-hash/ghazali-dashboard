@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v126-history-v3';
+const VERSION = 'gk-shell-v157-afghan-spelling';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -9,7 +9,7 @@ const SHELL = [
   './',
   'index.html',
   'app.html',
-  'accounts.js?v=11',
+  'accounts.js?v=14',
   'account-utils.mjs',
   'ghazali-gemini.js?v=10',
   'ghazali_all_100_plants_final.json',
@@ -22,44 +22,50 @@ const SHELL = [
   'icon-maskable-512.png',
   // Split app shell: styles, data chunks, and JavaScript modules.
   'data/images.js',
+  'data/md0002-fruit.png',
+  'data/modern-categories/fruit.png?v=2',
+  'data/modern-categories/vegetable.png?v=2',
+  'data/modern-categories/grain.png?v=2',
+  'data/modern-categories/medicinal.png?v=2',
+  'website-assets/gk-naskh-arabic.woff2',
   ...SCENE_PHOTOS,
   'hero-scenes/credits.html',
   'website-assets/taj-mufradat-banner-v4.webp',
   'website-assets/ibn-al-baytar-banner-v2.webp',
   'data/book-shell.js',
   'data/afghan-embed.js',
-  'css/base.css?v=25',
+  'css/base.css?v=29',
   'css/theme-palette.css?v=1',
   'css/brand-motion.css?v=2',
   'js/brand-motion.js?v=2',
   'css/mint-lens.css',
-  'css/afghan-plants.css?v=4',
-  'css/account-v2.css?v=3',
+  'css/afghan-reader-v2.css',
+  'css/account-v2.css?v=6',
   'css/settings.css?v=3',
-  'css/book-design.css?v=26',
+  'css/book-design.css?v=39',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
-  'js/core.js?v=58',
-  'js/account-v2.js?v=7',
+  'js/core.js?v=60',
+  'js/account-v2.js?v=12',
   'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=15',
   'js/plantnet-id.js?v=3',
   'js/entry-names.js',
-  'js/firebase-dashboard.js?v=27',
+  'js/firebase-dashboard.js?v=29',
   'js/settings-modern.js?v=7',
   'js/hardware-back.js?v=2',
-  'js/afghan-plants.js?v=6',
+  'js/afghan-reader-v3.js',
   'data/molecules.js?v=2',
-  'js/book-design.js?v=38',
+  'js/book-design-ps60.js?v=60',
   'js/taj-chem-sheet.js?v=1',
   // Cache this independent section for direct home-screen navigation.
   'mufrad-aza/index.html',
   'mufrad-aza/styles.css?v=9',
   'mufrad-aza/theme-init.js?v=1',
-  'mufrad-aza/gate.js?v=2',
+  'mufrad-aza/gate.js?v=4',
   'mufrad-aza/data.js',
   'mufrad-aza/sabir-data.js',
-  'mufrad-aza/app.js?v=30'
+  'mufrad-aza/app.js?v=32'
 ];
 
 const local = path => new URL(path, self.registration.scope);
@@ -72,9 +78,9 @@ const BOOK_NAVIGATION = new Set([
   local('mufrad-aza').pathname, local('mufrad-aza/').pathname, local('mufrad-aza/index.html').pathname
 ]);
 const CRITICAL = new Set([
-  'app.html','css/base.css?v=25','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
-  'js/core.js?v=58','data/images.js','data/book-shell.js','js/entry-names.js',
-  'js/improvements-v2.js?v=15','js/firebase-dashboard.js?v=27','js/mint-lens-init.js',
+  'app.html','css/base.css?v=29','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
+  'js/core.js?v=60','data/images.js','data/book-shell.js','js/entry-names.js',
+  'js/improvements-v2.js?v=15','js/firebase-dashboard.js?v=29','js/mint-lens-init.js',
   'ghazali-logo-256-v1.webp'
 ]);
 
@@ -135,8 +141,8 @@ self.addEventListener('fetch', event => {
   // Leave authenticated API and external requests to the network.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/v1/')) return;
 
-  if (request.mode === 'navigate' && ((APP_NAVIGATION.has(url.pathname) || (self.location.hostname==="app.ghazalikhazana.com" && /^\/(?:(?:ps|fa|ur|en)\/)?unani-history(?:\/[a-z0-9-]{1,64})?\/?$/i.test(url.pathname))) || BOOK_NAVIGATION.has(url.pathname))) {
-    const cacheKey = (APP_NAVIGATION.has(url.pathname) || (self.location.hostname==="app.ghazalikhazana.com" && /^\/(?:(?:ps|fa|ur|en)\/)?unani-history(?:\/[a-z0-9-]{1,64})?\/?$/i.test(url.pathname))) ? APP_DOCUMENT : BOOK_DOCUMENT;
+  if (request.mode === 'navigate' && (APP_NAVIGATION.has(url.pathname) || BOOK_NAVIGATION.has(url.pathname))) {
+    const cacheKey = APP_NAVIGATION.has(url.pathname) ? APP_DOCUMENT : BOOK_DOCUMENT;
     event.respondWith((async () => {
       const cache = await caches.open(VERSION);
       const saved = await cache.match(cacheKey);
@@ -184,8 +190,4 @@ self.addEventListener('fetch', event => {
       )
     )
   );
-});
-
-self.addEventListener('message',event=>{
- if(event.data?.type==='gk-app-release'&&event.ports?.length===1)event.ports[0].postMessage({release:VERSION});
 });

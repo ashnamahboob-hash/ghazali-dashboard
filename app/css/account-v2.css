@@ -79,3 +79,31 @@ html[dir=rtl] .a2-in select{background-position:20px 50%,14px 50%}
 .a2 #a2-profile-form>.a2-intro{margin:0}
 .a2-profile-actions{display:grid;gap:8px}
 .a2 #a2-profile-form:not([hidden])+.a2-status:not(:empty){margin-top:10px}
+
+/* Public account: one task at a time, with text links for alternate routes. */
+.a2-access{max-width:520px;margin-inline:auto}
+.a2-access .a2-hero{padding-block:21px 17px}
+.a2-access .a2-card{padding-block:18px}
+.a2-access .acct-help{margin:0 0 14px;line-height:1.65}
+.a2-access-links{margin-block-start:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.a2-access-links .a2-link{width:auto;min-height:44px;margin:0;padding-inline:0}
+.a2-access-links .a2-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.a2-delete{--delete-ink:#912936;--delete-bg:#fff9f8;--delete-line:#e6bec3;--delete-icon:#f9e7e9;display:grid;gap:8px;margin-block-start:2px}
+.a2-delete-open{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;width:100%;padding:7px 14px;border:1px solid var(--delete-line);border-radius:16px;background:var(--delete-bg);color:var(--delete-ink);font:inherit;font-weight:750;line-height:1.45;cursor:pointer}
+.a2-delete-icon{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:var(--delete-icon)}
+.a2-delete-open:not(:disabled):hover{background:var(--delete-icon)}
+.a2-delete-open:disabled{opacity:.6;cursor:default}
+.a2-delete [role=status]{margin:0;padding:9px 12px;border-inline-start:2px solid var(--delete-line);border-radius:8px;background:var(--delete-bg);color:var(--delete-ink);font-size:.875rem;line-height:1.6;text-align:start}
+:root:not(:is([data-theme=green],[data-theme=light],[data-theme=sand])) .a2-delete{--delete-ink:#ffbbc1;--delete-bg:#322328;--delete-line:#71434b;--delete-icon:#502d36}
+.a2-delete-dialog{box-sizing:border-box;border:1px solid #ead5d4;border-radius:22px;padding:clamp(16px,5vw,24px);width:min(calc(100% - 32px),440px);max-height:calc(100% - 32px);color:#25312c;background:#fffdfb;text-align:start;box-shadow:0 24px 64px #0a181a4d}
+.a2-delete-dialog::backdrop{background:#12221bb3}
+.a2-delete-dialog h3{margin:0 0 8px;color:#912936;font-size:1.15rem;line-height:1.5}
+.a2-delete-dialog p{margin:0;font-size:.95rem;line-height:1.75}
+.a2-delete-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:18px 0 0}
+.a2-delete-actions button{font:inherit;min-height:46px;font-weight:700;padding:9px 12px;border-radius:12px;line-height:1.45}
+.a2-delete-actions .a2-ghost{border:1px solid #c9d4ce;color:#273e34;background:#f3f7f3}
+.a2-delete-actions .a2-ghost:hover{background:#e7eee8}
+.a2-delete-confirm{border:1px solid transparent;background:#992c38;color:white;cursor:pointer}
+.a2-delete-confirm:hover{background:#7f2130}
+.a2-delete button:focus-visible,.a2-delete-dialog button:focus-visible{outline:2px solid #a93b49;outline-offset:3px}

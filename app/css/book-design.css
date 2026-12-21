@@ -351,3 +351,167 @@
 .bk.ibn-reader .bk-refs.bk-ibn-refs{margin:0}
 @media(min-width:601px){.bk.ibn-reader .bk-main{padding-inline:18px}}
 @media(max-width:360px){.bk.ibn-reader .bk-main{padding-inline:8px}.bk.ibn-reader .bk-photos{padding-inline:6px}.bk.ibn-reader .bk-ibn-photo-panel .ps-row{gap:4px}}
+
+/* Food catalogue cards; show different units as values, not misleading percentage bars. */
+.bk .gk-food-hero img{display:block;width:100%;height:auto}.bk .gk-food-hero figcaption{font-size:.85em;padding:.6rem;text-align:center}.bk .gk-food-basis{font-size:.92em;color:var(--bk-muted);margin:.55rem 0}.bk .gk-food-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;list-style:none;padding:0;margin:.7rem 0}.bk .gk-food-grid li{border:1px solid var(--bk-border);border-radius:15px;background:var(--bk-card);padding:.68rem;display:grid;gap:.3rem;min-width:0}.bk .gk-food-grid li svg{width:24px;height:24px;color:var(--bk-green)}.bk .gk-food-grid li span{font-size:.94em;line-height:1.45;overflow-wrap:anywhere}.bk .gk-food-grid li strong{font-size:1.26em;color:var(--bk-green);line-height:1.28}.bk .gk-food-grid li small{font-size:.62em;font-weight:600;color:var(--bk-muted)}
+
+/* Expanded fruit entry: information stays visible at every screen size. */
+.bk .gk-pom-story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.66rem;margin:.75rem 0}.bk .gk-pom-mini{padding:.75rem .8rem;border:1px solid var(--bk-border);border-radius:15px;background:var(--bk-card);min-width:0}.bk .gk-pom-mini h3{display:flex;align-items:center;gap:.45rem;color:var(--bk-green);font-size:1.04em;line-height:1.4;margin:0 0 .4rem}.bk .gk-pom-mini h3 .md-icon{width:1.16em;height:1.16em;flex:none}.bk .gk-pom-mini p{margin:0;line-height:1.72;font-size:.95em}.bk .gk-pom-cite{display:inline-block;margin-top:.36rem;font-size:.82em;line-height:1.5;text-underline-offset:.16em}.bk #bk-food-varieties,.bk #bk-food-edible,.bk #bk-food-storage{scroll-margin-top:115px}.bk #bk-food-sources .gk-ref-list{margin-top:.55rem}.bk .gk-food-hero img{aspect-ratio:960/639;object-fit:contain}
+
+/* A food-first reader, scoped to the pomegranate pilot. */
+.bk.gk-pom-reader .bk-main{gap:clamp(12px,3vw,20px)}
+.bk.gk-pom-reader .bk-title{padding-block-end:0;gap:4px}
+.bk.gk-pom-reader .gk-pom-intro{margin:2px 0 0;color:var(--bk-muted);font-size:.92em;line-height:1.55}
+.bk.gk-pom-reader .gk-food-hero{margin:0;overflow:hidden;border-radius:20px;background:#563531}
+.bk.gk-pom-reader .gk-food-hero img{width:100%;height:auto;max-height:330px;object-fit:contain}
+.bk.gk-pom-reader .bk-sec-head small{display:none}
+.bk.gk-pom-reader .bk-sec-head h2{line-height:1.45}
+.bk.gk-pom-reader .gk-pom-basis{justify-self:start;display:inline-block;margin:0;padding:5px 10px;border:1px solid var(--bk-border);border-radius:8px;font-weight:700}
+.bk.gk-pom-reader .gk-pom-nutrients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bk.gk-pom-reader .gk-pom-nutrient{min-width:0;background:var(--bk-card);border:1px solid var(--bk-border);border-radius:14px;padding:10px 11px}
+.bk.gk-pom-reader .gk-pom-nutrient-2{grid-column:1/-1}
+.bk.gk-pom-reader .gk-pom-nutrient h3,.bk.gk-pom-reader .gk-pom-recipe h3{display:flex;align-items:center;gap:7px;margin:0 0 6px;font-size:1em;line-height:1.45;color:var(--bk-green)}
+.bk.gk-pom-reader .gk-pom-nutrient h3 .md-icon,.bk.gk-pom-reader .gk-pom-recipe h3 .md-icon{inline-size:1.1em;block-size:1.1em;flex:none}
+.bk.gk-pom-reader .gk-pom-nutrient dl{margin:0}
+.bk.gk-pom-reader .gk-pom-nutrient dl div{display:flex;justify-content:space-between;align-items:baseline;gap:2px 8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--bk-border)}
+.bk.gk-pom-reader .gk-pom-nutrient dt{font-size:.89em}
+.bk.gk-pom-reader .gk-pom-nutrient dd{margin:0;font-size:.81em;color:var(--bk-muted)}
+.bk.gk-pom-reader .gk-pom-nutrient dd strong{font-variant-numeric:tabular-nums;font-size:1.35em;color:var(--bk-text)}
+.bk.gk-pom-reader .gk-pom-benefits,.bk.gk-pom-reader .gk-pom-recipe ul{margin:0;padding-inline-start:1.25em;display:grid;gap:4px;line-height:1.65}
+.bk.gk-pom-reader .gk-pom-benefits li::marker,.bk.gk-pom-reader .gk-pom-recipe li::marker{color:var(--bk-green)}
+.bk.gk-pom-reader .gk-pom-serving,.bk.gk-pom-reader .gk-pom-recipe p{margin:0;line-height:1.65}
+.bk.gk-pom-reader .gk-pom-recipe{padding:12px;border:1px solid var(--bk-border);background:var(--bk-card);border-radius:14px}
+.bk.gk-pom-reader .gk-pom-recipe p{margin-top:8px;border-top:1px solid var(--bk-border);padding-top:8px}
+.bk.gk-pom-reader .gk-pom-hygiene{padding-inline-start:10px;border-inline-start:2px solid var(--bk-border)}
+.bk.gk-pom-reader .gk-pom-hygiene h3,.bk.gk-pom-reader .gk-pom-hygiene p{margin:.25rem 0;font-size:.92em}
+.bk.gk-pom-reader .gk-pom-refs summary{min-height:44px;padding-block:9px;cursor:pointer;font-weight:750;color:var(--bk-green)}
+.bk.gk-pom-reader .gk-pom-refs details>div{border-top:1px solid var(--bk-border);padding-top:8px;overflow-wrap:anywhere}
+@media(min-width:650px){.bk.gk-pom-reader .gk-pom-nutrients{grid-template-columns:repeat(3,minmax(0,1fr))}.bk.gk-pom-reader .gk-pom-nutrient-2{grid-column:auto}}
+@media(max-width:350px){.bk.gk-pom-reader .gk-pom-nutrient{padding-inline:8px}.bk.gk-pom-reader .gk-pom-nutrient dl div{gap:2px 5px}}
+
+/* Continuous, labeled rows replace ragged and sometimes ambiguous two-column cards. */
+.bk.gk-pom-reader .gk-pom-rows,.bk.gk-pom-reader .gk-pom-steps{margin:0;padding:0;border:1px solid var(--bk-border);border-radius:14px;background:var(--bk-card);min-width:0}
+.bk.gk-pom-reader .gk-pom-rows>div,.bk.gk-pom-reader .gk-pom-steps>li{padding:10px 12px}
+.bk.gk-pom-reader .gk-pom-rows>div+div,.bk.gk-pom-reader .gk-pom-steps>li+li{border-top:1px solid var(--bk-border)}
+.bk.gk-pom-reader .gk-pom-rows dt,.bk.gk-pom-reader .gk-pom-steps h3{margin:0 0 2px;color:var(--bk-green);font-size:.98em;font-weight:780;line-height:1.45}
+.bk.gk-pom-reader .gk-pom-rows dd,.bk.gk-pom-reader .gk-pom-steps p{margin:0;line-height:1.65;font-size:.94em;overflow-wrap:anywhere}
+.bk.gk-pom-reader .gk-pom-steps{list-style:none;counter-reset:gk-pom-step}
+.bk.gk-pom-reader .gk-pom-steps>li{counter-increment:gk-pom-step;position:relative;padding-inline-start:44px}
+.bk.gk-pom-reader .gk-pom-steps>li::before{content:counter(gk-pom-step);position:absolute;inset-inline-start:11px;top:11px;display:grid;place-items:center;inline-size:23px;block-size:23px;border:1px solid var(--bk-border);border-radius:8px;color:var(--bk-green);font:700 .77em/1 system-ui;font-variant-numeric:tabular-nums}
+
+/* Warm, branded stage for the transparent app illustration; keep dark mode readable. */
+.bk.gk-pom-reader .gk-pom-cutout{padding:9px 16px 5px;background:#f7f3e7;border:1px solid #e6deca;border-radius:20px;box-shadow:none}
+.bk.gk-pom-reader[data-paper=night] .gk-pom-cutout{background:#263b32;border-color:#536558}
+.bk.gk-pom-reader .gk-pom-cutout img{width:100%;height:auto;max-height:250px;aspect-ratio:3/2;object-fit:contain;display:block;margin:auto}
+.bk.gk-pom-reader .gk-pom-mizaj-note{margin:0 0 3px;color:var(--bk-muted);font-size:.92em;line-height:1.55}
+.bk.gk-pom-reader #bk-food-mizaj .gk-pom-rows{border-inline-start:3px solid #b09143}
+
+/* Food entry template based on the owner's four-tab, emerald-and-gold demo. */
+.bk.md-monograph.gk-pom-reader{--bk-paper:#f8f6ef;--bk-paper-a:#f8f6ef;--bk-card:#fff;--bk-text:#1f2933;--bk-muted:#536359;--bk-border:#e5dfd0;--bk-track:#ede5d3;--bk-green:#064e3b;--bk-green-soft:#e6f1ed;--bk-gold:#9a701e;--bk-on:#fff;--gk-pom-gold:#d4af37;--gk-pom-warm:#f4ecda;--gk-pom-banner:#e6f1ed}
+.bk.md-monograph.gk-pom-reader[data-paper=night]{--bk-paper:#14241f;--bk-paper-a:#14241f;--bk-card:#1c3028;--bk-text:#f6f1e4;--bk-muted:#bed2c6;--bk-border:#3c554a;--bk-track:#354b41;--bk-green:#a4e1c4;--bk-green-soft:#28463b;--bk-gold:#eed178;--bk-on:#18362a;--gk-pom-warm:#43412f;--gk-pom-banner:#264137}
+.gk-pom-reader .bk-bar{background:#064e3b;color:#fff;border-bottom:1px solid #d4af3766;padding:8px 11px}
+.gk-pom-reader .bk-ttl h1{color:#fff;font-size:15px}.gk-pom-reader .bk-ttl p{color:#f4ecda}
+.gk-pom-reader .bk-bar .bk-btn,.gk-pom-reader .bk-bar .bk-sz{background:#115b47!important;color:#fff9e8;border-color:#96b6a370!important}
+.gk-pom-reader .bk-bar .bk-sz button,.gk-pom-reader .bk-bar .bk-sz span{color:#fff9e8}
+.gk-pom-reader .bk-bar .bk-fav{color:#f6d675}
+.gk-pom-reader .bk-nav{border:0;gap:5px;padding:6px 9px}
+.gk-pom-reader .bk-chip{min-height:36px;font-size:.74rem;background:var(--bk-card);padding:4px 8px!important;color:var(--bk-text)}
+.gk-pom-reader .bk-prog i{background:var(--gk-pom-gold)}
+.bk.md-monograph.gk-pom-reader .bk-main{padding:10px 11px 12px;gap:11px}
+.gk-pom-reader .gk-pom-overview{padding:12px;border:1px solid var(--bk-border);border-radius:17px;background:linear-gradient(115deg,var(--gk-pom-warm),var(--bk-paper) 47%,var(--gk-pom-banner));min-width:0}
+.gk-pom-reader .gk-pom-overview-top{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:4px}
+.gk-pom-reader .gk-pom-identity{min-width:0}
+.gk-pom-reader .gk-pom-identity h2{color:var(--bk-green);font-size:clamp(34px,9vw,52px);font-weight:850;line-height:1.2;margin:4px 0}
+.gk-pom-reader .gk-pom-latin{font-size:.74rem;color:var(--bk-muted);line-height:1.38;text-align:start;margin:0;overflow-wrap:anywhere}
+.gk-pom-reader .gk-pom-overview .gk-pom-cutout{padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.gk-pom-reader .gk-pom-overview .gk-pom-cutout img{width:100%;height:auto;max-height:none;filter:drop-shadow(0 5px 5px #683e2a38)}
+.gk-pom-reader .gk-pom-overview-intro{margin:9px 0 7px;padding:6px 8px;background:var(--bk-card);border:1px solid var(--bk-border);border-radius:9px;font-size:.84em;line-height:1.55}
+.gk-pom-reader .gk-pom-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+.gk-pom-reader .gk-pom-facts div{min-width:0;padding:5px 4px;background:var(--bk-card);border:1px solid var(--bk-border);border-radius:9px;text-align:center;line-height:1.4}
+.gk-pom-reader .gk-pom-facts dt{color:var(--bk-muted);font-size:.68rem}.gk-pom-reader .gk-pom-facts dd{margin:3px 0 0;color:var(--bk-green);font-weight:750;font-size:.73rem;overflow-wrap:anywhere}
+.bk.gk-pom-reader .gk-pom-card{display:block;min-width:0;border:1px solid var(--bk-border);border-radius:15px;background:var(--bk-card)}
+.gk-pom-reader .gk-pom-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:45px;padding:8px 11px;color:var(--bk-green)}
+.gk-pom-reader summary.gk-pom-card-head{cursor:pointer;list-style:none}
+.gk-pom-reader summary.gk-pom-card-head::-webkit-details-marker{display:none}
+.gk-pom-reader .gk-pom-card-head h2{display:flex;align-items:center;gap:6px;font-size:1em;font-weight:800;line-height:1.45;margin:0}
+.gk-pom-reader .gk-pom-card-head .md-icon{width:1.06em;height:1.06em;flex:none}
+.gk-pom-reader .gk-pom-disclosure{display:grid;place-items:center;flex:0 0 25px;height:25px;border:1px solid var(--bk-border);border-radius:50%;font:700 .95rem/1 system-ui}
+.gk-pom-reader .gk-pom-disclosure:before{content:'+'}.gk-pom-reader details[open]>.gk-pom-card-head .gk-pom-disclosure:before{content:'−'}
+.gk-pom-reader .gk-pom-card-body{display:grid;gap:8px;padding:8px 11px 11px;border-top:1px solid var(--bk-border)}
+.gk-pom-reader .gk-pom-nutri-top{display:flex;gap:5px 8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.bk.gk-pom-reader .gk-pom-basis{padding:0;border:0;font-size:.79em}
+.gk-pom-reader .gk-pom-mode{display:flex;padding:2px;gap:2px;border-radius:10px;border:1px solid var(--bk-border);background:var(--bk-paper)}
+.gk-pom-reader .gk-pom-mode button{min-height:36px;border-radius:7px;padding:3px 8px;font-size:.75rem;font-weight:700}
+.gk-pom-reader .gk-pom-mode button[aria-pressed=true]{background:var(--bk-green);color:var(--bk-on)}
+.gk-pom-reader .gk-pom-quick-nutrients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0;list-style:none}
+.gk-pom-reader .gk-pom-quick-nutrients[hidden],.gk-pom-reader .gk-pom-full-nutrients[hidden]{display:none!important}
+.gk-pom-reader .gk-pom-quick-nutrients li{display:flex;gap:6px;align-items:start;min-width:0;padding:7px;border-radius:10px;background:var(--bk-paper);border:1px solid var(--bk-border)}
+.gk-pom-reader .gk-pom-quick-nutrients svg{width:18px;height:18px;flex:none;color:var(--bk-green);margin-top:3px}
+.gk-pom-reader .gk-pom-quick-nutrients span,.gk-pom-reader .gk-pom-quick-nutrients strong{display:block;line-height:1.4}
+.gk-pom-reader .gk-pom-quick-nutrients span{font-size:.81em;color:var(--bk-muted)}
+.gk-pom-reader .gk-pom-quick-nutrients strong{color:var(--bk-green);font-size:1.13em}
+.gk-pom-reader .gk-pom-quick-nutrients small{font-size:.65em;font-weight:600;white-space:nowrap}
+.gk-pom-reader .gk-pom-recipe{background:var(--bk-green-soft)}
+.gk-pom-reader .gk-pom-variety-table{border:1px solid var(--bk-border);border-radius:9px;border-spacing:0;overflow:hidden;font-size:.83em;width:100%;table-layout:fixed;text-align:start}
+.gk-pom-reader .gk-pom-variety-table th,.gk-pom-reader .gk-pom-variety-table td{padding:6px 7px;line-height:1.55;text-align:start;overflow-wrap:anywhere}
+.gk-pom-reader .gk-pom-variety-table thead th{background:var(--bk-green);color:var(--bk-on)}
+.gk-pom-reader .gk-pom-variety-table thead th:first-child{width:30%}
+.gk-pom-reader .gk-pom-variety-table tbody th{color:var(--bk-green);font-weight:750}
+.gk-pom-reader .gk-pom-variety-table tbody tr+tr>*{border-top:1px solid var(--bk-border)}
+.gk-pom-reader .gk-pom-refs{margin:0;padding:1px 11px;background:var(--bk-card);border:1px solid var(--bk-border);border-radius:13px}
+.gk-pom-reader .gk-pom-mode button:focus-visible,.gk-pom-reader summary:focus-visible,.gk-pom-reader .bk-chip:focus-visible{outline:2px solid var(--bk-gold);outline-offset:2px}
+
+/* Reader typography: local Naskh for Pashto and Persian; preserve the other languages. */
+@font-face{font-family:"Ghazali Naskh";src:url("../website-assets/gk-naskh-arabic.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]){
+ font-family:"Ghazali Naskh","Noto Naskh Arabic",Tahoma,serif;
+ font-size:var(--bk-fs,17px);font-weight:500;line-height:1.75;
+}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .bk-ttl h1{font-size:1.1em;font-weight:700;line-height:1.3}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .bk-ttl p{font-size:.77em;line-height:1.35}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .bk-chip{font-size:.82em;line-height:1.35;font-weight:600}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-mode button{font-size:.84em;line-height:1.35;font-weight:700}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-identity h2{font-size:2.75em;line-height:1.19;font-weight:700}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-facts dt{font-size:.78em;line-height:1.42}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-facts dd{font-size:.83em;font-weight:700;line-height:1.45}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-card-head h2{font-size:1.14em;font-weight:700;line-height:1.45}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) :is(.gk-pom-overview-intro,.gk-pom-mizaj-note,.gk-pom-rows dd,.gk-pom-steps p,.gk-pom-variety-table){font-size:.97em;line-height:1.65}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) :is(.gk-pom-rows dt,.gk-pom-steps h3,.gk-pom-nutrient h3,.gk-pom-recipe h3,.gk-pom-refs summary){font-size:1.03em;font-weight:700}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-quick-nutrients span{font-size:.94em}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) .gk-pom-latin{font:500 .72em/1.48 system-ui,sans-serif}
+.bk.gk-pom-reader:is([lang=ps],[lang=fa]) bdi{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+
+/* Keep the selected quick-navigation label legible in both paper themes. */
+.bk.gk-pom-reader .bk-nav .bk-chip.on{color:var(--bk-on);box-shadow:inset 0 0 0 1px var(--bk-green);font-weight:700}
+.bk.gk-pom-reader .gk-pom-world-label{margin:0 0 .65rem;color:var(--bk-muted)}
+.bk.gk-pom-reader .gk-pom-world-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:.55rem}
+.bk.gk-pom-reader .gk-pom-world-list li{display:flex;align-items:center;gap:.55em;padding:.48em .65em;border:1px solid var(--bk-border);border-radius:11px;background:var(--bk-paper)}
+.bk.gk-pom-reader .gk-pom-world-list li span{display:grid;place-items:center;flex:none;width:1.65em;height:1.65em;border-radius:50%;color:var(--bk-on);background:var(--bk-green);font-weight:750}
+.bk.gk-pom-reader .gk-pom-world-list li strong{color:var(--bk-text)}
+
+/* Food roles: amount stays beside the nutrient; its explanation has a full line. */
+.bk.md-monograph .gk-micro-basis{margin:0 0 .65rem}
+.bk.md-monograph .gk-micro-card{border:1px solid var(--bk-border);border-radius:12px;overflow:hidden;margin:0 0 .75rem;background:var(--bk-card)}
+.bk.md-monograph .gk-micro-card h3{display:flex;align-items:center;gap:.45em;margin:0;padding:.48em .7em;background:var(--bk-green-soft);color:var(--bk-green);font-size:1em}
+.bk.md-monograph .gk-micro-card dl{margin:0;padding:0 .72em}
+.bk.md-monograph .gk-micro-row{padding:.52em 0;line-height:1.55}
+.bk.md-monograph .gk-micro-row+.gk-micro-row{border-top:1px solid var(--bk-border)}
+.bk.md-monograph .gk-micro-row dt{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.08em .55em;color:var(--bk-green)}
+.bk.md-monograph .gk-micro-row dt span{font-size:.82em;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.bk.md-monograph .gk-micro-row dd{margin:.16em 0 0;color:var(--bk-text);font-size:.92em}
+
+/* Shared modern food and medicinal reader. No-image overview keeps its full width. */
+.bk.gk-pom-reader .gk-pom-overview-top.gk-food-no-photo{grid-template-columns:minmax(0,1fr)}
+.bk.gk-pom-reader .gk-pom-overview-top.gk-food-no-photo .gk-pom-identity{max-width:none}
+.bk.gk-pom-reader .gk-pom-facts:empty{display:none}
+.bk.gk-pom-reader .gk-food-production{list-style:none;display:grid;gap:.6rem;margin:.5rem 0;padding:0}
+.bk.gk-pom-reader .gk-food-production li{background:var(--bk-paper);border:1px solid var(--bk-border);border-radius:10px;padding:.5em .72em;min-width:0}
+.bk.gk-pom-reader .gk-food-production li>div{display:flex;justify-content:space-between;align-items:center;gap:.6em;color:var(--bk-text)}
+.bk.gk-pom-reader .gk-food-production li>span{display:block;block-size:.31rem;margin-top:.35rem;background:var(--bk-track);border-radius:1em;overflow:hidden}
+.bk.gk-pom-reader .gk-food-production li>span>i{display:block;block-size:100%;background:var(--bk-green);border-radius:1em}
+.bk.gk-pom-reader .gk-food-production bdi{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--bk-green)}
+.bk.gk-pom-reader .gk-pom-overview .bk-photos{min-width:0}
+
+/* Room for the edible part and its own foliage, with an uncropped cutout. */
+.gk-pom-reader .gk-pom-overview-top.gk-food-leaf-layout{grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr)}
+.gk-pom-reader .gk-food-leaf-layout .gk-pom-latin{overflow-wrap:anywhere;line-height:1.4}
