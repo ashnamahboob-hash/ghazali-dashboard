@@ -1,7 +1,7 @@
 /* Shared publication rules for admin and public app. No record mutations. */
 const policy = (function createPolicy(){
   const langs=['ps','fa','ur','en'], legacy=['mzj','mhy','khs','use','mzr'], modern=['mhy','part','use','mzr','refs'];
-  const tm=c=>/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(c||''),ib=c=>/^IB\d{4,}$/.test(c||''),md=c=>/^MD\d{4,}$/.test(c||'');
+  const tm=c=>/^TM-(PL|AN|MN|OL|MF)-\d{4}$/.test(c||''),ib=c=>/^IB(?:-[TAMOFS])?\d{4,}$/.test(c||''),md=c=>/^MD\d{4,}$/.test(c||'');
   const text=v=>Array.isArray(v)?v.some(x=>text(typeof x==='string'?x:x&&x.text)):typeof v==='string'&&v.trim().length>0;
   const normalize=v=>String(v??'').trim().replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632)));
   function validTajPages(value){
@@ -16,11 +16,12 @@ const policy = (function createPolicy(){
   function quality(h){
     const per={}, missing=[];
     if(!h)return {red:1,per,missing:['record']};
-    if(tm(h.code)?!validTajPages(h.pages):!text(String(h.pages??'')))missing.push('pages');
+    if(!md(h.code)&&(tm(h.code)?!validTajPages(h.pages):!text(String(h.pages??''))))missing.push('pages');
     if(tm(h.code)&&(typeof h.names?.ur!=='string'||!text(h.names.ur)))missing.push('names.ur');
+    if(ib(h.code)&&!text(h.names?.ar||h.originalName))missing.push('names.ar');
     for(const l of langs){
       let n=0;
-      if(!tm(h.code)&&!text(h.names?.[l])){missing.push('names.'+l);n++;}
+      if(!tm(h.code)&&!ib(h.code)&&!text(h.names?.[l])){missing.push('names.'+l);n++;}
       for(const k of keys(h))if(!text(h.fields?.[l]?.[k])){missing.push('fields.'+l+'.'+k);n++;}
       per[l]=n;
     }

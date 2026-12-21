@@ -141,13 +141,127 @@ function clientBulkEditorial(){
  return {draw,filter:rows=>active==='unpublish'&&book===libraryBook?rows.filter(([code])=>publicCodes.has(code)):rows};
 }
 
+function clientTajPhotoReview(){
+function gkCanReviewTajPhotos(){
+ return auth.currentUser?.role==='owner'&&canWrite()&&libraryBook==='taj';
+}
+function gkWholePhotoCandidate(rows){
+ const mains=(Array.isArray(rows)?rows:[]).filter(i=>i?.label==='بشپړ بوټی');
+ return mains.length===1&&mains[0].pending&&/^[0-9a-f-]{36}$/.test(mains[0].id)&&mains[0].order===0?mains[0]:null;
+}
+async function gkTajPhotoRequest(path,data){
+ const r=await fetch(path,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(25000),...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
+ if(!r.ok)throw Error('photo_request_'+r.status);
+ return await r.json();
+}
+async function gkOpenWholePhotoReview(){
+ if(!gkCanReviewTajPhotos()||document.getElementById('gk-whole-review'))return;
+ const d=document.createElement('dialog');d.id='gk-whole-review';d.dir='rtl';d.setAttribute('aria-labelledby','gk-whole-review-title');
+ d.innerHTML='<header><h2 id="gk-whole-review-title">د بشپړو بوټو عکسونه</h2><button type="button" data-close aria-label="کړکۍ بنده کړه">×</button></header><p>جلا عکسونه او د مدخل متن نه بدلېږي.</p><p data-status role="status" aria-live="polite">عکسونه راټولېږي…</p><div data-grid></div><fieldset hidden><legend>د ټاکلو عکسونو د خپرولو اجازه</legend><p>که د یوه عکس اجازه له مخکي ثبت وي، نه بدلېږي. د بې‌سرچینې ټاکلو عکسونو لپاره لاندې معلومات یوازې هغه وخت ولیکئ چي پر ټولو یې سم وي.</p><label>د اجازې ډول<select data-kind><option value="">یوازې له مخکي ثبت سوې اجازې</option><option value="Own work">خپل عکس</option><option value="Permission">د جوړوونکي اجازه</option><option value="AI-generated (ChatGPT)">په چټ‌جي‌پي‌ټي جوړ سوی عکس</option><option value="CC BY 4.0">CC BY 4.0</option><option value="CC BY-SA 4.0">CC BY-SA 4.0</option><option value="CC0 1.0">CC0 1.0</option><option value="Public Domain">عامه ملکیت</option></select></label><label data-extra hidden>جوړوونکی<input data-author maxlength="170"></label><label data-extra hidden>سرچینه یا د اجازې سند<input data-source maxlength="500"></label><label><input type="checkbox" data-rights> تاییدوم چي د ټاکلو عکسونو د خپرولو اجازه سمه ده.</label></fieldset><footer><button type="button" class="p" data-submit disabled>ټاکلي عکسونه تایید او خپاره کړه</button></footer>';
+ if(!document.getElementById('gk-taj-photo-style')){
+  const css=document.createElement('style');css.id='gk-taj-photo-style';css.textContent=`
+#gk-whole-review{width:min(94vw,780px);max-height:90vh;overflow:auto;border:1px solid #b0c6bb;border-radius:16px;padding:16px;background:#fff;color:#16382e}
+#gk-whole-review::backdrop{background:#0d2a25a8}
+#gk-whole-review header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#gk-whole-review h2{margin:0;font-size:1.2rem}
+#gk-whole-review [data-close]{font-size:1.4rem;min-width:42px;min-height:42px}
+#gk-whole-review [data-status]{font-weight:700}
+#gk-whole-review [data-grid]{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+#gk-whole-review [data-grid] label{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:8px;border:1px solid #d3e1da;border-radius:10px;cursor:pointer}
+#gk-whole-review [data-grid] input{grid-column:2;grid-row:2;min-width:20px;height:20px;margin:0}
+#gk-whole-review [data-grid] img{grid-column:1/-1;grid-row:1;width:100%;aspect-ratio:8/5;object-fit:contain;background:#f3f7f4}
+#gk-whole-review [data-grid] small{grid-column:1/-1}
+#gk-whole-review fieldset{display:grid;gap:10px;margin:14px 0;padding:12px;border:1px solid #b0c6bb;border-radius:12px}
+#gk-whole-review select,#gk-whole-review input:not([type=checkbox]){display:block;width:100%;margin-top:4px}
+#gk-whole-review footer{display:flex;justify-content:flex-end;position:sticky;bottom:0;padding:6px 0;background:white}
+#gk-whole-review [hidden],#gk-taj-photo-review[hidden]{display:none!important}
+`;document.head.append(css);
+ }
+ document.body.append(d);d.showModal();
+ const q=k=>d.querySelector(k),say=t=>{q('[data-status]').textContent=t},grid=q('[data-grid]'),send=q('[data-submit]'),kind=q('[data-kind]'),rights=q('[data-rights]');let busy=false;
+ const close=()=>{if(!busy)d.close()};q('[data-close]').onclick=close;d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});d.addEventListener('close',()=>d.remove(),{once:true});
+ const rows=[], selected=new Set();
+ const buttonState=()=>{send.disabled=busy||!selected.size||!rights.checked;send.textContent=selected.size?'ټاکلي عکسونه تایید او خپاره کړه ('+selected.size+')':'ټاکلي عکسونه تایید او خپاره کړه'};
+ kind.onchange=()=>{const v=kind.value;q('[data-author]').parentElement.hidden=!v||v===GK_AI_PHOTO.name;q('[data-source]').parentElement.hidden=!v||v==='Own work'||v===GK_AI_PHOTO.name;rights.checked=false;buttonState()};
+ rights.onchange=buttonState;
+ for(const input of [q('[data-author]'),q('[data-source]')])input.oninput=()=>{rights.checked=false;buttonState()};
+ function credit(){
+  const name=kind.value;
+  if(!name)return null;
+  if(name===GK_AI_PHOTO.name)return {...GK_AI_PHOTO,url:'',via:'ai-generated'};
+  return {name,author:q('[data-author]').value.trim(),source:name==='Own work'?'':q('[data-source]').value.trim(),url:'',via:'manual'};
+ }
+ function item(row){
+  const l=document.createElement('label'),c=document.createElement('input'),img=document.createElement('img'),name=document.createElement('span'),status=document.createElement('small');
+  c.type='checkbox';img.loading='lazy';img.decoding='async';img.alt='';img.src='/v1/admin/image?code='+encodeURIComponent(row.code)+'&id='+encodeURIComponent(row.id);
+  name.textContent=(nm(DB[row.code])||row.code)+' · '+row.code;status.textContent=gkPhotoLicenseReady(row.lic)?'اجازه ثبت ده':'اجازه نه ده ثبت سوې';
+  l.append(c,img,name,status);row.checkbox=c;row.caption=status;
+  c.onchange=()=>{if(c.checked)selected.add(row);else selected.delete(row);rights.checked=false;buttonState()};
+  return l;
+ }
+ send.onclick=async()=>{
+  if(!gkCanReviewTajPhotos()||busy||!selected.size||!rights.checked)return;
+  const picked=[...selected],newCredit=credit();
+  if(picked.some(x=>!gkPhotoLicenseReady(x.lic)&&x.lic?.name)){say('ځیني عکسونه نیمګړې سرچینه لري؛ لومړی یې په خپل مدخل کي سمه کړئ.');return;}
+  if(picked.some(x=>!gkPhotoLicenseReady(x.lic)&&!gkPhotoLicenseReady(newCredit))){say('د بې‌اجازې ټاکلو عکسونو معتبره سرچینه او اجازه ولیکئ.');return;}
+  if(!confirm('یوازې دغه ټاکلي '+picked.length+' بشپړ عکسونه به په عام ایپ کي ښکاره سي. خپاره سي؟'))return;
+  busy=true;d.querySelectorAll('input,select').forEach(e=>e.disabled=true);buttonState();let done=0;const failed=[];
+  try{
+   for(const row of picked){
+    try{
+     const latest=gkWholePhotoCandidate((await gkTajPhotoRequest('/v1/admin/images?code='+encodeURIComponent(row.code))).images);
+     if(!latest||latest.id!==row.id||JSON.stringify(latest.lic||{})!==JSON.stringify(row.lic||{}))throw Error('photo_changed');
+     if(!gkPhotoLicenseReady(row.lic)){
+      await gkTajPhotoRequest('/v1/admin/image-update',{code:row.code,id:row.id,patch:{lic:newCredit}});
+      row.lic=newCredit;
+     }
+     await gkPublishSavedPhoto(row.code,row.id);selected.delete(row);row.checkbox.closest('label').remove();done++;
+    }catch(_){failed.push(row.code);row.caption.textContent='خپور نه سو؛ بیا یې وګورئ';}
+    say('خپاره سوي: '+done+' / '+picked.length);
+   }
+   say('خپاره سوي: '+done+(failed.length?' · پاته: '+failed.join('، '):''));
+  }finally{busy=false;d.querySelectorAll('input,select').forEach(e=>e.disabled=false);rights.checked=false;buttonState();gkRefreshPhotos();}
+ };
+ try{
+  const {photoStatus}=await gkTajPhotoRequest('/v1/admin/entries?view=photo-status');
+  const codes=Object.keys(photoStatus||{}).filter(c=>/^TM-PL-\d{4}$/.test(c)&&DB[c]?.status==='approved'&&Number(photoStatus[c]?.pending)>0).sort();
+  let skipped=0,failed=0;
+  for(let i=0;i<codes.length&&d.open;i+=6){
+   const chunk=await Promise.all(codes.slice(i,i+6).map(async code=>{
+    try{const {images}=await gkTajPhotoRequest('/v1/admin/images?code='+encodeURIComponent(code)),x=gkWholePhotoCandidate(images);
+     if(!x){if(images?.filter(img=>img.label==='بشپړ بوټی').length>1)skipped++;return null}
+     return {...x,code}
+    }catch(_){failed++;return null}
+   }));
+   if(!d.open)return;
+   for(const row of chunk.filter(Boolean)){rows.push(row);grid.append(item(row))}
+   say('کتل سوي مدخلونه: '+Math.min(i+6,codes.length)+' / '+codes.length);
+  }
+  q('fieldset').hidden=!rows.length;send.hidden=!rows.length;
+  say((rows.length?'د تایید لپاره '+rows.length+' بشپړ عکسونه':'د ګډ تایید لپاره بشپړ عکس نسته')+(skipped?' · '+skipped+' مدخلونه له څو بشپړو عکسونو سره؛ جلا کتنه غواړي.':'')+(failed?' · '+failed+' مدخلونه ونه لوستل سول.':''));
+ }catch(_){say('عکسونه ونه لوستل سول؛ کړکۍ بنده او بیا خلاصه کړئ.')}
+}
+
+
+ return {draw(){
+  const header=document.querySelector('#app.pro-library .pl-heading .row2');
+  if(!header)return;
+  let button=header.querySelector('#gk-taj-photo-review');
+  if(!button&&gkCanReviewTajPhotos()){
+   button=document.createElement('button');button.id='gk-taj-photo-review';button.type='button';
+   button.textContent='د بشپړو عکسونو تایید';button.onclick=gkOpenWholePhotoReview;header.prepend(button);
+  }
+  if(button)button.hidden=!gkCanReviewTajPhotos();
+ }};
+}
+
 export function withBulkEditorial(markup){
  const table='function plTable(rows){',hook=' plUpdate();if(!cur)',pagination=' const visibleRows=plPaginate(a);';
  const args="action='بندول',cancel='',progress=null",button="yes.onclick=()=>finish(true);foot.append(yes);";
  if([table,hook,pagination,args,button].some(anchor=>markup.split(anchor).length!==2)||!markup.includes('function gkNotice('))throw Error('Bulk editorial dashboard boundary changed');
  return markup.replace(args,"action='بندول',cancel='',alternate='',progress=null")
   .replace(button,"yes.onclick=()=>finish(true);if(alternate){const other=make('button','gkn-cancel',alternate);other.type='button';other.onclick=()=>finish('alternate');foot.append(other)}foot.append(yes);")
-  .replace(table,'const gkBulkEditorial=('+clientBulkEditorial.toString()+')();\n'+table)
-  .replace(hook,' plUpdate();gkBulkEditorial.draw();if(!cur)')
+  .replace(table,'const gkBulkEditorial=('+clientBulkEditorial.toString()+')();\nconst gkTajPhotoReview=('+clientTajPhotoReview.toString()+')();\n'+table)
+  .replace(hook,' plUpdate();gkBulkEditorial.draw();gkTajPhotoReview.draw();if(!cur)')
   .replace(pagination,' const visibleRows=plPaginate(gkBulkEditorial.filter(a));');
 }
