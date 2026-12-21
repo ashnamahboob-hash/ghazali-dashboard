@@ -30,3 +30,14 @@ CREATE TABLE IF NOT EXISTS unani_history_articles (
  CHECK((published_json IS NULL) = (published_at IS NULL))
 );
 ```
+
+### History archive
+Check `PRAGMA table_info(unani_history_articles)` before adding this column. Apply once, only when `lifecycle` is absent, before enabling the archive-aware dashboard release.
+
+```sql
+ALTER TABLE unani_history_articles
+  ADD COLUMN lifecycle TEXT NOT NULL DEFAULT 'active'
+  CHECK(lifecycle IN ('active','archived','restored'));
+```
+
+Archive is an owner action, not a physical deletion. It records the exact former draft and published snapshot in the owner's private audit event, clears the public snapshot, and keeps the draft and R2 covers. Clearing the snapshot protects visibility even if a previous Worker release is restored. Restore brings back an unpublished draft under the same address and order; publishing again always requires an explicit confirmation. Recovery requires both the D1 data and the matching private R2 covers. Test archive, restore, and rollback behavior using fixtures, not live articles.

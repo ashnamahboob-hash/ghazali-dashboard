@@ -152,16 +152,16 @@ export async function unaniHistoryPublic(request,env){
  if(request.method!=='GET'&&!head)return say({error:'method_not_allowed'},405);
  if(p===historyPublicBase+'/articles'){
   // Project only live metadata. Do not fetch draft text or bodies for the index.
-  const r=await env.DB.prepare("SELECT slug,json_extract(published_json,'$.order') AS sort_order,json_extract(published_json,'$.title') AS title,json_extract(published_json,'$.coverId') AS cover_id,published_at FROM unani_history_articles WHERE published_json IS NOT NULL ORDER BY sort_order,slug").all();
+  const r=await env.DB.prepare("SELECT slug,json_extract(published_json,'$.order') AS sort_order,json_extract(published_json,'$.title') AS title,json_extract(published_json,'$.coverId') AS cover_id,published_at FROM unani_history_articles WHERE lifecycle='active' AND published_json IS NOT NULL ORDER BY sort_order,slug").all();
   return say({articles:r.results.map(x=>publicHistoryArticle(x.slug,{order:x.sort_order,title:x.title,coverId:x.cover_id},x.published_at,false))});
  }
  const detail=publicHistoryDetailRE.exec(p),cover=publicHistoryCoverRE.exec(p);
  if(detail){
-  const row=await env.DB.prepare('SELECT published_json,published_at FROM unani_history_articles WHERE slug=? AND published_json IS NOT NULL').bind(detail[1]).first();
+  const row=await env.DB.prepare("SELECT published_json,published_at FROM unani_history_articles WHERE slug=? AND lifecycle='active' AND published_json IS NOT NULL").bind(detail[1]).first();
   return row?say({article:publicHistoryArticle(detail[1],JSON.parse(row.published_json),row.published_at,true)}):say({error:'not_found'},404);
  }
  if(cover){
-  const active=await env.DB.prepare("SELECT slug FROM unani_history_articles WHERE slug=? AND json_extract(published_json,'$.coverId')=?").bind(cover[1],cover[2]).first();
+  const active=await env.DB.prepare("SELECT slug FROM unani_history_articles WHERE slug=? AND lifecycle='active' AND json_extract(published_json,'$.coverId')=?").bind(cover[1],cover[2]).first();
   if(!active)return say({error:'not_found'},404);
   const key=coverKey(cover[1],cover[2]),o=head?await env.MEDIA.head(key):await env.MEDIA.get(key);
   return o?new Response(head?null:o.body,{headers:{...historyHeaders,'Content-Type':'image/webp','Content-Length':String(o.size)}}):say({error:'not_found'},404);
@@ -169,8 +169,8 @@ export async function unaniHistoryPublic(request,env){
  return say({error:'not_found'},404);
 }
 async function ownHistoryRecord(db,slug){
- const r=await db.prepare('SELECT slug,version,draft_json,published_json,published_at FROM unani_history_articles WHERE slug=?').bind(slug).first();
- return r?{slug:r.slug,version:r.version,article:{...JSON.parse(r.draft_json),lang:'ps'},publishedAt:r.published_at,dirtyPublished:!!r.published_json&&r.published_json!==r.draft_json}:null;
+ const r=await db.prepare('SELECT slug,version,draft_json,published_json,published_at,lifecycle FROM unani_history_articles WHERE slug=?').bind(slug).first();
+ return r?{slug:r.slug,version:r.version,article:{...JSON.parse(r.draft_json),lang:'ps'},archived:r.lifecycle==='archived',publishedAt:r.lifecycle==='active'?r.published_at:null,dirtyPublished:r.lifecycle==='active'&&!!r.published_json&&r.published_json!==r.draft_json}:null;
 }
 async function readHistoryJson(request){
  if(request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')throw Error('invalid_json');
@@ -200,17 +200,42 @@ export async function unaniHistoryAdmin(request,env,owner){
    const record=await ownHistoryRecord(env.DB,slug);
    return record?say({record}):say({error:'not_found'},404);
   }
-  const r=await env.DB.prepare("SELECT slug,version,json_extract(draft_json,'$.order') AS sort_order,json_extract(draft_json,'$.title') AS title,published_at, CASE WHEN published_json IS NULL THEN 0 ELSE CAST(published_json<>draft_json AS INTEGER) END AS dirty_published FROM unani_history_articles ORDER BY sort_order,slug").all();
-  return say({canWrite:env.DRAFT_WRITES==='enabled',records:r.results.map(x=>({slug:x.slug,version:x.version,order:x.sort_order,title:x.title,publishedAt:x.published_at,dirtyPublished:!!x.dirty_published}))});
+  const archived=u.searchParams.get('archived')==='1';
+  const r=await env.DB.prepare("SELECT slug,version,json_extract(draft_json,'$.order') AS sort_order,json_extract(draft_json,'$.title') AS title,CASE WHEN lifecycle='active' THEN published_at END AS live_at, CASE WHEN published_json IS NULL OR lifecycle<>'active' THEN 0 ELSE CAST(published_json<>draft_json AS INTEGER) END AS dirty_published FROM unani_history_articles WHERE (lifecycle='archived')=? ORDER BY sort_order,slug").bind(archived?1:0).all();
+  return say({canWrite:env.DRAFT_WRITES==='enabled',records:r.results.map(x=>({slug:x.slug,version:x.version,order:x.sort_order,title:x.title,publishedAt:x.live_at,dirtyPublished:!!x.dirty_published}))});
  }
  if(request.method!=='POST')return say({error:'method_not_allowed'},405);
  if(request.headers.get('Origin')!==u.origin)return say({error:'origin_not_allowed'},403);
  if(env.DRAFT_WRITES!=='enabled')return say({error:'writes_disabled'},403);
  let d;try{d=await readHistoryJson(request);}catch(e){return say({error:e.message==='too_large'?'too_large':'invalid_json'},e.message==='too_large'?413:400);}
- if(!d||typeof d.slug!=='string'||!historySlugRE.test(d.slug)||!Number.isInteger(d.expectedVersion)||d.expectedVersion<0||d.expectedVersion>=2147483647||!['save','publish'].includes(d.action))return say({error:'invalid_operation'},422);
+ if(!d||typeof d.slug!=='string'||!historySlugRE.test(d.slug)||!Number.isInteger(d.expectedVersion)||d.expectedVersion<0||d.expectedVersion>=2147483647||!['save','publish','archive','restore'].includes(d.action))return say({error:'invalid_operation'},422);
  const {slug,expectedVersion,action}=d;
  const before=await ownHistoryRecord(env.DB,slug);
  if((before?.version??0)!==expectedVersion)return say({error:'version_conflict'},409);
+ if(action==='archive'||action==='restore'){
+  if(!before)return say({error:'not_found'},404);
+  if(d[action==='archive'?'confirmArchive':'confirmRestore']!==true||d.article!==undefined||d.coverWebp!==undefined)return say({error:'lifecycle_confirmation_required'},422);
+  const archiving=action==='archive';
+  if(before.archived===archiving)return say({error:archiving?'article_archived':'article_not_archived'},409);
+  const stateGuard=archiving?"lifecycle<>'archived'":"lifecycle='archived'";
+  const where='WHERE slug=? AND version=? AND '+stateGuard;
+  const eventName=archiving?'unani_history_article_archived':'unani_history_article_restored';
+  const detail=archiving
+   ?"'slug',slug,'version',version+1,'draft',json(draft_json),'published',json(published_json),'publishedAt',published_at"
+   :"'slug',slug,'version',version+1";
+  const event=env.DB.prepare('INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,NULL,?,?,json_object('+detail+') FROM unani_history_articles '+where)
+   .bind(crypto.randomUUID(),eventName,owner.email,slug,expectedVersion);
+  // Clear public columns only after archiving the exact private snapshot in the same transaction.
+  // This also keeps the article invisible to an older deployed reader that ignores lifecycle.
+  const row=env.DB.prepare('UPDATE unani_history_articles SET lifecycle=?,published_json=NULL,published_at=NULL,version=version+1,updated_at=CURRENT_TIMESTAMP '+where)
+   .bind(archiving?'archived':'restored',slug,expectedVersion);
+  let changed;try{changed=await env.DB.batch([event,row]);}catch{return say({error:'write_unconfirmed'},503);}
+  if(changed[0]?.meta?.changes!==1||changed[1]?.meta?.changes!==1)return say({error:'version_conflict'},409);
+  const after=await ownHistoryRecord(env.DB,slug);
+  if(after?.version!==expectedVersion+1)return say({error:'version_conflict',currentVersion:after?.version??0},409);
+  return say({record:after});
+ }
+ if(before?.archived)return say({error:'article_archived'},409);
  let data,cover=null,key=null;
  if(action==='save'){
   try{
@@ -227,9 +252,9 @@ export async function unaniHistoryAdmin(request,env,owner){
  const audit=env.DB.prepare('INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,NULL,?,?,? WHERE '+(before?'EXISTS(SELECT 1 FROM unani_history_articles WHERE slug=? AND version=?)':'NOT EXISTS(SELECT 1 FROM unani_history_articles WHERE slug=?)'))
   .bind(crypto.randomUUID(),auditType,owner.email,JSON.stringify({slug,version:expectedVersion+1}),slug,...(before?[expectedVersion]:[]));
  const mutation=action==='publish'
-  ?env.DB.prepare('UPDATE unani_history_articles SET published_json=draft_json,published_at=CURRENT_TIMESTAMP,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE slug=? AND version=?').bind(slug,expectedVersion)
+  ?env.DB.prepare('UPDATE unani_history_articles SET published_json=draft_json,published_at=CURRENT_TIMESTAMP,lifecycle=\'active\',version=version+1,updated_at=CURRENT_TIMESTAMP WHERE slug=? AND version=? AND lifecycle<>\'archived\'').bind(slug,expectedVersion)
   :before
-   ?env.DB.prepare('UPDATE unani_history_articles SET draft_json=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE slug=? AND version=?').bind(JSON.stringify(data),slug,expectedVersion)
+   ?env.DB.prepare('UPDATE unani_history_articles SET draft_json=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE slug=? AND version=? AND lifecycle<>\'archived\'').bind(JSON.stringify(data),slug,expectedVersion)
    :env.DB.prepare('INSERT INTO unani_history_articles(slug,version,draft_json) VALUES(?,1,?) ON CONFLICT(slug) DO NOTHING').bind(slug,JSON.stringify(data));
  if(cover)await env.MEDIA.put(key,cover,{httpMetadata:{contentType:'image/webp'}});
  let changed;
@@ -252,9 +277,9 @@ export async function unaniHistoryAdmin(request,env,owner){
 function unaniHistoryEditorClient(root=document,onDirty=null){
  const $=id=>root.querySelector("#"+id);
  const rootForm=$('history-form'),select=$('history-record'),preview=$('history-preview'),notice=$('history-notice'),file=$('history-cover');
- const controls=['history-save','history-publish','history-record','history-new'];
- let version=0,slug=null,coverId=null,dirty=false,busy=false,canWrite=false,previewURL=null;
- const messages={invalid_article:'سرلیک، شمېره او بشپړ متن وګوره.',invalid_slug:'کوډ په انګلیسي تورو یا شمېرو ولیکه.',invalid_cover:'له ۱ مېګابایټ څخه کوچنی، بې‌حرکته WebP انځور وټاکه.',missing_cover:'د خوندي سوي عکس فایل ونه موندل سو.',version_conflict:'دا مقاله په بله کړکۍ کي بدله سوې. خپل متن خوندي کاپي کړه او بیا پاڼه تازه کړه.',write_unconfirmed:'د خوندي کولو پایله لا نه ده روښانه. تر بیا هڅي مخکي پاڼه تازه کړه.',service_unavailable:'برخه لنډ مهال نه خلاصیږي.',writes_disabled:'لیکل اوس بند دي.',permission_denied:'د دې کار اجازه نه لرې.'};
+ const controls=['history-save','history-publish','history-record','history-new','history-archive','history-restore','history-archive-view'];
+ let version=0,slug=null,coverId=null,dirty=false,busy=false,canWrite=false,previewURL=null,archiveView=false,selectedArchived=false;
+ const messages={invalid_article:'سرلیک، شمېره او بشپړ متن وګوره.',invalid_slug:'کوډ په انګلیسي تورو یا شمېرو ولیکه.',invalid_cover:'له ۱ مېګابایټ څخه کوچنی، بې‌حرکته WebP انځور وټاکه.',missing_cover:'د خوندي سوي عکس فایل ونه موندل سو.',version_conflict:'دا مقاله په بله کړکۍ کي بدله سوې. خپل متن خوندي کاپي کړه او بیا پاڼه تازه کړه.',write_unconfirmed:'د خوندي کولو پایله لا نه ده روښانه. تر بیا هڅي مخکي پاڼه تازه کړه.',service_unavailable:'برخه لنډ مهال نه خلاصیږي.',writes_disabled:'لیکل اوس بند دي.',permission_denied:'د دې کار اجازه نه لرې.',article_archived:'مقاله په آرشیف کي ده. د سمون لپاره یې لومړی د مسودې په توګه را وګرځوه.',article_not_archived:'مقاله له آرشیف څخه را ګرځېدلې ده.'};
  const say=(message,isError=false)=>{notice.textContent=message;notice.dataset.error=isError?'1':'0';};
  async function api(query='',data){
   const init={cache:'no-store',credentials:'same-origin'};
@@ -266,20 +291,30 @@ function unaniHistoryEditorClient(root=document,onDirty=null){
  }
  function buttons(){
   controls.forEach(id=>{$(id).disabled=busy;});
-  for(const el of rootForm.elements)if(el.matches('input,textarea'))el.disabled=busy||!canWrite;
-  $('history-save').disabled=busy||!canWrite;
-  $('history-publish').disabled=busy||!canWrite||version===0||dirty;
+  const frozen=busy||!canWrite||archiveView||selectedArchived;
+  for(const el of rootForm.elements)if(el.matches('input,textarea'))el.disabled=frozen;
+  $('history-new').hidden=archiveView;
+  $('history-save').hidden=archiveView||selectedArchived;
+  $('history-save').disabled=frozen;
+  $('history-publish').hidden=archiveView||selectedArchived;
+  $('history-publish').disabled=frozen||version===0||dirty;
+  $('history-archive').hidden=archiveView||selectedArchived||!slug;
+  $('history-archive').disabled=frozen||version===0||dirty;
+  $('history-restore').hidden=!selectedArchived;
+  $('history-restore').disabled=busy||!canWrite||!selectedArchived||version===0;
+  $('history-archive-view').textContent=archiveView?'مقالو ته ستنېدل':'آرشیف';
+  $('history-archive-view').setAttribute('aria-pressed',String(archiveView));
   $('history-slug').readOnly=version>0;
  }
  function fill(rec){
-  slug=rec?.slug??null;version=rec?.version??0;
+  slug=rec?.slug??null;version=rec?.version??0;selectedArchived=!!rec?.archived;
   const a=rec?.article;coverId=a?.coverId??null;
   $('history-slug').value=slug??'';
   $('history-order').value=a?.order??'';
   $('history-title').value=a?.title??'';
   $('history-body').value=a?.body??'';
   $('history-references').value=a?.references??'';
-  $('history-state').textContent=!rec?.publishedAt?'ناخپره مسوده':rec.dirtyPublished?'سمون خوندي دی، خو لا نه دی خپور سوی':'خپره سوې مقاله';
+  $('history-state').textContent=selectedArchived?'په آرشیف کي':archiveView&&!rec?'له آرشیف څخه مقاله وټاکه':!rec?.publishedAt?'ناخپره مسوده':rec.dirtyPublished?'سمون خوندي دی، خو لا نه دی خپور سوی':'خپره سوې مقاله';
   file.value='';dirty=false;onDirty?.(false);buttons();preview.hidden=true;preview.replaceChildren();
   if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null;}
   const img=$('history-current-cover');
@@ -288,12 +323,12 @@ function unaniHistoryEditorClient(root=document,onDirty=null){
   else img.removeAttribute('src');
  }
  async function list(preferred=null){
-  const data=await api();
+  const data=await api(archiveView?'?archived=1':'');
   canWrite=data.canWrite;
-  select.replaceChildren(new Option('مقاله وټاکه', ''));
+  select.replaceChildren(new Option(archiveView&&!data.records.length?'آرشیف تش دی':'مقاله وټاکه', ''));
   for(const row of data.records){
    const n=String(row.order).padStart(2,'0');
-   select.add(new Option(n+' · '+row.title+' · '+(row.publishedAt?(row.dirtyPublished?'ناخپور سوی سمون':'خپره سوې'):'مسوده'),row.slug));
+   select.add(new Option(n+' · '+row.title+' · '+(archiveView?'آرشیف':row.publishedAt?(row.dirtyPublished?'ناخپور سوی سمون':'خپره سوې'):'مسوده'),row.slug));
   }
   select.value=preferred||'';
  }
@@ -378,7 +413,7 @@ function unaniHistoryEditorClient(root=document,onDirty=null){
  rootForm.addEventListener('input',changed);
  rootForm.addEventListener('submit',event=>{
   event.preventDefault();
-  if(!canWrite||!rootForm.reportValidity())return;
+  if(!canWrite||archiveView||selectedArchived||!rootForm.reportValidity())return;
   run(async()=>{
    const candidate=$('history-slug').value.trim(),a=content(),coverWebp=await selectedImage();
    const data=await api('',{action:'save',slug:candidate,expectedVersion:version,article:a,...(coverWebp?{coverWebp}:{})});
@@ -394,11 +429,48 @@ function unaniHistoryEditorClient(root=document,onDirty=null){
   if(!await keepChanges())return;
   fill(null);select.value='';say('');$('history-title').focus();
  });
+ $('history-archive-view').addEventListener('click',async()=>{
+  if(!await keepChanges()||busy)return;
+  const old=archiveView;
+  run(async()=>{
+   archiveView=!old;
+   try{await list();}catch(e){archiveView=old;throw e;}
+   fill(null);say('');
+  },'لړلیک خلاص نه سو.');
+ });
  $('history-preview-open').addEventListener('click',()=>refreshPreview(true));
+ const lifecycleDialog=$('history-lifecycle-dialog');
+ let lifecycleTarget=null;
+ function openLifecycle(action){
+  if(!canWrite||dirty||!slug||!version||busy||lifecycleDialog.open||selectedArchived!==(action==='restore'))return;
+  lifecycleTarget={action,slug,version};
+  const archiving=action==='archive';
+  $('history-lifecycle-title').textContent=archiving?'مقاله حذف کړې؟':'مقاله له آرشیف څخه را وګرځوې؟';
+  $('history-lifecycle-name').textContent=$('history-title').value;
+  $('history-lifecycle-question').textContent=archiving?'مقاله او عکس یې له وېب او اپ څخه پټېږي. دلته یې په آرشیف کي ساتو او بېرته یې را ګرځولای سې.':'مقاله به د ناخپرې مسودې په بڼه را وګرځي. تر خپرولو مخکي به یې عام لوستونکي نه ویني.';
+  const accept=$('history-lifecycle-accept');
+  accept.className=archiving?'history-danger':'primary';
+  accept.textContent=archiving?'هو، آرشیف ته یې ولېږه':'هو، مسودې ته یې را وګرځوه';
+  lifecycleDialog.returnValue='cancel';
+  lifecycleDialog.showModal();
+ }
+ $('history-archive').addEventListener('click',()=>openLifecycle('archive'));
+ $('history-restore').addEventListener('click',()=>openLifecycle('restore'));
+ lifecycleDialog.addEventListener('close',()=>{
+  const target=lifecycleTarget;lifecycleTarget=null;
+  if(lifecycleDialog.returnValue!=='accept'||!target||!canWrite||dirty||busy||slug!==target.slug||version!==target.version)return;
+  const archiving=target.action==='archive';
+  run(async()=>{
+   const data=await api('',{action:target.action,slug:target.slug,expectedVersion:target.version,...(archiving?{confirmArchive:true}:{confirmRestore:true})});
+   archiveView=false;
+   fill(archiving?null:data.record);await list(archiving?null:target.slug);
+   say(archiving?'مقاله آرشیف ته ولاړه او له وېب او اپ څخه پټه سوه.':'مقاله د ناخپرې مسودې په بڼه را وګرځېده.');
+  },archiving?'مقاله آرشیف ته ولاړه نه سوه.':'مقاله بېرته را ونه ګرځېده.');
+ });
  const publishDialog=$('history-publish-dialog');
  let publishTarget=null;
  $('history-publish').addEventListener('click',()=>{
-  if(!canWrite||dirty||!slug||!version||busy||publishDialog.open)return;
+  if(!canWrite||dirty||!slug||!version||busy||archiveView||selectedArchived||publishDialog.open)return;
   publishTarget={slug,version};
   $('history-publish-name').textContent=$('history-title').value;
   publishDialog.returnValue='cancel';
@@ -417,12 +489,12 @@ function unaniHistoryEditorClient(root=document,onDirty=null){
 }
 export const unaniHistoryAdminPage='<!doctype html><html lang="ps" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>د طب یوناني تاریخ | غزالي</title><style>'+
  ':root{color-scheme:light;font:16px/1.8 "Segoe UI",Tahoma,sans-serif;color:#14382e;background:#f0f5f2}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main{width:min(64rem,calc(100% - 32px));margin:24px auto 48px}h1,h2{line-height:1.45}a{color:#075146}button,input,select,textarea{font:inherit}button,select,input,textarea{max-width:100%;border:1px solid #a6beb3;border-radius:10px;padding:6px 10px;color:inherit;background:#fff}button{cursor:pointer}button:disabled,input:disabled{opacity:.65;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #19745a;outline-offset:2px}.primary{background:#075146;color:white;border-color:#075146}.top,.actions{display:flex;align-items:end;gap:12px;flex-wrap:wrap}form,#history-preview{padding:clamp(14px,3vw,26px);border:1px solid #c8d9d0;border-radius:16px;background:#fff;margin-top:16px}label{display:grid;gap:3px;margin:8px 0}textarea,input,select{width:100%}.id-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}#history-body{min-height:14rem}#history-notice{min-height:1.8em}#history-notice[data-error="1"]{color:#842920}#history-preview p,#history-preview td,#history-preview th{white-space:pre-wrap;overflow-wrap:anywhere}#history-preview img,#history-current-cover{max-inline-size:min(100%,310px);margin:10px 0;border-radius:12px}.history-table-scroll{overflow:auto;margin-block:1rem}table{border-collapse:collapse;min-width:48%;border:1px solid #d5e2db}td,th{border:1px solid #d5e2db;padding:5px 7px}th{background:#edf5f1;text-align:start}blockquote{background:#f3f8f5;border-inline-start:4px solid #8fab94;padding:3px 14px;margin-inline:0}@media(max-width:550px){main{width:calc(100% - 20px);margin-top:10px}.id-fields{grid-template-columns:1fr}.top,.actions{align-items:stretch}.actions button{flex:1}h1{font-size:1.45rem}}'+
- '#history-publish-dialog{width:min(92vw,33rem);max-width:calc(100% - 24px);max-height:85dvh;overflow:auto;border:1px solid #c8d9d0;border-radius:18px;background:white;color:#14382e;padding:clamp(16px,4vw,25px);box-shadow:0 20px 55px #102c2850}#history-publish-dialog::backdrop{background:#092e27a6}#history-publish-dialog h2{margin:0 0 8px;font-size:1.3rem}#history-publish-dialog p{margin:.4rem 0;overflow-wrap:anywhere}#history-publish-dialog .actions{padding:0;border:0;margin:18px 0 0;justify-content:flex-end}#history-publish-name{font-weight:650}</style></head><body><main><a href="/dashboard">ډیشبورډ ته ستنېدل</a><h1>د طب یوناني تاریخ</h1><p>لیکني او عکسونه دلته سم کړه. د مسودې خوندي کول خپره سوې بڼه نه بدلوي.</p><div class="top"><label>مقالې<select id="history-record"><option value="">مقاله وټاکه</option></select></label><button type="button" id="history-new">نوې مقاله</button></div><p id="history-notice" role="status" aria-live="polite"></p><form id="history-form"><p id="history-state">ناخپره مسوده</p><label>سرلیک<input id="history-title" required maxlength="180"></label><div class="id-fields"><label>د ترتیب شمېره<input id="history-order" type="number" step="1" min="0" max="9999" required></label><label>د پاڼې کوډ<input id="history-slug" required dir="ltr" placeholder="article-01" maxlength="64" spellcheck="false" pattern="[a-z0-9](?:[a-z0-9\\-]{0,62}[a-z0-9])?"></label></div><label>د مقالې بشپړ متن<textarea id="history-body" required rows="14" maxlength="140000"></textarea></label><label>سرچینې<textarea id="history-references" rows="5" maxlength="24000"></textarea></label><label>د سر عکس (WebP، تر ۱ مېګابایټ پوري)<input type="file" id="history-cover" accept="image/webp,.webp"></label><img id="history-current-cover" alt="د مقالې اوسنی انځور" hidden><div class="actions"><button class="primary" id="history-save">مسوده وساته</button><button type="button" id="history-preview-open">مخکتنه</button><button type="button" id="history-publish" disabled>خپره کړه</button></div></form><article id="history-preview" tabindex="-1" hidden></article></main><dialog id="history-publish-dialog" aria-labelledby="history-publish-title" aria-describedby="history-publish-question"><h2 id="history-publish-title">مقاله خپروې؟</h2><p id="history-publish-name"></p><p id="history-publish-question">دا خوندي سوې بڼه به په وېب او اپ کي لوستونکو ته ښکاره سي.</p><form method="dialog" class="actions"><button value="cancel" autofocus>لغوه کړه</button><button class="primary" value="publish">هو، خپره یې کړه</button></form></dialog><script>('+unaniHistoryEditorClient.toString()+')();</script></body></html>';
+ ':is(#history-publish-dialog,#history-lifecycle-dialog){width:min(92vw,33rem);max-width:calc(100% - 24px);max-height:85dvh;overflow:auto;border:1px solid #c8d9d0;border-radius:18px;background:white;color:#14382e;padding:clamp(16px,4vw,25px);box-shadow:0 20px 55px #102c2850}:is(#history-publish-dialog,#history-lifecycle-dialog)::backdrop{background:#092e27a6}:is(#history-publish-dialog,#history-lifecycle-dialog) h2{margin:0 0 8px;font-size:1.3rem}:is(#history-publish-dialog,#history-lifecycle-dialog) p{margin:.4rem 0;overflow-wrap:anywhere}:is(#history-publish-dialog,#history-lifecycle-dialog) .actions{padding:0;border:0;margin:18px 0 0;justify-content:flex-end}:is(#history-publish-name,#history-lifecycle-name){font-weight:650}.history-list-actions{display:flex;gap:8px;flex-wrap:wrap}.history-danger{background:#fff5f1;color:#9c3328;border:1px solid #d39a90}</style></head><body><main><a href="/dashboard">ډیشبورډ ته ستنېدل</a><h1>د طب یوناني تاریخ</h1><p>لیکني او عکسونه دلته سم کړه. د مسودې خوندي کول خپره سوې بڼه نه بدلوي.</p><div class="top"><label>مقالې<select id="history-record"><option value="">مقاله وټاکه</option></select></label><div class="history-list-actions"><button type="button" id="history-new">نوې مقاله</button><button type="button" id="history-archive-view" aria-pressed="false">آرشیف</button></div></div><p id="history-notice" role="status" aria-live="polite"></p><form id="history-form"><p id="history-state">ناخپره مسوده</p><label>سرلیک<input id="history-title" required maxlength="180"></label><div class="id-fields"><label>د ترتیب شمېره<input id="history-order" type="number" step="1" min="0" max="9999" required></label><label>د پاڼې کوډ<input id="history-slug" required dir="ltr" placeholder="article-01" maxlength="64" spellcheck="false" pattern="[a-z0-9](?:[a-z0-9\\-]{0,62}[a-z0-9])?"></label></div><label>د مقالې بشپړ متن<textarea id="history-body" required rows="14" maxlength="140000"></textarea></label><label>سرچینې<textarea id="history-references" rows="5" maxlength="24000"></textarea></label><label>د سر عکس (WebP، تر ۱ مېګابایټ پوري)<input type="file" id="history-cover" accept="image/webp,.webp"></label><img id="history-current-cover" alt="د مقالې اوسنی انځور" hidden><div class="actions"><button class="primary" id="history-save">مسوده وساته</button><button type="button" id="history-preview-open">مخکتنه</button><button type="button" id="history-publish" disabled>خپره کړه</button><button type="button" id="history-archive" class="history-danger" hidden>حذف کړه</button><button type="button" id="history-restore" class="primary" hidden>مسودې ته یې را وګرځوه</button></div></form><article id="history-preview" tabindex="-1" hidden></article></main><dialog id="history-publish-dialog" aria-labelledby="history-publish-title" aria-describedby="history-publish-question"><h2 id="history-publish-title">مقاله خپروې؟</h2><p id="history-publish-name"></p><p id="history-publish-question">دا خوندي سوې بڼه به په وېب او اپ کي لوستونکو ته ښکاره سي.</p><form method="dialog" class="actions"><button value="cancel" autofocus>لغوه کړه</button><button class="primary" value="publish">هو، خپره یې کړه</button></form></dialog><dialog id="history-lifecycle-dialog" aria-labelledby="history-lifecycle-title" aria-describedby="history-lifecycle-question"><h2 id="history-lifecycle-title"></h2><p id="history-lifecycle-name"></p><p id="history-lifecycle-question"></p><form method="dialog" class="actions"><button value="cancel" autofocus>لغوه کړه</button><button id="history-lifecycle-accept" value="accept">آرشیف ته یې ولېږه</button></form></dialog><script>('+unaniHistoryEditorClient.toString()+')();</script></body></html>';
 
 // The dashboard loads this owner-only module into its existing work area.
 const gkHistoryEditorPanel=unaniHistoryAdminPage.slice(unaniHistoryAdminPage.indexOf('<main>')+6,unaniHistoryAdminPage.indexOf('<script>')).replace('</main>','')
  .replace('<a href="/dashboard">ډیشبورډ ته ستنېدل</a><h1>د طب یوناني تاریخ</h1><p>لیکني او عکسونه دلته سم کړه. د مسودې خوندي کول خپره سوې بڼه نه بدلوي.</p><div class="top">',
  '<header class="ghe-heading"><span class="ghe-icon" aria-hidden="true">▤</span><div><h1>د طب یوناني تاریخ</h1><p>مقاله وټاکه، متن او عکس یې سم کړه، یا نوې مقاله جوړه کړه.</p></div></header><div class="ghe-select">');
 export const unaniHistoryDashboardModule='const editor='+unaniHistoryEditorClient.toString()+';const markup='+JSON.stringify(
-"<style>\n.gk-history-embedded{max-width:72rem;margin-inline:auto;color:var(--pro-text,var(--text,#183a32));padding:0 clamp(8px,2vw,14px) 24px;min-width:0}\n.gk-history-embedded .ghe-heading{display:flex;align-items:center;gap:13px;margin:0 0 14px}\n.gk-history-embedded .ghe-heading h1{margin:0;font-size:clamp(1.33rem,2.5vw,1.78rem);color:inherit}\n.gk-history-embedded .ghe-heading p{margin:.12rem 0 0;color:var(--pro-muted,var(--muted,#526e62))}\n.gk-history-embedded .ghe-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--gk-dialog-soft,#eaf3ef);color:var(--gk-dialog-info,#13634d);font-size:1.3rem;flex:none}\n.gk-history-embedded .ghe-select,.gk-history-embedded #history-form,.gk-history-embedded #history-preview{background:var(--pro-card,var(--card,#fff));border:1px solid var(--pro-edge,var(--line,#dce7e3));border-radius:14px;padding:clamp(12px,2.5vw,22px);margin:0 0 12px;min-width:0}\n.gk-history-embedded .ghe-select{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}\n.gk-history-embedded label{display:grid;gap:.28rem;margin:.45rem 0 0;min-width:0;font-weight:650}\n.gk-history-embedded input,.gk-history-embedded select,.gk-history-embedded textarea{width:100%;min-width:0;max-width:100%;font:inherit;color:inherit;background:var(--gk-dialog-input,#fff);border:1px solid var(--pro-edge,var(--line,#dce7e3));border-radius:9px;padding:7px 11px;box-sizing:border-box}\n.gk-history-embedded textarea{resize:vertical;line-height:1.85}.gk-history-embedded #history-body{min-height:14rem}.gk-history-embedded .id-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}\n.gk-history-embedded .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.gk-history-embedded button{min-height:38px;border-radius:9px;cursor:pointer}.gk-history-embedded button:disabled{opacity:.65;cursor:default}\n.gk-history-embedded button.primary{background:var(--gk-dialog-primary,#08745d);color:var(--gk-dialog-primary-text,#fff);border:1px solid var(--gk-dialog-primary,#08745d)}\n.gk-history-embedded #history-state{display:inline-block;margin:0 0 5px;padding:3px 9px;border-radius:999px;background:var(--gk-dialog-soft,#eaf3ef);color:var(--gk-dialog-info,#10634e);font-weight:650}\n.gk-history-embedded #history-notice:empty{display:none}.gk-history-embedded #history-notice{border-radius:9px;background:var(--gk-dialog-info-bg,#e1f4ed);color:var(--gk-dialog-info,#10634e);padding:.5rem .7rem}\n.gk-history-embedded #history-notice[data-error=\"1\"]{background:var(--gk-dialog-error-bg,#fae8e5);color:var(--gk-dialog-error,#a1362c)}\n.gk-history-embedded #history-current-cover{max-width:min(100%,18rem);height:auto;border-radius:9px;margin:.65rem 0 0}\n.gk-history-embedded #history-preview{overflow-wrap:anywhere}.gk-history-embedded #history-preview figure{margin-inline:0}.gk-history-embedded #history-preview img{max-width:100%;max-height:26rem;border-radius:8px}.gk-history-embedded #history-preview blockquote{margin-inline:0;border-inline-start:3px solid var(--pro-edge,#a6beb3);padding-inline:12px}\n.gk-history-embedded [hidden]{display:none!important}.gk-history-embedded .history-table-scroll{overflow-x:auto}.gk-history-embedded table{border-collapse:collapse;min-width:26rem;width:100%}.gk-history-embedded :is(th,td){padding:6px 8px;text-align:start;border:1px solid var(--pro-edge,#c8d9d0)}\n.gk-history-embedded #history-publish-dialog{width:min(92vw,33rem);max-height:85dvh;border:1px solid var(--gk-dialog-edge,#cdded7);border-radius:17px;padding:clamp(14px,3vw,24px);background:var(--gk-dialog-bg,#fbfdfc);color:var(--gk-dialog-text,#183a32);box-shadow:var(--gk-dialog-shadow,0 20px 70px #102d2b40)}\n.gk-history-embedded #history-publish-dialog::backdrop{background:#092e27a6}.gk-history-embedded #history-publish-dialog .actions{justify-content:flex-end}.gk-history-embedded #history-publish-name{font-weight:700;overflow-wrap:anywhere}\n@media(max-width:640px){.gk-history-embedded .ghe-select{grid-template-columns:1fr}.gk-history-embedded .ghe-select button{justify-self:start}.gk-history-embedded .id-fields{grid-template-columns:1fr}.gk-history-embedded .actions button{flex:1}}\n</style>\n"+gkHistoryEditorPanel)+';export function mount(pane,onDirty){const root=document.createElement("section");root.className="gk-history-embedded";root.lang="ps";root.dir="rtl";root.innerHTML=markup;pane.replaceChildren(root);editor(root,value=>{if(root.isConnected)onDirty(value)});return root}';
+"<style>\n.gk-history-embedded{max-width:72rem;margin-inline:auto;color:var(--pro-text,var(--text,#183a32));padding:0 clamp(8px,2vw,14px) 24px;min-width:0}\n.gk-history-embedded .ghe-heading{display:flex;align-items:center;gap:13px;margin:0 0 14px}\n.gk-history-embedded .ghe-heading h1{margin:0;font-size:clamp(1.33rem,2.5vw,1.78rem);color:inherit}\n.gk-history-embedded .ghe-heading p{margin:.12rem 0 0;color:var(--pro-muted,var(--muted,#526e62))}\n.gk-history-embedded .ghe-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--gk-dialog-soft,#eaf3ef);color:var(--gk-dialog-info,#13634d);font-size:1.3rem;flex:none}\n.gk-history-embedded .ghe-select,.gk-history-embedded #history-form,.gk-history-embedded #history-preview{background:var(--pro-card,var(--card,#fff));border:1px solid var(--pro-edge,var(--line,#dce7e3));border-radius:14px;padding:clamp(12px,2.5vw,22px);margin:0 0 12px;min-width:0}\n.gk-history-embedded .ghe-select{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}\n.gk-history-embedded label{display:grid;gap:.28rem;margin:.45rem 0 0;min-width:0;font-weight:650}\n.gk-history-embedded input,.gk-history-embedded select,.gk-history-embedded textarea{width:100%;min-width:0;max-width:100%;font:inherit;color:inherit;background:var(--gk-dialog-input,#fff);border:1px solid var(--pro-edge,var(--line,#dce7e3));border-radius:9px;padding:7px 11px;box-sizing:border-box}\n.gk-history-embedded textarea{resize:vertical;line-height:1.85}.gk-history-embedded #history-body{min-height:14rem}.gk-history-embedded .id-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}\n.gk-history-embedded .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.gk-history-embedded button{min-height:38px;border-radius:9px;cursor:pointer}.gk-history-embedded button:disabled{opacity:.65;cursor:default}\n.gk-history-embedded button.primary{background:var(--gk-dialog-primary,#08745d);color:var(--gk-dialog-primary-text,#fff);border:1px solid var(--gk-dialog-primary,#08745d)}\n.gk-history-embedded #history-state{display:inline-block;margin:0 0 5px;padding:3px 9px;border-radius:999px;background:var(--gk-dialog-soft,#eaf3ef);color:var(--gk-dialog-info,#10634e);font-weight:650}\n.gk-history-embedded #history-notice:empty{display:none}.gk-history-embedded #history-notice{border-radius:9px;background:var(--gk-dialog-info-bg,#e1f4ed);color:var(--gk-dialog-info,#10634e);padding:.5rem .7rem}\n.gk-history-embedded #history-notice[data-error=\"1\"]{background:var(--gk-dialog-error-bg,#fae8e5);color:var(--gk-dialog-error,#a1362c)}\n.gk-history-embedded #history-current-cover{max-width:min(100%,18rem);height:auto;border-radius:9px;margin:.65rem 0 0}\n.gk-history-embedded #history-preview{overflow-wrap:anywhere}.gk-history-embedded #history-preview figure{margin-inline:0}.gk-history-embedded #history-preview img{max-width:100%;max-height:26rem;border-radius:8px}.gk-history-embedded #history-preview blockquote{margin-inline:0;border-inline-start:3px solid var(--pro-edge,#a6beb3);padding-inline:12px}\n.gk-history-embedded [hidden]{display:none!important}.gk-history-embedded .history-table-scroll{overflow-x:auto}.gk-history-embedded table{border-collapse:collapse;min-width:26rem;width:100%}.gk-history-embedded :is(th,td){padding:6px 8px;text-align:start;border:1px solid var(--pro-edge,#c8d9d0)}\n.gk-history-embedded :is(#history-publish-dialog,#history-lifecycle-dialog){width:min(92vw,33rem);max-height:85dvh;border:1px solid var(--gk-dialog-edge,#cdded7);border-radius:17px;padding:clamp(14px,3vw,24px);background:var(--gk-dialog-bg,#fbfdfc);color:var(--gk-dialog-text,#183a32);box-shadow:var(--gk-dialog-shadow,0 20px 70px #102d2b40)}\n.gk-history-embedded :is(#history-publish-dialog,#history-lifecycle-dialog)::backdrop{background:#092e27a6}.gk-history-embedded :is(#history-publish-dialog,#history-lifecycle-dialog) .actions{justify-content:flex-end}.gk-history-embedded :is(#history-publish-name,#history-lifecycle-name){font-weight:700;overflow-wrap:anywhere}\n.gk-history-embedded .history-list-actions{display:flex;gap:8px;flex-wrap:wrap}\n.gk-history-embedded .history-danger{background:var(--gk-dialog-error-bg,#fff5f1);color:var(--gk-dialog-error,#9c3328);border:1px solid var(--gk-dialog-error-border,#d39a90)}\n@media(max-width:640px){.gk-history-embedded .ghe-select{grid-template-columns:1fr}.gk-history-embedded .ghe-select button{justify-self:start}.gk-history-embedded .id-fields{grid-template-columns:1fr}.gk-history-embedded .actions button{flex:1}}\n</style>\n"+gkHistoryEditorPanel)+';export function mount(pane,onDirty){const root=document.createElement("section");root.className="gk-history-embedded";root.lang="ps";root.dir="rtl";root.innerHTML=markup;pane.replaceChildren(root);editor(root,value=>{if(root.isConnected)onDirty(value)});return root}';
 
