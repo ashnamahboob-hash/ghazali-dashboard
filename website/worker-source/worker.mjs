@@ -352,29 +352,42 @@ function gkFoodRow(r) {
   }
   return [r.code,...labels,id,String(d.scientific||""),group];
 }
-let gkFoodMemo=null,gkFoodFlight=null;
+let gkFoodMemo=null;
 async function gkApprovedFoods(env) {
-  if(gkFoodMemo?.env===env.APP&&gkFoodMemo.until>Date.now())return gkFoodMemo.rows;
-  if(gkFoodFlight?.env===env.APP)return gkFoodFlight.promise;
-  const promise=(async()=>{
-    let after="MD";
-    const rows=new Map();
-    for(let i=0;i<25;i++){
-      const u=new URL("/v1/entries","https://ghazalikhazana.com");
-      u.searchParams.set("after",after);u.searchParams.set("limit","100");
-      const response=await env.APP.fetch(new Request(u,{headers:{Accept:"application/json"}}));
-      if(!response.ok)throw Error("Public foods unavailable");
+  // Only fully read data may be shared; a pending binding fetch belongs to its request.
+  if(gkFoodMemo?.until>Date.now())return gkFoodMemo.rows;
+  let after="MD";
+  const rows=new Map();
+  for(let i=0;i<25;i++){
+    const u=new URL("/v1/entries","https://app.ghazalikhazana.com");
+    u.searchParams.set("after",after);
+    u.searchParams.set("limit","100");
+    const upstream=async viaBinding=>{
+      const req=new Request(u,{headers:{Accept:"application/json"},redirect:"manual",signal:AbortSignal.timeout(8000)});
+      const response=await (viaBinding?env.APP.fetch(req):fetch(req));
+      if(!response.ok)throw Error("status-"+response.status);
       const page=await response.json();
-      if(!Array.isArray(page.entries)||!(page.next===null||typeof page.next==="string"&&page.next>after))throw Error("Invalid food page");
-      for(const entry of page.entries){const row=gkFoodRow(entry);if(row)rows.set(row[0],row)}
-      if(page.next===null||page.next>"MD~")return [...rows.values()];
-      after=page.next;
+      if(!Array.isArray(page.entries)||!(page.next===null||typeof page.next==="string"&&page.next>after))throw Error("page-invalid");
+      return page;
+    };
+    let page;
+    try{page=await upstream(true)}
+    catch(primary){
+      try{page=await upstream(false)}
+      catch(fallback){
+        console.warn("Public foods upstream failed",{after,binding:primary?.name||"Error",fallback:fallback?.name||"Error"});
+        throw Error("Public foods unavailable");
+      }
     }
-    throw Error("Food pagination limit");
-  })();
-  const flight={env:env.APP,promise};gkFoodFlight=flight;
-  try{const rows=await promise;gkFoodMemo={env:env.APP,rows,until:Date.now()+30000};return rows}
-  finally{if(gkFoodFlight===flight)gkFoodFlight=null}
+    for(const entry of page.entries){const row=gkFoodRow(entry);if(row)rows.set(row[0],row)}
+    if(page.next===null||page.next>"MD~"){
+      const complete=[...rows.values()];
+      gkFoodMemo={rows:complete,until:Date.now()+30000};
+      return complete;
+    }
+    after=page.next;
+  }
+  throw Error("Food pagination limit");
 }
 function gkFoodArt(row) {
   const src=row[5]?"/v1/media?code="+row[0]+"&amp;id="+row[5]:gkCutouts[row[0]];
