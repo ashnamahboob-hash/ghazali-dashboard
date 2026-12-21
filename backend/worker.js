@@ -640,6 +640,8 @@ function gkHistoryV3StageHeaders(request){
  if(allowed.size)h["Cloudflare-Workers-Version-Overrides"]=[...allowed].map(([service,id])=>service+'="'+id+'"').join(", ");
  return h;
 }
+// The public site owns History content; compact spacing is only for the native app reader.
+const GK_HISTORY_APP_PHONE_LAYOUT="@media (max-width:680px){\n  .gkhv{padding:.35rem .3rem .85rem;--gkhv-node:2rem;--gkhv-step:2.4rem;--gkhv-card-space:.7rem}\n  .gkhv .gkhv-hero,.gkhv .gkhv-reader{padding:.65rem}\n  .gkhv .gkhv-hero{margin-block-end:.65rem}\n  .gkhv .gkhv-hero.gkhv-has-cover{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem}\n  .gkhv .gkhv-hero>.gkhv-cover{order:-1;max-width:none;margin:0}\n  .gkhv .gkhv-hero h1{margin:.25rem 0 .4rem}\n  .gkhv .gkhv-hero .gkhv-footrow{margin-block-start:.6rem;padding-block-start:.5rem;gap:.45rem .65rem}\n  .gkhv .gkhv-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:.4rem;margin:0 0 .75rem;padding-block-end:.55rem}\n  .gkhv .gkhv-filters a{min-width:0;min-height:44px;justify-content:center;text-align:center;padding:.3rem .4rem;line-height:1.55}\n  .gkhv .gkhv-card{padding:.7rem}\n  .gkhv .gkhv-node{inset-block-start:.85rem}\n  .gkhv .gkhv-reader-nav{margin-block-end:.55rem;padding-block-end:.35rem;gap:.3rem .55rem}\n  .gkhv .gkhv-reader-nav .gkhv-button{min-height:44px}\n  .gkhv .gkhv-reader{display:flex;flex-direction:column;align-items:stretch}\n  .gkhv .gkhv-reader>.gkhv-cover{order:-1;margin:0 0 .65rem;max-width:none}\n  .gkhv .gkhv-reader>header h1{margin:.45rem 0 .55rem;padding-block-end:.4rem}\n  .gkhv .gkhv-meta{margin:.8rem 0 .7rem;padding:.65rem .75rem}\n  .gkhv .gkhv-content{min-width:0}\n  .gkhv .gkhv-content p,.gkhv .gkhv-content ul{margin:.6rem 0}\n  .gkhv .gkhv-content h2,.gkhv .gkhv-content h3{margin:1rem 0 .4rem}\n  .gkhv .gkhv-overview{margin-block-start:.75rem;padding:.75rem}\n}";
 async function gkHistoryV3AppView(request,url) {
   const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex"};
   const match=url.pathname.match(gkHistoryV3ViewPath),era=url.searchParams.get("era");
@@ -665,7 +667,7 @@ async function gkHistoryV3AppView(request,url) {
     if(got!==locale||dir!==(locale==="en"?"ltr":"rtl")||typeof title!=="string"||!title.trim()||title.length>600||
        typeof html!=="string"||!html.trim()||html.length>400000||typeof css!=="string"||css.length>100000)throw Error("Invalid History view payload");
     if(request.method==="HEAD")return new Response(null,{headers:{...headers,"Content-Type":"application/json"}});
-    return Response.json({html,css,title,locale,dir},{headers});
+    return Response.json({html,css:css+GK_HISTORY_APP_PHONE_LAYOUT,title,locale,dir},{headers});
   }catch{return new Response(null,{status:503,headers:{...headers,"Retry-After":"20"}});}
 }
 
