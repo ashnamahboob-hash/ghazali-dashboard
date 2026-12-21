@@ -789,11 +789,39 @@ function gkHistoryDesignIndex(records,introduction,lang,labels){
  const cards=records.filter(a=>!introduction||a.slug!==introduction.slug).map(a=>'<li><a class="gkh-card" href="/ps/unani-history/'+a.slug+'/"><div class="gkh-card-art">'+(gkHistoryImage(a)||gkHistoryBookSvg)+'</div><div class="gkh-card-copy"><span class="gkh-pill">'+gkHistoryDesignOrder(a,ui)+'</span><h3 lang="ps" dir="rtl">'+gkFoodEsc(a.title)+'</h3><span class="gkh-link-text" aria-hidden="true">'+(a.order===0?ui.introLink:ui.read)+'</span></div></a></li>').join("");
  return top+'<section class="gkh-catalogue" id="history-articles"><div class="gkh-section-head"><span class="gkh-kicker">'+ui.series+'</span><h2>'+ui.articles+'</h2><p>'+labels[0]+(cards?" "+labels[1]:"")+'</p></div>'+(cards?'<ol>'+cards+'</ol>':"")+'</section>';
 }
+const gkHistoryWideCss=`<style>
+main.shell.gkh-shell{width:min(calc(100% - 24px),94rem)!important;max-width:none!important;margin-inline:auto;box-sizing:border-box}
+.gkh-reading-columns{max-width:100%;margin-inline:auto;min-width:0}
+.gkh-reading-columns>.gkh-reader-body.gkh-text{width:100%;max-width:none;margin-inline:0;min-width:0}
+.gkh-reading-nav{display:none}
+.gkh-reader-body :is(h2,h3)[id]{scroll-margin-top:6rem}
+.gkh-shell .gkh-nearby{max-width:none}
+@media(min-width:1080px){
+ main.shell.gkh-shell{width:min(calc(100% - 42px),94rem)!important}
+ .gkh-reading-columns:has(.gkh-reading-nav){display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,19vw,300px);gap:clamp(16px,2.1vw,36px);align-items:start}
+ .gkh-reading-nav{display:block;position:sticky;top:104px;max-height:calc(100dvh - 126px);overflow:auto;margin-block:clamp(14px,3vw,32px);border:1px solid #dfe6dd;border-radius:16px;background:#fff;padding:1rem}
+ .gkh-reading-nav h2{color:#174a37;margin:.15rem 0 .58rem;font-size:1.04rem}
+ .gkh-reading-nav ol{margin:0;padding:0;list-style:none}
+ .gkh-reading-nav a{display:block;color:#264b3c;padding:.38rem .55rem;text-decoration:none;border-radius:8px;font-size:.92rem;line-height:1.67;overflow-wrap:anywhere}
+ .gkh-reading-nav a:hover,.gkh-reading-nav a:focus-visible{color:#0d4c37;background:#edf5ee;outline-offset:1px}
+ .gkh-reading-nav .gkh-minor a{padding-inline-start:1.15rem;font-size:.84rem;color:#436758}
+}
+</style>`;
+function gkHistoryWideBody(body,refs,heading){
+ let i=0;const sectionLinks=[];
+ const text=gkHistoryMarkdown(body).replace(/<(h[23])>([\s\S]*?)<\/\1>/g,(_,tag,label)=>{
+  const id="gkh-section-"+(++i);
+  if(sectionLinks.length<60)sectionLinks.push('<li'+(tag==="h3"?' class="gkh-minor"':'')+'><a href="#'+id+'">'+label.replace(/<\/?strong>/g,"")+'</a></li>');
+  return '<'+tag+' id="'+id+'">'+label+'</'+tag+'>';
+ });
+ if(refs)sectionLinks.push('<li><a href="#gkh-references">'+heading+'</a></li>');
+ return '<div class="gkh-reading-columns"><div class="gkh-text gkh-reader-body">'+text+(refs?'<section class="gkh-refs" aria-labelledby="gkh-references"><h2 id="gkh-references">'+heading+'</h2>'+refs+'</section>':"")+'</div>'+(sectionLinks.length?'<nav class="gkh-reading-nav" aria-label="د مقالې برخې"><h2>د مقالې برخې</h2><ol>'+sectionLinks.join("")+'</ol></nav>':"")+'</div>';
+}
 function gkHistoryDesignDetail(a,records,labels){
  const ui=gkHistoryDesignText.ps, image=gkHistoryImage(a,true), title=gkFoodEsc(a.title), ix=records.findIndex(r=>r.slug===a.slug), back='<a class="gkh-more" href="/ps/unani-history/">'+labels[3]+'</a>';
  const refs=a.references.split(/\r?\n/).filter(x=>x.trim()).map(x=>"<p>"+gkFoodEsc(x)+"</p>").join("");
  const nearby=ix<0?[]:[[records[ix-1],ui.prev],[records[ix+1],ui.next]].filter(([a])=>a);
- return '<main id="main" class="shell gkh-shell" tabindex="-1"><article lang="ps" dir="rtl"><header class="gkh-reader-head"><div><span class="gkh-pill">'+gkHistoryDesignOrder(a,ui)+'</span><h1>'+title+'</h1>'+back+'</div>'+(image?'<figure>'+image+'<figcaption>'+labels[1]+'</figcaption></figure>':"")+'</header><div class="gkh-text gkh-reader-body">'+gkHistoryMarkdown(a.body)+(refs?'<section class="gkh-refs" aria-labelledby="gkh-references"><h2 id="gkh-references">'+labels[2]+'</h2>'+refs+'</section>':"")+'</div></article>'+(nearby.length?'<nav aria-label="د لړۍ نوري لیکني" class="gkh-nearby">'+nearby.map(([row,label])=>'<a href="/ps/unani-history/'+row.slug+'/"><span class="gkh-kicker">'+label+'</span><strong>'+gkFoodEsc(row.title)+'</strong></a>').join("")+'</nav>':"")+'</main>';
+ return '<main id="main" class="shell gkh-shell" tabindex="-1"><article lang="ps" dir="rtl"><header class="gkh-reader-head"><div><span class="gkh-pill">'+gkHistoryDesignOrder(a,ui)+'</span><h1>'+title+'</h1>'+back+'</div>'+(image?'<figure>'+image+'<figcaption>'+labels[1]+'</figcaption></figure>':"")+'</header>'+gkHistoryWideBody(a.body,refs,labels[2])+'</article>'+(nearby.length?'<nav aria-label="د لړۍ نوري لیکني" class="gkh-nearby">'+nearby.map(([row,label])=>'<a href="/ps/unani-history/'+row.slug+'/"><span class="gkh-kicker">'+label+'</span><strong>'+gkFoodEsc(row.title)+'</strong></a>').join("")+'</nav>':"")+'</main>';
 }
 async function gkHistoryServe(request,lang,slug) {
   const u=new URL(request.url), prefix=lang==="en"?"/":"/"+lang+"/", base=prefix+"unani-history/";
@@ -836,7 +864,7 @@ async function gkHistoryServe(request,lang,slug) {
     const list=gkHistoryDesignIndex(records,introduction,lang,ui);
     html=html.replace(/<main\b[\s\S]*?<\/main>/,()=>'<main id="main" class="shell gkh-shell" tabindex="-1"><div class="gkh-page-title">'+gkHistoryBookSvg+'<h1 id="title">'+gkUnaniHistory[lang][0]+'</h1></div>'+list+'</main>');
   }
-  html=html.replace("</head>",gkHistoryCss+gkHistoryDesignCss+"</head>");
+  html=html.replace("</head>",gkHistoryCss+gkHistoryDesignCss+gkHistoryWideCss+"</head>");
   return new Response(request.method==="HEAD"?null:html,{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(status===503?{"Retry-After":"20"}:{})}});
 }
 async function gkHistoryServeCover(request,slug,id) {
