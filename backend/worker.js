@@ -33,6 +33,29 @@ function publicEntryDisplay(d){
  return {...d,fields:Object.fromEntries(Object.entries(d.fields).map(([l,f])=>[l,f&&typeof f==='object'&&!Array.isArray(f)?Object.fromEntries(Object.entries(f).map(([k,v])=>[k,tajDisplayField(k,v)])):f]))};
 }
 
+async function gkHistoryV3Content(request, env, pathname) {
+  const match=pathname.match(/^\/v1\/history\/content\/(ps|fa|ur|en)$/);
+  const headers=new Headers({
+    "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
+    "Content-Type":"application/json; charset=utf-8",
+    "X-Robots-Tag":"noindex"
+  });
+  const result=(status,body=null)=>new Response(request.method==="HEAD"?null:body,{status,headers});
+  if(!match)return result(404);
+  if(request.method!=="GET"&&request.method!=="HEAD"){headers.set("Allow","GET, HEAD");return result(405);}
+  const key="unani-history-assets/unani_history_"+match[1]+"_complete.json";
+  try{
+    const file=await (request.method==="HEAD"?env.MEDIA.head(key):env.MEDIA.get(key));
+    if(!file||!Number.isSafeInteger(file.size)||file.size<2||file.size>524288){
+      headers.set("Retry-After","20");return result(503);
+    }
+    if(file.httpEtag)headers.set("ETag",file.httpEtag);
+    return result(200,file.body??null);
+  }catch{
+    headers.set("Retry-After","20");return result(503);
+  }
+}
+
 function gkHistoryPublicRecord(a,detail=false) {
   if(!a||typeof a!=="object"||typeof a.slug!=="string"||!/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/.test(a.slug)||a.lang!=="ps"||typeof a.title!=="string"||a.title.length>300||!a.title.trim()||!Number.isInteger(a.order)||a.order<0||a.order>9999)return null;
   const coverId=a.coverId??null;
@@ -72,6 +95,52 @@ async function gkHistoryPublicApi(request,pathname) {
   }
 }
 
+const gkHistoryV3AppPath=/^\/(?:(ps|fa|ur|en)\/)?unani-history(?:\/[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)?\/?$/;
+const gkHistoryV3RouteIds=["01-origins-of-medicine","02-greek-golden-age","03-alexandria-and-galen","04-early-islam-and-umayyads","05-baghdad-and-al-razi","06-maghrib-andalus-ibn-juljul","07-islamic-golden-peak-ibn-sina","08-iran-afghanistan-india-modern","09-sabir-multani-mufrad-aza"];
+const gkHistoryV3ViewPath=/^\/v1\/history\/view\/(ps|fa|ur|en)(?:\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?))?\/?$/;
+function gkHistoryV3StageHeaders(request){
+ const h={Accept:"application/json"}, raw=request.headers.get("Cloudflare-Workers-Version-Overrides");
+ if(!raw||raw.length>512)return h;
+ const allowed=new Map();
+ for(const entry of raw.split(",")){
+  const m=entry.trim().match(/^(ghazali-website|ghazali-herbs)="([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"$/i);
+  if(!m)continue;
+  const service=m[1].toLowerCase();
+  if(allowed.has(service))return h;
+  allowed.set(service,m[2].toLowerCase());
+ }
+ if(allowed.size)h["Cloudflare-Workers-Version-Overrides"]=[...allowed].map(([service,id])=>service+'="'+id+'"').join(", ");
+ return h;
+}
+async function gkHistoryV3AppView(request,url) {
+  const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex"};
+  const match=url.pathname.match(gkHistoryV3ViewPath),era=url.searchParams.get("era");
+ let mode=url.searchParams.get("view");
+  if(!match)return new Response(null,{status:404,headers});
+  let slug=match[2];
+  if(slug==="00-overview"||slug==="introduction"){slug="";if(mode===null)mode="overview";}
+  const old=/^article-0([1-9])$/.exec(slug||"");
+  if(old)slug=gkHistoryV3RouteIds[Number(old[1])-1];
+  if(!["GET","HEAD"].includes(request.method))return new Response(null,{status:405,headers:{...headers,Allow:"GET, HEAD"}});
+  if((era!==null&&!["all","ancient","islamic","modern"].includes(era))||url.searchParams.getAll("era").length>1||(mode!==null&&(mode!=="overview"||slug))||url.searchParams.getAll("view").length>1)return new Response(null,{status:400,headers});
+  const locale=match[1],dest=new URL("/"+locale+"/unani-history/"+(slug?slug+"/":""),"https://ghazalikhazana.com");
+  dest.searchParams.set("gk_embed","1");
+  if(era&&era!=="all")dest.searchParams.set("era",era);
+  if(mode)dest.searchParams.set("view",mode);
+  try{
+    const remote=await fetch(dest.href,{method:"GET",headers:gkHistoryV3StageHeaders(request),redirect:"manual",signal:AbortSignal.timeout(8500)});
+    if(remote.status===404)return new Response(null,{status:404,headers});
+    if(!remote.ok||remote.headers.get("Content-Type")?.split(";",1)[0].trim().toLowerCase()!=="application/json")throw Error("Invalid History view upstream");
+    const text=await remote.text();
+    if(text.length>550000)throw Error("History view too large");
+    const {html,css,title,locale:got,dir}=JSON.parse(text);
+    if(got!==locale||dir!==(locale==="en"?"ltr":"rtl")||typeof title!=="string"||!title.trim()||title.length>600||
+       typeof html!=="string"||!html.trim()||html.length>400000||typeof css!=="string"||css.length>100000)throw Error("Invalid History view payload");
+    if(request.method==="HEAD")return new Response(null,{headers:{...headers,"Content-Type":"application/json"}});
+    return Response.json({html,css,title,locale,dir},{headers});
+  }catch{return new Response(null,{status:503,headers:{...headers,"Retry-After":"20"}});}
+}
+
 async function gkFreshAppShell(request,env,url){
  if(!["GET","HEAD"].includes(request.method))return new Response(null,{status:405,headers:{Allow:"GET, HEAD","Cache-Control":"no-store"}});
  const fresh=new Request(new URL("/app",url),{method:request.method});
@@ -81,14 +150,16 @@ async function gkFreshAppShell(request,env,url){
  for(const name of ["etag","content-length","content-encoding","last-modified"])headers.delete(name);
  headers.set("Cache-Control","no-store");headers.set("X-Robots-Tag","noindex");
  if(request.method==="HEAD")return new Response(null,{status:served.status,headers});
- const head='<base href="/"><script>if(location.pathname==="/v1/app-refresh"){const h=new URL(location.href).searchParams.get("view")==="history";history.replaceState(history.state,"","/app");if(h)document.addEventListener("DOMContentLoaded",()=>{if(typeof go==="function")go("unaniHistory")},{once:true});}</script><meta name="robots" content="noindex">';
+ const head=url.pathname!=="/v1/app-refresh"?'<base href="/"><meta name="robots" content="noindex">':'<base href="/"><script>if(location.pathname==="/v1/app-refresh"){const h=new URL(location.href).searchParams.get("view")==="history";history.replaceState(history.state,"","/app");if(h)document.addEventListener("DOMContentLoaded",()=>{if(typeof go==="function")go("unaniHistory")},{once:true});}</script><meta name="robots" content="noindex">';
  const re=new HTMLRewriter().on("head",{element(el){el.prepend(head,{html:true})}});
  return re.transform(new Response(served.body,{status:served.status,headers}));
 }
 
 export default {async fetch(request,env){
  const url=new URL(request.url);
- if(url.hostname==="app.ghazalikhazana.com"&&url.pathname==="/v1/app-refresh")return gkFreshAppShell(request,env,url);
+ if(url.hostname==="app.ghazalikhazana.com"&&(url.pathname==="/v1/app-refresh"||gkHistoryV3AppPath.test(url.pathname)))return gkFreshAppShell(request,env,url);
+ if(url.hostname==="app.ghazalikhazana.com"&&url.pathname.startsWith("/v1/history/view/"))return gkHistoryV3AppView(request,url);
+ if(url.pathname.startsWith("/v1/history/content/"))return gkHistoryV3Content(request,env,url.pathname);
  if(url.pathname.startsWith("/v1/history/"))return gkHistoryPublicApi(request,url.pathname);
  if(!url.pathname.startsWith('/v1/'))return env.ASSETS.fetch(request);
  if(url.pathname.startsWith('/v1/account/')||url.pathname==='/v1/feedback')return accountRequest(request,env);

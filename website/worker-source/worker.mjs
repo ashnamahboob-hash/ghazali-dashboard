@@ -192,7 +192,7 @@ function gkBrandAsset(request,p){
 const gkUnaniHistory = {
   ps: ["د طب یوناني تاریخ", "غزالي خزانه", "په دې برخه کي به د طب یوناني د تاریخ، نامتو طبیبانو او پخوانیو طبي کتابونو مقالې خپرېږي.", "د طب یوناني د تاریخ مقالې به دلته خپرې سي."],
   fa: ["تاریخ طب یونانی", "غزالی خزانه", "این بخش به تاریخ طب یونانی، طبیبان نامدار و کتاب‌های کهن طبی اختصاص دارد.", "مقاله‌های تاریخ طب یونانی در اینجا منتشر خواهند شد."],
-  ur: ["طبِ یونانی کی تاریخ", "غزالی خزانہ", "یہ حصہ طبِ یونانی کی تاریخ، نامور اطبا اور قدیم طبی کتابوں کے لیے مخصوص ہے۔", "طبِ یونانی کی تاریخ پر مضامین یہاں شائع کیے جائیں گے۔"],
+  ur: ["تاریخِ طبِ یونانی", "غزالی خزانہ", "یہ حصہ طبِ یونانی کی تاریخ، نامور اطبا اور قدیم طبی کتابوں کے لیے مخصوص ہے۔", "طبِ یونانی کی تاریخ پر مضامین یہاں شائع کیے جائیں گے۔"],
   en: ["History of Unani Medicine", "Ghazali Khazana", "This section covers the history of Unani medicine, notable physicians, and classical medical books.", "Articles on the history of Unani medicine will be published here."]
 };
 function gkHistoryPage(html, [title, brand, description, notice]) {
@@ -218,9 +218,9 @@ var types = { html: "text/html; charset=utf-8", js: "application/javascript; cha
 var worker_default = { async fetch(request, env, ctx) {
   const u = new URL(request.url), p = u.pathname;
   const brandAsset=gkBrandAsset(request,p);if(brandAsset)return brandAsset;
+  const historyRoute=p.match(/^\/(?:((?:ps|fa|ur|en))\/)?unani-history(?:\/([a-z0-9-]{1,64}))?\/?$/);
+  if(historyRoute)return gkhvServe(request,env,historyRoute[1]||"en",historyRoute[2]);
   if (["GET","HEAD"].includes(request.method)) {
-    const historyRoute=p.match(/^\/(?:((?:ps|fa|ur))\/)?unani-history(?:\/([a-z0-9-]+))?\/?$/);
-    if(historyRoute&&(!historyRoute[2]||gkHistorySlug.test(historyRoute[2])))return gkHistoryServe(request,historyRoute[1]||"en",historyRoute[2]);
     const cover=p.match(/^\/history-cover\/([a-z0-9-]+)\/([a-f0-9-]+)$/);
     if(cover&&gkHistorySlug.test(cover[1])&&gkHistoryCoverId.test(cover[2]))return gkHistoryServeCover(request,cover[1],cover[2]);
   }
@@ -431,7 +431,7 @@ function gkModernMenu(html, active=false) {
     if(nav.includes("hreflang")) return nav;
     const historyActive=html.includes('id="history-articles"');
     nav=nav.replace(/<a href="\/(?:ps\/|fa\/|ur\/)?research\/"[^>]*>[^<]*<\/a>/,()=>
-      '<a href="'+root+'unani-history/"'+(historyActive?' aria-current="page"':'')+'>'+gkUnaniHistory[l][0]+'</a>');
+      '<a href="'+(l==="en"?"/en/":root)+'unani-history/"'+(historyActive?' aria-current="page"':'')+'>'+gkUnaniHistory[l][0]+'</a>');
     if(nav.includes('href="'+url+'"')) return nav;
     const start='<a href="'+root+'library/"';
     if(!nav.includes(start))return nav;
@@ -867,6 +867,237 @@ async function gkHistoryServe(request,lang,slug) {
   html=html.replace("</head>",gkHistoryCss+gkHistoryDesignCss+gkHistoryWideCss+"</head>");
   return new Response(request.method==="HEAD"?null:html,{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(status===503?{"Retry-After":"20"}:{})}});
 }
+
+// History of Unani Medicine: the existing App binding is the only content store.
+const gkhvSite="https://ghazalikhazana.com";
+const gkhvLocales=["ps","fa","ur","en"];
+const gkhvSlugs=["01-origins-of-medicine", "02-greek-golden-age", "03-alexandria-and-galen", "04-early-islam-and-umayyads", "05-baghdad-and-al-razi", "06-maghrib-andalus-ibn-juljul", "07-islamic-golden-peak-ibn-sina", "08-iran-afghanistan-india-modern", "09-sabir-multani-mufrad-aza"];
+const gkhvUi={
+  "ps": {
+    "heroKicker": "عمومي سریزه • تاریخي مهال‌وېش",
+    "heroCta": "له لومړۍ مقالې پیل وکړئ ←",
+    "heroMeta": "۹ پرله‌پسې مقالې • له پیله تر ۲۰مي–۲۱مي پېړۍ پوري",
+    "all": "ټولې مقالې (۹)",
+    "ancient": "لرغونی او یوناني پېر (۱–۳)",
+    "islamic": "اسلامي زرین پېر (۴–۷)",
+    "modern": "افغانستان، هند او معاصر پېر (۸–۹)",
+    "partLabel": "برخه",
+    "readArticle": "مقاله ولولئ ←",
+    "minRead": "دقیقې لوستل",
+    "home": "کور",
+    "backToTimeline": "بېرته مهال‌وېش ته →",
+    "sourcesLabel": "مستند تاریخي سرچینې:",
+    "prevArticle": "→ مخکنۍ مقاله",
+    "nextArticle": "راتلونکې مقاله ←"
+  },
+  "fa": {
+    "heroKicker": "مقدمهٔ عمومی • گاه‌شمار تاریخی",
+    "heroCta": "از مقالهٔ اول آغاز کنید ←",
+    "heroMeta": "۹ مقالهٔ پیوسته • از آغاز تا سدهٔ بیستم و بیست‌ویکم",
+    "all": "همهٔ مقاله‌ها (۹)",
+    "ancient": "دورهٔ باستان و یونان (۱–۳)",
+    "islamic": "عصر زرین اسلامی (۴–۷)",
+    "modern": "افغانستان، هند و عصر معاصر (۸–۹)",
+    "partLabel": "بخش",
+    "readArticle": "مطالعهٔ مقاله ←",
+    "minRead": "دقیقه مطالعه",
+    "home": "خانه",
+    "backToTimeline": "بازگشت به گاه‌شمار →",
+    "sourcesLabel": "منابع مستند تاریخی:",
+    "prevArticle": "→ مقالهٔ قبلی",
+    "nextArticle": "مقالهٔ بعدی ←"
+  },
+  "ur": {
+    "heroKicker": "عمومی تعارف • تاریخی تسلسل",
+    "heroCta": "پہلے مضمون سے آغاز کریں ←",
+    "heroMeta": "۹ مربوط مضامین • آغاز سے اکیسویں صدی تک",
+    "all": "تمام مضامین (۹)",
+    "ancient": "قدیم اور یونانی دور (۱–۳)",
+    "islamic": "اسلامی سنہری دور (۴–۷)",
+    "modern": "افغانستان، ہند اور جدید دور (۸–۹)",
+    "partLabel": "حصہ",
+    "readArticle": "مضمون پڑھیں ←",
+    "minRead": "منٹ مطالعہ",
+    "home": "صفحہ اول",
+    "backToTimeline": "واپس فہرست پر جائیں →",
+    "sourcesLabel": "مستند تاریخی مآخذ:",
+    "prevArticle": "→ پچھلا مضمون",
+    "nextArticle": "اگلا مضمون ←"
+  },
+  "en": {
+    "heroKicker": "General Introduction • Chronological Timeline",
+    "heroCta": "Start from Article 1 →",
+    "heroMeta": "9 Chronological Articles • From Antiquity to the 21st Century",
+    "all": "All Articles (9)",
+    "ancient": "Ancient & Greek Era (1–3)",
+    "islamic": "Islamic Golden Age (4–7)",
+    "modern": "Afghanistan, India & Modern (8–9)",
+    "partLabel": "Part",
+    "readArticle": "Read Article →",
+    "minRead": "min read",
+    "home": "Home",
+    "backToTimeline": "← Back to Timeline",
+    "sourcesLabel": "Authentic Historical Sources:",
+    "prevArticle": "← Previous Article",
+    "nextArticle": "Next Article →"
+  }
+};
+const gkhvEras=["all","ancient","islamic","modern"];
+const gkhvFigureLabel={ps:/^(?:مهم شخصیتونه|مرکزي شخصیت):\s*/,fa:/^(?:شخصیت‌های برجسته|شخصیت محوری):\s*/,ur:/^(?:اہم شخصیات|مرکزی شخصیت):\s*/,en:/^(?:Key Figures|Central Figure):\s*/};
+const gkhvCss='' +
+'.gkhv{--gkhv-green:#064E3B;--gkhv-gold:#D4AF37;--gkhv-ivory:#F8F6EF;--gkhv-ink:#1F2937;--gkhv-muted:#4B5563;--gkhv-line:#E5E7EB;--gkhv-tint:#F4F9F7;box-sizing:border-box;min-width:0;width:100%;max-width:70rem;margin:0 auto;padding:clamp(.65rem,2vw,1.4rem);background:var(--gkhv-ivory);color:var(--gkhv-ink);line-height:1.75;overflow-wrap:anywhere;isolation:isolate}'+
+'.gkhv *,.gkhv *::before,.gkhv *::after{box-sizing:border-box}.gkhv[dir=rtl]{line-height:1.88}.gkhv a{color:inherit;text-decoration:none}.gkhv a:focus-visible,.gkhv summary:focus-visible,.gkhv [tabindex]:focus-visible{outline:2px solid var(--gkhv-green);outline-offset:3px}'+
+'.gkhv h1,.gkhv h2,.gkhv h3,.gkhv p,.gkhv figure,.gkhv blockquote{margin:0}.gkhv h1,.gkhv h2,.gkhv h3{line-height:1.44;color:var(--gkhv-green)}.gkhv h1{font-size:clamp(1.65rem,4vw,2.7rem)}.gkhv h2{font-size:clamp(1.12rem,2.4vw,1.4rem)}'+
+'.gkhv .gkhv-hero,.gkhv .gkhv-reader,.gkhv .gkhv-overview{background:#fff;border:1px solid var(--gkhv-line);padding:clamp(.9rem,3vw,2.25rem);min-width:0}.gkhv .gkhv-hero{border-block-start:4px solid var(--gkhv-green)}'+
+'.gkhv .gkhv-row,.gkhv .gkhv-langs,.gkhv .gkhv-filters,.gkhv .gkhv-crumbs ol,.gkhv .gkhv-chips{display:flex;align-items:center;gap:.45rem .7rem;flex-wrap:wrap;padding:0;min-width:0}.gkhv .gkhv-row{justify-content:space-between}.gkhv .gkhv-badge{display:inline-block;background:var(--gkhv-ivory);color:var(--gkhv-green);border:1px solid var(--gkhv-gold);padding:.17rem .55rem;font-size:.84rem;font-weight:650;max-width:100%}.gkhv .gkhv-path{max-width:100%;overflow-wrap:anywhere;unicode-bidi:isolate;color:var(--gkhv-muted);font:500 .72rem/1.5 ui-monospace,monospace}.gkhv .gkhv-hero h1{margin:.5rem 0}.gkhv .gkhv-subtitle{color:var(--gkhv-muted);max-width:60rem;font-size:clamp(.96rem,2vw,1.12rem)}.gkhv .gkhv-hero .gkhv-footrow{border-block-start:1px solid var(--gkhv-line);margin-block-start:1.2rem;padding-block-start:.9rem}.gkhv .gkhv-small,.gkhv .gkhv-crumbs{font-size:.84rem;color:var(--gkhv-muted)}'+
+'.gkhv .gkhv-button,.gkhv .gkhv-langs a,.gkhv .gkhv-filters a{display:inline-flex;align-items:center;min-height:2.55rem;padding:.28rem .7rem;background:#fff;border:1px solid var(--gkhv-line);color:var(--gkhv-green);font-weight:650}.gkhv .gkhv-button,.gkhv .gkhv-langs a[aria-current],.gkhv .gkhv-filters a[aria-current]{background:var(--gkhv-green);border-color:var(--gkhv-green);color:#fff}.gkhv .gkhv-button:hover{background:#04392B}.gkhv .gkhv-filters{margin:.95rem 0;padding-block-end:.65rem;border-block-end:1px solid var(--gkhv-line)}.gkhv .gkhv-langs{margin:0 0 .75rem;justify-content:flex-end}.gkhv .gkhv-langs a{min-height:2.3rem;font-size:.85rem}.gkhv .gkhv-filters a{font-size:.88rem}'+
+'.gkhv .gkhv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr));gap:.9rem;list-style:none;padding:0;margin:0}.gkhv .gkhv-grid li{min-width:0}.gkhv .gkhv-card{display:flex;flex-direction:column;gap:.52rem;height:100%;padding:.9rem;background:#fff;border:1px solid var(--gkhv-line);border-inline-start:2px solid var(--gkhv-gold)}.gkhv .gkhv-card:hover,.gkhv .gkhv-near a:hover,.gkhv .gkhv-filters a:hover{border-color:var(--gkhv-green)}.gkhv .gkhv-node{display:grid;place-items:center;min-width:2.45rem;min-height:2.45rem;border:2px solid var(--gkhv-gold);color:white;background:var(--gkhv-green);font-weight:750}.gkhv .gkhv-card .gkhv-row:first-child{justify-content:flex-start}.gkhv .gkhv-card .gkhv-summary{color:var(--gkhv-muted)}.gkhv .gkhv-card .gkhv-footrow{margin-top:auto;border-block-start:1px solid var(--gkhv-line);padding-block-start:.55rem}.gkhv .gkhv-chip{background:var(--gkhv-ivory);border:1px solid var(--gkhv-line);padding:0 .4rem;color:var(--gkhv-muted);font-size:.78rem}.gkhv .gkhv-read{font-weight:750;color:var(--gkhv-green)}'+
+'.gkhv .gkhv-crumbs{margin-block:0 .75rem}.gkhv .gkhv-crumbs ol{list-style:none;margin:0}.gkhv .gkhv-crumbs li+li::before{content:"›";margin-inline-end:.4rem}.gkhv[dir=rtl] .gkhv-crumbs li+li::before{content:"‹"}.gkhv .gkhv-crumbs a{text-decoration:underline;text-underline-offset:.2em}.gkhv .gkhv-reader>header h1{padding-block-end:.65rem;border-block-end:2px solid var(--gkhv-gold);margin:.55rem 0 .75rem}.gkhv .gkhv-meta{background:var(--gkhv-ivory);border:1px solid var(--gkhv-gold);border-inline-start:4px solid var(--gkhv-green);margin:1rem 0;padding:.75rem 1rem}.gkhv .gkhv-meta ul,.gkhv .gkhv-callout ul{list-style:none;padding:0;margin:.35rem 0 0}.gkhv .gkhv-content{display:flow-root;color:var(--gkhv-ink)}.gkhv .gkhv-content p,.gkhv .gkhv-content ul{margin:.65rem 0}.gkhv .gkhv-content h2,.gkhv .gkhv-content h3{margin:1.25rem 0 .45rem}.gkhv .gkhv-callout{padding:.75rem 1rem;background:var(--gkhv-tint);border:1px solid var(--gkhv-line);border-inline-start:4px solid var(--gkhv-green);margin:1rem 0}.gkhv .gkhv-callout h3{margin:0}.gkhv .gkhv-table{overflow-x:auto;max-width:100%;margin:1rem 0}.gkhv table{border-collapse:collapse;min-width:min(100%,27rem);width:100%;font-size:.93rem;color:var(--gkhv-ink);background:#fff}.gkhv th,.gkhv td{border:1px solid var(--gkhv-line);text-align:start;vertical-align:top;padding:.45rem .65rem;min-width:6.25rem}.gkhv th{background:var(--gkhv-green);color:#fff}.gkhv tbody tr:nth-child(even) td{background:var(--gkhv-ivory)}.gkhv .gkhv-sources{border-block-start:1px solid var(--gkhv-line);margin-top:1.6rem;padding-top:.7rem}.gkhv .gkhv-sources p{white-space:pre-line}.gkhv .gkhv-near{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem;margin-block-start:.8rem}.gkhv .gkhv-near a{display:block;padding:.68rem .85rem;background:white;border:1px solid var(--gkhv-line);color:var(--gkhv-green)}.gkhv .gkhv-near strong,.gkhv .gkhv-near small{display:block}.gkhv .gkhv-overview{margin-block-start:1rem}.gkhv .gkhv-overview summary{color:var(--gkhv-green);font-weight:750;cursor:pointer}.gkhv .gkhv-overview .gkhv-subtitle{margin-block-start:.7rem}.gkhv .gkhv-status{background:#fff;padding:1rem;border:1px solid var(--gkhv-line)}'+
+'@media(max-width:620px){.gkhv .gkhv-grid{grid-template-columns:minmax(0,1fr)}.gkhv .gkhv-langs{justify-content:flex-start}.gkhv .gkhv-path{font-size:.65rem}.gkhv .gkhv-card .gkhv-path{display:none}.gkhv .gkhv-reader,.gkhv .gkhv-hero,.gkhv .gkhv-overview{padding:1rem}.gkhv td,.gkhv th{padding:.38rem .48rem}}';
+function gkhvPath(locale,slug){return '/'+locale+'/unani-history/'+(slug?slug+'/':'')}
+function gkhvLink(path,html,attrs=''){return '<a data-gkh-link href="'+gkFoodEsc(path)+'"'+attrs+'>'+html+'</a>'}
+const gkhvBounded=(s,max=15000)=>typeof s==='string'&&s.length<=max;
+const gkhvArray=(a,limit,test)=>Array.isArray(a)&&a.length<=limit&&a.every(test);
+function gkhvValidate(doc,locale){
+ const articleShape=a=>a&&gkhvBounded(a.title,400)&&a.title.trim()&&gkhvBounded(a.subtitle,2000)&&gkhvBounded(a.badge,650)&&gkhvBounded(a.source,16000)&&Number.isInteger(a.reading_time_minutes)&&a.reading_time_minutes>=1&&a.reading_time_minutes<=240&&a.meta_box&&gkhvBounded(a.meta_box.title,600)&&gkhvArray(a.meta_box.lines,25,x=>gkhvBounded(x,4000))&&gkhvArray(a.content_blocks,180,b=>{
+  if(!b)return false;
+  switch(b.type){
+   case 'heading':case 'paragraph':return gkhvBounded(b.text);
+   case 'bullet':return gkhvBounded(b.label,1200)&&gkhvBounded(b.text);
+   case 'callout':return gkhvBounded(b.title,1200)&&gkhvArray(b.lines,60,x=>gkhvBounded(x));
+   case 'table':return gkhvArray(b.headers,20,x=>gkhvBounded(x,1200))&&b.headers.length>=1&&gkhvArray(b.rows,200,row=>gkhvArray(row,b.headers.length,x=>gkhvBounded(x,4000))&&row.length===b.headers.length);
+   default:return false;
+  }
+ });
+ return doc&&doc.locale===locale&&doc.direction===(locale==='en'?'ltr':'rtl')&&gkhvBounded(doc.section_title,250)&&doc.section_title.trim()&&gkhvBounded(doc.brand,200)&&doc.brand.trim()&&doc.total_articles===9&&
+ articleShape(doc.overview)&&doc.overview.id===0&&doc.overview.slug==='00-overview'&&doc.overview.era==='all'&&
+ Array.isArray(doc.articles)&&doc.articles.length===9&&doc.articles.every((a,i)=>articleShape(a)&&a.id===i+1&&a.slug===gkhvSlugs[i]&&a.era===gkhvEras[i<3?1:i<7?2:3]);
+}
+async function gkhvData(locale,env,request){
+ const u='https://app.ghazalikhazana.com/v1/history/content/'+locale;
+ const headers={Accept:'application/json'};
+ const inherited=request.headers.get('Cloudflare-Workers-Version-Overrides')||'';
+ const appOnly=inherited.split(',').map(p=>p.trim()).filter(p=>/^ghazali-herbs="[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"$/i.test(p)&&p.startsWith('ghazali-herbs='));
+ if(appOnly.length===1)headers['Cloudflare-Workers-Version-Overrides']=appOnly[0];
+ const req=new Request(u,{headers,redirect:'manual',signal:AbortSignal.timeout(7000)});
+ const r=await env.APP.fetch(req);
+ if(!r.ok||!r.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')||!r.body)throw Error('History content unavailable');
+ const bytes=[];let total=0;const rd=r.body.getReader();
+ try{
+  for(;;){const {done,value}=await rd.read();if(done)break;total+=value.byteLength;if(total>300000){await rd.cancel();throw Error('History content limit')}bytes.push(value)}
+ }finally{rd.releaseLock()}
+ const joined=new Uint8Array(total);let at=0;for(const b of bytes){joined.set(b,at);at+=b.length}
+ const doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(joined));
+ if(!gkhvValidate(doc,locale))throw Error('History content contract mismatch');
+ return doc;
+}
+function gkhvLanguage(locale,slug,search,title){
+ const names={ps:'پښتو',fa:'فارسی',ur:'اردو',en:'English'};
+ return '<nav class="gkhv-langs" aria-label="'+gkFoodEsc(title)+'">'+gkhvLocales.map(l=>gkhvLink(gkhvPath(l,slug)+search,names[l],' hreflang="'+l+'" lang="'+l+'" dir="'+(l==='en'?'ltr':'rtl')+'"'+(l===locale?' aria-current="true"':''))).join('')+'</nav>'
+}
+function gkhvMeta(a,level='h2'){
+ return '<aside class="gkhv-meta"><'+level+'>'+gkFoodEsc(a.meta_box.title)+'</'+level+'><ul>'+a.meta_box.lines.map(x=>'<li>'+gkFoodEsc(x)+'</li>').join('')+'</ul></aside>'
+}
+function gkhvBody(a,level='h2'){
+ const e=gkFoodEsc, parts=[];let bullets=[];
+ function flush(){if(bullets.length){parts.push('<ul>'+bullets.join('')+'</ul>');bullets=[]}}
+ for(const b of a.content_blocks){
+  if(b.type==='bullet'){bullets.push('<li><strong>'+e(b.label)+'</strong> '+e(b.text)+'</li>');continue}
+  flush();
+  if(b.type==='heading'){parts.push('<'+level+'>'+e(b.text)+'</'+level+'>');continue}
+  if(b.type==='paragraph'){parts.push('<p>'+e(b.text)+'</p>');continue}
+  if(b.type==='callout'){parts.push('<aside class="gkhv-callout"><h3>'+e(b.title)+'</h3><ul>'+b.lines.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul></aside>');continue}
+  if(b.type==='table')parts.push('<div class="gkhv-table" role="region" aria-label="'+e(a.title)+'" tabindex="0"><table><thead><tr>'+b.headers.map(h=>'<th scope="col">'+e(h)+'</th>').join('')+'</tr></thead><tbody>'+b.rows.map(row=>'<tr>'+row.map(c=>'<td>'+e(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');
+ }
+ flush();return '<div class="gkhv-content">'+parts.join('')+'</div>';
+}
+function gkhvSources(a,ui){
+ return a.source?'<section class="gkhv-sources"><h2>'+gkFoodEsc(ui.sourcesLabel)+'</h2><p>'+gkFoodEsc(a.source)+'</p></section>':'';
+}
+function gkhvCard(a,locale,ui){
+ const e=gkFoodEsc,path=gkhvPath(locale,a.slug);
+ const key=a.meta_box.lines.find(x=>gkhvFigureLabel[locale].test(x));
+ const figures=key?.replace(gkhvFigureLabel[locale],'').trim();
+ const chips=figures?'<span class="gkhv-chips"><span class="gkhv-chip">'+e(figures)+'</span></span>':'';
+ return '<li>'+gkhvLink(path,'<span class="gkhv-row"><span class="gkhv-node" aria-hidden="true"><bdi>'+String(a.id).padStart(2,'0')+'</bdi></span><span class="gkhv-badge">'+e(a.badge)+'</span></span><h2>'+e(a.title)+'</h2><p class="gkhv-summary">'+e(a.subtitle)+'</p>'+chips+'<span class="gkhv-row gkhv-footrow"><span class="gkhv-small"><bdi>'+a.reading_time_minutes+'</bdi> '+e(ui.minRead)+'</span><span class="gkhv-read">'+e(ui.readArticle)+'</span></span><bdi class="gkhv-path" dir="ltr">'+e(path)+'</bdi>',' class="gkhv-card"')+'</li>';
+}
+function gkhvIndex(doc,locale,era,open){
+ const e=gkFoodEsc,ui=gkhvUi[locale],a=doc.overview,base=gkhvPath(locale),path=gkhvPath(locale,doc.articles[0].slug);
+ const search=era==='all'?(open?'?view=overview':''):'?era='+era;
+ const overview='<details class="gkhv-overview"'+(open?' open':'')+'><summary>'+e(a.title)+'</summary><div id="gkh-overview"><p class="gkhv-subtitle">'+e(a.subtitle)+'</p>'+gkhvMeta(a,'h3')+gkhvBody(a,'h3')+gkhvSources(a,ui)+'</div></details>';
+ return gkhvLanguage(locale,null,search,doc.section_title)+
+ '<section class="gkhv-hero"><div class="gkhv-row"><span class="gkhv-badge">'+e(ui.heroKicker)+'</span><bdi class="gkhv-path" dir="ltr">'+e(base)+'</bdi></div><h1>'+e(doc.section_title)+'</h1><p class="gkhv-subtitle">'+e(a.subtitle)+'</p><div class="gkhv-row gkhv-footrow">'+gkhvLink(path,e(ui.heroCta),' class="gkhv-button"')+'<span class="gkhv-small">'+e(ui.heroMeta)+'</span></div></section>'+
+ '<nav class="gkhv-filters" aria-label="'+e(doc.section_title)+'">'+gkhvEras.map(k=>gkhvLink(base+(k==='all'?'':'?era='+k),e(ui[k]),k===era?' aria-current="true"':'')).join('')+'</nav>'+
+ '<section id="gkhv-timeline" aria-label="'+e(doc.section_title)+'"><ol class="gkhv-grid">'+doc.articles.filter(x=>era==='all'||x.era===era).map(x=>gkhvCard(x,locale,ui)).join('')+'</ol></section>'+overview;
+}
+function gkhvDetail(doc,locale,a){
+ const e=gkFoodEsc, ui=gkhvUi[locale],base=gkhvPath(locale),path=gkhvPath(locale,a.slug),ordinal=ui.partLabel+' '+a.id;
+ const home=gkhvSite+(locale==='en'?'/':'/'+locale+'/');
+ const prev=doc.articles[a.id-2],next=doc.articles[a.id];
+ const near=(v,label)=>v?gkhvLink(gkhvPath(locale,v.slug),'<small>'+e(label)+'</small><strong>'+e(v.title)+'</strong>'):'';
+ return gkhvLanguage(locale,a.slug,'',doc.section_title)+
+ '<div class="gkhv-row"><nav class="gkhv-crumbs" aria-label="'+e(doc.section_title)+'"><ol><li><a href="'+e(home)+'">'+e(ui.home)+'</a></li><li>'+gkhvLink(base,e(doc.section_title))+'</li><li aria-current="page">'+e(ordinal)+'</li></ol></nav>'+gkhvLink(base,e(ui.backToTimeline),' class="gkhv-button"')+'</div>'+
+ '<article class="gkhv-reader"><header><div class="gkhv-row"><span class="gkhv-badge">'+e(a.badge)+'</span><bdi class="gkhv-path" dir="ltr">'+e(path)+'</bdi></div><h1>'+e(a.title)+'</h1><p class="gkhv-subtitle">'+e(a.subtitle)+'</p></header>'+
+ gkhvMeta(a)+gkhvBody(a)+gkhvSources(a,ui)+'</article>'+
+ (prev||next?'<nav class="gkhv-near" aria-label="'+e(doc.section_title)+'">'+near(prev,ui.prevArticle)+near(next,ui.nextArticle)+'</nav>':'');
+}
+function gkhvShell(locale,slug,title,description,brand,main,search,valid,status){
+ const legacyBase=(locale==='en'?'/':'/'+locale+'/')+'unani-history/';
+ return perf.page(legacyBase+'index.html').then(html=>{
+  const e=gkFoodEsc, path=gkhvPath(locale,slug),canonical=gkhvSite+path;
+  const heading=e(title+' | '+brand);
+  const alts=valid?gkhvLocales.map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+gkhvSite+gkhvPath(l,slug)+'">').join('')+'<link rel="alternate" hreflang="x-default" href="'+gkhvSite+gkhvPath('en',slug)+'">':'';
+  return gkModernMenu(html)
+   .replace(/<main\b[\s\S]*?<\/main>/,()=>'<main id="main" class="shell" tabindex="-1">'+main+'</main>')
+   .replace(/<title>[^<]*<\/title>/,()=>'<title>'+heading+'</title>')
+   .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g,(_,p)=>p+e(description))
+   .replace(/(<meta property="og:title" content=")[^"]*/g,(_,p)=>p+heading)
+   .replace(/(<(?:link rel="canonical" href|meta property="og:url" content)=")[^"]+/g,(_,p)=>p+canonical)
+   .replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+">/g,'')
+   .replace(/(<a href=")[^"]*(" hreflang="(ps|fa|ur|en)")/g,(_,a,b,l)=>a+e(gkhvPath(l,slug)+search)+b)
+   .replace('</head>',()=>'<style>'+gkhvCss+'</style>'+alts+(status===200?'':'<meta name="robots" content="noindex">')+'</head>');
+ });
+}
+async function gkhvServe(request,env,locale,entered){
+ const u=new URL(request.url), method=request.method;
+ if(!['GET','HEAD'].includes(method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD','Cache-Control':'no-store'}});
+ let slug=entered||null;
+ const old=/^article-0([1-9])$/.exec(slug||'');
+ if(old)slug=gkhvSlugs[Number(old[1])-1];
+ if(slug==='introduction'){
+  if(locale!=='ps')return Response.redirect(new URL(gkhvPath('ps','introduction')+u.search,u),301);
+  const canonical=gkhvPath('ps','introduction');
+  if(u.pathname!==canonical)return Response.redirect(new URL(canonical+u.search,u),301);
+  const r=await gkHistoryServe(request,'ps','introduction');
+  if(r.status!==404)return r;
+  const redirect=new URL(gkhvPath(locale),u);redirect.search=u.search;redirect.searchParams.set('view','overview');
+  return Response.redirect(redirect,301);
+ }
+ if(slug==='00-overview'){
+  const redirect=new URL(gkhvPath(locale),u);redirect.search=u.search;redirect.searchParams.set('view','overview');
+  return Response.redirect(redirect,301);
+ }
+ let era=u.searchParams.get('era'),open=!slug&&u.searchParams.get('view')==='overview';
+ era=!slug&&gkhvEras.includes(era)?era:'all';
+ const canon=gkhvPath(locale,slug);
+ if(u.pathname!==canon)return Response.redirect(new URL(canon+u.search,u),301);
+ const embed=u.searchParams.get('gk_embed')==='1';
+ const dir=locale==='en'?'ltr':'rtl',fallback=gkUnaniHistory[locale];
+ let doc=null, status=200;
+ if(slug&&!gkhvSlugs.includes(slug))status=404;
+ else try{doc=await gkhvData(locale,env,request)}catch{status=503}
+ const data=doc?.articles.find(a=>a.slug===slug), title=data?.title??doc?.section_title??fallback[0], desc=data?.subtitle??doc?.overview.subtitle??'',brand=doc?.brand??fallback[1];
+ if(doc&&slug&&!data)status=404;
+ const e=gkFoodEsc;
+ const body=status!==200?'<p role="status" class="gkhv-status">'+e(gkHistoryUi[locale][status===404?5:4])+'</p>':data?gkhvDetail(doc,locale,data):gkhvIndex(doc,locale,era,open);
+ const html='<section class="gkhv" lang="'+locale+'" dir="'+dir+'">'+body+'</section>';
+ const headers={"Content-Type":embed?"application/json; charset=utf-8":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(status===503?{"Retry-After":"20"}:{})};
+ if(embed)return new Response(method==='HEAD'?null:JSON.stringify({html,css:gkhvCss,title,locale,dir}),{status,headers});
+ const search=!slug&&(era!=='all'?'?era='+era:open?'?view=overview':'')||'';
+ const full=await gkhvShell(locale,slug,title,desc,brand,html,search,status===200,status);
+ return new Response(method==='HEAD'?null:full,{status,headers});
+}
+
 async function gkHistoryServeCover(request,slug,id) {
   try{
     const r=await gkHistoryUpstream("cover/"+slug+"/"+id,request.method,false);

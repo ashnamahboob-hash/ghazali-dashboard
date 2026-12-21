@@ -1,5 +1,5 @@
 // غزالي خزانه - service worker (offline shell). Bump VERSION when shell files change.
-const VERSION = 'gk-shell-v125-history-update';
+const VERSION = 'gk-shell-v126-history-v3';
 const SCENE_PHOTOS = [
   'hero-scenes/paryan.webp', 'hero-scenes/bamyan.webp', 'hero-scenes/parun.webp',
   'hero-scenes/arghandab.webp', 'hero-scenes/wakhan.webp'
@@ -39,7 +39,7 @@ const SHELL = [
   'css/book-design.css?v=26',
   'css/taj-chem-sheet.css?v=2',
   'js/mint-lens-init.js',
-  'js/core.js?v=57',
+  'js/core.js?v=58',
   'js/account-v2.js?v=7',
   'js/professional-account.js?v=2',
   'js/improvements-v2.js?v=15',
@@ -73,7 +73,7 @@ const BOOK_NAVIGATION = new Set([
 ]);
 const CRITICAL = new Set([
   'app.html','css/base.css?v=25','css/brand-motion.css?v=2','js/brand-motion.js?v=2',
-  'js/core.js?v=57','data/images.js','data/book-shell.js','js/entry-names.js',
+  'js/core.js?v=58','data/images.js','data/book-shell.js','js/entry-names.js',
   'js/improvements-v2.js?v=15','js/firebase-dashboard.js?v=27','js/mint-lens-init.js',
   'ghazali-logo-256-v1.webp'
 ]);
@@ -135,8 +135,8 @@ self.addEventListener('fetch', event => {
   // Leave authenticated API and external requests to the network.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/v1/')) return;
 
-  if (request.mode === 'navigate' && (APP_NAVIGATION.has(url.pathname) || BOOK_NAVIGATION.has(url.pathname))) {
-    const cacheKey = APP_NAVIGATION.has(url.pathname) ? APP_DOCUMENT : BOOK_DOCUMENT;
+  if (request.mode === 'navigate' && ((APP_NAVIGATION.has(url.pathname) || (self.location.hostname==="app.ghazalikhazana.com" && /^\/(?:(?:ps|fa|ur|en)\/)?unani-history(?:\/[a-z0-9-]{1,64})?\/?$/i.test(url.pathname))) || BOOK_NAVIGATION.has(url.pathname))) {
+    const cacheKey = (APP_NAVIGATION.has(url.pathname) || (self.location.hostname==="app.ghazalikhazana.com" && /^\/(?:(?:ps|fa|ur|en)\/)?unani-history(?:\/[a-z0-9-]{1,64})?\/?$/i.test(url.pathname))) ? APP_DOCUMENT : BOOK_DOCUMENT;
     event.respondWith((async () => {
       const cache = await caches.open(VERSION);
       const saved = await cache.match(cacheKey);

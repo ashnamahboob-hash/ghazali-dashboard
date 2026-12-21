@@ -41,3 +41,8 @@ ALTER TABLE unani_history_articles
 ```
 
 Archive is an owner action, not a physical deletion. It records the exact former draft and published snapshot in the owner's private audit event, clears the public snapshot, and keeps the draft and R2 covers. Clearing the snapshot protects visibility even if a previous Worker release is restored. Restore brings back an unpublished draft under the same address and order; publishing again always requires an explicit confirmation. Recovery requires both the D1 data and the matching private R2 covers. Test archive, restore, and rollback behavior using fixtures, not live articles.
+
+### Four-language History library
+The new History timeline reads the original four locale JSON files supplied for this section. Their shared source is the existing private MEDIA bucket, under `unani-history-assets/unani_history_{ps,fa,ur,en}_complete.json`. Update the affected original JSON object; do not generate or upload a second copy, and do not treat the legacy Pashto dashboard articles as the new library. Keep the nine ordered IDs and fixed English slugs intact. Validate the locale, direction, tables and content before replacing its source file. Do not copy the JSON files into the public repository.
+
+The app Worker exposes only these four exact files as read-only JSON. The website renders the scoped timeline and reader using the same JSON. The installed app embeds the trusted rendering of that same section inside its own shell. Keep existing website chrome, app navigation and older pinned core modules intact. Verify four language prefixes, all nine fixed slugs, mobile tables, locale switches and native app reopening before publishing changes to the existing Workers.
