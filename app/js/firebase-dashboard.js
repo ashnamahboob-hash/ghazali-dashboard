@@ -12,7 +12,7 @@ function applyHerbs(list){
   const legacyKeys=wordDetailLayout.order;
   for(const h of list){
     const code=h&&h.code;if(!code||(!publicEntryComplete(h)&&!publicTajIndex(h)))continue;
-    const KEYS=/^IB(?:-[TAMOFS])?\d{4,}$/.test(code)?[...new Set([...legacyKeys,...LG.flatMap(l=>Object.keys(h.fields?.[l]||{}))])]:/^MD\d{4,}$/.test(code)?[...new Set([...legacyKeys,...["mhy","origin","part","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","use","dose","mzr","contraindications","interactions","safety","quality","storage","refs"]])]:legacyKeys;
+    const KEYS=/^IB(?:-[TAMOFS])?\d{4,}$/.test(code)?[...new Set([...legacyKeys,...LG.flatMap(l=>Object.keys(h.fields?.[l]||{}))])]:/^MD\d{4,}$/.test(code)?[...new Set([...legacyKeys,...["mhy","origin","part","macro","micro","chem","chem_profile","molecular_formulas","chem_reactions","pharmacology","clinical","use","dose","mzr","contraindications","interactions","safety","quality","storage","refs","nutrition","nutrition_basis","nutrition_full","nutrition_panel_pending","nutrition_secondary","nutrition_secondary_basis","nutrient_functions","food_forms","cultivation_stats","mzj"]])]:legacyKeys;
     const ibn=/^IB(?:-[TAMOFS])?\d{4,}$/.test(code), nm=h.names||{};if(ibn&&!nm.ar)nm.ar=h.originalName||"";if(h.fields)delete h.fields.ar;
     let p=H.find(x=>x.taj&&x.taj[0]===code),rec=wordDetailLayout.records[code];
     if(!p){
@@ -22,6 +22,10 @@ function applyHerbs(list){
     }
     const category=ibn?(/^IB-([TAMOFS])\d{4,}$/.exec(code)?.[1]||(["T","A","M","O","F","S"].includes(h.category)?h.category:["T","A","M","O","F","S"].includes(h.type)?h.type:"")):"";
     if(p.libraryCategory!==category){p.libraryCategory=category;changed=true;}
+    if(/^MD\d{4,}$/.test(code)){
+      const modernCat=typeof h.category==="string"?h.category:"";
+      if(p.modernCategory!==modernCat){p.modernCategory=modernCat;changed=true;}
+    }
     p.publicIndexOnly=publicTajIndex(h)&&!publicEntryComplete(h);
     if(p.publicIndexOnly){p.nm.ur=nm.ur;p.taj[1]=nm.ur;p.s=h.scientific||'';p.scientificStatus=h.scientific_status||'';changed=true;}
     p.publicationApproved=true;
@@ -69,12 +73,9 @@ const okF=(c,f)=>!!f&&!(is45(c)&&/^Plant Family/i.test(f));
  const t=tajRecords.find(r=>r[0]===c);if(t){t[1]=x.ur;t[2]=x.en}
  const sOk=okS(c,p&&p.s,x.s),fOk=okF(c,x.f);if(p){if(sOk&&p.s!==x.s){p.s=x.s;ch=1}if(fOk)p.fam=x.f;if(x.l)p.link=x.l}if(rec){if(sOk)rec.scientific=x.s;if(fOk)rec.family=x.f}}
  if(ch&&view!=="regions"){try{render()}catch(e){}}})();
-async function readLibrary(){
- const list=[],images={},seen=new Set();let after='';
- for(;;){
-  const r=await fetch('/v1/entries?limit=50&after='+encodeURIComponent(after),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
-  if(!r.ok)throw Error('library '+r.status);
-  const page=await r.json();if(!Array.isArray(page.entries))throw Error('invalid library response');
+function decodeCataloguePage(entries,seen=new Set()){
+ const list=[],images={};
+ const page={entries};
   for(const x of page.entries){
    if(!x||typeof x.code!=='string'||seen.has(x.code)||!x.data||!['index','full'].includes(x.kind))throw Error('invalid publication record');
    seen.add(x.code);
@@ -95,15 +96,68 @@ async function readLibrary(){
     entry.licCredit=[...new Set(Object.values(entry.lic))].join(' · ');images[x.code]=entry;
    }
   }
-  if(!page.next)break;
-  if(typeof page.next!=='string'||page.next<=after)throw Error('invalid cursor');after=page.next;
- }
  return {list,images};
 }
-// Public catalogue offline storage. IndexedDB does not share the small
-// localStorage quota used by preferences. Replace only a complete snapshot.
-const HOT_FOR=5*60*1000;
-let loading=false,lastSync=0;
+const catalogueOptions=()=>({cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
+// A manifest is cheap to compare. Fetch only changed public entries in small batches.
+let currentCatalogue=null,currentVersions=null;
+async function catalogueManifest(){
+ const r=await fetch('/v1/entries?manifest=1',catalogueOptions());
+ if(!r.ok)throw Error('catalogue manifest '+r.status);
+ const m=await r.json();
+ if(m.version!==1||!Array.isArray(m.items)||(!m.items.length&&currentCatalogue?.list?.length))throw Error('invalid catalogue manifest');
+ const seen=new Set();
+ for(const x of m.items){
+  if(!Array.isArray(x)||typeof x[0]!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(x[0])||typeof x[1]!=='string'||typeof x[2]!=='string'||!Array.isArray(x[3])||seen.has(x[0]))throw Error('invalid manifest row');
+  seen.add(x[0]);
+ }
+ return m.items;
+}
+async function refreshChanges(items){
+ const previous=currentVersions||{};
+ const entries=new Map((currentCatalogue?.list||[]).map(x=>[x.code,x]));
+ const images={...(currentCatalogue?.images||{})};
+ const versions=Object.create(null);
+ const dated=/^\d+:(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})$/.exec(lastRevision)?.[1];
+ const work=[];
+ const valid=new Set(items.map(x=>x[0]));
+ let changed=false;
+ for(const code of Object.keys(previous))if(!valid.has(code)){entries.delete(code);delete images[code];changed=true;}
+ for(const code of entries.keys())if(!valid.has(code)){entries.delete(code);delete images[code];changed=true;}
+ for(const row of items){
+  const [code,stamp,kind,photos]=row,tag=JSON.stringify(row.slice(1));
+  if(Object.hasOwn(previous,code)&&previous[code]===tag){versions[code]=tag;continue}
+  // Migrate old snapshots without re-downloading old entries without visible media.
+  if(!currentVersions&&dated&&stamp<dated&&entries.has(code)&&!photos.length&&!Object.values(images[code]||{}).some(v=>typeof v==='string'&&v.startsWith('/v1/media?'))&&(entries.get(code).status==='index')===kind.startsWith('index:')){versions[code]=tag;continue}
+  work.push(row);
+ }
+ const save=async()=>{
+  currentCatalogue={list:[...entries.values()].sort((a,b)=>a.code.localeCompare(b.code,'en')),images};
+  currentVersions=versions;
+  if(changed)useCatalogue(currentCatalogue);
+  await catalogueStore('readwrite',{data:currentCatalogue,syncedAt:lastSync,revision:lastRevision,versions});
+  changed=false;
+ };
+ work.sort((a,b)=>String(b[1]).localeCompare(a[1]));
+ // Make the most recent updates visible before the remainder of an old snapshot catches up.
+ for(let i=0;i<work.length;i+=12){
+  const batch=work.slice(i,i+12),codes=batch.map(x=>x[0]);
+  const r=await fetch('/v1/entries?codes='+encodeURIComponent(codes.join(',')),catalogueOptions());
+  if(!r.ok)throw Error('catalogue changes '+r.status);
+  const page=await r.json();
+  if(!Array.isArray(page.entries)||page.entries.length!==codes.length||page.entries.some(x=>!codes.includes(x?.code)))throw Error('catalogue changed during sync');
+  const decoded=decodeCataloguePage(page.entries);
+  for(const code of codes){entries.delete(code);delete images[code]}
+  for(const row of decoded.list)entries.set(row.code,row);
+  Object.assign(images,decoded.images);
+  for(const row of batch)versions[row[0]]=JSON.stringify(row.slice(1));
+  changed=true;
+  if(i===0)await save();
+ }
+ await save();
+}
+// Keep the last complete or partially advanced offline snapshot during any failure.
+let loading=false,lastSync=0,lastProbe=0,lastRevision='';
 function openCatalogueDB(){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open('gk_public_catalogue',1);
@@ -126,15 +180,19 @@ function useCatalogue(data){
  window.HERB_PHOTOS=data.images||{};
  for(const p of H){if(p.taj)p.img='';}
  const changed=applyHerbs(data.list);
- try{applyPhotos();if(changed){pickFt();build()}if(view!=='regions')render()}catch(e){console.warn(e)}
+ try{applyPhotos();if(changed){pickFt();if(typeof build==="function")build()}if(view!=='regions')render()}catch(e){console.warn(e)}
 }
 async function refreshLibrary(){
- if(loading||navigator.onLine===false||Date.now()-lastSync<HOT_FOR)return;
+ if(loading||navigator.onLine===false||document.hidden||Date.now()-lastProbe<8000)return;
  loading=true;
+ lastProbe=Date.now();
  try{
-  const data=await readLibrary();useCatalogue(data);lastSync=Date.now();
+  const manifest=await catalogueManifest();
+  await refreshChanges(manifest);
+  lastSync=Date.now();lastRevision='';
+  const data=currentCatalogue;
   try{
-   await catalogueStore('readwrite',{data,syncedAt:lastSync});
+   await catalogueStore('readwrite',{data,syncedAt:lastSync,revision:lastRevision,versions:currentVersions});
    localStorage.setItem('gk_last_sync',new Date(lastSync).toISOString());
   }catch(e){console.warn('Offline catalogue could not be saved',e)}
  }catch(e){console.warn('Cloudflare catalogue unavailable',e)}finally{loading=false}
@@ -143,16 +201,19 @@ const initialCatalogue=(async()=>{
  try{
   const saved=await catalogueStore('readonly');
   if(saved&&Array.isArray(saved.data?.list)){
+   currentCatalogue=saved.data;
+   currentVersions=saved.versions&&typeof saved.versions==='object'?saved.versions:null;
    useCatalogue(saved.data);
-   lastSync=Math.min(Number(saved.syncedAt)||0,Date.now());
+   lastSync=Math.min(Number(saved.syncedAt)||0,Date.now());lastRevision=typeof saved.revision==='string'?saved.revision:'';
    return;
   }
  }catch(e){console.warn('Offline catalogue could not be read',e)}
- try{const old=JSON.parse(localStorage.getItem(CK)||'null');if(old&&Array.isArray(old.list))useCatalogue(old)}catch{}
+ try{const old=JSON.parse(localStorage.getItem(CK)||'null');if(old&&Array.isArray(old.list)){currentCatalogue=old;useCatalogue(old)}}catch{}
 })();
 const refresh=()=>initialCatalogue.then(refreshLibrary);
 if('requestIdleCallback' in window)window.requestIdleCallback(refresh,{timeout:3500});
 else setTimeout(refresh,1200);
 window.addEventListener('online',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-setInterval(()=>{if(!document.hidden)refresh()},120000);
+window.addEventListener('pageshow',refresh);
+setInterval(()=>{if(!document.hidden)refresh()},30000);
