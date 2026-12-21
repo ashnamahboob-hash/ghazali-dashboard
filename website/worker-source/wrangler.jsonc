@@ -8,5 +8,11 @@
       "binding": "APP",
       "service": "ghazali-herbs"
     }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "HISTORY_COVERS",
+      "bucket_name": "ghazali-media-staging"
+    }
   ]
 }
