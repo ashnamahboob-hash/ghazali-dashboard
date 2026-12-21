@@ -215,6 +215,8 @@ function render(){
     h=accountPage();
   }else if(view==="pro"){
     h=window.gkProPage();
+  }else if(view==="unaniHistory"){
+    h=gkUnaniHistoryScreen();
   }else if(view==="health"||view==="compounds"||view==="pharmacopoeia"||view==="qanun"){
     var section=ui[lang][view]||referenceSections[lang][view];
     if(view==="qanun"){
@@ -386,20 +388,36 @@ function discoveryCards(){
    return '<button onclick="openHerb('+j+')"><span class="recent-photo" style="'+bg(p)+'">'+(p.img?'':ic("leaf"))+'</span><span>'+herbDisplay(p)+'</span></button>';
  }).join("")+'</div></section>':'');
 }
+function gkUnaniHistoryScreen(){
+ const links={
+  ps:["/ps/unani-history/","مقالې په وېب کي ولولئ","د مقالو د لوستلو لپاره انټرنېټ ته اړتیا ده."],
+  fa:["/fa/unani-history/","مقاله‌ها را در وب بخوانید","برای خواندن مقاله‌ها به اینترنت نیاز دارید."],
+  ur:["/ur/unani-history/","مضامین ویب پر پڑھیں","مضامین پڑھنے کے لیے انٹرنیٹ درکار ہے۔"],
+  en:["/unani-history/","Read the articles on the web","An internet connection is needed to read the articles."]
+ };
+ const locale=Object.hasOwn(links,lang)?lang:"ps";
+ const [path,label,note]=links[locale];
+ return bar(referenceSections[locale].unaniHistory[0])+
+  '<section class="sec"><a id="gk-unani-history-list" class="a2-cta" style="display:grid;place-items:center;text-decoration:none;text-align:center;padding:8px 12px" href="https://ghazalikhazana.com'+path+'" target="_blank" rel="noopener noreferrer">'+label+'</a><p style="margin-block:12px 0">'+note+'</p></section>';
+}
 var referenceSections={
  ps:{
+  unaniHistory:["د طب یوناني تاریخ","د طب یوناني تاریخ","د طب یوناني تاریخي لیکني به دلته خپرې سي."],
   pharmacopoeia:["فارما کوپیا قرابادین","د فارما کوپیا قرابادین سرچینې","د کتاب نوم، چاپ، مخ او اړوندې مدخل به دلته ثبت سي."],
   qanun:["فارماکوپیا قانون مفرداعضاء","د فارماکوپیا قانون مفرداعضاء سرچینې","د کتاب نوم، څپرکي، مخونه او اړوندې مدخل به دلته ثبت سي."]
  },
  fa:{
+  unaniHistory:["تاریخ طب یونانی","تاریخ طب یونانی","نوشته‌های تاریخی طب یونانی در این بخش منتشر خواهند شد."],
   pharmacopoeia:["فارماکوپه و قرابادین","منابع فارماکوپه و قرابادین","نام کتاب، چاپ، صفحه و مدخل مربوط در اینجا ثبت می‌شود."],
   qanun:["فارماکوپیا قانون مفرداعضاء","منابع فارماکوپیا قانون مفرداعضاء","نام کتاب، فصل‌ها، صفحات و مدخل‌های مربوط در اینجا ثبت می‌شوند."]
  },
  ur:{
+  unaniHistory:["طبِ یونانی کی تاریخ","طبِ یونانی کی تاریخ","طبِ یونانی کی تاریخی تحریریں یہاں شائع ہوں گی۔"],
   pharmacopoeia:["فارماکوپیا اور قرابادین","فارماکوپیا اور قرابادین کے مآخذ","کتاب، اشاعت، صفحہ اور متعلقہ اندراج یہاں شامل ہوگا۔"],
   qanun:["فارماکوپیا قانون مفرداعضاء","فارماکوپیا قانون مفرداعضاء کے مآخذ","کتاب، ابواب، صفحات اور متعلقہ اندراجات یہاں شامل ہوں گے۔"]
  },
  en:{
+  unaniHistory:["History of Unani Medicine","History of Unani Medicine","Historical articles on Unani medicine will be published here."],
   pharmacopoeia:["Pharmacopoeia & Qarabadin","Pharmacopoeia and Qarabadin sources","Book titles, editions, pages and related entries will appear here."],
   qanun:["Pharmacopoeia of Qanun Mufrad Aza","Pharmacopoeia of Qanun Mufrad Aza sources","Book titles, chapters, pages and related entries will appear here."]
  }
@@ -550,7 +568,7 @@ function homePage(){
  var scene=currentHomeScene();scheduleHomeScene();
  var homeTitle={"ps":"د طبیعت او طب کتابتون","fa":"کتابخانۀ طبیعت و طب","ur":"قدرت اور طب کی کتب گاہ","en":"Nature & Medicine Library"};
  var T=t(), u=ui[lang], a=regionText[lang], labels=homeLabels[lang];
- var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]]];
+ var tiles=[["regions","pin",a[0]],["health","cross",u.health[0]],["pharmacopoeia","mortar",referenceSections[lang].pharmacopoeia[0]],["qanun","book",referenceSections[lang].qanun[0]],["unaniHistory","book",referenceSections[lang].unaniHistory[0]]];
  return '<section class="home-hero" data-scene="'+scene.id+'"><img class="home-scene-photo" src="'+scene.url+'" alt="" aria-hidden="true" fetchpriority="high">'+'<header class="hdr brand">'+appEmblem()+'</header><div class="home-scene-info"><h1 class="home-brand-tag">'+esc(homeTitle[lang]||homeTitle.ps)+'</h1></div><a class="home-scene-credit" href="hero-scenes/credits.html#'+scene.id+'">'+esc(scene.name[lang]||scene.name.ps)+'</a></section>'+
  '<button class="library-hero" onclick="go(\'lib\')"><span><strong>'+T.lib+'</strong><span class="library-cta">'+labels[0]+'</span></span>'+libraryCover()+'</button>'+
  '<button class="id-banner" onclick="go(\'id\')"><span class="id-banner-ic">'+ic("cam")+'</span><span class="id-banner-tx"><strong>'+identBannerTitle[lang]+'</strong><span>'+(typeof gkLensCopy==="function"?gkLensCopy()[0]:"")+'</span></span><svg class="id-banner-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>'+

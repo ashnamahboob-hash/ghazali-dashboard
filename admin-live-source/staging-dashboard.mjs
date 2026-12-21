@@ -12,6 +12,7 @@ import {withCorrectionImport} from './correction-import-ui.mjs';
 import {withBulkEditorial} from './bulk-editorial-ui.mjs';
 import userAdminPanel from './user-admin-panel.txt';
 import admin from './admin-worker.mjs';
+import {unaniHistoryPublic,unaniHistoryAdmin,unaniHistoryAdminPage} from './section-admin.mjs';
 import original from './dashboard.html';
 import adapter from './staging-adapter.txt';
 import policy from './publication-policy.txt';
@@ -394,12 +395,31 @@ function gkWithWebAnalytics(source){
  return source.replace(head,()=>searchStatsCSS+css+head).replace(start,()=>[gkWebAnalyticsMarkup,gkWaCharts,gkBindWebAnalytics,gkSearchMarkup,gkSearchBind,gkReportDialogs,gkReportGrid].map(f=>f.toString()).join('\n')+'\n'+start).replace(overview,()=>"else if(proScreen==='analytics')h=title('احصایې او راپورونه','د مفرداتو او لیدنو لنډه کتنه.')+'<section class=\"gk-core-stats\" aria-label=\"د مفرداتو لنډیز\"><h2>د مفرداتو لنډیز</h2>'+stats+'</section>'+gkReportGrid()+'<div class=\"gk-core-charts\">'+charts+'</div>';").replace(home,()=>"+'<section class=\"gk-core-stats\" aria-label=\"د مفرداتو لنډیز\"><h2>د مفرداتو لنډیز</h2>'+stats+'</section>'+gkReportGrid()+'<div class=\"pa-split gk-core-split\">'+progress+quick") .replace("+'</div><div class=\"pa-split\">'+cats+card('وروستي فعالیتونه'",()=>"+'</div><div class=\"pa-split gk-core-split\">'+cats+card('وروستي فعالیتونه'").replace(bind,()=>"$('#ed').innerHTML=h;\nif(document.getElementById('gk-web-analytics'))gkBindWebAnalytics();if(document.getElementById('gk-search-stats'))gkSearchBind();\nif(proScreen==='settings')");
 }
 
+function withHistoryMenu(source){
+ const nav="['regions','د افغانستان طبیعي بوټي','leaf'],";
+ const route=" if(view==='regions'){dirty=false;sec='regions';";
+ if(source.split(nav).length!==2||source.split(route).length!==2)return source;
+ return source.replace(nav,nav+"['history-articles','د طب یوناني تاریخ','book'],")
+  .replace(route," if(view==='history-articles'){location.assign('/history-articles');return;}\n"+route);
+}
 export default {async fetch(request,env,ctx){
  const u=new URL(request.url),p=u.pathname;
+ if(p==='/v1/history'||p.startsWith('/v1/history/')){
+  try{return await unaniHistoryPublic(request,env);}catch{return json({error:'history_unavailable'},503);}
+ }
  if(u.origin==='https://admin.ghazalikhazana.com'&&p==='/v1/admin/google-search/callback'&&request.method==='GET'){
   try{return await googleOAuthHandle(request,env,await secureAdminIdentity(request,env));}catch{return json({error:'oauth_unavailable'},503);}
  }
  try{const entrance=await adminEntrance(request,env,ctx,original);if(entrance)return entrance;}catch{return json({error:'service_unavailable'},503);}
+ if(u.origin==='https://admin.ghazalikhazana.com'&&(p==='/history-articles'||p==='/v1/admin/history-articles')){
+  try{
+   const identity=await resolveAdminIdentity(request,env,ctx);
+   if(identity?.role!=='owner')return json({error:'permission_denied'},403);
+   if(p==='/v1/admin/history-articles')return await unaniHistoryAdmin(request,env,identity);
+   if(request.method!=='GET')return json({error:'method_not_allowed'},405);
+   return html(unaniHistoryAdminPage);
+  }catch{return json({error:'history_unavailable'},503);}
+ }
  if(p==='/v1/admin/google-search/connect'||p==='/v1/admin/google-search/disconnect'){
   try{return await googleOAuthHandle(request,env,await secureAdminIdentity(request,env));}catch{return json({error:'oauth_unavailable'},503);}
  }
@@ -433,7 +453,7 @@ export default {async fetch(request,env,ctx){
  if(p==='/mailbox-panel.mjs')return content(mailboxPanel,'text/javascript; charset=utf-8');
  if(p==='/users')return Response.redirect(u.origin+'/dashboard?section=users',302);
  if(p==='/user-admin-panel.mjs')return content(changeDialogs(userAdminPanel),'text/javascript; charset=utf-8');
- if(p==='/dashboard'){const page=dashboardLoadingHtml(styleAdminHtml(withTranslator(withCorrectionImport(withBulkEditorial(dashboardTemplate(identity.role==='owner'?gkWithWebAnalytics(original):original))).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل'))));const response=html(dashboardMobileHtml(identity.role==='editor'?staffDashboardHtml(page,identity.permission):page));const cookie=existingSecureCookie(request,identity);if(cookie)response.headers.append('Set-Cookie',cookie);return response;}
+ if(p==='/dashboard'){const page=dashboardLoadingHtml(styleAdminHtml(withTranslator(withCorrectionImport(withBulkEditorial(dashboardTemplate(identity.role==='owner'?gkWithWebAnalytics(withHistoryMenu(original)):original))).replace('Staging / یوازې لوستل',env.DRAFT_WRITES==='enabled'?'Staging / مسودې':'Staging / یوازې لوستل'))));const response=html(dashboardMobileHtml(identity.role==='editor'?staffDashboardHtml(page,identity.permission):page));const cookie=existingSecureCookie(request,identity);if(cookie)response.headers.append('Set-Cookie',cookie);return response;}
  if(p==='/security-check')return html(checkPage);
  if(p==='/archive')return html(styleAdminHtml(archivePage));
  if(p==='/v1/admin/archived'){const r=await env.DB.prepare("SELECT e.code,json_extract(e.record_json,'$.version') AS version,a.archived_at FROM archived_entries a JOIN entries e ON e.code=a.code ORDER BY a.archived_at DESC LIMIT 100").all();return json({records:r.results});}

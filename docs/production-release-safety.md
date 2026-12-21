@@ -13,3 +13,20 @@ Save Cloudflare version GET responses (no modules needed) as active.json and can
 node tools/release-guard.cjs active.json candidate.json active-assets.json candidate-assets.json
 ```
 This is intentionally fail-closed for a code-only release: the entrypoint, compatibility settings, binding names/types, D1 database and R2 bucket targets, asset routing and complete manifest must match. It does not deploy anything or prove behavioral correctness. If the release is intentionally changing infrastructure or assets, audit and test that change separately rather than weakening the check.
+
+## Unani history articles
+The existing dashboard editor lives at `/history-articles` (owner only). A saved draft does not change the previously published snapshot. Refreshing or editing the reader does not publish content. The public website reads only published History records; the installed app's History screen opens the same reader with an internet connection. Keep passages, references, cover order, and existing locale routes intact. Cover files stay in the existing private MEDIA bucket and can be served only when the exact cover is in a published snapshot. Do not put drafts or cover binaries in GitHub.
+
+For database recovery/provisioning, the additive migration uses the existing primary Ghazali D1 binding. Do not replace or modify any existing entry table to enable this editor:
+
+```sql
+CREATE TABLE IF NOT EXISTS unani_history_articles (
+ slug TEXT PRIMARY KEY NOT NULL CHECK(length(slug) BETWEEN 1 AND 64),
+ version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 2147483647),
+ draft_json TEXT NOT NULL CHECK(json_valid(draft_json)),
+ published_json TEXT CHECK(published_json IS NULL OR json_valid(published_json)),
+ published_at TEXT,
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CHECK((published_json IS NULL) = (published_at IS NULL))
+);
+```

@@ -218,6 +218,12 @@ var types = { html: "text/html; charset=utf-8", js: "application/javascript; cha
 var worker_default = { async fetch(request, env, ctx) {
   const u = new URL(request.url), p = u.pathname;
   const brandAsset=gkBrandAsset(request,p);if(brandAsset)return brandAsset;
+  if (["GET","HEAD"].includes(request.method)) {
+    const historyRoute=p.match(/^\/(?:((?:ps|fa|ur))\/)?unani-history(?:\/([a-z0-9-]+))?\/?$/);
+    if(historyRoute&&(!historyRoute[2]||gkHistorySlug.test(historyRoute[2])))return gkHistoryServe(request,historyRoute[1]||"en",historyRoute[2]);
+    const cover=p.match(/^\/history-cover\/([a-z0-9-]+)\/([a-f0-9-]+)$/);
+    if(cover&&gkHistorySlug.test(cover[1])&&gkHistoryCoverId.test(cover[2]))return gkHistoryServeCover(request,cover[1],cover[2]);
+  }
   if (p === "/sitemap.xml") return serveSitemap(request, env, pages_default["/sitemap.xml"]);
   if (["GET","HEAD"].includes(request.method)) {
     const asset=await perf.textResponse(request,p,types[p.split(".").pop()]);
@@ -693,6 +699,100 @@ function gkFoodDetail(html,r,lang) {
     .replace(/<nav class="gk-entry-toc gk-entry-toc-(?:mobile|desktop)"[^>]*>[\s\S]*?<\/nav>/g,"")
     .replace(/<a class="gk-entry-back"[^>]*>/,()=>(art?'<div class="gf-art">'+art+'</div>':'')+'<a class="gk-entry-back" href="'+prefix+'foods/#foods-'+row[7]+'" aria-label="'+t[0]+'" title="'+t[0]+'">')
     .replace('<article class="gk-entry-article">',m=>m+panel);
+}
+
+const gkHistoryOrigin = "https://admin.ghazalikhazana.com";
+const gkHistorySlug = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
+const gkHistoryCoverId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const gkHistoryUi = {
+  ps:["لیکني په پښتو دي.", "انځور د ای‌آی په مرسته جوړ سوی دی.", "سرچینې", "د مقالو لړلیک", "مقالې اوس نه خلاصیږي. لږ وروسته بیا هڅه وکړئ.", "مقاله ونه موندل سوه."],
+  fa:["مقاله‌ها به زبان پشتو هستند.", "این تصویر با کمک هوش مصنوعی ساخته شده است.", "منابع", "فهرست مقاله‌ها", "مقاله‌ها موقتاً در دسترس نیستند. کمی بعد دوباره تلاش کنید.", "مقاله یافت نشد."],
+  ur:["مضامین پشتو میں ہیں۔", "یہ تصویر مصنوعی ذہانت کی مدد سے بنائی گئی ہے۔", "حوالہ جات", "مضامین کی فہرست", "مضامین فی الحال دستیاب نہیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔", "مضمون نہیں ملا۔"],
+  en:["Articles are in Pashto.", "This illustration was made with AI assistance.", "References", "Article index", "Articles are temporarily unavailable. Please try again shortly.", "Article not found."]
+};
+const gkHistoryCss = '<style>.gkh-index,.gkh-text,.gkh-status{max-width:70rem;margin:1.5rem auto 2rem}.gkh-index ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}.gkh-index a,.gkh-text,.gkh-status{background:#fff;border:1px solid #dfe6dd;border-radius:1rem;padding:1rem;display:block}.gkh-index a:hover{border-color:#697f63}.gkh-index a{height:100%;text-decoration:none;color:#103e31}.gkh-index img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:.65rem}.gkh-index .gkh-no{font-size:.9rem;color:#315b4c;display:block;margin-top:.45rem}.gkh-index h2{font-size:1.18rem;margin:.35rem 0 0}.gkh-index>p,.gkh-status{color:#315b4c}.gkh-text{max-width:54rem;padding:clamp(1rem,4vw,2.5rem);font-size:1.12rem;line-height:1.9;overflow-wrap:anywhere}.gkh-text h1{font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.5;margin:.45rem 0 1rem;color:#104237}.gkh-text h2{font-size:1.37rem}.gkh-text h3{font-size:1.24rem}.gkh-text figure{margin:0 auto 1.4rem}.gkh-text img{max-width:100%;height:auto;display:block;margin:auto;border-radius:.75rem}.gkh-text figcaption{font-size:.9rem;color:#476759;margin-top:.25rem}.gkh-text blockquote{margin-inline:0;padding:.25rem 1rem;background:#f3f6ef;border-inline-start:4px solid #66836c;border-radius:.45rem}.gkh-table{max-width:100%;overflow-x:auto;margin-block:1rem}.gkh-table table{border-collapse:collapse;width:100%;min-width:24rem}.gkh-table :is(td,th){padding:.5rem;border:1px solid #dfe6dd;text-align:start;vertical-align:top}.gkh-table th{background:#f4f6f0}.gkh-text .gkh-refs{border-top:1px solid #dfe6dd;margin-top:1.5rem;padding-top:.8rem}</style>';
+async function gkHistoryUpstream(path, method="GET", json=true) {
+  const r = await fetch(gkHistoryOrigin + "/v1/history/" + path, {method, redirect:"manual", signal:AbortSignal.timeout(7000), headers:{Accept:json?"application/json":"image/webp"}});
+  if (r.status === 404) return null;
+  if (!r.ok || !r.headers.get("content-type")?.startsWith(json?"application/json":"image/webp")) throw Error("History upstream unavailable");
+  return json ? r.json() : r;
+}
+function gkHistoryRecord(a, detail=false) {
+  return a && gkHistorySlug.test(typeof a.slug==="string"?a.slug:"") && a.lang === "ps" && typeof a.title === "string" && a.title.length <= 300 && a.title.trim() && Number.isInteger(a.order) && a.order>=0 && a.order<=9999 && (a.coverId==null || gkHistoryCoverId.test(typeof a.coverId==="string"?a.coverId:"")) && (!detail || typeof a.body==="string" && a.body.length<=180000 && typeof a.references==="string" && a.references.length<=24000);
+}
+function gkHistoryInline(s) {
+  return gkFoodEsc(s).replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>");
+}
+function gkHistoryCell(line) {
+  return line.trim().slice(1,-1).split(/(?<!\\)\|/).map(s=>s.trim().replace(/\\\|/g,"|"));
+}
+function gkHistoryMarkdown(text) {
+  const lines=text.replace(/\r\n?/g,"\n").split("\n"), out=[];
+  const tline=s=>s.trim().startsWith("|") && s.trim().endsWith("|");
+  for(let i=0;i<lines.length;) {
+    const line=lines[i].trim();
+    if(!line){i++;continue}
+    if(tline(line)&&i+1<lines.length&&tline(lines[i+1])){
+      const heads=gkHistoryCell(line), sep=gkHistoryCell(lines[i+1]);
+      if(heads.length===sep.length&&sep.every(s=>/^:?-{3,}:?$/.test(s))){
+        i+=2;const rows=[];
+        while(i<lines.length && tline(lines[i])) rows.push(gkHistoryCell(lines[i++]));
+        const cells=(row,tag)=>row.map(x=>"<"+tag+(tag==="th"?' scope="col"':"")+">"+gkHistoryInline(x)+"</"+tag+">").join("");
+        out.push('<div class="gkh-table" role="region" aria-label="جدول" tabindex="0"><table><thead><tr>'+cells(heads,"th")+'</tr></thead><tbody>'+rows.map(r=>"<tr>"+cells(r,"td")+"</tr>").join("")+'</tbody></table></div>');continue;
+      }
+    }
+    const heading=line.match(/^(#{1,4})\s+(.+)$/);
+    if(heading){const tag=heading[1].length<=2?"h2":"h3";out.push("<"+tag+">"+gkHistoryInline(heading[2])+"</"+tag+">");i++;continue}
+    if(/^>\s?/.test(line)){
+      const values=[];while(i<lines.length && /^>\s?/.test(lines[i].trim())){const t=lines[i++].trim().replace(/^>\s?/,"");if(t)values.push("<p>"+gkHistoryInline(t)+"</p>")}
+      out.push("<blockquote>"+values.join("")+"</blockquote>");continue;
+    }
+    if(/^[-*]\s+/.test(line)){
+      const values=[];while(i<lines.length && /^[-*]\s+/.test(lines[i].trim()))values.push("<li>"+gkHistoryInline(lines[i++].trim().replace(/^[-*]\s+/,""))+"</li>");
+      out.push("<ul>"+values.join("")+"</ul>");continue;
+    }
+    out.push("<p>"+gkHistoryInline(line)+"</p>");i++;
+  }
+  return out.join("");
+}
+function gkHistoryImage(a, eager=false) {
+  return a.coverId?'<img width="1536" height="1024" loading="'+(eager?"eager":"lazy")+'" decoding="async" src="/history-cover/'+a.slug+'/'+a.coverId+'" alt="">':"";
+}
+async function gkHistoryServe(request,lang,slug) {
+  const u=new URL(request.url), prefix=lang==="en"?"/":"/"+lang+"/", base=prefix+"unani-history/";
+  if (!u.pathname.endsWith("/")) return Response.redirect(new URL(u.pathname+"/"+u.search,u),301);
+  if(slug&&lang!=="ps")return Response.redirect(new URL("/ps/unani-history/"+slug+"/"+u.search,u),302);
+  const ui=gkHistoryUi[lang];
+  let html=gkModernMenu(await perf.page(base+"index.html"));
+  let status=200, article=null, records=[];
+  try {
+    const payload=await gkHistoryUpstream(slug?"articles/"+slug:"articles");
+    if(slug){if(!payload)status=404;else if(!gkHistoryRecord(payload.article,true) || payload.article.slug!==slug)throw Error("Invalid article");else article=payload.article}
+    else {if(!Array.isArray(payload?.articles)||payload.articles.length>500||payload.articles.some(a=>!gkHistoryRecord(a)))throw Error("Invalid history index");records=[...payload.articles].sort((a,b)=>a.order-b.order||a.slug.localeCompare(b.slug))}
+  }catch{status=503}
+  const label='<p class="gkh-status" role="status">'+ui[status===404?5:4]+'</p>';
+  if(status!==200)html=html.replace(/<div class="cards"><section id="history-articles">[\s\S]*?<\/section><\/div>/,label);
+  else if(article){
+    const t=gkFoodEsc(article.title), image=gkHistoryImage(article,true), url="https://ghazalikhazana.com/ps/unani-history/"+article.slug+"/";
+    const refs=article.references.split(/\r?\n/).filter(x=>x.trim()).map(x=>"<p>"+gkFoodEsc(x)+"</p>").join("");
+    html=html.replace(/<main\b[\s\S]*?<\/main>/,()=>'<main id="main" class="shell" tabindex="-1"><article class="gkh-text" lang="ps" dir="rtl"><a href="/ps/unani-history/">'+ui[3]+'</a><h1>'+t+'</h1>'+(image?'<figure>'+image+'<figcaption>'+ui[1]+'</figcaption></figure>':"")+gkHistoryMarkdown(article.body)+(refs?'<section class="gkh-refs" aria-labelledby="gkh-references"><h2 id="gkh-references">'+ui[2]+'</h2>'+refs+'</section>':"")+'</article></main>')
+      .replace(/<title>[^<]*<\/title>/,"<title>"+t+" | غزالي خزانه</title>")
+      .replace(/(<meta property="og:title" content=")[^"]*/,(_,a)=>a+t)
+      .replace(/(<(?:link rel="canonical" href|meta property="og:url" content)=")[^"]+/g,(_,a)=>a+url)
+      .replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+">/g,"");
+  }else if(records.length){
+    const list='<section class="gkh-index" id="history-articles"><p>'+ui[0]+" "+ui[1]+'</p><ol>'+records.map(a=>'<li><a href="/ps/unani-history/'+a.slug+'/">'+gkHistoryImage(a)+'<span class="gkh-no"><bdi>'+String(a.order).padStart(2,"0")+'</bdi></span><h2 lang="ps" dir="rtl">'+gkFoodEsc(a.title)+'</h2></a></li>').join("")+'</ol></section>';
+    html=html.replace(/<div class="cards"><section id="history-articles">[\s\S]*?<\/section><\/div>/,()=>list);
+  }
+  html=html.replace("</head>",gkHistoryCss+"</head>");
+  return new Response(request.method==="HEAD"?null:html,{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(status===503?{"Retry-After":"20"}:{})}});
+}
+async function gkHistoryServeCover(request,slug,id) {
+  try{
+    const r=await gkHistoryUpstream("cover/"+slug+"/"+id,request.method,false);
+    if(r)return new Response(request.method==="HEAD"?null:r.body,{headers:{"Content-Type":"image/webp","X-Content-Type-Options":"nosniff","Cache-Control":"public, max-age=60, must-revalidate"}});
+  }catch{return new Response(null,{status:503,headers:{"Cache-Control":"no-store","Retry-After":"20"}})}
+  return new Response(null,{status:404,headers:{"Cache-Control":"no-store"}});
 }
 
 export {
