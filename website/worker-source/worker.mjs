@@ -189,6 +189,28 @@ function gkBrandAsset(request,p){
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
 }
+const gkUnaniHistory = {
+  ps: ["د طب یوناني تاریخ", "غزالي خزانه", "په دې برخه کي به د طب یوناني د تاریخ، نامتو طبیبانو او پخوانیو طبي کتابونو مقالې خپرېږي.", "د طب یوناني د تاریخ مقالې به دلته خپرې سي."],
+  fa: ["تاریخ طب یونانی", "غزالی خزانه", "این بخش به تاریخ طب یونانی، طبیبان نامدار و کتاب‌های کهن طبی اختصاص دارد.", "مقاله‌های تاریخ طب یونانی در اینجا منتشر خواهند شد."],
+  ur: ["طبِ یونانی کی تاریخ", "غزالی خزانہ", "یہ حصہ طبِ یونانی کی تاریخ، نامور اطبا اور قدیم طبی کتابوں کے لیے مخصوص ہے۔", "طبِ یونانی کی تاریخ پر مضامین یہاں شائع کیے جائیں گے۔"],
+  en: ["History of Unani Medicine", "Ghazali Khazana", "This section covers the history of Unani medicine, notable physicians, and classical medical books.", "Articles on the history of Unani medicine will be published here."]
+};
+function gkHistoryPage(html, [title, brand, description, notice]) {
+  const heading = title + " | " + brand;
+  return html
+    .replace(/<title>[^<]*<\/title>/, '<title>' + heading + '</title>')
+    .replace(/(<meta property="og:title" content=")[^"]*/g, (_, tag) => tag + heading)
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, tag) => tag + description)
+    .replace(/(<(?:link rel="(?:canonical|alternate)"|meta property="og:url")[^>]*https:\/\/ghazalikhazana\.com\/(?:ps\/|fa\/|ur\/)?)research\//g, '$1unani-history/')
+    .replace(/(<a href="\/(?:ps\/|fa\/|ur\/)?)research\/" hreflang/g, '$1unani-history/" hreflang')
+    .replace(/<a href="(\/(?:ps\/|fa\/|ur\/)?research\/)" aria-current="page">([^<]+)<\/a>/g, '<a href="$1">$2</a>')
+    .replace(/<main\b[\s\S]*?<\/main>/, () => '<main id="main" class="shell" tabindex="-1"><section class="hero" aria-labelledby="title"><div><h1 id="title">' + title + '</h1><p>' + description + '</p></div><div class="hero-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v14M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg></div></section><div class="cards"><section id="history-articles"><p>' + notice + '</p></section></div></main>');
+}
+for (const [lang, copy] of Object.entries(gkUnaniHistory)) {
+  const prefix = lang === "en" ? "/" : "/" + lang + "/";
+  pages_default[prefix + "unani-history/index.html"] = gkHistoryPage(pages_default[prefix + "research/index.html"], copy);
+}
+
 const perf=performanceHelpers(pages_default);
 const webAssets={...emerald_assets_default,...responsiveAssets};
 var app = "https://app.ghazalikhazana.com";
@@ -400,7 +422,11 @@ function gkModernMenu(html, active=false) {
   const url=root+"foods/";
   const item='<a href="'+url+'"'+(active?' aria-current="page"':'')+'>'+title+'</a>';
   html=html.replace(/<header\b[\s\S]*?<\/header>/,header=>header.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/g,nav=>{
-    if(nav.includes("hreflang")||nav.includes('href="'+url+'"')) return nav;
+    if(nav.includes("hreflang")) return nav;
+    const historyActive=html.includes('id="history-articles"');
+    nav=nav.replace(/<a href="\/(?:ps\/|fa\/|ur\/)?research\/"[^>]*>[^<]*<\/a>/,()=>
+      '<a href="'+root+'unani-history/"'+(historyActive?' aria-current="page"':'')+'>'+gkUnaniHistory[l][0]+'</a>');
+    if(nav.includes('href="'+url+'"')) return nav;
     const start='<a href="'+root+'library/"';
     if(!nav.includes(start))return nav;
     if(active) nav=nav.replace(' aria-current="page"',"");
