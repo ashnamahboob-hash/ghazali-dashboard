@@ -5,8 +5,14 @@
     "assets":  {
                    "directory":  "./app",
                    "binding":  "ASSETS",
+                   "html_handling":  "auto-trailing-slash",
+                   "not_found_handling":  "none",
                    "run_worker_first":  [
-                                            "/v1/*"
+                                            "/v1/*",
+                                            "/",
+                                            "/app",
+                                            "/app.html",
+                                            "/sw.js"
                                         ]
                },
     "d1_databases":  [
