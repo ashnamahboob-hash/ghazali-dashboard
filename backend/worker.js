@@ -33,8 +33,48 @@ function publicEntryDisplay(d){
  return {...d,fields:Object.fromEntries(Object.entries(d.fields).map(([l,f])=>[l,f&&typeof f==='object'&&!Array.isArray(f)?Object.fromEntries(Object.entries(f).map(([k,v])=>[k,tajDisplayField(k,v)])):f]))};
 }
 
+function gkHistoryPublicRecord(a,detail=false) {
+  if(!a||typeof a!=="object"||typeof a.slug!=="string"||!/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/.test(a.slug)||a.lang!=="ps"||typeof a.title!=="string"||a.title.length>300||!a.title.trim()||!Number.isInteger(a.order)||a.order<0||a.order>9999)return null;
+  const coverId=a.coverId??null;
+  if(coverId!==null&&(typeof coverId!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(coverId)))return null;
+  const record={slug:a.slug,order:a.order,title:a.title,lang:a.lang,coverId};
+  if(!detail)return record;
+  if(typeof a.body!=="string"||a.body.length>180000||typeof a.references!=="string"||a.references.length>24000)return null;
+  return {...record,body:a.body,references:a.references};
+}
+async function gkHistoryPublicApi(request,pathname) {
+  const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
+  const slug="[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?", uuid="[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+  const detail=pathname.match(new RegExp("^/v1/history/articles/("+slug+")$"));
+  const cover=pathname.match(new RegExp("^/v1/history/cover/"+slug+"/"+uuid+"$"));
+  if(!detail&&!cover&&pathname!=="/v1/history/articles")return new Response(null,{status:404,headers});
+  if(!["GET","HEAD"].includes(request.method))return new Response(null,{status:405,headers:{...headers,Allow:"GET, HEAD"}});
+  const type=cover?"image/webp":"application/json";
+  try{
+    const remote=await fetch("https://admin.ghazalikhazana.com"+pathname,{method:cover?request.method:"GET",headers:{Accept:type},redirect:"manual",signal:AbortSignal.timeout(7000)});
+    if(remote.status===404)return new Response(null,{status:404,headers});
+    if(!remote.ok||remote.headers.get("Content-Type")?.split(";",1)[0].trim().toLowerCase()!==type)throw Error("History upstream unavailable");
+    if(cover)return new Response(request.method==="HEAD"?null:remote.body,{headers:{...headers,"Content-Type":type,"Cache-Control":"public, max-age=60, must-revalidate"}});
+    if(request.method==="HEAD")return new Response(null,{headers:{...headers,"Content-Type":type}});
+    const payload=await remote.json();
+    if(detail){
+      const article=gkHistoryPublicRecord(payload.article,true);
+      if(!article||article.slug!==detail[1])throw Error("Invalid public article");
+      return Response.json({article},{headers});
+    }
+    if(!Array.isArray(payload.articles)||payload.articles.length>500)throw Error("Invalid public history index");
+    const articles=payload.articles.map(a=>gkHistoryPublicRecord(a));
+    if(articles.some(a=>!a)||new Set(articles.map(a=>a.slug)).size!==articles.length)throw Error("Invalid public history index");
+    articles.sort((a,b)=>a.order-b.order||a.slug.localeCompare(b.slug));
+    return Response.json({articles},{headers});
+  }catch{
+    return new Response(null,{status:503,headers:{...headers,"Retry-After":"20"}});
+  }
+}
+
 export default {async fetch(request,env){
  const url=new URL(request.url);
+ if(url.pathname.startsWith("/v1/history/"))return gkHistoryPublicApi(request,url.pathname);
  if(!url.pathname.startsWith('/v1/'))return env.ASSETS.fetch(request);
  if(url.pathname.startsWith('/v1/account/')||url.pathname==='/v1/feedback')return accountRequest(request,env);
  if(request.method!=='GET')return json({error:'method_not_allowed'},405);

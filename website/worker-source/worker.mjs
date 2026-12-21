@@ -758,33 +758,85 @@ function gkHistoryMarkdown(text) {
 function gkHistoryImage(a, eager=false) {
   return a.coverId?'<img width="1536" height="1024" loading="'+(eager?"eager":"lazy")+'" decoding="async" src="/history-cover/'+a.slug+'/'+a.coverId+'" alt="">':"";
 }
+const gkHistoryDesignText={
+ ps:{intro:"عمومي سریزه",articles:"د لړۍ مقالې",introLink:"بشپړه سریزه او مهال‌وېش ولوله",read:"مقاله ولوله",series:"تاریخي لړۍ",part:"مقاله",prev:"مخکنۍ لیکنه",next:"راتلونکې لیکنه"},
+ fa:{intro:"مقدمۀ عمومی",articles:"مقاله‌های این مجموعه",introLink:"مقدمۀ کامل و گاه‌شمار را بخوانید",read:"خواندن مقاله",series:"مجموعۀ تاریخی",part:"مقاله",prev:"نوشتۀ قبلی",next:"نوشتۀ بعدی"},
+ ur:{intro:"عمومی تعارف",articles:"سلسلے کے مضامین",introLink:"مکمل تعارف اور زمانی ترتیب پڑھیں",read:"مضمون پڑھیں",series:"تاریخی سلسلہ",part:"مضمون",prev:"پچھلی تحریر",next:"اگلی تحریر"},
+ en:{intro:"Introduction",articles:"Articles in the series",introLink:"Read the full introduction and timeline",read:"Read the article",series:"Historical series",part:"Article",prev:"Previous reading",next:"Next reading"}
+};
+const gkHistoryDesignCss=`<style>
+.gkh-shell{max-width:74rem;margin-inline:auto;padding-inline:clamp(12px,3vw,34px)}
+.gkh-page-title{display:flex;align-items:center;gap:12px;margin:clamp(12px,3vw,28px) auto;color:#133c30}.gkh-page-title svg{width:28px;height:28px;flex:none;color:#6d6634}.gkh-page-title h1{font-size:clamp(1.6rem,4vw,2.45rem);line-height:1.42;margin:0}.gkh-intro,.gkh-catalogue,.gkh-reader-head,.gkh-reader-body,.gkh-nearby{margin:clamp(14px,3vw,32px) auto}
+.gkh-intro{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:clamp(16px,3.5vw,46px);align-items:center;padding:clamp(18px,4vw,46px);background:linear-gradient(140deg,#0a372f,#143f32 65%,#255341);color:#f8f1db;border-radius:clamp(15px,3vw,28px);box-shadow:0 18px 42px -30px #0a372f80}
+.gkh-intro:not(:has(figure)){grid-template-columns:1fr}.gkh-intro h2{font-size:clamp(1.5rem,3.1vw,2.24rem);line-height:1.55;margin:.38rem 0 .7rem;color:#fff5df}.gkh-intro p{color:#e5eee3;line-height:1.9;margin:.55rem 0}.gkh-intro .gkh-kicker{color:#edcf88}.gkh-intro figure,.gkh-reader-head figure{margin:0;min-width:0}.gkh-intro img{aspect-ratio:3/2;object-fit:cover;width:100%;height:auto;display:block;border-radius:14px}.gkh-intro figcaption,.gkh-reader-head figcaption{font-size:.77rem;line-height:1.6;margin-top:.35rem;text-align:center}.gkh-intro figcaption{color:#d4e2d3}
+.gkh-kicker{display:inline-block;font-size:.82rem;font-weight:750;color:#27634f}.gkh-intro a.gkh-more{margin-top:.9rem;background:#fff1cf;color:#12372e}.gkh-more{display:inline-flex;gap:.5rem;align-items:center;padding:.5rem .85rem;border-radius:10px;text-decoration:none;font-weight:700}.gkh-more:focus-visible,.gkh-card:focus-visible,.gkh-nearby a:focus-visible{outline:3px solid #c89634;outline-offset:3px}
+.gkh-catalogue{padding-block:0 12px}.gkh-section-head{border-bottom:1px solid #dbe5dc;padding-bottom:.65rem;margin-bottom:1rem}.gkh-section-head h2{margin:.13rem 0;font-size:clamp(1.35rem,3vw,1.8rem);color:#153d32}.gkh-section-head p{margin:.1rem 0;color:#456156;font-size:.92rem}
+.gkh-catalogue ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:clamp(12px,2.3vw,24px)}.gkh-catalogue li{min-width:0}.gkh-card{display:flex;flex-direction:column;min-width:0;height:100%;text-decoration:none;color:#173b30;background:white;border:1px solid #dce6df;border-radius:17px;overflow:hidden;box-shadow:0 6px 16px -12px #15433566}.gkh-card:hover{border-color:#679281;box-shadow:0 14px 30px -20px #15433588}.gkh-card-art{position:relative;aspect-ratio:3/2;background:linear-gradient(135deg,#e1ece5,#f8efde);display:grid;place-items:center}.gkh-card-art img{width:100%;height:100%;object-fit:cover}.gkh-card-art svg{width:2.3rem;color:#38614f}.gkh-card-copy{display:flex;flex:1;flex-direction:column;gap:.33rem;padding:13px 15px}.gkh-card h3{font-size:1.16rem;line-height:1.7;margin:.15rem 0 .35rem;text-align:start}.gkh-card .gkh-link-text{color:#175840;margin-top:auto;font-weight:700;font-size:.88rem}
+.gkh-pill{display:inline-flex;align-self:flex-start;align-items:center;padding:.1rem .43rem;border-radius:6px;background:#e7f2ea;color:#205140;font-size:.78rem;font-weight:750}.gkh-reader-head{background:#f4f1e7;border:1px solid #e2e5d9;border-radius:clamp(15px,3vw,26px);padding:clamp(15px,4vw,36px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(15px,4vw,44px);align-items:center}.gkh-reader-head:not(:has(figure)){grid-template-columns:1fr}.gkh-reader-head h1{font-size:clamp(1.48rem,3.9vw,2.56rem);line-height:1.58;margin:.5rem 0 .75rem;color:#0d3d31}.gkh-reader-head figcaption{color:#426054}.gkh-reader-head img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:14px}.gkh-reader-head .gkh-more{background:#dce9dd;color:#183f31;font-size:.87rem}.gkh-reader-body.gkh-text{max-width:55rem;line-height:2.02;padding:clamp(16px,4vw,44px);font-size:clamp(1.02rem,1.3vw,1.16rem);border-radius:18px}.gkh-reader-body p{margin:.75em 0}.gkh-reader-body h2{margin:1.7em 0 .46em;padding-inline-start:.58em;border-inline-start:3px solid #b78331;color:#174a37;line-height:1.62}.gkh-reader-body h3{color:#245443;margin:1.34em 0 .36em}.gkh-reader-body blockquote{margin-block:1.15em;border-radius:10px;padding:.4em 1em}.gkh-reader-body .gkh-refs{background:#f7f7ee;border-radius:12px;padding:1rem;margin-top:2rem}.gkh-reader-body .gkh-refs h2{margin:.2em 0 .45em}.gkh-nearby{max-width:55rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gkh-nearby a{display:block;background:white;border:1px solid #dce6df;padding:12px;border-radius:12px;text-decoration:none;overflow-wrap:anywhere}.gkh-nearby a strong{display:block;color:#143d31}
+@media(max-width:680px){.gkh-intro,.gkh-reader-head{grid-template-columns:minmax(0,1fr)}.gkh-intro figure,.gkh-reader-head figure{max-width:35rem;width:100%;margin-inline:auto}.gkh-intro img,.gkh-reader-head img{max-height:56vw}.gkh-catalogue ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gkh-card-copy{padding:9px 10px}.gkh-card h3{font-size:.99rem}.gkh-card-art{aspect-ratio:1.45}.gkh-card .gkh-link-text{font-size:.78rem}.gkh-nearby{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:340px){.gkh-catalogue ol{grid-template-columns:minmax(0,1fr)}}
+</style>`;
+const gkHistoryBookSvg='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M12 6v14M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg>';
+function gkHistoryDesignOrder(a,ui){return a.order===0?ui.intro:ui.part+' <bdi>'+String(a.order).padStart(2,"0")+"</bdi>"}
+function gkHistoryDesignExcerpt(a) {
+ const plain=a.body.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=60&&x.length<=580&&!/^([#>|]|[-*]\s)/.test(x));
+ const short=plain.find(s=>!s.includes("|")&&!/^\[/.test(s));
+ return short?'<p>'+gkHistoryInline(short)+'</p>':'';
+}
+function gkHistoryDesignIndex(records,introduction,lang,labels){
+ const ui=gkHistoryDesignText[lang],cover=introduction?gkHistoryImage(introduction,true):"";
+ const top=introduction?'<section id="gkh-intro" class="gkh-intro" aria-labelledby="gkh-intro-title"><div><span class="gkh-kicker">'+ui.intro+'</span><h2 id="gkh-intro-title" lang="ps" dir="rtl">'+gkFoodEsc(introduction.title)+'</h2><div lang="ps" dir="rtl">'+gkHistoryDesignExcerpt(introduction)+'</div><a class="gkh-more" href="/ps/unani-history/'+introduction.slug+'/">'+ui.introLink+'</a></div>'+(cover?'<figure>'+cover+'<figcaption>'+labels[1]+'</figcaption></figure>':"")+'</section>':"";
+ const cards=records.filter(a=>!introduction||a.slug!==introduction.slug).map(a=>'<li><a class="gkh-card" href="/ps/unani-history/'+a.slug+'/"><div class="gkh-card-art">'+(gkHistoryImage(a)||gkHistoryBookSvg)+'</div><div class="gkh-card-copy"><span class="gkh-pill">'+gkHistoryDesignOrder(a,ui)+'</span><h3 lang="ps" dir="rtl">'+gkFoodEsc(a.title)+'</h3><span class="gkh-link-text" aria-hidden="true">'+(a.order===0?ui.introLink:ui.read)+'</span></div></a></li>').join("");
+ return top+'<section class="gkh-catalogue" id="history-articles"><div class="gkh-section-head"><span class="gkh-kicker">'+ui.series+'</span><h2>'+ui.articles+'</h2><p>'+labels[0]+(cards?" "+labels[1]:"")+'</p></div>'+(cards?'<ol>'+cards+'</ol>':"")+'</section>';
+}
+function gkHistoryDesignDetail(a,records,labels){
+ const ui=gkHistoryDesignText.ps, image=gkHistoryImage(a,true), title=gkFoodEsc(a.title), ix=records.findIndex(r=>r.slug===a.slug), back='<a class="gkh-more" href="/ps/unani-history/">'+labels[3]+'</a>';
+ const refs=a.references.split(/\r?\n/).filter(x=>x.trim()).map(x=>"<p>"+gkFoodEsc(x)+"</p>").join("");
+ const nearby=ix<0?[]:[[records[ix-1],ui.prev],[records[ix+1],ui.next]].filter(([a])=>a);
+ return '<main id="main" class="shell gkh-shell" tabindex="-1"><article lang="ps" dir="rtl"><header class="gkh-reader-head"><div><span class="gkh-pill">'+gkHistoryDesignOrder(a,ui)+'</span><h1>'+title+'</h1>'+back+'</div>'+(image?'<figure>'+image+'<figcaption>'+labels[1]+'</figcaption></figure>':"")+'</header><div class="gkh-text gkh-reader-body">'+gkHistoryMarkdown(a.body)+(refs?'<section class="gkh-refs" aria-labelledby="gkh-references"><h2 id="gkh-references">'+labels[2]+'</h2>'+refs+'</section>':"")+'</div></article>'+(nearby.length?'<nav aria-label="د لړۍ نوري لیکني" class="gkh-nearby">'+nearby.map(([row,label])=>'<a href="/ps/unani-history/'+row.slug+'/"><span class="gkh-kicker">'+label+'</span><strong>'+gkFoodEsc(row.title)+'</strong></a>').join("")+'</nav>':"")+'</main>';
+}
 async function gkHistoryServe(request,lang,slug) {
   const u=new URL(request.url), prefix=lang==="en"?"/":"/"+lang+"/", base=prefix+"unani-history/";
   if (!u.pathname.endsWith("/")) return Response.redirect(new URL(u.pathname+"/"+u.search,u),301);
   if(slug&&lang!=="ps")return Response.redirect(new URL("/ps/unani-history/"+slug+"/"+u.search,u),302);
   const ui=gkHistoryUi[lang];
   let html=gkModernMenu(await perf.page(base+"index.html"));
-  let status=200, article=null, records=[];
+  let status=200, article=null, records=[], introduction=null;
+  const getRecords=async()=>{
+    const data=await gkHistoryUpstream("articles");
+    if(!Array.isArray(data?.articles)||data.articles.length>500||data.articles.some(a=>!gkHistoryRecord(a)))throw Error("Invalid history index");
+    return [...data.articles].sort((a,b)=>a.order-b.order||a.slug.localeCompare(b.slug));
+  };
   try {
-    const payload=await gkHistoryUpstream(slug?"articles/"+slug:"articles");
-    if(slug){if(!payload)status=404;else if(!gkHistoryRecord(payload.article,true) || payload.article.slug!==slug)throw Error("Invalid article");else article=payload.article}
-    else {if(!Array.isArray(payload?.articles)||payload.articles.length>500||payload.articles.some(a=>!gkHistoryRecord(a)))throw Error("Invalid history index");records=[...payload.articles].sort((a,b)=>a.order-b.order||a.slug.localeCompare(b.slug))}
+    if(slug){
+      const [payload, index]=await Promise.all([gkHistoryUpstream("articles/"+slug),getRecords().catch(()=>[])]);
+      records=index;
+      if(!payload)status=404;
+      else if(!gkHistoryRecord(payload.article,true)||payload.article.slug!==slug)throw Error("Invalid article");
+      else article=payload.article;
+    }else{
+      records=await getRecords();
+      const first=records.find(a=>a.slug==="introduction"&&a.order===0);
+      if(first)try{
+        const d=await gkHistoryUpstream("articles/"+first.slug);
+        if(gkHistoryRecord(d?.article,true)&&d.article.slug===first.slug)introduction=d.article;
+      }catch{}
+    }
   }catch{status=503}
   const label='<p class="gkh-status" role="status">'+ui[status===404?5:4]+'</p>';
   if(status!==200)html=html.replace(/<div class="cards"><section id="history-articles">[\s\S]*?<\/section><\/div>/,label);
   else if(article){
-    const t=gkFoodEsc(article.title), image=gkHistoryImage(article,true), url="https://ghazalikhazana.com/ps/unani-history/"+article.slug+"/";
-    const refs=article.references.split(/\r?\n/).filter(x=>x.trim()).map(x=>"<p>"+gkFoodEsc(x)+"</p>").join("");
-    html=html.replace(/<main\b[\s\S]*?<\/main>/,()=>'<main id="main" class="shell" tabindex="-1"><article class="gkh-text" lang="ps" dir="rtl"><a href="/ps/unani-history/">'+ui[3]+'</a><h1>'+t+'</h1>'+(image?'<figure>'+image+'<figcaption>'+ui[1]+'</figcaption></figure>':"")+gkHistoryMarkdown(article.body)+(refs?'<section class="gkh-refs" aria-labelledby="gkh-references"><h2 id="gkh-references">'+ui[2]+'</h2>'+refs+'</section>':"")+'</article></main>')
+    const t=gkFoodEsc(article.title), url="https://ghazalikhazana.com/ps/unani-history/"+article.slug+"/";
+    html=html.replace(/<main\b[\s\S]*?<\/main>/,()=>gkHistoryDesignDetail(article,records,ui))
       .replace(/<title>[^<]*<\/title>/,"<title>"+t+" | غزالي خزانه</title>")
       .replace(/(<meta property="og:title" content=")[^"]*/,(_,a)=>a+t)
       .replace(/(<(?:link rel="canonical" href|meta property="og:url" content)=")[^"]+/g,(_,a)=>a+url)
       .replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+">/g,"");
   }else if(records.length){
-    const list='<section class="gkh-index" id="history-articles"><p>'+ui[0]+" "+ui[1]+'</p><ol>'+records.map(a=>'<li><a href="/ps/unani-history/'+a.slug+'/">'+gkHistoryImage(a)+'<span class="gkh-no"><bdi>'+String(a.order).padStart(2,"0")+'</bdi></span><h2 lang="ps" dir="rtl">'+gkFoodEsc(a.title)+'</h2></a></li>').join("")+'</ol></section>';
-    html=html.replace(/<div class="cards"><section id="history-articles">[\s\S]*?<\/section><\/div>/,()=>list);
+    const list=gkHistoryDesignIndex(records,introduction,lang,ui);
+    html=html.replace(/<main\b[\s\S]*?<\/main>/,()=>'<main id="main" class="shell gkh-shell" tabindex="-1"><div class="gkh-page-title">'+gkHistoryBookSvg+'<h1 id="title">'+gkUnaniHistory[lang][0]+'</h1></div>'+list+'</main>');
   }
-  html=html.replace("</head>",gkHistoryCss+"</head>");
+  html=html.replace("</head>",gkHistoryCss+gkHistoryDesignCss+"</head>");
   return new Response(request.method==="HEAD"?null:html,{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(status===503?{"Retry-After":"20"}:{})}});
 }
 async function gkHistoryServeCover(request,slug,id) {

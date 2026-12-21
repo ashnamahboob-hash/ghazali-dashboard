@@ -215,8 +215,8 @@ function render(){
     h=accountPage();
   }else if(view==="pro"){
     h=window.gkProPage();
-  }else if(view==="unaniHistory"){
-    h=gkUnaniHistoryScreen();
+  }else if(view==="unaniHistory"||view==="unaniHistoryArticle"){
+    gkAppHistoryRender(view==="unaniHistoryArticle");return;
   }else if(view==="health"||view==="compounds"||view==="pharmacopoeia"||view==="qanun"){
     var section=ui[lang][view]||referenceSections[lang][view];
     if(view==="qanun"){
@@ -388,17 +388,133 @@ function discoveryCards(){
    return '<button onclick="openHerb('+j+')"><span class="recent-photo" style="'+bg(p)+'">'+(p.img?'':ic("leaf"))+'</span><span>'+herbDisplay(p)+'</span></button>';
  }).join("")+'</div></section>':'');
 }
-function gkUnaniHistoryScreen(){
- const links={
-  ps:["/ps/unani-history/","مقالې په وېب کي ولولئ","د مقالو د لوستلو لپاره انټرنېټ ته اړتیا ده."],
-  fa:["/fa/unani-history/","مقاله‌ها را در وب بخوانید","برای خواندن مقاله‌ها به اینترنت نیاز دارید."],
-  ur:["/ur/unani-history/","مضامین ویب پر پڑھیں","مضامین پڑھنے کے لیے انٹرنیٹ درکار ہے۔"],
-  en:["/unani-history/","Read the articles on the web","An internet connection is needed to read the articles."]
- };
- const locale=Object.hasOwn(links,lang)?lang:"ps";
- const [path,label,note]=links[locale];
- return bar(referenceSections[locale].unaniHistory[0])+
-  '<section class="sec"><a id="gk-unani-history-list" class="a2-cta" style="display:grid;place-items:center;text-decoration:none;text-align:center;padding:8px 12px" href="https://ghazalikhazana.com'+path+'" target="_blank" rel="noopener noreferrer">'+label+'</a><p style="margin-block:12px 0">'+note+'</p></section>';
+function gkAppHistoryInline(s) {
+  return esc(s).replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>");
+}
+function gkAppHistoryCell(line) {
+  return line.trim().slice(1,-1).split(/(?<!\\)\|/).map(s=>s.trim().replace(/\\\|/g,"|"));
+}
+function gkAppHistoryMarkdown(text) {
+  const lines=text.replace(/\r\n?/g,"\n").split("\n"), out=[];
+  const tline=s=>s.trim().startsWith("|") && s.trim().endsWith("|");
+  for(let i=0;i<lines.length;) {
+    const line=lines[i].trim();
+    if(!line){i++;continue}
+    if(tline(line)&&i+1<lines.length&&tline(lines[i+1])){
+      const heads=gkAppHistoryCell(line), sep=gkAppHistoryCell(lines[i+1]);
+      if(heads.length===sep.length&&sep.every(s=>/^:?-{3,}:?$/.test(s))){
+        i+=2;const rows=[];
+        while(i<lines.length && tline(lines[i])) rows.push(gkAppHistoryCell(lines[i++]));
+        const cells=(row,tag)=>row.map(x=>"<"+tag+(tag==="th"?' scope="col"':"")+">"+gkAppHistoryInline(x)+"</"+tag+">").join("");
+        out.push('<div class="gkh-table" role="region" aria-label="جدول" tabindex="0"><table><thead><tr>'+cells(heads,"th")+'</tr></thead><tbody>'+rows.map(r=>"<tr>"+cells(r,"td")+"</tr>").join("")+'</tbody></table></div>');continue;
+      }
+    }
+    const heading=line.match(/^(#{1,4})\s+(.+)$/);
+    if(heading){const tag=heading[1].length<=2?"h2":"h3";out.push("<"+tag+">"+gkAppHistoryInline(heading[2])+"</"+tag+">");i++;continue}
+    if(/^>\s?/.test(line)){
+      const values=[];while(i<lines.length && /^>\s?/.test(lines[i].trim())){const t=lines[i++].trim().replace(/^>\s?/,"");if(t)values.push("<p>"+gkAppHistoryInline(t)+"</p>")}
+      out.push("<blockquote>"+values.join("")+"</blockquote>");continue;
+    }
+    if(/^[-*]\s+/.test(line)){
+      const values=[];while(i<lines.length && /^[-*]\s+/.test(lines[i].trim()))values.push("<li>"+gkAppHistoryInline(lines[i++].trim().replace(/^[-*]\s+/,""))+"</li>");
+      out.push("<ul>"+values.join("")+"</ul>");continue;
+    }
+    out.push("<p>"+gkAppHistoryInline(line)+"</p>");i++;
+  }
+  return out.join("");
+}
+const gkAppHistoryCopy={
+ ps:["د مقالو لړلیک","عمومي سریزه","بشپړه مقاله ولولئ","لیکني په پښتو دي.","مقالې رااخیستل کېږي…","مقالې اوس نه خلاصیږي. له انټرنېټ سره بیا هڅه وکړئ.","بیا هڅه وکړئ","تر اوسه مقاله نه ده خپره سوې.","مقاله ونه موندل سوه.","سرچینې","انځور د ای‌آی په مرسته جوړ سوی دی."],
+ fa:["فهرست مقاله‌ها","مقدمۀ عمومی","مقالۀ کامل را بخوانید","مقاله‌ها به زبان پشتو هستند.","مقاله‌ها در حال بارگیری‌اند…","مقاله‌ها در دسترس نیستند. اتصال اینترنت را بررسی و دوباره تلاش کنید.","تلاش دوباره","هنوز مقاله‌ای منتشر نشده است.","مقاله یافت نشد.","منابع","این تصویر با کمک هوش مصنوعی ساخته شده است."],
+ ur:["مضامین کی فہرست","عمومی تعارف","مکمل مضمون پڑھیں","مضامین پشتو میں ہیں۔","مضامین لوڈ ہو رہے ہیں…","مضامین دستیاب نہیں۔ انٹرنیٹ کنکشن دیکھیں اور دوبارہ کوشش کریں۔","دوبارہ کوشش کریں","ابھی کوئی مضمون شائع نہیں ہوا۔","مضمون نہیں ملا۔","حوالہ جات","یہ تصویر مصنوعی ذہانت کی مدد سے بنائی گئی ہے۔"],
+ en:["Article index","Introduction","Read full article","Articles are in Pashto.","Loading articles…","Articles are unavailable. Check your internet connection and try again.","Try again","No articles have been published yet.","Article not found.","References","This illustration was made with AI assistance."]
+};
+const gkAppHistoryCSS='<style>.app:has(.gk-app-history){max-width:760px}.gk-app-history *{box-sizing:border-box}.gk-app-history .gkh-status,.gk-app-history .gkh-grid{margin:0 0 12px}.gk-app-history .gkh-grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px}.gk-app-history .gkh-feature{margin-block:0 20px}.gk-app-history .gkh-card,.gk-app-history .gkh-read,.gk-app-history .gkh-error{background:var(--paper,var(--tile));border:1px solid var(--bd,var(--line));color:var(--ink);border-radius:16px}.gk-app-history .gkh-card{display:flex;text-align:start;flex-direction:column;align-items:stretch;width:100%;height:100%;min-height:48px;font:inherit;line-height:1.45;padding:8px;gap:8px;cursor:pointer;box-shadow:var(--sh)}.gk-app-history .gkh-card:focus-visible,.gk-app-history .gkh-retry:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.gk-app-history .gkh-card:hover{border-color:var(--gold)}.gk-app-history .gkh-card img{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:10px;object-fit:cover}.gk-app-history img[hidden]{display:none!important}.gk-app-history .gkh-card strong{display:block;padding-inline:3px;overflow-wrap:anywhere;font-size:1rem}.gk-app-history .gkh-feature strong{font-size:1.28rem}.gk-app-history .gkh-mark,.gk-app-history .gkh-note,.gk-app-history figcaption{color:var(--soft);font-size:.88rem}.gk-app-history .gkh-more{color:var(--gold);font-weight:700;font-size:.95rem;padding-inline:3px;margin-block-start:auto}.gk-app-history .gkh-teaser{font-size:.94rem;line-height:1.7;padding-inline:3px}.gk-app-history h2{font-size:1.16rem;margin:14px 0 8px}.gk-app-history .gkh-read,.gk-app-history .gkh-error{padding:clamp(12px,4vw,26px);overflow-wrap:anywhere}.gk-app-history .gkh-read{font-size:1.03rem;line-height:1.9}.gk-app-history .gkh-read h1{font-size:clamp(1.38rem,5vw,2rem);line-height:1.45;margin:0 0 14px}.gk-app-history .gkh-read h3{font-size:1.08rem}.gk-app-history figure{margin:0 0 14px}.gk-app-history figure img{display:block;width:100%;height:auto;border-radius:12px}.gk-app-history .gkh-read blockquote{margin:8px 0;padding:.35rem .75rem;border-inline-start:3px solid var(--gold);background:var(--tile);border-radius:.4rem}.gk-app-history .gkh-table{max-width:100%;overflow:auto;margin-block:12px}.gk-app-history table{width:100%;border-collapse:collapse;min-width:320px;text-align:start}.gk-app-history :is(td,th){border:1px solid var(--line);padding:6px;text-align:start;vertical-align:top}.gk-app-history .gkh-refs{border-top:1px solid var(--line);margin-top:16px}.gk-app-history .gkh-retry{min-height:44px;padding:8px 12px;border-radius:10px;font:inherit;color:var(--ink);background:var(--tile);border:1px solid var(--bd);cursor:pointer}@media(max-width:360px){.gk-app-history .gkh-grid{grid-template-columns:1fr}}</style>';
+const gkAppHistoryPending=new Map(),gkAppHistoryFresh=new Map();
+let gkAppHistorySlug="";
+function gkAppHistoryFetch(key) {
+  const now=Date.now(),saved=gkAppHistoryFresh.get(key);
+  if(saved&&saved.until>now)return Promise.resolve(saved.data);
+  if(gkAppHistoryPending.has(key))return gkAppHistoryPending.get(key);
+  const p=fetch("/v1/history/articles"+(key?"/"+key:""),{cache:"no-store",credentials:"omit",headers:{Accept:"application/json"},signal:AbortSignal.timeout(9500)}).then(async r=>{
+    if(r.status===404)return null;
+    if(!r.ok||!r.headers.get("Content-Type")?.startsWith("application/json"))throw Error("History unavailable");
+    const j=await r.json();
+    if(key&&(!j.article||j.article.slug!==key)||!key&&!Array.isArray(j.articles))throw Error("Invalid history response");
+    if(gkAppHistoryFresh.size>30)gkAppHistoryFresh.clear();
+    gkAppHistoryFresh.set(key,{data:j,until:Date.now()+10000});
+    return j;
+  }).finally(()=>gkAppHistoryPending.delete(key));
+  gkAppHistoryPending.set(key,p);return p;
+}
+function gkAppHistoryCover(a,eager=false){
+  return a.coverId?'<img src="/v1/history/cover/'+esc(a.slug)+'/'+esc(a.coverId)+'" width="1536" height="1024" decoding="async" loading="'+(eager?"eager":"lazy")+'" alt="">':"";
+}
+function gkAppHistoryTameImages(m){
+  m.querySelectorAll("img").forEach(img=>{
+    img.addEventListener("error",()=>{img.hidden=true},{once:true});
+    if(img.complete&&!img.naturalWidth)img.hidden=true;
+  });
+}
+function gkAppHistoryCard(a,c,feature=false){
+  return '<button type="button" class="gkh-card" data-gk-history-article="'+esc(a.slug)+'">'+gkAppHistoryCover(a,feature)+
+    '<span class="gkh-mark">'+(feature?c[1]:'<bdi>'+String(a.order).padStart(2,"0")+'</bdi>')+'</span><strong lang="ps" dir="rtl">'+esc(a.title)+'</strong>'+
+    (feature?'<span data-gkh-teaser lang="ps" dir="rtl" class="gkh-teaser"></span>':"")+
+    '<span class="gkh-more">'+c[2]+'</span></button>';
+}
+function gkAppHistoryTease(m,slug){
+  gkAppHistoryFetch(slug).then(d=>{
+    if(!m.isConnected||!d?.article)return;
+    const paragraph=d.article.body.split(/\r?\n/).map(x=>x.trim()).find(x=>x.length>30&&!/^[#>|*-]/.test(x));
+    const t=m.querySelector("[data-gkh-teaser]");
+    if(t&&paragraph){
+      const brief=paragraph.replace(/\*\*([^*]+)\*\*/g,"$1");
+      const short=brief.slice(0,250), i=short.lastIndexOf(" ");
+      t.textContent=brief.length<=250?brief:short.slice(0,i>150?i:250)+"…";
+    }
+  }).catch(()=>{});
+}
+function gkAppHistoryRender(detail) {
+  const locale=Object.hasOwn(gkAppHistoryCopy,lang)?lang:"ps", c=gkAppHistoryCopy[locale], slug=detail?gkAppHistorySlug:"";
+  app.innerHTML=bar(referenceSections[locale].unaniHistory[0])+gkAppHistoryCSS+'<section class="gk-app-history" id="gk-app-history"></section>';
+  const mount=app.querySelector("#gk-app-history");
+  const show=raw=>{
+    if(!mount.isConnected)return;
+    if(!raw){mount.innerHTML='<p class="gkh-error" role="status">'+c[8]+'</p>';return}
+    if(detail){
+      const a=raw.article, image=gkAppHistoryCover(a,true);
+      const refs=a.references.split(/\r?\n/).filter(x=>x.trim()).map(x=>"<p>"+esc(x)+"</p>").join("");
+      mount.innerHTML='<article class="gkh-read" lang="ps" dir="rtl"><h1>'+esc(a.title)+'</h1>'+
+        (image?'<figure>'+image+'<figcaption>'+gkAppHistoryCopy.ps[10]+'</figcaption></figure>':"")+gkAppHistoryMarkdown(a.body)+
+        (refs?'<section class="gkh-refs" aria-labelledby="gkh-references"><h2 id="gkh-references">'+gkAppHistoryCopy.ps[9]+'</h2>'+refs+'</section>':"")+'</article>';
+    }else{
+      const intro=raw.articles.find(a=>a.slug==="introduction"&&a.order===0), rest=raw.articles.filter(a=>a!==intro);
+      mount.innerHTML=(locale==="ps"?"":'<p class="gkh-note">'+c[3]+'</p>')+
+        (intro?'<div class="gkh-feature">'+gkAppHistoryCard(intro,c,true)+'</div>':"")+
+        (rest.length?'<h2>'+c[0]+'</h2><ol class="gkh-grid">'+rest.map(a=>'<li>'+gkAppHistoryCard(a,c)+'</li>').join("")+'</ol>':"")+
+        (!raw.articles.length?'<p class="gkh-error" role="status">'+c[7]+'</p>':"")+
+        (raw.articles.some(a=>a.coverId)?'<p class="gkh-note">'+c[10]+'</p>':"");
+      if(intro)gkAppHistoryTease(mount,intro.slug);
+    }
+    gkAppHistoryTameImages(mount);
+  };
+  const begin=()=>{
+    mount.innerHTML='<p class="gkh-status" role="status">'+c[4]+'</p>';
+    gkAppHistoryFetch(slug).then(show).catch(()=>{
+      if(mount.isConnected)mount.innerHTML='<div class="gkh-error"><p role="status">'+c[5]+'</p><button class="gkh-retry" type="button">'+c[6]+'</button></div>';
+    });
+  };
+  mount.addEventListener("click",e=>{
+    if(e.target.closest(".gkh-retry")){begin();return}
+    const button=e.target.closest("[data-gk-history-article]");
+    if(!button||!mount.contains(button))return;
+    const selected=button.dataset.gkHistoryArticle;
+    if(!/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/.test(selected))return;
+    gkAppHistorySlug=selected;
+    go("unaniHistoryArticle");
+  });
+  const current=gkAppHistoryFresh.get(slug);
+  if(current&&current.until>Date.now())show(current.data);else begin();
 }
 var referenceSections={
  ps:{
