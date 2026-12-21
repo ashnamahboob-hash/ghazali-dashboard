@@ -154,7 +154,7 @@ function tajSourceAbsent(ctx,k){return k.startsWith('field:')&&tajMissingValue(c
 function tajChartValue(v){return String(v).trim().replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.').replace(/٪/g,'%')}
 function tajChartValid(v){
  if(typeof v!=='string'||!v.trim())return false;
- const lines=v.trim().split(/\r?\n/);if(lines.length>40)return false;
+ const lines=v.trim().split(/\r?\n/);if(lines.length>100)return false;
  return lines.every(line=>{const p=line.split('|').map(x=>x.trim());if(p.length<2||p.length>3||!p[0]||!p[1])return false;
   if(p[1].startsWith('text:')){const value=p[1].slice(5).trim();if(!value)return false;const t=tajChartValue(value),m=/^(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)%$/.exec(t);return m?+m[1]>=0&&+m[2]<=100&&+m[1]<=+m[2]:true}
   const n=tajChartValue(p[1]);return /^\d+(?:\.\d+)?$/.test(n)&&+n>=0&&+n<=100;
