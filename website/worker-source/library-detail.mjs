@@ -241,9 +241,8 @@ export async function serveLibraryEntry(request,env,pages,match,formatFood){
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  let r,status=200;
  try{
-  // Binary-sorted public codes use ASCII. This lower bound is immediately before the target.
-  const low=code.slice(0,-1)+String.fromCharCode(code.charCodeAt(code.length-1)-1)+(code.length<128?'~':'');
-  const api=new URL('/v1/entries',u);api.searchParams.set('limit','10');api.searchParams.set('after',low);
+  // Read only the requested public entry.
+  const api=new URL('/v1/entries',u);api.searchParams.set('codes',code);
   const a=await env.APP.fetch(new Request(api,{headers:{Accept:'application/json'}}));
   if(!a.ok)throw Error('public API');
   const payload=await a.json();
