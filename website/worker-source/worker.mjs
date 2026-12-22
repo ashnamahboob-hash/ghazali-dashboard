@@ -475,9 +475,14 @@ function gkDirectory(lang,prefix,t,nameIndex,foods) {
   }).join("");
   const rows=foods.slice().sort((a,b)=>a[nameIndex].localeCompare(b[nameIndex],lang)).map(r=>
     '<a data-group="foods-'+r[7]+'" href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r).replace(' src=', ' data-src=')+'<span><strong>'+esc(r[nameIndex])+'</strong><i dir="ltr">'+esc(r[6])+'</i></span><small dir="ltr">'+r[0]+'</small></a>').join("");
+  const searchMark=`<label class="gf-search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" id="gf-query" placeholder="${search}" aria-label="${find} · ${search}" aria-controls="gf-list"></label>`;
   return `<main id="main" class="shell gf-directory" tabindex="-1"><style>
 .gf-directory{max-width:940px;margin:0 auto;padding:18px 14px 44px;color:#153e32}
-.gf-directory h1{font-size:clamp(1.45rem,4vw,2rem);margin:0 0 16px}
+.gf-directory h1{font-size:clamp(1.45rem,4vw,2rem);margin:0}
+.gf-directory .gf-directory-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-block-end:12px;text-align:start}
+.gf-directory .gf-directory-head h1{min-inline-size:0;overflow-wrap:anywhere}
+.gf-directory .gf-directory-head .gf-search{flex:0 1 363px;min-inline-size:min(100%,210px);max-inline-size:100%;margin:0}
+@media(max-width:680px){.gf-directory .gf-directory-head .gf-search{flex:1 1 min(100%,205px)}}
 .gf-directory a{color:inherit;text-decoration:none}
 .gf-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .gf-categories a{position:relative;display:grid;align-content:start;justify-items:center;padding:12px 5px;background:#fafbf5;border:1px solid #cedccf;border-radius:16px;text-align:center;line-height:1.55}
@@ -519,16 +524,15 @@ function gkDirectory(lang,prefix,t,nameIndex,foods) {
 @media(max-width:900px){.gf-directory .gf-results{grid-template-columns:repeat(3,minmax(0,1fr))}.gf-directory .gf-categories img{width:58px;height:64px}}
 @media(max-width:740px){.gf-directory .gf-categories,.gf-directory .gf-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gf-directory .gf-results img{height:86px}.gf-directory .gf-results strong{font-size:1rem}.gf-directory .gf-results i{font-size:.83rem}.gf-directory .gf-categories img{width:clamp(42px,13vw,70px)}.gf-directory .gf-categories strong{font-size:.94rem;overflow-wrap:anywhere}.gf-directory .gf-categories small{padding:0 7px}}
 @media(max-width:365px){.gf-directory .gf-categories a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}.gf-directory .gf-categories strong{align-self:center;text-align:center}.gf-directory .gf-categories img{width:66px;height:54px}.gf-directory .gf-categories small{position:absolute;top:2px;inset-inline-start:4px}}
-.gf-directory .gf-intro{margin:0 0 16px;padding:12px 14px 13px;border:1px solid #cbdcd0;border-radius:14px;background:#f3f8f3;color:#21463a;text-align:start}
+.gf-directory .gf-intro{margin:0 0 16px;padding:0 0 14px;border-block-end:1px solid #dce5db;color:inherit;text-align:start}
 .gf-directory .gf-intro p{margin:0;font-size:.96rem;line-height:1.68}
 .gf-directory .gf-intro h2{margin:8px 0 5px;font-size:1rem;font-weight:700;line-height:1.5;color:#174b39}
 .gf-directory .gf-intro ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 14px;margin:0;padding:0;list-style:none}
 .gf-directory .gf-intro li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:7px;min-width:0;font-size:.88rem;line-height:1.5;overflow-wrap:anywhere}
 .gf-directory .gf-intro-icon{display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:7px;background:#e5efe7;color:#214e3f}
 .gf-directory .gf-intro-icon svg{display:block;inline-size:20px;block-size:20px}
-@media(max-width:650px){.gf-directory .gf-intro{margin-block-end:12px;padding:10px 12px}.gf-directory .gf-intro ul{grid-template-columns:minmax(0,1fr);gap:3px}.gf-directory .gf-intro h2{margin-block-start:6px}}
-</style><h1>${t[0]}</h1><section class="gf-intro" aria-labelledby="gf-intro-title"><p>${esc(introCopy[0])}</p><h2 id="gf-intro-title">${esc(introCopy[1])}</h2><ul role="list">${introCopy.slice(2).map((item,i)=>'<li><span class="gf-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+introIcons[i]+'</svg></span><span>'+esc(item)+'</span></li>').join("")}</ul></section><div class="gf-categories">${cards}</div>
-<label class="gf-search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" id="gf-query" placeholder="${search}" aria-label="${find} · ${search}" aria-controls="gf-list"></label>
+@media(max-width:650px){.gf-directory .gf-intro{margin-block-end:12px;padding-block-end:12px}.gf-directory .gf-intro ul{grid-template-columns:minmax(0,1fr);gap:3px}.gf-directory .gf-intro h2{margin-block-start:6px}}
+</style><div class="gf-directory-head"><h1>${t[0]}</h1>${searchMark}</div><section class="gf-intro" aria-labelledby="gf-intro-title"><p>${esc(introCopy[0])}</p><h2 id="gf-intro-title">${esc(introCopy[1])}</h2><ul role="list">${introCopy.slice(2).map((item,i)=>'<li><span class="gf-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+introIcons[i]+'</svg></span><span>'+esc(item)+'</span></li>').join("")}</ul></section><div class="gf-categories">${cards}</div>
 <div class="gf-summary"><h2 id="gf-status" aria-live="polite">${catalogue} · ${foods.length}</h2><button id="gf-reset" hidden>${reset}</button></div>
 <div class="gf-results" id="gf-list">${rows}</div>
 <button id="gf-more" aria-controls="gf-list" hidden>${more}</button>
