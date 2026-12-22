@@ -477,11 +477,10 @@ function gkDirectory(lang,prefix,t,nameIndex,foods) {
     '<a data-group="foods-'+r[7]+'" href="'+prefix+'library/'+r[0]+'/">'+gkFoodArt(r).replace(' src=', ' data-src=')+'<span><strong>'+esc(r[nameIndex])+'</strong><i dir="ltr">'+esc(r[6])+'</i></span><small dir="ltr">'+r[0]+'</small></a>').join("");
   const searchMark=`<label class="gf-search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" id="gf-query" placeholder="${search}" aria-label="${find} · ${search}" aria-controls="gf-list"></label>`;
   return `<main id="main" class="shell gf-directory" tabindex="-1"><style>
-.gf-directory{max-width:940px;margin:0 auto;padding:18px 14px 44px;color:#153e32}
-.gf-directory h1{font-size:clamp(1.45rem,4vw,2rem);margin:0}
-.gf-directory .gf-directory-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-block-end:12px;text-align:start}
+.gf-directory{max-width:1160px;margin:0 auto;padding:18px 14px 44px;color:#153e32}
+.gf-directory .gk-books-top.gf-directory-head{flex-wrap:wrap;gap:8px 16px;margin-block-end:0;text-align:start}
 .gf-directory .gf-directory-head h1{min-inline-size:0;overflow-wrap:anywhere}
-.gf-directory .gf-directory-head .gf-search{flex:0 1 363px;min-inline-size:min(100%,210px);max-inline-size:100%;margin:0}
+.gf-directory .gf-directory-head .gf-search{flex:0 1 363px;min-inline-size:min(100%,210px);max-inline-size:100%;margin:0;color:#164b3e}
 @media(max-width:680px){.gf-directory .gf-directory-head .gf-search{flex:1 1 min(100%,205px)}}
 .gf-directory a{color:inherit;text-decoration:none}
 .gf-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -532,7 +531,7 @@ function gkDirectory(lang,prefix,t,nameIndex,foods) {
 .gf-directory .gf-intro-icon{display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:7px;background:#e5efe7;color:#214e3f}
 .gf-directory .gf-intro-icon svg{display:block;inline-size:20px;block-size:20px}
 @media(max-width:650px){.gf-directory .gf-intro{margin-block-end:12px;padding-block-end:12px}.gf-directory .gf-intro ul{grid-template-columns:minmax(0,1fr);gap:3px}.gf-directory .gf-intro h2{margin-block-start:6px}}
-</style><div class="gf-directory-head"><h1>${t[0]}</h1>${searchMark}</div><section class="gf-intro" aria-labelledby="gf-intro-title"><p>${esc(introCopy[0])}</p><h2 id="gf-intro-title">${esc(introCopy[1])}</h2><ul role="list">${introCopy.slice(2).map((item,i)=>'<li><span class="gf-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+introIcons[i]+'</svg></span><span>'+esc(item)+'</span></li>').join("")}</ul></section><div class="gf-categories">${cards}</div>
+</style><section class="gk-books-header" aria-labelledby="gf-directory-title"><div class="gk-books-top gf-directory-head"><h1 id="gf-directory-title">${t[0]}</h1>${searchMark}</div></section><section class="gf-intro" aria-labelledby="gf-intro-title"><p>${esc(introCopy[0])}</p><h2 id="gf-intro-title">${esc(introCopy[1])}</h2><ul role="list">${introCopy.slice(2).map((item,i)=>'<li><span class="gf-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+introIcons[i]+'</svg></span><span>'+esc(item)+'</span></li>').join("")}</ul></section><div class="gf-categories">${cards}</div>
 <div class="gf-summary"><h2 id="gf-status" aria-live="polite">${catalogue} · ${foods.length}</h2><button id="gf-reset" hidden>${reset}</button></div>
 <div class="gf-results" id="gf-list">${rows}</div>
 <button id="gf-more" aria-controls="gf-list" hidden>${more}</button>
