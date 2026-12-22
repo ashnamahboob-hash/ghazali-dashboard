@@ -454,7 +454,9 @@ const gkFoodCategories={
  grain:{ps:"حبوبات",fa:"غلات و حبوبات",ur:"اناج اور دالیں",en:"Grains & Pulses"},
  medicinal:{ps:"طبي بوټي",fa:"گیاهان دارویی",ur:"طبی پودے",en:"Medicinal Plants"}
 };
+const gkFoodIntroCopy={"ps":["دلته د مېوو، سبزیجاتو، غلو او حبوباتو، او طبي بوټو په اړه معلومات موندلای سئ. د توکي نوم ولټوئ یا یې له اړوندې ډلې وټاکئ.","په دې برخه کي څه موندلای سئ؟","د خوړو غذایي ارزښت، ویټامینونه، منرالونه او د خوړلو عامي طریقې","د طبي بوټو پېژندنه، دودیز استعمال او د څېړنو پایلي","د کیمیاوي موادو جدولونه، تایید سوي مالیکولي شکلونه او سرچینې"],"fa":["در این بخش دربارهٔ میوه‌ها، سبزیجات، غله‌جات، حبوبات و گیاهان دارویی معلومات می‌یابید. نام مورد دلخواه را جست‌وجو کنید یا آن را از گروه مربوط برگزینید.","در این بخش چه می‌یابید؟","ارزش غذایی، ویتامین‌ها، مواد معدنی و شیوه‌های معمول مصرف","شناخت گیاهان دارویی، کاربردهای سنتی و یافته‌های پژوهشی","جدول ترکیبات کیمیایی، ساختارهای مولکولی تأییدشده و منابع"],"ur":["یہاں پھلوں، سبزیوں، اناج، دالوں اور دواؤں کے پودوں کے بارے میں معلومات ملتی ہیں۔ کسی چیز کو نام سے تلاش کریں یا متعلقہ زمرے سے چنیں۔","اس حصے میں کیا ملے گا؟","غذائی قدر، وٹامنز، معدنیات اور کھانے کے عام طریقے","دواؤں کے پودوں کی پہچان، روایتی استعمال اور تحقیقی نتائج","کیمیائی اجزا کے جدول، تصدیق شدہ سالماتی ساختیں اور حوالہ جات"],"en":["Explore fruits, vegetables, grains, pulses, and medicinal plants. Search by name or choose a category.","What you’ll find","Nutritional values, vitamins, minerals, and common ways to eat each food","Medicinal plant identification, traditional uses, and research findings","Tables of chemical compounds, verified molecular diagrams, and sources."]};
 function gkDirectory(lang,prefix,t,nameIndex,foods) {
+  const introCopy=gkFoodIntroCopy[lang];
   const [search,empty,reset]={
     ps:["نوم، علمي نوم یا کوډ ولټوئ","څه پیدا نه سول","ټولي کټګورۍ"],
     fa:["جستجو با نام، نام علمی یا کد","نتیجه‌ای یافت نشد","همهٔ دسته‌ها"],
@@ -516,7 +518,14 @@ function gkDirectory(lang,prefix,t,nameIndex,foods) {
 @media(max-width:900px){.gf-directory .gf-results{grid-template-columns:repeat(3,minmax(0,1fr))}.gf-directory .gf-categories img{width:58px;height:64px}}
 @media(max-width:740px){.gf-directory .gf-categories,.gf-directory .gf-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gf-directory .gf-results img{height:86px}.gf-directory .gf-results strong{font-size:1rem}.gf-directory .gf-results i{font-size:.83rem}.gf-directory .gf-categories img{width:clamp(42px,13vw,70px)}.gf-directory .gf-categories strong{font-size:.94rem;overflow-wrap:anywhere}.gf-directory .gf-categories small{padding:0 7px}}
 @media(max-width:365px){.gf-directory .gf-categories a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}.gf-directory .gf-categories strong{align-self:center;text-align:center}.gf-directory .gf-categories img{width:66px;height:54px}.gf-directory .gf-categories small{position:absolute;top:2px;inset-inline-start:4px}}
-</style><h1>${t[0]}</h1><div class="gf-categories">${cards}</div>
+.gf-directory .gf-intro{margin:0 0 16px;padding:12px 14px 13px;border:1px solid #cbdcd0;border-radius:14px;background:#f3f8f3;color:#21463a;text-align:start}
+.gf-directory .gf-intro p{margin:0;font-size:.96rem;line-height:1.68}
+.gf-directory .gf-intro h2{margin:8px 0 5px;font-size:1rem;font-weight:700;line-height:1.5;color:#174b39}
+.gf-directory .gf-intro ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 14px;margin:0;padding:0;list-style:none}
+.gf-directory .gf-intro li{position:relative;min-width:0;padding-inline-start:13px;font-size:.88rem;line-height:1.5;overflow-wrap:anywhere}
+.gf-directory .gf-intro li::before{content:"";position:absolute;inset-inline-start:1px;inset-block-start:.54em;inline-size:.36em;block-size:.36em;border-radius:50%;background:#397058}
+@media(max-width:650px){.gf-directory .gf-intro{margin-block-end:12px;padding:10px 12px}.gf-directory .gf-intro ul{grid-template-columns:minmax(0,1fr);gap:3px}.gf-directory .gf-intro h2{margin-block-start:6px}}
+</style><h1>${t[0]}</h1><section class="gf-intro" aria-labelledby="gf-intro-title"><p>${esc(introCopy[0])}</p><h2 id="gf-intro-title">${esc(introCopy[1])}</h2><ul role="list">${introCopy.slice(2).map(item=>'<li>'+esc(item)+'</li>').join("")}</ul></section><div class="gf-categories">${cards}</div>
 <label class="gf-search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" id="gf-query" placeholder="${search}" aria-label="${find} · ${search}" aria-controls="gf-list"></label>
 <div class="gf-summary"><h2 id="gf-status" aria-live="polite">${catalogue} · ${foods.length}</h2><button id="gf-reset" hidden>${reset}</button></div>
 <div class="gf-results" id="gf-list">${rows}</div>
