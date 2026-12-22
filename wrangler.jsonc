@@ -1,6 +1,7 @@
 {
     "name":  "ghazali-herbs",
     "compatibility_date":  "2026-11-01",
+    "keep_vars":  true,
     "main":  "backend/worker.js",
     "assets":  {
                    "directory":  "./app",

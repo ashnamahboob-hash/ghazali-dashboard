@@ -963,6 +963,41 @@ worker_default.fetch=async function(request,env,ctx){
     }
     return new Response(a.body,{status:a.status,headers:h});
   }
+  if(request.method==="GET"&&gkSharedCatalogueRead(u))return gkReadPublished(request,env,ctx,u);
   return gkTajOriginalFetch(request,env,ctx);
 };
+// Only these public catalogue reads depend solely on public_entries and entry_images.
+// Every read checks the primary revision. Never serve an old revision on a DB error.
+function gkSharedCatalogueRead(u){
+  if(u.search.length>640)return false;
+  if(u.pathname==='/v1/entries'){
+    const m=u.searchParams.get('manifest');
+    return m==='1'||m==='2'||u.searchParams.has('codes');
+  }
+  return ['/v1/library-catalogue','/v1/foods-catalogue','/v1/library-featured','/v1/sitemap-library'].includes(u.pathname);
+}
+async function gkReadPublished(request,env,ctx,u){
+  const read=()=>gkTajOriginalFetch(request,env,ctx);
+  let key,cache;
+  try{
+    const row=await env.DB.withSession('first-primary').prepare(GK_PUBLIC_REVISION_SQL).first();
+    const rev=gkPublicRevision(row);
+    cache=await caches.open('gk-published-catalogue-v1');
+    key=new Request('https://app.ghazalikhazana.com/__catalogue/'+rev+u.pathname+u.search);
+    const hit=await cache.match(key);
+    if(hit&&hit.status===200)return new Response(hit.body,{headers:{
+      'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'
+    }});
+  }catch{return read();}
+  const response=await read();
+  if(response.status===200&&response.headers.get('Content-Type')?.startsWith('application/json')&&!response.headers.has('Set-Cookie')){
+    try{
+      const copy=new Response(response.clone().body,{headers:response.headers});
+      copy.headers.set('Cache-Control','public, max-age=3600');
+      const save=cache.put(key,copy).catch(()=>{});
+      if(ctx?.waitUntil)ctx.waitUntil(save);else await save;
+    }catch{/* Cache failures must not break the original response. */}
+  }
+  return response;
+}
 const GK_PUBLIC_PHOTOS_SW="/* Public, previously viewed images only. Separate from the release shell. */\nconst gkPhotoCache = 'gk-public-photos-v1';\nconst gkPhotoFresh = 30 * 60 * 1000;\nconst gkPhotoMaxAge = 30 * 24 * 60 * 60 * 1000;\nlet gkPhotoWriter = Promise.resolve();\nfunction gkPhotoURL(url) {\n  if (url.origin !== self.location.origin) return false;\n  if (url.pathname === '/v1/media') {\n    const q=url.searchParams, keys=[...q.keys()];\n    return keys.length===2 && /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(q.get('code')||'') && /^[a-f0-9-]{36}$/.test(q.get('id')||'');\n  }\n  if (url.search) return false;\n  return /^\\/data\\/md\\d{4,}-(?:fruit|food-leaves)\\.png$/.test(url.pathname)\n    || /^\\/images\\/unani-history\\/[A-Za-z0-9_-]+\\.webp$/.test(url.pathname)\n    || /^\\/history-cover\\/[a-z0-9-]+\\/[a-f0-9-]{36}$/.test(url.pathname);\n}\nfunction gkPhotoRequest(event, url) {\n  const r=event.request;\n  if (r.method!=='GET'||r.destination!=='image'||r.headers.has('Range')||r.headers.has('Authorization')||!gkPhotoURL(url)) return false;\n  let persist=Promise.resolve();\n  const result=(async()=>{\n    const key=new URL(url);key.searchParams.sort();\n    let cache=null,saved=null;\n    try {\n      cache=await caches.open(gkPhotoCache);\n      saved=await cache.match(key.href);\n      const age=saved?Date.now()-Number(saved.headers.get('X-GK-Saved-At')):Infinity;\n      if(age>=0&&age<gkPhotoFresh)return saved;\n      if(!(age>=0&&age<gkPhotoMaxAge))saved=null;\n    } catch {}\n    const ac=new AbortController();\n    const timer=saved?setTimeout(()=>ac.abort(),2500):null;\n    try {\n      const response=await fetch(r,{credentials:'omit',cache:saved?'reload':'default',signal:ac.signal});\n      if([401,403,404,410].includes(response.status)){\n        if(cache)persist=cache.delete(key.href).catch(()=>{});\n        return response;\n      }\n      if(saved&&(response.status===429||response.status>=500))return saved;\n      const size=Number(response.headers.get('Content-Length'));\n      if(cache&&response.status===200&&!response.redirected&&/^image\\/(webp|png|jpeg|avif)(?:;|$)/i.test(response.headers.get('Content-Type')||'')&&(url.pathname!=='/v1/media'||response.headers.get('X-GK-Public-Image')==='1')&&(!size||size<=2000000)){\n        const copy=response.clone();\n        persist=(async()=>{\n          // Drain the response outside the serialized writer so a slow image doesn't block other images.\n          const blob=await copy.blob();\n          if(!blob.size||blob.size>2000000)return;\n          const headers=new Headers({'Content-Type':blob.type||copy.headers.get('Content-Type'),'X-GK-Saved-At':String(Date.now())});\n          gkPhotoWriter=gkPhotoWriter.catch(()=>{}).then(async()=>{\n            await cache.delete(key.href);\n            await cache.put(key.href,new Response(blob,{headers}));\n            const old=await cache.keys();\n            for(const k of old.slice(0,Math.max(0,old.length-100)))await cache.delete(k);\n          });\n          await gkPhotoWriter;\n        })().catch(()=>{});\n      }\n      // Do not turn definitive removal or a malformed successful response into stale content.\n      return response;\n    } catch(e) { if(saved)return saved; throw e; }\n    finally { if(timer!==null)clearTimeout(timer); }\n  })();\n  event.respondWith(result);\n  event.waitUntil(result.then(()=>persist,()=>persist));\n  return true;\n}\n";
