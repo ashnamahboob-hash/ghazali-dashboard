@@ -465,6 +465,26 @@ var worker_default = { async fetch(request, env) {
   if (url.pathname.startsWith("/v1/account/") || url.pathname === "/v1/feedback") return accountRequest(request, env);
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
   try {
+    if (url.pathname === "/v1/foods-catalogue") {
+      const query=url.searchParams, raw=query.get("limit")??"200", after=query.get("after")??"";
+      if(query.getAll("after").length>1||(after!==""&&after!=="MD"&&!/^MD[0-9]{4,126}$/.test(after)))return json({error:"invalid_cursor"},400);
+      if(query.getAll("limit").length>1||!/^[1-9][0-9]{0,2}$/.test(raw)||Number(raw)>200)return json({error:"invalid_limit"},400);
+      const limit=Number(raw);
+      // Project only public listing fields and the first eligible card image; readers still request one complete entry.
+      const rows=await env.DB.withSession("first-primary").prepare("WITH page AS MATERIALIZED (\n  SELECT code,payload_json\n  FROM public_entries\n  WHERE code > ? AND code < 'ME'\n    AND length(code) BETWEEN 6 AND 128\n    AND substr(code,3) NOT GLOB '*[^0-9]*'\n    AND publication_kind='full'\n    AND json_extract(payload_json,'$.status')='approved'\n    AND json_extract(payload_json,'$.sourceBook')='modern'\n  ORDER BY code\n  LIMIT ?\n)\nSELECT p.code,\n CASE WHEN json_type(p.payload_json,'$.category')='text' THEN json_extract(p.payload_json,'$.category') ELSE '' END AS category,\n CASE WHEN json_type(p.payload_json,'$.type')='text' THEN json_extract(p.payload_json,'$.type') ELSE '' END AS type,\n CASE WHEN json_type(p.payload_json,'$.scientific')='text' THEN json_extract(p.payload_json,'$.scientific') ELSE '' END AS scientific,\n CASE WHEN json_type(p.payload_json,'$.names.ps')='text' THEN json_extract(p.payload_json,'$.names.ps') ELSE '' END AS ps,\n CASE WHEN json_type(p.payload_json,'$.names.fa')='text' THEN json_extract(p.payload_json,'$.names.fa') ELSE '' END AS fa,\n CASE WHEN json_type(p.payload_json,'$.names.ur')='text' THEN json_extract(p.payload_json,'$.names.ur') ELSE '' END AS ur,\n CASE WHEN json_type(p.payload_json,'$.names.en')='text' THEN json_extract(p.payload_json,'$.names.en') ELSE '' END AS en,\n (\n   SELECT json_object('id',i.id,'license',json_extract(i.metadata_json,'$.lic.name'))\n   FROM entry_images i\n   WHERE i.entry_code=p.code\n    AND COALESCE(json_extract(i.metadata_json,'$.archived'),0)=0\n    AND json_extract(i.metadata_json,'$.hide')=0\n    AND typeof(i.id)='text' AND length(i.id)=36 AND i.id NOT GLOB '*[^0-9A-Fa-f-]*'\n    AND json_type(i.metadata_json,'$.lic.name')='text'\n    AND length(trim(json_extract(i.metadata_json,'$.lic.name'),char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)))>0\n   ORDER BY i.sort_order,i.id\n   LIMIT 1\n ) AS image\nFROM page p\nORDER BY p.code").bind(after||"MD",limit+1).all();
+      if(!Array.isArray(rows.results)||rows.results.length>limit+1)throw new Error("Foods catalogue query did not return a bounded page");
+      const textValue=value=>typeof value==="string"?value:"";
+      let last=after||"MD";
+      const entries=rows.results.slice(0,limit).map(row=>{
+        if(typeof row.code!=="string"||!/^MD[0-9]{4,126}$/.test(row.code)||row.code<=last)throw new Error("Invalid foods catalogue row");
+        last=row.code;
+        const data={status:"approved",sourceBook:"modern",category:textValue(row.category),type:textValue(row.type),scientific:textValue(row.scientific),names:{ps:textValue(row.ps),fa:textValue(row.fa),ur:textValue(row.ur),en:textValue(row.en)}};
+        const image=row.image==null?null:JSON.parse(row.image);
+        const images=typeof image?.id==="string"&&/^[a-f0-9-]{36}$/i.test(image.id)&&typeof image.license==="string"&&image.license.trim().length>0?[{url:"/v1/media?code="+encodeURIComponent(row.code)+"&id="+encodeURIComponent(image.id),license:image.license}]:[];
+        return {code:row.code,kind:"full",data,images};
+      });
+      return json({version:1,entries,next:rows.results.length>limit?entries[entries.length-1].code:null});
+    }
     if (url.pathname === "/v1/professional/recipes") return await professionalRequest(request, env);
     if (url.pathname === "/v1/health") {
       const db = await env.DB.prepare("SELECT MAX(version) AS version FROM schema_migrations").first();
