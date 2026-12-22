@@ -46,3 +46,49 @@ Archive is an owner action, not a physical deletion. It records the exact former
 The new History timeline reads the original four locale JSON files supplied for this section. Their shared source is the existing private MEDIA bucket, under `unani-history-assets/unani_history_{ps,fa,ur,en}_complete.json`. Update the affected original JSON object; do not generate or upload a second copy, and do not treat the legacy Pashto dashboard articles as the new library. Keep the nine ordered IDs and fixed English slugs intact. Validate the locale, direction, tables and content before replacing its source file. Do not copy the JSON files into the public repository.
 
 The app Worker exposes only these four exact files as read-only JSON. The website renders the scoped timeline and reader using the same JSON. The installed app embeds the trusted rendering of that same section inside its own shell. Keep existing website chrome, app navigation and older pinned core modules intact. Verify four language prefixes, all nine fixed slugs, mobile tables, locale switches and native app reopening before publishing changes to the existing Workers.
+
+### Public app catalogue revision
+
+The app shell checks the primary D1 catalogue revision before reading a manifest. The v2 check is one primary-key row, not a count, timestamp scan, or joined photo query. The v2 manifest reads the same revision in the same transaction as its public entry and visible photo metadata. Persist the revision only after the whole incremental sync succeeds; a failed request keeps the previous offline snapshot. Do not reset IndexedDB, local storage, or the public photo cache. Keep the older JS and manifest routes intact during rollout.
+
+Deploy to the existing public app Worker only. Before switching traffic to a Worker that serves this shell, record a D1 Time Travel recovery point, apply the following additive D1 schema in a single transaction on the database actually bound to the app, and verify the table and all six triggers. No content backfill is needed: unchanged entries keep their existing manifest tags and acquire a per-entry token only when published data or public photo metadata changes. No dashboard or website release is required; writes to the shared public tables trigger the change even when the app Worker does not handle the write.
+
+```sql
+CREATE TABLE IF NOT EXISTS public_catalogue_tokens (code TEXT PRIMARY KEY, token TEXT NOT NULL) WITHOUT ROWID;
+
+INSERT OR IGNORE INTO public_catalogue_tokens (code, token) VALUES ('', lower(hex(randomblob(16))));
+
+CREATE TRIGGER IF NOT EXISTS gk_catalogue_public_entries_insert AFTER INSERT ON public_entries
+BEGIN
+  INSERT OR REPLACE INTO public_catalogue_tokens (code,token) SELECT code, lower(hex(randomblob(16))) FROM (SELECT '' AS code UNION SELECT NEW.code) AS affected;
+END;
+
+CREATE TRIGGER IF NOT EXISTS gk_catalogue_public_entries_update AFTER UPDATE ON public_entries WHEN OLD.code IS NOT NEW.code OR OLD.publication_kind IS NOT NEW.publication_kind OR OLD.payload_json IS NOT NEW.payload_json OR OLD.published_at IS NOT NEW.published_at
+BEGIN
+  INSERT OR REPLACE INTO public_catalogue_tokens (code,token) SELECT code, lower(hex(randomblob(16))) FROM (SELECT '' AS code UNION SELECT OLD.code UNION SELECT NEW.code) AS affected;
+  DELETE FROM public_catalogue_tokens WHERE code=OLD.code AND code<>'' AND NOT EXISTS (SELECT 1 FROM public_entries WHERE code=OLD.code);
+END;
+
+CREATE TRIGGER IF NOT EXISTS gk_catalogue_public_entries_delete AFTER DELETE ON public_entries
+BEGIN
+  INSERT OR REPLACE INTO public_catalogue_tokens (code,token) SELECT code, lower(hex(randomblob(16))) FROM (SELECT '' AS code UNION SELECT OLD.code) AS affected;
+  DELETE FROM public_catalogue_tokens WHERE code=OLD.code AND code<>'' AND NOT EXISTS (SELECT 1 FROM public_entries WHERE code=OLD.code);
+END;
+
+CREATE TRIGGER IF NOT EXISTS gk_catalogue_entry_images_insert AFTER INSERT ON entry_images WHEN (EXISTS (SELECT 1 FROM public_entries WHERE code=NEW.entry_code AND publication_kind='full') AND COALESCE(json_extract(NEW.metadata_json,'$.archived'),0)=0 AND json_extract(NEW.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(NEW.metadata_json,'$.lic.name'),''))>0)
+BEGIN
+  INSERT OR REPLACE INTO public_catalogue_tokens (code,token) SELECT code, lower(hex(randomblob(16))) FROM (SELECT '' AS code UNION SELECT NEW.entry_code) AS affected;
+END;
+
+CREATE TRIGGER IF NOT EXISTS gk_catalogue_entry_images_update AFTER UPDATE ON entry_images WHEN (EXISTS (SELECT 1 FROM public_entries WHERE code=OLD.entry_code AND publication_kind='full') AND COALESCE(json_extract(OLD.metadata_json,'$.archived'),0)=0 AND json_extract(OLD.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(OLD.metadata_json,'$.lic.name'),''))>0) OR (EXISTS (SELECT 1 FROM public_entries WHERE code=NEW.entry_code AND publication_kind='full') AND COALESCE(json_extract(NEW.metadata_json,'$.archived'),0)=0 AND json_extract(NEW.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(NEW.metadata_json,'$.lic.name'),''))>0)
+BEGIN
+  INSERT OR REPLACE INTO public_catalogue_tokens (code,token) SELECT code, lower(hex(randomblob(16))) FROM (SELECT '' AS code UNION SELECT OLD.entry_code UNION SELECT NEW.entry_code) AS affected;
+END;
+
+CREATE TRIGGER IF NOT EXISTS gk_catalogue_entry_images_delete AFTER DELETE ON entry_images WHEN (EXISTS (SELECT 1 FROM public_entries WHERE code=OLD.entry_code AND publication_kind='full') AND COALESCE(json_extract(OLD.metadata_json,'$.archived'),0)=0 AND json_extract(OLD.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(OLD.metadata_json,'$.lic.name'),''))>0)
+BEGIN
+  INSERT OR REPLACE INTO public_catalogue_tokens (code,token) SELECT code, lower(hex(randomblob(16))) FROM (SELECT '' AS code UNION SELECT OLD.entry_code) AS affected;
+END;
+```
+
+Preview the release on an installed app and verify an unchanged poll, a one-entry change (including same-size data with the same timestamp), image hide/show, publish/unpublish, and offline reopen. Check a fresh primary-key probe and then compare D1 query volume after installed clients have updated. Do not publish or edit test records in production. If reverting the Worker, roll back traffic first; then remove the six additive triggers only if needed. Leave the auxiliary table intact until no deployed or staged release needs it. Do not use a whole database restore just to undo this feature, as it would roll back unrelated editorial actions.
