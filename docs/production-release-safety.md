@@ -92,3 +92,9 @@ END;
 ```
 
 Preview the release on an installed app and verify an unchanged poll, a one-entry change (including same-size data with the same timestamp), image hide/show, publish/unpublish, and offline reopen. Check a fresh primary-key probe and then compare D1 query volume after installed clients have updated. Do not publish or edit test records in production. If reverting the Worker, roll back traffic first; then remove the six additive triggers only if needed. Leave the auxiliary table intact until no deployed or staged release needs it. Do not use a whole database restore just to undo this feature, as it would roll back unrelated editorial actions.
+
+### First open and publication notices
+
+The app uses the existing public catalogue endpoints and saves the initial download in stages on the device. During first open, related catalogue families are interleaved and each request remains bounded by both record count and estimated payload size. A network error checkpoints any completed stage and leaves the revision incomplete; reconnecting resumes without downloading already matched entries. Do not prefetch the complete image library or clear browser data. Validate slow connections, a retry after a failed batch, offline reopen, and a legacy-installed client upgrading to this shell.
+
+New-publication notices are foreground and device-local. The first sync establishes a baseline without an alert. Later newly public full entries are grouped after three minutes of quiet (with a ten-minute maximum grouping window while the app is active), using the existing manifest and no extra publication polls. Ordinary text or photo updates do not count as new publications. Code updates use a separate service-worker-version prompt, only if there is a confirmed newer worker; a fresh installation already on the current version does not need it. This feature neither requests system notification permission nor provides closed-app push notifications.
