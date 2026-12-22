@@ -176,9 +176,8 @@ function gkTajChartSection(rows,l){
   const alias=/^(.+?)\s*[（(]([\p{Script=Latin}\p{Script=Greek}\d .,′'’+\-–/]+)[）)]$/u.exec(r.name);
   const split=alias&&/\p{Script=Arabic}/u.test(alias[1])&&/[\p{Script=Latin}\p{Script=Greek}]/u.test(alias[2]);
   const primary=split?alias[1].trim():r.name, secondary=split?alias[2].trim():'';
-  const inlineDesc=!amount&&!secondary&&r.desc.length<=80&&!/[\|؛;\r\n]/.test(r.desc)?r.desc:'';
-  const detail=r.desc!==inlineDesc&&r.desc!==amount?r.desc:'';
-  const stat='<div class="gk-taj-chart-stat"><strong dir="auto">'+esc(primary)+'</strong>'+(secondary?'<bdi dir="ltr">'+esc(secondary)+'</bdi>':'')+((amount||inlineDesc)&&amount!==secondary?'<bdi>'+esc(amount||inlineDesc)+'</bdi>':'')+'</div>';
+  const detail=r.desc!==amount?r.desc:'';
+  const stat='<div class="gk-taj-chart-stat"><strong dir="auto">'+esc(primary)+'</strong>'+(secondary?'<bdi dir="ltr">'+esc(secondary)+'</bdi>':'')+(amount&&amount!==secondary?'<bdi>'+esc(amount)+'</bdi>':'')+'</div>';
   const bar=r.percent===null?'':'<div class="gk-taj-chart-track" aria-hidden="true"><i style="width:'+r.percent+'%"></i></div>';
   return '<li>'+(detail?'<details class="gk-taj-chart-row"><summary>'+stat+bar+arrow+'</summary><p class="gk-taj-chart-detail" dir="auto">'+esc(detail)+'</p></details>':'<div class="gk-taj-chart-cell">'+stat+bar+'</div>')+'</li>';
  }).join('')+'</ul>';
