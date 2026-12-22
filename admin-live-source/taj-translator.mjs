@@ -378,7 +378,23 @@ async function jobAction(env,action,d){
 
 // Only confirmed human changes to an existing AI draft are remembered.
 function humanCorrections(s,expected,translations,prior){const out=[];if(!prior?.translations)return out;for(const [l,ks] of Object.entries(expected))for(const k of ks){const from=s[k],wrong=prior.translations[l]?.[k],correct=translations[l]?.[k];if(absentTarget(l,s,k)!==null||!filled(from)||!filled(wrong)||!filled(correct)||wrong.trim()===correct.trim()||Math.max(from.length,wrong.length,correct.length)>1200)continue;out.push({language:l,field:k,source:from,before:wrong,after:correct,type:'confirmed_human_edit'});if(out.length>=12)return out}return out}
-async function correctionExamples(env,s,expected){const q=await env.DB.prepare("SELECT detail_json FROM audit_events WHERE event_type='translation_saved' AND json_type(detail_json,'$.corrections')='array' ORDER BY created_at DESC LIMIT 60").all();const out=[],seen=new Set();for(const row of q.results){const d=JSON.parse(row.detail_json);for(const x of d.corrections||[]){if(!expected[x.language]?.some(k=>s[k]===x.source)||x.type!=='confirmed_human_edit'||!filled(x.after))continue;const key=x.language+'|'+x.source;if(seen.has(key))continue;seen.add(key);out.push({language:x.language,source:x.source,correct:x.after});if(out.length>=8)return out}}return out}
+// SQLite can stop at the most recent 60 matches in this partial index.
+const recentCorrectionsSQL=`SELECT detail_json FROM audit_events WHERE event_type='translation_saved' AND json_type(detail_json,'$.corrections')='array' ORDER BY created_at DESC LIMIT 60`;
+let correctionsIndexReady=false;
+async function recentCorrections(env){
+  const db=env.DB;
+  if(!correctionsIndexReady&&env.DRAFT_WRITES==='enabled'){
+    try{
+      await db.prepare(`CREATE INDEX IF NOT EXISTS gk_translation_corrections_v1 ON audit_events(created_at DESC) WHERE event_type='translation_saved' AND json_type(detail_json,'$.corrections')='array'`).run();
+      correctionsIndexReady=true;
+    }catch(error){
+      if(/daily row read limit|exceeded D1/i.test(String(error)))throw error;
+      console.warn('Translation corrections index unavailable, using existing query');
+    }
+  }
+  return db.prepare(recentCorrectionsSQL).all();
+}
+async function correctionExamples(env,s,expected){const q=await recentCorrections(env);const out=[],seen=new Set();for(const row of q.results){const d=JSON.parse(row.detail_json);for(const x of d.corrections||[]){if(!expected[x.language]?.some(k=>s[k]===x.source)||x.type!=='confirmed_human_edit'||!filled(x.after))continue;const key=x.language+'|'+x.source;if(seen.has(key))continue;seen.add(key);out.push({language:x.language,source:x.source,correct:x.after});if(out.length>=8)return out}}return out}
 // An AI-reviewed draft is not a scientific certification. Require exact reviewed text
 // for languages the owner cannot personally proofread; Pashto remains editable by the owner.
 function requiresAIReview(s,expected){return Object.entries(expected).some(([l,ks])=>['fa','en'].includes(l)&&ks.some(k=>absentTarget(l,s,k)===null))}

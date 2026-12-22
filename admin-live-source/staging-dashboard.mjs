@@ -407,6 +407,44 @@ export function withHistoryMenu(source){
  for(const [a,b] of pairs)source=source.replace(a,()=>b);
  return source;
 }
+// Keep only field-presence markers. Status, pages, names and archive state always
+// come from the source tables. Invalidation participates in the original edit.
+const presenceSchema=[
+  "CREATE TABLE IF NOT EXISTS gk_admin_presence_v1 (code TEXT PRIMARY KEY, markers TEXT NOT NULL) WITHOUT ROWID",
+  "CREATE TRIGGER IF NOT EXISTS gk_admin_presence_v1_add AFTER INSERT ON entries BEGIN DELETE FROM gk_admin_presence_v1 WHERE code = NEW.code; END",
+  "CREATE TRIGGER IF NOT EXISTS gk_admin_presence_v1_edit AFTER UPDATE OF code,record_json ON entries BEGIN DELETE FROM gk_admin_presence_v1 WHERE code IN (OLD.code,NEW.code); END",
+  "CREATE TRIGGER IF NOT EXISTS gk_admin_presence_v1_remove AFTER DELETE ON entries BEGIN DELETE FROM gk_admin_presence_v1 WHERE code = OLD.code; END"
+];
+const presenceExpression=`json((SELECT json_group_object(l.key,json((SELECT json_group_object(f.key,json(CASE WHEN f.type='text' THEN json_quote(CASE WHEN trim(f.value,char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279))<>'' THEN '1' ELSE '' END) WHEN f.type='array' THEN CASE WHEN EXISTS(SELECT 1 FROM json_each(f.value) y WHERE CASE WHEN y.type='text' THEN trim(y.value,char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279))<>'' WHEN y.type='object' THEN json_type(y.value,'$.text')='text' AND trim(json_extract(y.value,'$.text'),char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279))<>'' ELSE 0 END) THEN '["1"]' ELSE '[]' END ELSE '""' END)) FROM json_each(CASE WHEN l.type='object' THEN l.value ELSE '{}' END) f))) FROM json_each(record_json,'$.fields') l WHERE l.type='object'))`;
+const presenceFill=`INSERT INTO gk_admin_presence_v1(code,markers)
+ SELECT e.code,${presenceExpression}
+ FROM entries e WHERE e.code NOT IN (SELECT code FROM archived_entries)
+ AND e.code NOT IN (SELECT code FROM gk_admin_presence_v1)`;
+const presenceRead=`SELECT e.code,e.status,e.pages,json_set(e.record_json,'$.fields',json(m.markers)) AS record_json
+ FROM entries e JOIN gk_admin_presence_v1 m ON m.code=e.code
+ WHERE e.code NOT IN (SELECT code FROM archived_entries) ORDER BY e.code`;
+const uncachedIndex=`SELECT code,status,pages,json_set(record_json,'$.fields',${presenceExpression}) AS record_json FROM entries WHERE code NOT IN (SELECT code FROM archived_entries) ORDER BY code`;
+let presenceReady=false;
+async function adminIndexRows(env){
+  const db=env.DB;
+  if(env.DRAFT_WRITES==='enabled'){
+    try{
+      // D1 batch is atomic. An edit cannot interleave between fill and read.
+      const statements=presenceReady?[]:presenceSchema.map(sql=>db.prepare(sql));
+      statements.push(db.prepare(presenceFill),db.prepare(presenceRead));
+      const results=await db.batch(statements);
+      const rows=results[results.length-1];
+      if(!Array.isArray(rows?.results))throw Error('Missing index result');
+      presenceReady=true;
+      return rows;
+    }catch(error){
+      presenceReady=false;
+      if(/daily row read limit|exceeded D1/i.test(String(error)))throw error;
+      console.warn('Admin presence cache unavailable, using direct projection');
+    }
+  }
+  return db.prepare(uncachedIndex).all();
+}
 export default {async fetch(request,env,ctx){
  const u=new URL(request.url),p=u.pathname;
  if(p==='/v1/history'||p.startsWith('/v1/history/')){
@@ -479,7 +517,10 @@ const compactIndex=x=>{
 };
  const photoStatus=async()=>{const q=await env.DB.prepare("SELECT i.entry_code,COUNT(*) AS total,SUM(CASE WHEN json_extract(i.metadata_json,'$.mediaReview')='pending' THEN 1 ELSE 0 END) AS pending,SUM(CASE WHEN json_extract(i.metadata_json,'$.mediaReview')='approved' THEN 1 ELSE 0 END) AS approved,SUM(CASE WHEN p.code IS NOT NULL AND json_extract(i.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(i.metadata_json,'$.lic.name'),''))>0 THEN 1 ELSE 0 END) AS published,SUM(CASE WHEN json_extract(i.metadata_json,'$.mediaReview')='approved' AND COALESCE((p.code IS NOT NULL AND json_extract(i.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(i.metadata_json,'$.lic.name'),''))>0),0)=0 THEN 1 ELSE 0 END) AS approvedUnpublished FROM entry_images i LEFT JOIN public_entries p ON p.code=i.entry_code AND p.publication_kind='full' WHERE COALESCE(json_extract(i.metadata_json,'$.archived'),0)=0 GROUP BY i.entry_code").all();return Object.fromEntries(q.results.map(({entry_code,...counts})=>[entry_code,counts]));};
  if(u.searchParams.get('view')==='photo-status')return json({photoStatus:await photoStatus()});
- if(u.searchParams.get('view')==='index'){/* Return compact field-presence markers from D1, never all book texts. Full records remain available through the single-entry endpoint. */const rows=await env.DB.prepare("SELECT code,status,pages,json_set(record_json,'$.fields',json((SELECT json_group_object(l.key,json((SELECT json_group_object(f.key,json(CASE WHEN f.type='text' THEN json_quote(CASE WHEN trim(f.value,char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279))<>'' THEN '1' ELSE '' END) WHEN f.type='array' THEN CASE WHEN EXISTS(SELECT 1 FROM json_each(f.value) y WHERE CASE WHEN y.type='text' THEN trim(y.value,char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279))<>'' WHEN y.type='object' THEN json_type(y.value,'$.text')='text' AND trim(json_extract(y.value,'$.text'),char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279))<>'' ELSE 0 END) THEN '[\"1\"]' ELSE '[]' END ELSE '\"\"' END)) FROM json_each(CASE WHEN l.type='object' THEN l.value ELSE '{}' END) f))) FROM json_each(record_json,'$.fields') l WHERE l.type='object'))) AS record_json FROM entries WHERE code NOT IN (SELECT code FROM archived_entries) ORDER BY code").all();return json({records:rows.results.map(r=>compactIndex(unpack(r))),next:null,photoStatus:await photoStatus()});}
+ if(u.searchParams.get('view')==='index'){
+   const rows=await adminIndexRows(env);
+   return json({records:rows.results.map(r=>compactIndex(unpack(r))),next:null,photoStatus:await photoStatus()});
+ }
  const after=u.searchParams.get('after')||'';if(after.length>128)return json({error:'invalid_cursor'},400);const r=await env.DB.prepare('SELECT code,record_json,status,pages FROM entries WHERE code>? AND code NOT IN (SELECT code FROM archived_entries) ORDER BY code LIMIT 251').bind(after).all();const page=[];let size=0;for(const row of r.results.slice(0,250)){const cost=new TextEncoder().encode(row.record_json).length;if(page.length&&size+cost>750000)break;page.push(row);size+=cost}return json({records:page.map(unpack),next:r.results.length>page.length?page[page.length-1].code:null});
  }catch{return json({error:'service_unavailable'},503)}
 }};
