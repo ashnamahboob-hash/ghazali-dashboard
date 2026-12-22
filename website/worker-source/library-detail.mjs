@@ -146,10 +146,10 @@ function template(pages,l,code,title,description,main,status){
 }
 const gkOriginalArabicLabels={"ps":"عربي اصلي متن","fa":"متن اصلی عربی","ur":"اصل عربی متن","en":"Original Arabic text"};
 const gkTajChartCopy={
- ps:['د کیمیاوي اجزاوو چارټ','د اصلي کتاب ثبت سوي اجزا او شمېرې','د مهمو فعالو مرکباتو اټکلي سلنه','پر هر جز کلیک وکړئ'],
- fa:['نمودار اجزای کیمیایی','اجزا و ارقام ثبت‌شده در کتاب اصلی','درصد تقریبی ترکیبات فعال مهم','روی هر جزء بزنید'],
- ur:['کیمیائی اجزا کا چارٹ','اصل کتاب میں درج اجزا اور اعداد','اہم فعال مرکبات کا تخمینی فیصد','کسی بھی جز پر کلک کریں'],
- en:['Constituents chart','Constituents and figures recorded in the source book','Approximate share of key active compounds','Tap a constituent']
+ ps:['کیمیاوي اجزا','{n} اجزا','ټول {n} اجزا وښیه','لږ اجزا وښیه'],
+ fa:['اجزای کیمیایی','{n} جزء','نمایش هر {n} جزء','نمایش اجزای کمتر'],
+ ur:['کیمیائی اجزا','{n} اجزا','تمام {n} اجزا دکھائیں','کم اجزا دکھائیں'],
+ en:['Chemical constituents','{n} constituents','Show all {n} constituents','Show fewer constituents']
 };
 function gkTajChartRows(blocks){
  const rows=[];
@@ -163,22 +163,57 @@ function gkTajChartRows(blocks){
   if(percent!==null&&percent>=0&&percent<=100)rows.push({name,amount:'~'+percent+'%',percent,desc});
   else if(raw||desc)rows.push({name,amount:raw.replace(/^text:\s*/i,'').trim()||'—',percent:null,desc});
  }
- return rows.slice(0,rows.some(r=>r.percent===null)?40:12);
+ return rows;
 }
 function gkTajChartSection(rows,l){
- const [title,recorded,approx,tap]=gkTajChartCopy[l];
- return '<section class="gk-entry-section gk-taj-chart" id="field-chart" aria-labelledby="gk-taj-chart-title"><div class="gk-taj-chart-head"><div><h2 id="gk-taj-chart-title">'+esc(title)+'</h2><p>'+esc(rows.some(r=>r.percent===null)?recorded:approx)+'</p></div><span>'+esc(tap)+'</span></div><div class="gk-taj-chart-rows">'+rows.map((r,i)=>{
-  const stat='<div class="gk-taj-chart-stat"><strong dir="auto">'+esc(r.name)+'</strong><bdi>'+esc(r.amount)+'</bdi></div>';
+ const [title,count,more,less]=gkTajChartCopy[l],num=new Intl.NumberFormat(l==='ps'?'ps-AF':l==='fa'?'fa-AF':l).format(rows.length);
+ const phrase=s=>esc(s.replace('{n}',num));
+ const icon='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 7 6-3 6 3v7l-6 4-6-4zM12 18v3m6-7 3 2M6 14l-3 2"/><circle cx="12" cy="11" r="1.8"/></svg>';
+ const arrow='<svg class="gk-taj-chart-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 6 4 4 4-4"/></svg>';
+ const grid=group=>'<ul class="gk-taj-chart-rows">'+group.map(r=>{
+  const amount=r.amount==='—'?'':r.amount;
+  // In this book a localized name often includes its supplied Latin label in parentheses.
+  const alias=/^(.+?)\s*[（(]([\p{Script=Latin}\p{Script=Greek}\d .,′'’+\-–/]+)[）)]$/u.exec(r.name);
+  const split=alias&&/\p{Script=Arabic}/u.test(alias[1])&&/[\p{Script=Latin}\p{Script=Greek}]/u.test(alias[2]);
+  const primary=split?alias[1].trim():r.name, secondary=split?alias[2].trim():'';
+  const inlineDesc=!amount&&!secondary&&r.desc.length<=80&&!/[\|؛;\r\n]/.test(r.desc)?r.desc:'';
+  const detail=r.desc!==inlineDesc&&r.desc!==amount?r.desc:'';
+  const stat='<div class="gk-taj-chart-stat"><strong dir="auto">'+esc(primary)+'</strong>'+(secondary?'<bdi dir="ltr">'+esc(secondary)+'</bdi>':'')+((amount||inlineDesc)&&amount!==secondary?'<bdi>'+esc(amount||inlineDesc)+'</bdi>':'')+'</div>';
   const bar=r.percent===null?'':'<div class="gk-taj-chart-track" aria-hidden="true"><i style="width:'+r.percent+'%"></i></div>';
-  return '<details name="gk-taj-chart-row"'+(i===0?' open':'')+'><summary>'+stat+bar+'</summary>'+(r.desc?'<p class="gk-taj-chart-detail" dir="auto">'+esc(r.desc)+'</p>':'')+'</details>';
- }).join('')+'</div></section>';
+  return '<li>'+(detail?'<details class="gk-taj-chart-row"><summary>'+stat+bar+arrow+'</summary><p class="gk-taj-chart-detail" dir="auto">'+esc(detail)+'</p></details>':'<div class="gk-taj-chart-cell">'+stat+bar+'</div>')+'</li>';
+ }).join('')+'</ul>';
+ const tail=rows.length>6?'<details class="gk-taj-chart-more"><summary><span class="gk-taj-chart-show">'+phrase(more)+'</span><span class="gk-taj-chart-hide">'+phrase(less)+'</span>'+arrow+'</summary>'+grid(rows.slice(6))+'</details>':'';
+ return '<section class="gk-entry-section gk-taj-chart" id="field-chart" aria-labelledby="gk-taj-chart-title"><header class="gk-taj-chart-head"><span class="gk-taj-chart-icon">'+icon+'</span><h2 id="gk-taj-chart-title">'+esc(title)+'</h2><span class="gk-taj-chart-count">'+phrase(count)+'</span></header>'+grid(rows.slice(0,6))+tail+'</section>';
 }
-const gkTajChartStyles='<style id="gk-taj-chart-styles">'+
-'.gk-taj-chart{border:1px solid #d5ddd1!important;border-radius:14px;background:#f4f3ea;padding:clamp(10px,2.4vw,16px)!important;margin:1em 0;min-width:0}'+
-'.gk-taj-chart-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-block-end:12px}.gk-taj-chart-head p{margin:0;color:#465e51;line-height:1.55}.gk-taj-chart-head span{border-radius:1em;background:#dfeadd;color:#143e32;padding:.15em .7em;font-size:.88em}'+
-'.gk-taj-chart-rows{display:grid;gap:9px}.gk-taj-chart-rows details{background:#fffdf6;border:1px solid #c9d5c9;border-radius:10px;overflow:hidden}.gk-taj-chart-rows details[open]{border-color:#296553}.gk-taj-chart-rows summary{cursor:pointer;min-height:44px;padding:8px 10px;display:block;box-sizing:border-box;list-style:none;color:#154739}.gk-taj-chart-rows summary::-webkit-details-marker{display:none}.gk-taj-chart-rows summary:focus-visible{outline:2px solid #205f4c;outline-offset:-3px}'+
-'.gk-taj-chart-stat{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.45;overflow-wrap:anywhere}.gk-taj-chart-stat bdi{font-family:system-ui,sans-serif;font-size:.88em;font-weight:650}.gk-taj-chart-stat strong{min-width:0}.gk-taj-chart-track{height:8px;margin-block-start:5px;border-radius:99px;background:#e1e9df;overflow:hidden}.gk-taj-chart-track i{height:100%;display:block;background:#28755b;border-radius:99px}.gk-taj-chart-rows details:nth-child(even) i{background:#967024}.gk-taj-chart-detail{margin:0;padding:8px 10px;border-block-start:1px solid #e0e9df;line-height:1.65;color:#263d33;white-space:pre-line;overflow-wrap:anywhere}'+
-'</style>';
+const gkTajChartStyles='<style id="gk-taj-chart-styles">'+`
+.gk-entry-page #field-chart.gk-taj-chart{border:1px solid #dbe8de;border-radius:16px;overflow:hidden;background:#fff;padding:0!important;min-width:0}
+.gk-taj-chart-head{display:flex;align-items:center;gap:10px;background:#064e3b;color:#fff;padding:10px 14px;border-block-end:2px solid #d4af37}
+.gk-entry-page #field-chart .gk-taj-chart-head h2{font-size:clamp(18px,2.2vw,22px);line-height:1.3;margin:0!important;color:#fff;border:0;padding:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.gk-taj-chart-icon{display:grid;place-items:center;border:1px solid #ffffff58;border-radius:8px;width:34px;height:34px;color:#f5d776;flex:none}
+.gk-taj-chart-count{margin-inline-start:auto;border:1px solid #ffffff66;padding:2px 7px;border-radius:6px;white-space:nowrap;font-size:13px}
+.gk-entry-page #field-chart .gk-taj-chart-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px!important;margin:0!important;align-items:start;list-style:none}
+.gk-entry-page #field-chart .gk-taj-chart-rows>li{min-width:0;list-style:none;margin:0;padding:0}
+.gk-taj-chart-cell,.gk-taj-chart-row{min-width:0;position:relative;border:1px solid #dbe8de;background:#f6faf7;border-radius:9px;color:#064e3b}
+.gk-taj-chart-cell::before,.gk-taj-chart-row::before{content:'';position:absolute;inset-inline-start:0;top:10px;height:34px;width:2px;background:#b89129;border-radius:2px;pointer-events:none}
+.gk-taj-chart-cell,.gk-taj-chart-row>summary{display:grid;align-content:center;gap:3px;min-height:53px;padding:6px 10px}
+.gk-taj-chart-row>summary{position:relative;padding-inline-end:28px}
+.gk-taj-chart summary{cursor:pointer;list-style:none}
+.gk-taj-chart summary::-webkit-details-marker{display:none}
+.gk-taj-chart summary:focus-visible{outline:2px solid #064e3b;outline-offset:-3px;border-radius:8px}
+.gk-taj-chart-stat{display:grid;gap:1px;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.gk-taj-chart-stat strong{font-weight:750}
+.gk-taj-chart-stat bdi{justify-self:start;font-family:system-ui,sans-serif;font-size:.8em;color:#485c52}
+.gk-taj-chart-track{height:4px;border-radius:99px;background:#e1e9df;overflow:hidden}
+.gk-taj-chart-track i{height:100%;display:block;background:#29735a;border-radius:99px}
+.gk-entry-page #field-chart .gk-taj-chart-detail{margin:0;padding:7px 10px;border-block-start:1px solid #dbe8de;line-height:1.5;color:#344d42;white-space:pre-line;overflow-wrap:anywhere}
+.gk-taj-chart-row>summary .gk-taj-chart-chevron{position:absolute;inset-inline-end:8px;inset-block-start:12px}
+.gk-taj-chart-more>summary{display:flex;justify-content:center;align-items:center;gap:7px;width:max-content;max-width:calc(100% - 20px);min-height:42px;margin:0 auto 9px;padding:5px 14px;border:1px solid #dbe8de;border-radius:8px;color:#064e3b;font-weight:700}
+.gk-taj-chart-more>summary:hover{background:#eff7f1}
+.gk-taj-chart-more>.gk-taj-chart-rows{padding-block-start:0!important}
+.gk-taj-chart-more[open]>summary .gk-taj-chart-show,.gk-taj-chart-more:not([open])>summary .gk-taj-chart-hide{display:none}
+.gk-taj-chart details[open]>summary .gk-taj-chart-chevron{transform:rotate(180deg)}
+@media(min-width:900px){.gk-entry-page #field-chart .gk-taj-chart-rows{grid-template-columns:repeat(3,minmax(0,1fr))}}
+`+'</style>';
 
 function renderEntry(r,l){
  const d=r.data,t=labels[l], code=r.code, found=langs.find(x=>x===l&&str(d.names?.[x]))||langs.find(x=>str(d.names?.[x])),title=str(d.names?.[found])||code;
