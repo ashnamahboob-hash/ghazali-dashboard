@@ -57,6 +57,11 @@ export function performanceHelpers(original){
    h=enhancePage(k,h,detail);
    if(detail)h=withoutListScripts(h);
    if(/^\/(?:(?:ps|fa|ur)\/)?index\.html$/.test(k))h=responsiveHome(h);
+   if(/^\/(?:(?:ps|fa|ur)\/)?about\/index\.html$/.test(k)) {
+    const name='botanical-leaves';
+    h=h.replace(/<img\b[^>]*>/gi,tag=>tag.includes('src="'+imagePath(name)+'"')?
+      setAttr(setAttr(tag,'srcset',imageSet(name,images[name])),'sizes','(max-width: 420px) calc(100vw - 55px), (max-width: 760px) calc(100vw - 24px), (max-width: 850px) 220px, (max-width: 1200px) 27vw, 320px'):tag);
+   }
    const refs=[...h.matchAll(/(?:href|src)="(\/(?:website-[a-z0-9-]+|plant-gallery)\.(?:css|js))(?:\?[^"]*)?"/g)].map(x=>x[1]).filter(x=>Object.hasOwn(pages,x));
    const versions=new Map(await Promise.all([...new Set(refs)].map(async p=>[p,(await hash(p)).slice(0,20)])));
    h=h.replace(/((?:href|src)=")(\/(?:website-[a-z0-9-]+|plant-gallery)\.(?:css|js))(?:\?[^"]*)?(")/g,(m,a,p,b)=>versions.has(p)?a+p+'?v='+versions.get(p)+b:m);
@@ -88,3 +93,4 @@ export function performanceHelpers(original){
  }
  return {pages,page,detailPages,textResponse,proxyStatic};
 }
+

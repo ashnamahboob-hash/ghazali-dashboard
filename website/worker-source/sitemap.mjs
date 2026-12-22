@@ -25,12 +25,23 @@ async function collect(env,endpoint,key,visit){
  let after='',seen=new Set(),ids=new Set();
  for(let page=0;page<200;page++){
   const u=new URL(endpoint,origin);
-  if(key==='entries')u.searchParams.set('limit','100');
+  if(key==='entries')u.searchParams.set('limit','64');
   if(after)u.searchParams.set('after',after);
   const r=await env.APP.fetch(new Request(u,{headers:{Accept:'application/json'}}));
   if(!r.ok)throw Error('public API unavailable');
   const d=await r.json();
   if(!Array.isArray(d[key]))throw Error('invalid public API page');
+  if(key==='entries'){
+   if(d.version!==1||d.entries.length>64)throw Error('invalid sitemap projection');
+   let prev=after;
+   for(const item of d.entries){
+    if(!item||typeof item.code!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(item.code)||item.code<=prev||
+      !Array.isArray(item.languages)||item.languages.join(',')!==languages.filter(l=>item.languages.includes(l)).join(',')||
+      !item.languages.every(l=>typeof l==='string'&&languages.includes(l)))throw Error('invalid sitemap entry');
+    prev=item.code;
+   }
+   if(d.next!==null&&(d.entries.length!==64||d.next!==prev))throw Error('invalid sitemap cursor');
+  }
   for(const item of d[key]){
    const id=String(key==='entries'?item?.code:item?.id);
    if(ids.has(id))continue;
@@ -48,10 +59,11 @@ export async function serveSitemap(request,env,staticXml){
  try{
   if(typeof staticXml!=='string'||!staticXml.includes('</urlset>'))throw Error('missing base sitemap');
   const chunks=[];
-  await collect(env,'/v1/entries','entries',r=>{const ls=entryLanguages(r);if(ls.length)chunks.push(group('library',r.code,ls));});
+  await collect(env,'/v1/sitemap-library','entries',r=>{if(r.languages.length)chunks.push(group('library',r.code,r.languages));});
   await collect(env,'/v1/afghan-plants','plants',p=>{const ls=plantLanguages(p);if(ls.length)chunks.push(group('herbs',p.id,ls));});
   const body=staticXml.replace('</urlset>',()=>chunks.join('\n')+'\n</urlset>');
   if((body.match(/<url>/g)||[]).length>50000||new TextEncoder().encode(body).length>50000000)throw Error('sitemap size limit');
   return new Response(request.method==='HEAD'?null:body,{headers});
  }catch{return new Response(request.method==='HEAD'?null:'Sitemap temporarily unavailable',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','Retry-After':'60'}});}
 }
+

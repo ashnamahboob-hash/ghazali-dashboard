@@ -485,6 +485,92 @@ var worker_default = { async fetch(request, env) {
       });
       return json({version:1,entries,next:rows.results.length>limit?entries[entries.length-1].code:null});
     }
+    if (url.pathname === "/v1/sitemap-library") {
+      const search=url.searchParams, raw=search.get("limit")??"64", after=search.get("after")??"";
+      const validCode=/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+      if(search.getAll("after").length>1||(after&&!validCode.test(after)))return json({error:"invalid_cursor"},400);
+      if(search.getAll("limit").length>1||!/^[1-9][0-9]{0,2}$/.test(raw)||Number(raw)>64)return json({error:"invalid_limit"},400);
+      const limit=Number(raw),languages=["en","ps","fa","ur"];
+      // Exact existing sitemap gate; SQL positive witnesses omit bodies, uncertain cases use complete fields internally.
+      function meaningful(v){
+       if(typeof v!=='string')return false;
+       const t=v.normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640\u200b-\u200f]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu,'').trim().toLowerCase();
+       return !!t&&!/^(?:n\/a|null|none|not (?:stated|mentioned|recorded|specified|written|provided)(?: in the .*)?|په (?:اصلي |اصلی )?کتاب (?:کی|کې|کي) نه (?:دی|دي|دئ|ده) (?:ذکر|لیک?ل) (?:سوی|سوي|شوی|شوي)|در .*کتاب.*(?:ذکر|نوشته|ثبت) نشده(?: است)?|(?:اصل )?کتاب میں .*(?:نہیں|نہيں).*)$/u.test(t);
+      }
+      const hasText=v=>Array.isArray(v)?v.some(b=>meaningful(typeof b==='string'?b:b?.text)):meaningful(v);
+      function entryLanguages(r){
+       if(r?.kind!=='full'||!r.data||!/^[-A-Za-z0-9_]{1,128}$/.test(r.code||'')||! /^[A-Za-z0-9]/.test(r.code))return [];
+       return languages.filter(l=>meaningful(r.data.names?.[l])&&Object.values(r.data.fields?.[l]||{}).some(hasText));
+      }
+      const page=await env.DB.withSession("first-primary").prepare("WITH page AS MATERIALIZED (\n  SELECT code,payload_json FROM public_entries\n  WHERE code>? AND publication_kind='full' AND length(code) BETWEEN 1 AND 128\n    AND substr(code,1,1) GLOB '[A-Za-z0-9]' AND code NOT GLOB '*[^-A-Za-z0-9_]*'\n  ORDER BY code LIMIT ?\n), flags AS MATERIALIZED (\n  SELECT p.code,p.payload_json,\nEXISTS(SELECT 1 FROM json_each(p.payload_json,'$.fields.en') f\n  WHERE f.type='text' AND length(f.value)>0\n    AND instr('0123456789ABCDEFGHIJKLMOPQRSTUVWXYZabcdefghijklmopqrstuvwxyzبتثجحخسشصضطظعغفقلمهوىيېۍئځڅچږړښډګڼ',substr(f.value,1,1))>0\n    AND (length(f.value)=1 OR instr('0123456789ABCDEFGHIJKLMOPQRSTUVWXYZabcdefghijklmopqrstuvwxyzبتثجحخسشصضطظعغفقلمهوىيېۍئځڅچږړښډګڼ Ndندپاک',substr(f.value,2,1))>0)\n    AND instr(substr(f.value,1,101),':')=0 AND instr(substr(f.value,1,101),'：')=0) AS proved_en,\nEXISTS(SELECT 1 FROM json_each(p.payload_json,'$.fields.ps') f\n  WHERE f.type='text' AND length(f.value)>0\n    AND instr('0123456789ABCDEFGHIJKLMOPQRSTUVWXYZabcdefghijklmopqrstuvwxyzبتثجحخسشصضطظعغفقلمهوىيېۍئځڅچږړښډګڼ',substr(f.value,1,1))>0\n    AND (length(f.value)=1 OR instr('0123456789ABCDEFGHIJKLMOPQRSTUVWXYZabcdefghijklmopqrstuvwxyzبتثجحخسشصضطظعغفقلمهوىيېۍئځڅچږړښډګڼ Ndندپاک',substr(f.value,2,1))>0)\n    AND instr(substr(f.value,1,101),':')=0 AND instr(substr(f.value,1,101),'：')=0) AS proved_ps,\nEXISTS(SELECT 1 FROM json_each(p.payload_json,'$.fields.fa') f\n  WHERE f.type='text' AND length(f.value)>0\n    AND instr('0123456789ABCDEFGHIJKLMOPQRSTUVWXYZabcdefghijklmopqrstuvwxyzبتثجحخسشصضطظعغفقلمهوىيېۍئځڅچږړښډګڼ',substr(f.value,1,1))>0\n    AND (length(f.value)=1 OR instr('0123456789ABCDEFGHIJKLMOPQRSTUVWXYZabcdefghijklmopqrstuvwxyzبتثجحخسشصضطظعغفقلمهوىيېۍئځڅچږړښډګڼ Ndندپاک',substr(f.value,2,1))>0)\n    AND instr(substr(f.value,1,101),':')=0 AND instr(substr(f.value,1,101),'：')=0) AS proved_fa,\nEXISTS(SELECT 1 FROM json_each(p.payload_json,'$.fields.ur') f\n  WHERE f.type='text' AND length(f.value)>0\n    AND instr('0123456789ABCDEFGHIJKLMOPQRSTUVWXYZabcdefghijklmopqrstuvwxyzبتثجحخسشصضطظعغفقلمهوىيېۍئځڅچږړښډګڼ',substr(f.value,1,1))>0\n    AND (length(f.value)=1 OR instr('0123456789ABCDEFGHIJKLMOPQRSTUVWXYZabcdefghijklmopqrstuvwxyzبتثجحخسشصضطظعغفقلمهوىيېۍئځڅچږړښډګڼ Ndندپاک',substr(f.value,2,1))>0)\n    AND instr(substr(f.value,1,101),':')=0 AND instr(substr(f.value,1,101),'：')=0) AS proved_ur\n  FROM page p\n) SELECT code,json_extract(payload_json,'$.code') AS payload_code,\nCASE WHEN json_type(payload_json,'$.names.en')='text' THEN json_extract(payload_json,'$.names.en') END AS name_en,\nproved_en,\nCASE WHEN proved_en=0 AND json_type(payload_json,'$.names.en')='text' THEN json_quote(json_extract(payload_json,'$.fields.en')) END AS fields_en,\nCASE WHEN json_type(payload_json,'$.names.ps')='text' THEN json_extract(payload_json,'$.names.ps') END AS name_ps,\nproved_ps,\nCASE WHEN proved_ps=0 AND json_type(payload_json,'$.names.ps')='text' THEN json_quote(json_extract(payload_json,'$.fields.ps')) END AS fields_ps,\nCASE WHEN json_type(payload_json,'$.names.fa')='text' THEN json_extract(payload_json,'$.names.fa') END AS name_fa,\nproved_fa,\nCASE WHEN proved_fa=0 AND json_type(payload_json,'$.names.fa')='text' THEN json_quote(json_extract(payload_json,'$.fields.fa')) END AS fields_fa,\nCASE WHEN json_type(payload_json,'$.names.ur')='text' THEN json_extract(payload_json,'$.names.ur') END AS name_ur,\nproved_ur,\nCASE WHEN proved_ur=0 AND json_type(payload_json,'$.names.ur')='text' THEN json_quote(json_extract(payload_json,'$.fields.ur')) END AS fields_ur\nFROM flags ORDER BY code").bind(after,limit+1).all();
+      if(!Array.isArray(page.results)||page.results.length>limit+1)throw Error("invalid sitemap page");
+      let prev=after;
+      const entries=page.results.slice(0,limit).map(row=>{
+        if(typeof row.code!=="string"||!validCode.test(row.code)||row.code<=prev)throw Error("invalid sitemap row");
+        prev=row.code;
+        const names={},fields={};
+        for(const lang of languages){
+          const name=row["name_"+lang];
+          if(typeof name!=="string")continue;
+          names[lang]=name;
+          if(row["proved_"+lang]===1)fields[lang]={gkSitemapProof:"A"};
+          else {const exact=row["fields_"+lang];fields[lang]=exact==null?null:JSON.parse(exact);}
+        }
+        const data=publicEntryDisplay({code:row.payload_code,names,fields});
+        return {code:row.code,languages:entryLanguages({code:row.code,kind:"full",data})};
+      });
+      return json({version:1,entries,next:page.results.length>limit?entries[entries.length-1].code:null});
+    }
+    if (url.pathname === "/v1/library-featured") {
+      const days = url.searchParams.getAll("day");
+      if (days.length !== 1 || !/^(0|[1-9][0-9]{0,8})$/.test(days[0]) || +days[0] > 100000000) return json({error:"invalid_day"},400);
+      const day = +days[0];
+      // Rank only image-bearing public codes. Read article metadata for the four chosen codes, not the remaining catalogue.
+      const imageEligible = `COALESCE(json_extract(i.metadata_json,'$.archived'),0)=0
+        AND json_extract(i.metadata_json,'$.hide')=0
+        AND json_type(i.metadata_json,'$.lic.name')='text'
+        AND length(json_extract(i.metadata_json,'$.lic.name'))>0
+        AND length(i.id)=36 AND instr(i.id,char(0))=0 AND i.id NOT GLOB '*[^0-9a-f-]*'`;
+      const rows = await env.DB.withSession("first-primary").prepare(`WITH image_codes AS MATERIALIZED (
+        SELECT i.entry_code AS code
+        FROM entry_images i INDEXED BY idx_images_entry
+        WHERE ${imageEligible}
+        GROUP BY i.entry_code
+      ), ranked AS MATERIALIZED (
+        SELECT p.code, ROW_NUMBER() OVER (ORDER BY p.code COLLATE BINARY)-1 AS ordinal, COUNT(*) OVER () AS total
+        FROM image_codes c CROSS JOIN public_entries p ON p.code=c.code
+        WHERE p.publication_kind='full'
+          AND length(c.code) BETWEEN 1 AND 128 AND instr(c.code,char(0))=0
+          AND substr(c.code,1,1) GLOB '[A-Za-z0-9]' AND c.code NOT GLOB '*[^A-Za-z0-9_-]*'
+      ), picked AS MATERIALIZED (
+        SELECT code,total,(ordinal+total-((?*4)%total))%total AS slot
+        FROM ranked
+        WHERE (ordinal+total-((?*4)%total))%total < 4
+      )
+      SELECT picked.code,picked.total,im.id,
+        CASE WHEN json_type(p.payload_json,'$.names')='object' THEN json_extract(p.payload_json,'$.names') ELSE '{}' END AS names,
+        CASE WHEN json_type(p.payload_json,'$.scientific')='text' THEN json_extract(p.payload_json,'$.scientific') ELSE '' END AS scientific,
+        json_extract(im.metadata_json,'$.lic.name') AS license,
+        CASE WHEN json_type(im.metadata_json,'$.lic.author')='text' THEN json_extract(im.metadata_json,'$.lic.author') ELSE '' END AS author
+      FROM picked CROSS JOIN public_entries p ON p.code=picked.code
+      CROSS JOIN entry_images im ON im.id=(
+        SELECT i.id FROM entry_images i INDEXED BY idx_images_entry
+        WHERE i.entry_code=picked.code AND ${imageEligible}
+        ORDER BY i.sort_order,i.id
+        LIMIT 1
+      )
+      ORDER BY picked.slot`).bind(day,day).all();
+      if (!Array.isArray(rows.results) || rows.results.length > 4) throw Error("Invalid featured query result");
+      const count = rows.results[0]?.total ?? 0;
+      if (!Number.isSafeInteger(count) || count < 0 || rows.results.length !== Math.min(4,count)) throw Error("Invalid featured count");
+      const entries = rows.results.map(r => {
+        if (r.total !== count || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(r.code) || !/^[a-f0-9-]{36}$/.test(r.id) || typeof r.license !== "string" || !r.license) throw Error("Invalid featured row");
+        const n = JSON.parse(r.names);
+        const names = Object.fromEntries(["ps","fa","ur","en","ar"].filter(l => typeof n[l] === "string").map(l => [l,n[l]]));
+        return {code:r.code,thumbnail:"/v1/media?code="+encodeURIComponent(r.code)+"&id="+encodeURIComponent(r.id),names,scientific:r.scientific,license:r.license,author:r.author};
+      });
+      return json({day,count,entries});
+    }
     if (url.pathname === "/v1/professional/recipes") return await professionalRequest(request, env);
     if (url.pathname === "/v1/health") {
       const db = await env.DB.prepare("SELECT MAX(version) AS version FROM schema_migrations").first();
@@ -529,6 +615,23 @@ var worker_default = { async fetch(request, env) {
         plants.push(p);
       }
       return json({ plants, removed, next: result.results.length > 50 ? rows.at(-1).id : null });
+    }
+    if (url.pathname === "/v1/library-catalogue") {
+      const raw=url.searchParams.get("limit")||"50", after=url.searchParams.get("after")||"";
+      if(!/^\d+$/.test(raw)||+raw<1||+raw>100)return json({error:"invalid_limit"},400);
+      if(after.length>128)return json({error:"invalid_cursor"},400);
+      const limit=+raw;
+      // Mirror the public list's full/index cursor; only send library-card fields and its first usable photo.
+      const result=await env.DB.prepare("WITH page AS MATERIALIZED (\n SELECT code,publication_kind,payload_json\n FROM public_entries\n WHERE code>?\n ORDER BY code\n LIMIT ?\n)\nSELECT p.code,p.publication_kind,\n CASE WHEN json_type(p.payload_json,'$.category')='text' THEN json_extract(p.payload_json,'$.category') END AS category,\n CASE WHEN json_type(p.payload_json,'$.type')='text' THEN json_extract(p.payload_json,'$.type') END AS type,\n CASE WHEN json_type(p.payload_json,'$.scientific')='text' THEN json_extract(p.payload_json,'$.scientific') END AS scientific,\n CASE WHEN json_type(p.payload_json,'$.sourceBook')='text' THEN json_extract(p.payload_json,'$.sourceBook') END AS source_book,\n json_object('ps',CASE WHEN json_type(p.payload_json,'$.names.ps')='text' THEN json_extract(p.payload_json,'$.names.ps') END,'fa',CASE WHEN json_type(p.payload_json,'$.names.fa')='text' THEN json_extract(p.payload_json,'$.names.fa') END,'ur',CASE WHEN json_type(p.payload_json,'$.names.ur')='text' THEN json_extract(p.payload_json,'$.names.ur') END,'en',CASE WHEN json_type(p.payload_json,'$.names.en')='text' THEN json_extract(p.payload_json,'$.names.en') END,'ar',CASE WHEN json_type(p.payload_json,'$.names.ar')='text' THEN json_extract(p.payload_json,'$.names.ar') END) AS names,\n json_object('ps',CASE WHEN json_type(p.payload_json,'$.otherNames.ps')='text' THEN json_extract(p.payload_json,'$.otherNames.ps') END,'fa',CASE WHEN json_type(p.payload_json,'$.otherNames.fa')='text' THEN json_extract(p.payload_json,'$.otherNames.fa') END,'ur',CASE WHEN json_type(p.payload_json,'$.otherNames.ur')='text' THEN json_extract(p.payload_json,'$.otherNames.ur') END,'en',CASE WHEN json_type(p.payload_json,'$.otherNames.en')='text' THEN json_extract(p.payload_json,'$.otherNames.en') END,'ar',CASE WHEN json_type(p.payload_json,'$.otherNames.ar')='text' THEN json_extract(p.payload_json,'$.otherNames.ar') END) AS other_names,\n p.payload_json -> '$.pages' AS pages_json,\n CASE WHEN p.publication_kind='full' THEN (\n   SELECT json_object('id',i.id,'license',json_extract(i.metadata_json,'$.lic.name'))\n   FROM entry_images i\n   WHERE i.entry_code=p.code\n    AND COALESCE(json_extract(i.metadata_json,'$.archived'),0)=0\n    AND json_extract(i.metadata_json,'$.hide')=0\n    AND json_type(i.metadata_json,'$.lic.name')='text'\n    AND length(json_extract(i.metadata_json,'$.lic.name'))>0\n    AND typeof(i.id)='text' AND length(i.id)=36 AND i.id NOT GLOB '*[^a-f0-9-]*'\n   ORDER BY i.sort_order,i.id\n   LIMIT 1\n ) END AS image\nFROM page p\nORDER BY p.code").bind(after,limit+1).all();
+      if(!Array.isArray(result.results)||result.results.length>limit+1)throw new Error("Invalid public library page");
+      const selected=result.results.slice(0,limit), str=x=>typeof x==="string"?x:"";
+      const names=raw=>Object.fromEntries(Object.entries(JSON.parse(raw)).filter(([,v])=>typeof v==="string"));
+      const entries=selected.map(row=>{
+        const image=row.image===null?null:JSON.parse(row.image);
+        const images=image&&str(image.license)&&/^[a-f0-9-]{36}$/.test(image.id)?[{url:"/v1/media?code="+encodeURIComponent(row.code)+"&id="+encodeURIComponent(image.id),license:image.license}]:[];
+        return {code:row.code,kind:row.publication_kind,data:{names:names(row.names),otherNames:names(row.other_names),scientific:str(row.scientific),sourceBook:str(row.source_book),pages:String((row.pages_json===null?null:JSON.parse(row.pages_json))??""),category:str(row.category),type:str(row.type)},images};
+      });
+      return json({entries,next:result.results.length>limit?selected[selected.length-1].code:null});
     }
     if (url.pathname === "/v1/entry-original") {
       const code = url.searchParams.get("code") || "";
