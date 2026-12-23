@@ -515,8 +515,16 @@ const compactIndex=x=>{
  const keys=['code','sourceBook','type','category','order','added','status','pages','scientific','scientific_name','scientific_status','family','names','otherNames','originalName','urdu_name','book_page','link','note','updatedAt','updatedBy','approvedAt','approvedBy','version','editorialApproval'];
  const o={};for(const k of keys)if(Object.hasOwn(x,k))o[k]=x[k];o.fields=fields;o.__gkIndex=true;return o;
 };
- const photoStatus=async()=>{const q=await env.DB.prepare("SELECT i.entry_code,COUNT(*) AS total,SUM(CASE WHEN json_extract(i.metadata_json,'$.mediaReview')='pending' THEN 1 ELSE 0 END) AS pending,SUM(CASE WHEN json_extract(i.metadata_json,'$.mediaReview')='approved' THEN 1 ELSE 0 END) AS approved,SUM(CASE WHEN p.code IS NOT NULL AND json_extract(i.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(i.metadata_json,'$.lic.name'),''))>0 THEN 1 ELSE 0 END) AS published,SUM(CASE WHEN json_extract(i.metadata_json,'$.mediaReview')='approved' AND COALESCE((p.code IS NOT NULL AND json_extract(i.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(i.metadata_json,'$.lic.name'),''))>0),0)=0 THEN 1 ELSE 0 END) AS approvedUnpublished FROM entry_images i LEFT JOIN public_entries p ON p.code=i.entry_code AND p.publication_kind='full' WHERE COALESCE(json_extract(i.metadata_json,'$.archived'),0)=0 GROUP BY i.entry_code").all();return Object.fromEntries(q.results.map(({entry_code,...counts})=>[entry_code,counts]));};
- if(u.searchParams.get('view')==='photo-status')return json({photoStatus:await photoStatus()});
+ const photoStatus=async(code=null)=>{const stmt=env.DB.prepare("SELECT i.entry_code,COUNT(*) AS total,SUM(CASE WHEN json_extract(i.metadata_json,'$.mediaReview')='pending' THEN 1 ELSE 0 END) AS pending,SUM(CASE WHEN json_extract(i.metadata_json,'$.mediaReview')='approved' THEN 1 ELSE 0 END) AS approved,SUM(CASE WHEN p.code IS NOT NULL AND json_extract(i.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(i.metadata_json,'$.lic.name'),''))>0 THEN 1 ELSE 0 END) AS published,SUM(CASE WHEN json_extract(i.metadata_json,'$.mediaReview')='approved' AND COALESCE((p.code IS NOT NULL AND json_extract(i.metadata_json,'$.hide')=0 AND length(COALESCE(json_extract(i.metadata_json,'$.lic.name'),''))>0),0)=0 THEN 1 ELSE 0 END) AS approvedUnpublished FROM entry_images i LEFT JOIN public_entries p ON p.code=i.entry_code AND p.publication_kind='full' WHERE "+(code===null?"":"i.entry_code=? AND ")+"COALESCE(json_extract(i.metadata_json,'$.archived'),0)=0 GROUP BY i.entry_code");
+   const q=await (code===null?stmt:stmt.bind(code)).all();
+   return Object.fromEntries(q.results.map(({entry_code,...counts})=>[entry_code,counts]));
+ };
+ if(u.searchParams.get('view')==='photo-status'){
+   // A missing code is reserved for the existing catalogue and bulk tools.
+   const code=u.searchParams.get('code');
+   if(code!==null&&!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(code))return json({error:'invalid_code'},400);
+   return json({photoStatus:await photoStatus(code)});
+ }
  if(u.searchParams.get('view')==='index'){
    const rows=await adminIndexRows(env);
    return json({records:rows.results.map(r=>compactIndex(unpack(r))),next:null,photoStatus:await photoStatus()});

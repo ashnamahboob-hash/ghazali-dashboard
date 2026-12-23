@@ -1647,7 +1647,9 @@ const cell=(label,value,cls='',dir='auto')=>'<td data-ibn-label="'+esc(label)+'"
 const source=value=>{const s=String(value||'').trim();if(!s)return '—';const links=[...new Set(s.match(/https?:\/\/[^\s|]+/g)||[])];return '<details class="ibn-source"><summary>حواله</summary><div class="ibn-source-detail">'+esc(s).replace(/\n/g,'<br>')+links.map((u,i)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">لینک '+(i+1)+'</a>').join('')+'</div></details>'};
 return '<div class="ibn-index-wrap"><table class="ibn-index-table"><thead><tr>'+labels.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([c,h])=>'<tr class="it'+(cur&&cur.code===c?' on':'')+'" data-c="'+esc(c)+'">'+cell(labels[0],esc(c),'ibn-code','ltr')+cell(labels[1],esc(h.pages||'—'))+cell(labels[2],esc(IBN_CATS[entryCategory(c,h)]||'—'))+cell(labels[3],esc(h.names?.ar||h.originalName||'—'))+cell(labels[4],esc(h.scientific||'—'),'ibn-latin','ltr')+cell(labels[5],'<strong>'+esc(nm(h)||c)+'</strong>','ibn-chosen',dirOf(lang)) +cell(labels[6],source(h.link))+cell(labels[7],'<span class="pl-status pl-'+(Object.hasOwn(ST,h.status)?h.status:'index')+'">'+esc(ST[h.status]||'نامعلوم')+'</span>'+gkPhotoBadge(c),'ibn-status')+cell(labels[8],'<button type="button" class="pl-edit" aria-label="د مفرد سمون">سمون ↗</button>')+'</tr>').join('')+(rows.length?'':'<tr><td colspan="9">مفرد ونه موندل سو.</td></tr>')+'</tbody></table></div>';
 }
-let gkPhotoStatus=null,gkPhotoRefreshTimer,gkPhotoRefreshSeq=0;
+let gkPhotoStatus=null;
+const gkPhotoJobs=new Map();
+let gkPhotoEpoch=0;
 function gkPhotoBadge(c){
  if(gkPhotoStatus===null)return '<span class="pl-photo pl-photo-neutral" title="د عکس وضعیت لا نه دی معلوم">◌ عکس</span>';
  const p=gkPhotoStatus[c];if(!p||!p.total)return '<span class="pl-photo pl-photo-neutral" title="عکس نسته">▧ عکس نسته</span>';
@@ -1659,12 +1661,35 @@ function gkPhotoBadge(c){
  if(!out.length)out.push('<span class="pl-photo pl-photo-neutral" title="عکس خوندي دی، خو نه دی خپور">▧ عکس خوندي</span>');
  return '<span class="pl-photo-group">'+out.join('')+'</span>';
 }
-function gkRefreshPhotos(){
- clearTimeout(gkPhotoRefreshTimer);
- const seq=++gkPhotoRefreshSeq;
- gkPhotoRefreshTimer=setTimeout(async()=>{try{const r=await fetch('/v1/admin/entries?view=photo-status',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const x=await r.json();if(seq!==gkPhotoRefreshSeq||!x.photoStatus)return;gkPhotoStatus=x.photoStatus;if(sec==='lib')renderList()}catch(e){console.warn('Photo status refresh failed',e)}},180);
+// Coalesce changes per code. A late response must not replace other entries' badges.
+function gkRefreshPhotos(code=null){
+ const prev=gkPhotoJobs.get(code);
+ if(prev)clearTimeout(prev.timer);
+ const job={};
+ gkPhotoJobs.set(code,job);
+ job.timer=setTimeout(async()=>{
+  const epoch=gkPhotoEpoch;
+  try{
+   const suffix=code===null?'':'&code='+encodeURIComponent(code);
+   const r=await fetch('/v1/admin/entries?view=photo-status'+suffix,{credentials:'same-origin',cache:'no-store'});
+   if(!r.ok)return;
+   const x=await r.json();
+   if(gkPhotoJobs.get(code)!==job||!x.photoStatus)return;
+   if(code===null){
+    if(epoch!==gkPhotoEpoch){gkRefreshPhotos();return}
+    gkPhotoStatus=x.photoStatus;
+   }else{
+    gkPhotoStatus??={};
+    if(Object.hasOwn(x.photoStatus,code))gkPhotoStatus[code]=x.photoStatus[code];
+    else delete gkPhotoStatus[code];
+    gkPhotoEpoch++;
+   }
+   if(sec==='lib')renderList();
+  }catch(e){console.warn('Photo status refresh failed',e)}
+  finally{if(gkPhotoJobs.get(code)===job)gkPhotoJobs.delete(code)}
+ },180);
 }
-document.addEventListener('gk-photo-status-changed',gkRefreshPhotos);
+document.addEventListener('gk-photo-status-changed',e=>gkRefreshPhotos(e.detail?.code??null));
 function plTable(rows){
 if(libraryBook==='ibn')return ibnIndexTable(rows);
 const category=libraryBook==='modern'?MODERN_CATS:{T:'نباتي',A:'حیواني',M:'معدني',O:'روغنیات',F:'مصنوعات'};
@@ -1810,12 +1835,12 @@ $('#fc').onclick=e=>{const b=e.target.closest('button');if(b){flt.ch=b.dataset.f
 $('#ft').onclick=e=>{const k=e.target.closest('[data-ft]')?.dataset.ft;if(k){if(dirty&&!confirm('بدلونونه ذخیره نه دي. طبقه بدله سي؟'))return;dirty=false;cur=null;$('#app').classList.remove('ed');flt.ty=k;renderList()}};
 $('#list').onclick=e=>{if(e.target.closest('.ibn-source'))return;const i=e.target.closest('.it');if(i)openHerb(i.dataset.c)};
 let gkOpening=false;
-async function openHerb(c){if(gkOpening||!DB[c]||!codeBook(c))return;if(dirty&&!confirm('بدلونونه ذخیره نه دي. بل بوټی خلاصوئ؟'))return;
- gkOpening=true;const gkPrevious=cur;const gkBook=libraryBook;const gkSec=sec;try{const full=await getDoc(doc(db,'herbs',c));if(!full.exists())throw Error('مفرد ونه موندل سو');if(cur!==gkPrevious||libraryBook!==gkBook||sec!==gkSec)return;DB[c]=full.data();}catch(e){toast('مفرد ونه لوستل سو: '+e.message);return;}finally{gkOpening=false;}
+async function openHerb(c,fresh=null){if(gkOpening||!DB[c]||!codeBook(c))return;if(dirty&&!confirm('بدلونونه ذخیره نه دي. بل بوټی خلاصوئ؟'))return;
+ gkOpening=true;const gkPrevious=cur;const gkBook=libraryBook;const gkSec=sec;try{if(!fresh||fresh!==DB[c]||fresh.code!==c||fresh.__gkIndex){const full=await getDoc(doc(db,'herbs',c));if(!full.exists())throw Error('مفرد ونه موندل سو');if(cur!==gkPrevious||libraryBook!==gkBook||sec!==gkSec)return;DB[c]=full.data();}}catch(e){toast('مفرد ونه لوستل سو: '+e.message);return;}finally{gkOpening=false;}
  libraryBook=codeBook(c);$('#book-select').value=libraryBook;
  $('#app').classList.add('ed');$('#app').classList.remove('showtop');window.scrollTo(0,0);
  cur=structuredClone(DB[c]);cur.code=c;cur.names??={};cur.otherNames??={};cur.fields??={};L.forEach(l=>{cur.fields[l]??={}});dirty=false;baseAt=DB[c].updatedAt||0;ref='';
- imgs=[];HS=[];render();renderList();$('#ed').scrollTop=0;const s=await getDocs(collection(db,'herbs',c,'images'));imgs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??0)-(b.order??0));if(cur&&cur.code===c)render()}
+ imgs=[];HS=[];render();renderList();$('#ed').scrollTop=0;const s=await getDocs(collection(db,'herbs',c,'images'));if(cur?.code!==c)return;imgs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??0)-(b.order??0));if(cur&&cur.code===c)render()}
 function chips(){const h=cur,q=Q(h);if(h.status==='index')return '<span class="chip">یوازې فهرست</span>';if(isModern(h)){const ks=Object.keys(MODERN_FIELDS);return L.map(l=>`<span class="chip">${l} ${ks.filter(k=>ok(h.fields?.[l]?.[k])).length}/${ks.length}</span>`).join('')}return (/pending/i.test(h.names?.en||'')?'<span class="chip bad">English ⚠</span>':'')+L.map(l=>`<span class="chip ${q.per[l]?'bad':''}">${l} ${q.per[l]?q.per[l]+' خالي':'✓'}</span>`).join('')}
 const MD_INTERACTION_EXAMPLES=[["د معدې تیزاب خنثی کوونکي (Antacids) | د درملو د بڼې تعامل؛ د شدت درجه نه ده ټاکل سوې | د نعناع فلفلي د معدې مقاوم کپسول منځپانګه تر وخت مخکي خوشې کېدای سي | د یو وخت استعمال په اړه د محصول لارښود او له درمل جوړونکي سره مشوره | https://www.medicines.org.uk/emc/product/11329/smpc","د تیزاب کمولو درمل (H2 blockers / PPIs) | د معدې pH بدلون | د معدې مقاوم پوښ تر وخت مخکي حل کېدای سي | د محصول رسمي لارښود ګډ استعمال نه سپاري؛ له ډاکټر سره مشوره | https://www.medicines.org.uk/emc/product/11329/smpc"],["آنتی‌اسیدها | تداخل مرتبط با شکل دارویی؛ شدت تعیین نشده | آزاد شدن زودرس محتوای کپسول مقاوم به اسید روغن نعناع فلفلی | دستور محصول و مشورت داروساز درباره مصرف همزمان | https://www.medicines.org.uk/emc/product/11329/smpc","مهارکننده‌های H2 و پمپ پروتون | تغییر pH معده | حل شدن زودرس پوشش مقاوم به اسید | دستور رسمی محصول مصرف همزمان را توصیه نمی‌کند؛ مشورت پزشک | https://www.medicines.org.uk/emc/product/11329/smpc"],["اینٹ ایسڈز | دوائی شکل سے متعلق تعامل؛ شدت متعین نہیں | پودینہ کے تیل کے معدہ مزاحم کیپسول کا قبل از وقت اخراج | بیک وقت استعمال کے بارے میں دوا کی ہدایات اور فارماسسٹ سے مشورہ | https://www.medicines.org.uk/emc/product/11329/smpc","H2 بلاکرز اور PPIs | معدے کے pH میں تبدیلی | معدہ مزاحم تہہ وقت سے پہلے حل ہو سکتی ہے | سرکاری ہدایات مشترکہ استعمال سے گریز کہتی ہیں؛ ڈاکٹر سے مشورہ | https://www.medicines.org.uk/emc/product/11329/smpc"],["Antacids | Formulation-related; severity not graded | Early release from gastro-resistant peppermint-oil capsules | Consult product instructions and a pharmacist about simultaneous use | https://www.medicines.org.uk/emc/product/11329/smpc","H2 blockers and PPIs | Change in gastric pH | Premature dissolution of gastro-resistant coating | Product labeling advises avoiding concurrent use; consult a clinician | https://www.medicines.org.uk/emc/product/11329/smpc"]];
 const mdPeppermint=h=>/^Mentha\s+(?:[×x]\s*)?piperita\b/i.test(String(h.scientific||'').trim());
@@ -1899,7 +1924,7 @@ $('#ed').addEventListener('click',async e=>{const t=e.target.closest('[data-l],[
  else if(t.dataset.photoReview)await approvePhotoDraft(t);
  else if(t.dataset.lic)openDlg('up',t.dataset.lic);
  else if(t.id==='addimg')openDlg(mediaOnPublished(cur)?'up':'inat');
- else if(t.dataset.del){if(!cur||!canWrite()||t.disabled)return;const code=cur.code,id=t.dataset.del;if(!imgs.some(i=>i.id===id))return;if(!confirm('یوازې همدا عکس حذف سي؟ عکس به له ایپ او ویب څخه هم لیرې سي؛ د مفرد متن نه بدلېږي.'))return;t.disabled=true;try{await deleteDoc(doc(db,'herbs',code,'images',id));if(cur?.code===code){imgs=imgs.filter(i=>i.id!==id);render()}gkRefreshPhotos();toast('عکس حذف سو ✓')}catch(e){toast('عکس حذف نه سو: '+(e?.message==='protected_record'?'د حذف اجازه نسته.':'بیا هڅه وکړه.'))}finally{t.disabled=false}}
+ else if(t.dataset.del){if(!cur||!canWrite()||t.disabled)return;const code=cur.code,id=t.dataset.del;if(!imgs.some(i=>i.id===id))return;if(!confirm('یوازې همدا عکس حذف سي؟ عکس به له ایپ او ویب څخه هم لیرې سي؛ د مفرد متن نه بدلېږي.'))return;t.disabled=true;try{await deleteDoc(doc(db,'herbs',code,'images',id));if(cur?.code===code){imgs=imgs.filter(i=>i.id!==id);render()}toast('عکس حذف سو ✓')}catch(e){toast('عکس حذف نه سو: '+(e?.message==='protected_record'?'د حذف اجازه نسته.':'بیا هڅه وکړه.'))}finally{t.disabled=false}}
  else if(t.id==='dl1'){const x=cleanContentLanguages(structuredClone(cur)),txt=JSON.stringify({exportedFrom:'ghazali-entry',entries:[x]},null,1),fn='ghazali-'+cur.code+'-'+new Date().toISOString().slice(0,10)+'.json';
    const plain=()=>{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
    if(window.showSaveFilePicker){try{const fh=await window.showSaveFilePicker({suggestedName:fn,types:[{description:'JSON',accept:{'application/json':['.json']}}]});const w=await fh.createWritable();await w.write(txt);await w.close();toast('ډاونلوډ سو ✓')}catch(er){if(er&&er.name!=='AbortError')plain()}}
@@ -2117,7 +2142,7 @@ async function approvePhotoDraft(btn){
   const r=await fetch('/v1/admin/image-approve',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,id})});
   const result=await r.json();if(!r.ok||result.pending!==false||result.hide!==false)throw Error(result.error||'publish_failed');
   if(cur?.code===code){row.pending=false;row.hide=false;render()}
-  gkRefreshPhotos();toast('عکس تایید او خپور سو ✓');
+  gkRefreshPhotos(code);toast('عکس تایید او خپور سو ✓');
  }catch(e){toast(e?.message==='image_credit_required'?'لومړی د عکس سمه سرچینه او لایسنس خوندي کړئ.':'عکس خپور نه سو؛ مسوده پاته ده.')}
  finally{btn.disabled=false}
 }
@@ -2247,7 +2272,7 @@ async function gkPublishSavedPhoto(code,id){
  const r=await fetch('/v1/admin/image-approve',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,id})});
  const result=await r.json();if(!r.ok||result.pending!==false||result.hide!==false)throw Error(result.error||'publish_failed');
  if(cur?.code===code){const row=imgs.find(i=>i.id===id);if(row){row.pending=false;row.hide=false}}
- gkRefreshPhotos();
+ gkRefreshPhotos(code);
 }
 function gkGalleryLicense(p,fl){const lv=p.res.level;if(lv==='ok')return {lic:p.res.lic,hide:false};if(fl&&(lv!=='bad'||fl.name==='Own work'||fl.name==='Permission'))return {lic:fl,hide:false};if(lv==='bad')return null;return {lic:{name:'',author:'',source:'',via:'unverified',note:p.res.notes.join(' | ').slice(0,200)},hide:true}}
 async function licSave(btn,publish=false){
