@@ -68,9 +68,13 @@ async function afRefreshLiveData(){
   for(;;){const r=await fetch('/v1/afghan-plants?after='+encodeURIComponent(after),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Afghan catalogue HTTP '+r.status);const p=await r.json();if(!Array.isArray(p.plants)||!Array.isArray(p.removed))throw Error('Invalid catalogue');records.push(...p.plants);removed.push(...p.removed);if(!p.next)break;if(p.next<=after)throw Error('Invalid cursor');after=p.next;}
   const overlay=afMergePublic(records,removed);
   try{localStorage.setItem('gk_afghan_public_v1',JSON.stringify({records,removed}))}catch(e){}
-  if(afScrollingNow()){afPendingLiveList=overlay;return}
+  if(afSource==='cloudflare'&&afScrollingNow()){afPendingLiveList=overlay;return}
+  afPendingLiveList=null;
   afInstallLiveList(overlay);if(view==='regions')render();
- }catch(e){console.warn('Cloudflare Afghan catalogue',e)}finally{afRefreshLoading=false}
+ }catch(e){console.warn('Cloudflare Afghan catalogue',e)}finally{
+  afRefreshLoading=false;
+  if(afSource==='json'&&view==='regions')render();
+ }
 }
 function afMergePublic(records,removed){
  const map=new Map((Array.isArray(AF_EMBED)?AF_EMBED:[]).map(p=>[String(p.id),p]));
@@ -241,7 +245,9 @@ function afRenderCards(list) {
   if (!list.length) return '<div class="empty">' + esc(t().none) + '</div>';
   return list.map(function(p) {
     var name = afField(p, "name"), scientific = p.scientific_name || "";
-    var photo = afSource === "fs"
+    var photo = afSource === "cloudflare" && /^p[a-z0-9]{1,60}$/.test(p.photoId || "")
+      ? '<img class="af-thumb" loading="lazy" decoding="async" alt="" src="/v1/afghan-plants/' + encodeURIComponent(p.photoId) + '/photo" onerror="this.remove()">'
+      : afSource === "fs"
       ? (/^data:image\//.test(p.thumb || "") ? '<img class="af-thumb" loading="lazy" decoding="async" alt="" src="' + esc(p.thumb) + '">' : "")
       : (afHasLocalImage(p.id) ? '<img class="af-thumb" loading="lazy" decoding="async" alt="" src="' + esc(afImgUrl(p.id, 1)) + '" onerror="this.remove()">' : "");
     return '<button type="button" class="af-card" data-af-id="' + esc(p.id) + '">' +
@@ -384,6 +390,9 @@ regionPage = function(v) {
     afLoadData();
     if (!afPlants) return bar(regionText[lang][0]) + '<div class="empty">' + u.loading + '</div>';
   }
+  // Do not count bundled offline records as published during the first online request.
+  if (afSource === "json" && afRefreshLoading && navigator.onLine !== false && afSelectedId === null)
+    return bar(regionText[lang][0]) + '<div class="empty">' + esc(u.loading) + '</div>';
   if (afSelectedId !== null) {
     var p = afPlants.find(function(x) { return String(x.id) === String(afSelectedId); });
     if (p) return afArticleHtml(p);

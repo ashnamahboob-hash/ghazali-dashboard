@@ -37,6 +37,9 @@ export async function servePlantEntry(request,env,pages,match){
  const photo=photos(pages)[str(p.scientific_name)];let image='';
  if(photo&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(photo.photo)&&safeLink(photo.source)&&safeLink(photo.licenseURL)){
  image='<div class="gk-entry-gallery"><figure><img alt="'+esc(title)+'" src="'+esc(photo.photo)+'"><figcaption>'+esc(t.credit)+': <a href="'+esc(safeLink(photo.source))+'" rel="noopener noreferrer">'+esc(photo.author)+'</a> · <a href="'+esc(safeLink(photo.licenseURL))+'" rel="license noopener">'+esc(photo.license)+'</a></figcaption></figure></div>';
+ }else if(/^p[a-z0-9]{1,60}$/.test(p.photoId||"")){
+   const credit=typeof p.photo_credit==="string"?p.photo_credit.trim():"";
+   image='<div class="gk-entry-gallery"><figure><img alt="'+esc(title)+'" src="/v1/afghan-plants/'+encodeURIComponent(p.photoId)+'/photo">'+(credit?'<figcaption>'+esc(credit)+'</figcaption>':'')+'</figure></div>';
  }
  const body=sections.map(s=>'<section class="gk-entry-section'+(s.id==='warning'?' gk-entry-caution':'')+'" id="plant-'+s.id+'"><h2>'+esc(s.title)+'</h2>'+s.body+'</section>').join('');
  const toc=sections.length?'<nav class="gk-entry-toc" aria-label="'+esc(t.contents)+'"><h2>'+esc(t.contents)+'</h2>'+sections.map(s=>'<a href="#plant-'+s.id+'">'+esc(s.title)+'</a>').join('')+'</nav>':'';

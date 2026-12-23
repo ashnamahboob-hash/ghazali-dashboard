@@ -11,6 +11,11 @@ import emerald_assets_default from "./emerald-assets.mjs";
 import pages_default from "./pages.mjs";
 import {serveSitemap} from "./sitemap.mjs";
 // Use the same verified page on the homepage, contact page, and localized footers.
+// Keep licensed gallery records and use the public article photo for other plants.
+pages_default["/website-library.js"] = pages_default["/website-library.js"].replace(
+  'const ref=photo(p);\n const icon=',
+  'const ref=photo(p)||(/^p[a-z0-9]{1,60}$/.test(p.photoId||"")?{photo:"/v1/afghan-plants/"+encodeURIComponent(p.photoId)+"/photo"}:null);\n const icon='
+);
 const socialFacebookHref = "https://www.facebook.com/profile.php?id=61581061088704";
 for (const [socialPath, socialHtml] of Object.entries(pages_default)) {
   if (!socialPath.endsWith(".html")) continue;
