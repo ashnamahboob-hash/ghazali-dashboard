@@ -117,32 +117,61 @@
  const ingredients=node("section","ma-ingredients");ingredients.append(fieldHeading("h3",0));
  const raw=(record?.cloudApproved||record?.ownerPreview)?pt(record.fields?.[lang]?.ingredients||""):"";
  const units={"چاول":11.6638/768,"رتي":11.6638/96,"رتی":11.6638/96,"ماشه":11.6638/12,"ماشہ":11.6638/12,"توله":11.6638,"تولہ":11.6638,"چھٹانک":58.319,"چھټانک":58.319,"پاؤ":233.276,"پاو":233.276,"سیر":933.104,"g":1,"mg":0.001};
- const parts=raw.split(/[،,؛;\n]+/u).map(x=>x.trim()).filter(Boolean);
- const parsed=parts.map(part=>{const m=part.match(/^(.+?)\s+((?:\d+\s+)?\d+\/\d+|\d+(?:\.\d+)?|ایک|نیم|نصف|یو|یوه)\s*(چاول|رتي|رتی|ماشه|ماشہ|توله|تولہ|چھٹانک|چھټانک|پاؤ|پاو|سیر|mg|g)\s*[.۔]?$/u);return m?[m[1],m[2],m[3]]:[part,"—","—"];});
+ const aliases={"تولے":"تولہ","تولا":"تولہ","تولیں":"تولہ","تولې":"توله","tola":"تولہ","tolas":"تولہ","ماشے":"ماشہ","ماشې":"ماشه","masha":"ماشہ","mashas":"ماشہ","رتیاں":"رتی","ratti":"رتی","rattis":"رتی","چھٹانکے":"چھٹانک","گرام":"g","گرامز":"g","ګرام":"g","gram":"g","grams":"g","ملی گرام":"mg","ملي ګرام":"mg","milligram":"mg","milligrams":"mg"};
+ const partUnits=new Set(["حصہ","حصے","حصه","حصې","part","parts"]);
+ const writtenNumbers={"ایک":1,"یو":1,"یوه":1,"دو":2,"دوه":2,"تین":3,"درې":3,"چار":4,"څلور":4,"پانچ":5,"پنځه":5,"چھ":6,"چھے":6,"شپږ":6,"سات":7,"اووه":7,"آٹھ":8,"اته":8,"نو":9,"نهه":9,"دس":10,"لس":10,"بارہ":12,"پندرہ":15,"بیس":20,"پچیس":25,"پچاس":50,"سو":100,"نیم":0.5,"نصف":0.5,"آدھا":0.5,"آدھی":0.5,"ڈیڑھ":1.5,"ڈھائی":2.5,"ڈھائى":2.5,"one":1,"two":2,"three":3,"four":4,"five":5,"half":0.5};
+ const amountPattern="(?:\\d+\\s+\\d+\\s*/\\s*\\d+|\\d+\\s*/\\s*\\d+|\\d+(?:[.٫]\\d+)?|"+Object.keys(writtenNumbers).sort((a,b)=>b.length-a.length).join("|")+")";
+ const unitPattern="(?:"+[...new Set([...Object.keys(units),...Object.keys(aliases),...partUnits])].sort((a,b)=>b.length-a.length).join("|")+")";
+ const unitKey=u=>String(u||"").toLowerCase().trim().replace(/\s+/g," ");
+ const factor=u=>units[aliases[unitKey(u)]||unitKey(u)];
+ const numeric=x=>{const s=pt(x).trim().toLowerCase().replace("٫",".");if(Object.hasOwn(writtenNumbers,s))return writtenNumbers[s];if(/^\d+(?:\.\d+)?$/.test(s))return Number(s);const m=s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);return m&&Number(m[3])>0?Number(m[1]||0)+Number(m[2])/Number(m[3]):NaN;};
+ const grams=p=>{const n=numeric(p[1]),f=factor(p[2]);return Number.isFinite(n)&&n>0&&Number.isFinite(f)?n*f:NaN;};
+ // Consume each explicit quantity-unit boundary, including adjacent Urdu entries.
+ // Only expand grouped weights when the source explicitly says "each".
+ const parseWeightRows=source=>{
+   const rows=[],pending=[];const chunks=source.split(/[،,؛;\n]+/u).map(x=>x.trim().replace(/[.۔]+$/u,"").trim()).filter(Boolean);
+   const single=new RegExp("^(.+?)\\s+("+amountPattern+")\\s*("+unitPattern+")(?=$|\\s)","iu");
+   const grouped=new RegExp("^(?:ہر\\s+ایک|ہر\\s+جز|هر\\s+یک|each)\\s+("+amountPattern+")\\s*("+unitPattern+")$","iu");
+   const repeated=new RegExp("^(ایک|یو|یوه|one)\\s+\\1\\s+("+unitPattern+")$","iu");
+   const relative=/^(.+?)\s+((?:سہ|دو|تین|چار|پانچ)\s+چند)\s+(وزن[ِ ]*ادویہ)$/u;
+   const ambiguous=new RegExp("(?:^|\\s)"+amountPattern+"(?=$|\\s)","iu");
+   const flush=()=>{for(const text of pending)rows.push([text,"—","—"]);pending.length=0};
+   for(const chunk of chunks){
+     const group=chunk.match(grouped)||chunk.match(repeated);
+     if(group&&pending.length&&pending.every(x=>!ambiguous.test(x))){for(const name of pending)rows.push([name,group[1],group[2]]);pending.length=0;continue;}
+     const rel=chunk.match(relative);if(rel){flush();rows.push([rel[1].trim(),rel[2],rel[3]]);continue;}
+     let rest=chunk,parsed=[];
+     while(rest){const m=rest.match(single);if(!m||ambiguous.test(m[1])||!m[1].trim())break;parsed.push([m[1].trim(),m[2],m[3]]);rest=rest.slice(m[0].length).trim();}
+     if(parsed.length){flush();rows.push(...parsed);if(rest)rows.push([rest,"—","—"]);}
+     else pending.push(chunk);
+   }
+   flush();return rows;
+ };
+ const parsed=parseWeightRows(raw);
  let foodScale=null;
- const numeric=x=>{if(/^\d+(?:\.\d+)?$/.test(x))return Number(x);if(["ایک","یو","یوه"].includes(x))return 1;if(["نیم","نصف"].includes(x))return .5;const m=x.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/);return m&&Number(m[3])>0?Number(m[1]||0)+Number(m[2])/Number(m[3]):NaN;};
- const grams=p=>{const n=numeric(p[1]),factor=units[p[2]];return Number.isFinite(n)&&n>0&&Number.isFinite(factor)?n*factor:NaN;};
  const ordinaryFoodNames=new Set(["چینی","شکر","بوره","sugar","شات","شہد","honey","دودھ","شیدې","milk","ګهي","گھی","ghee","نشاستہ گندم","مغز بادام","مغز اخروٹ","مغز چلغوزہ","مغز فندق","مغز کدو","کنجد مقشر"]);
  const riskLabels={ps:["⚠️ زهري / خطرناک جز","⚠️ د خوندیتوب تصدیق ته اړتیا لري","تناسبي محاسبه د خوندیتوب د ارزونې تر بشپړېدو پورې غیر فعاله ده. د نسخې تایید د اجزاوو د خوندیتوب تصدیق نه دی."],fa:["⚠️ جزء سمی / خطرناک","⚠️ نیازمند تأیید ایمنی","محاسبهٔ تناسبی تا تکمیل ارزیابی ایمنی غیرفعال است. تأیید نسخه به معنی تأیید ایمنی اجزا نیست."],ur:["⚠️ زہریلا / خطرناک جز","⚠️ حفاظتی تصدیق درکار ہے","تناسبی حساب حفاظتی جائزے تک غیر فعال ہے۔ نسخے کی تصدیق اجزا کی حفاظت کی تصدیق نہیں۔"],en:["⚠️ Toxic / hazardous ingredient","⚠️ Safety review required","Proportional calculation is disabled pending safety review. Publication approval is not ingredient safety approval."]}[lang];
  const riskOf=name=>{const n=norm(name);const reviews=Array.isArray(record?.ingredientSafety)?record.ingredientSafety:[];const matches=reviews.filter(x=>x&&typeof x.name==="string"&&norm(x.name)===n);if(matches.some(x=>["toxic","hazardous"].includes(x.status)))return "hazard";if(matches.length&&matches.every(x=>x.status==="non-toxic"&&typeof x.reference==="string"&&x.reference.trim()))return "reviewed";if(ordinaryFoodNames.has(name.trim().toLowerCase()))return "food";return "unknown"};
  const gramLabel={ps:"ګرام (g)",fa:"گرام (g)",ur:"گرام (g)",en:"Grams (g)"}[lang];
  const gramNote={"ps":"اصلي مقدارونه د کتاب مطابق دي؛ په ګرامو کي وزنونه نږدې محاسبه سوي ارزښتونه دي.","fa":"مقدارهای اصلی مطابق کتاب‌اند؛ وزن‌ها به گرام تقریبی است.","ur":"اصل مقداریں کتاب کے مطابق ہیں؛ گرام میں وزن تخمینی ہے۔","en":"Original quantities follow the book; gram conversions are approximate."}[lang];
  if(raw){const table=node("table","ma-ingredient-table ma-source-table"),thead=node("thead"),hr=node("tr");[...ui.slice(0,4),gramLabel].forEach(x=>hr.append(node("th","",x)));thead.append(hr);table.append(thead);const body=node("tbody");parsed.forEach((p,i)=>{const tr=node("tr"),g=grams(p);[String(i+1),...p,Number.isFinite(g)?g.toFixed(4):"—"].forEach((x,j)=>{const cell=node("td","",x);if(j===4)cell.className="ma-grams";if(j===1){const risk=riskOf(p[0]);if(risk==="hazard"){const warning=node("span","ma-risk-danger",riskLabels[0]);cell.append(warning);}}tr.append(cell)});body.append(tr)});table.append(body);const foot=node("tfoot"),fr=node("tr"),label=node("th","",({ps:"مجموعي وزن",fa:"وزن مجموعی",ur:"کل وزن",en:"Total weight"}[lang]));label.colSpan=4;const allKnown=parsed.length>0&&parsed.every(p=>Number.isFinite(grams(p)));const total=allKnown?parsed.reduce((v,p)=>v+grams(p),0):NaN;const val=node("td","ma-total-weight ma-grams",Number.isFinite(total)?total.toFixed(4)+" g":"—");fr.append(label,val);foot.append(fr);table.append(foot);ingredients.append(table,node("p","ma-gram-note",gramNote));
- const foodOnly=record?.cloudApproved&&!ownerPreview&&parsed.length>0&&parsed.every(p=>riskOf(p[0])!=="hazard"&&Number.isFinite(grams(p))&&grams(p)>0);
- if(foodOnly&&Number.isFinite(total)&&total>0){foodScale={total,rows:parsed.map(p=>({name:p[0],grams:grams(p)}))};}}else ingredients.append(node("p","",labels[7]));
+ const foodOnly=record?.cloudApproved&&!ownerPreview&&parsed.length>0&&parsed.every(p=>riskOf(p[0])!=="hazard");
+ if(foodOnly&&allKnown&&Number.isFinite(total)&&total>0){foodScale={total,unit:"g",rows:parsed.map(p=>({name:p[0],grams:grams(p)}))};}
+ else if(foodOnly&&parsed.every(p=>partUnits.has(unitKey(p[2]))&&Number.isFinite(numeric(p[1]))&&numeric(p[1])>0)){const partsTotal=parsed.reduce((sum,p)=>sum+numeric(p[1]),0);foodScale={total:partsTotal,unit:({ps:"حصې",fa:"قسمت",ur:"حصے",en:"parts"}[lang]),rows:parsed.map(p=>({name:p[0],grams:numeric(p[1])}))};}}else ingredients.append(node("p","",labels[7]));
  const calc=node("details","ma-calc ma-detail-section");calc.append(fieldHeading("summary",1));
  if(foodScale){
  const w={ps:["د ترکیب د وزن تناسب","اصلي مجموعي وزن","د محاسبې ډول","د ټول وزن پر اساس","د یوه جز پر اساس","څو برابره مقدار","ټاکلی وزن (g)","جز وټاکئ","د جز موجود وزن (g)","د مقدار ضریب","محاسبه سوی وزن (g)","مجموعي وزن","بېرته تنظیم"],fa:["تناسب وزن ترکیب","وزن مجموعی اصلی","نوع محاسبه","بر اساس وزن کل","بر اساس یک جزء","چند برابر مقدار","وزن مطلوب (g)","انتخاب جزء","وزن موجود جزء (g)","ضریب مقدار","وزن محاسبه‌شده (g)","وزن مجموعی","بازنشانی"],ur:["ترکیب کے وزن کا تناسب","اصل کل وزن","حساب کی قسم","کل وزن کے مطابق","ایک جز کے مطابق","مقدار کے گنا","مطلوبہ وزن (g)","جز منتخب کریں","جز کا موجودہ وزن (g)","مقدار کا ضریب","حساب شدہ وزن (g)","کل وزن","دوبارہ ترتیب"],en:["Formula weight proportions","Original total weight","Calculation mode","By total weight","By one ingredient","Multiply quantities","Target weight (g)","Select ingredient","Available ingredient weight (g)","Quantity multiplier","Calculated weight (g)","Total weight","Reset"]}[lang];
- const panel=node("div","ma-scale-panel");panel.append(node("h4","",w[0]),node("p","",w[1]+": "+Number(foodScale.total.toFixed(4))+" g"));
+ const unit=foodScale.unit;if(unit!=="g"){const partLabels={ps:["د ترکیب د برخو تناسب","اصلي مجموعي برخې","د مجموعي برخو پر اساس","ټاکلې برخې","د جز ټاکلې برخې","محاسبه سوې برخې","مجموعي برخې"],fa:["تناسب قسمت‌های ترکیب","مجموع قسمت‌های اصلی","بر اساس قسمت‌های کل","قسمت‌های مطلوب","قسمت‌های جزء","قسمت‌های محاسبه‌شده","مجموع قسمت‌ها"],ur:["ترکیب کے حصوں کا تناسب","اصل کل حصے","کل حصوں کے مطابق","مطلوبہ حصے","جز کے حصے","حساب شدہ حصے","کل حصے"],en:["Formula part proportions","Original total parts","By total parts","Target parts","Ingredient parts","Calculated parts","Total parts"]}[lang];for(const [i,j] of [[0,0],[1,1],[3,2],[6,3],[8,4],[10,5],[11,6]])w[i]=partLabels[j];}
+ const panel=node("div","ma-scale-panel");panel.append(node("h4","",w[0]),node("p","",w[1]+": "+Number(foodScale.total.toFixed(4))+" "+unit));
  const mode=node("select","ma-scale-select"),pick=node("select","ma-scale-select"),target=node("input","ma-weight-input");
  function wrap(label,field){const l=node("label","");l.append(node("span","",label),field);return l}
  ["total","ingredient","multiple"].forEach((v,i)=>{const o=node("option","",w[3+i]);o.value=v;mode.append(o)});
- foodScale.rows.forEach((p,i)=>{const o=node("option","",p.name+" ("+Number(p.grams.toFixed(4))+" g)");o.value=String(i);pick.append(o)});
+ foodScale.rows.forEach((p,i)=>{const o=node("option","",p.name+" ("+Number(p.grams.toFixed(4))+" "+unit+")");o.value=String(i);pick.append(o)});
  const modeLabel=wrap(w[2],mode),pickLabel=wrap(w[7],pick),targetLabel=wrap(w[6],target);target.type="number";target.min="0";target.step="any";panel.append(modeLabel,pickLabel,targetLabel);
  const table=node("table","ma-ingredient-table"),head=node("thead"),tr=node("tr");[ui[0],ui[1],w[10]].forEach(v=>tr.append(node("th","",v)));head.append(tr);table.append(head);
  const body=node("tbody"),outputs=[];foodScale.rows.forEach((p,i)=>{const row=node("tr"),out=node("td","");out.dir="ltr";row.append(node("td","",String(i+1)),node("td","",p.name),out);outputs.push(out);body.append(row)});table.append(body);panel.append(table);
  const sum=node("p","ma-scale-sum"),reset=node("button","ma-scale-reset",w[12]);reset.type="button";
- const recalc=()=>{const n=Number(target.value),base=mode.value==="ingredient"?foodScale.rows[Number(pick.value)]?.grams:mode.value==="multiple"?1:foodScale.total,factor=n/base,valid=target.value!==""&&Number.isFinite(factor)&&factor>0&&Number.isFinite(foodScale.total*factor);outputs.forEach((out,i)=>{out.textContent=valid?Number((foodScale.rows[i].grams*factor).toFixed(6))+" g":"—"});sum.textContent=w[11]+": "+(valid?Number((foodScale.total*factor).toFixed(6))+" g":"—")};
+ const recalc=()=>{const n=Number(target.value),base=mode.value==="ingredient"?foodScale.rows[Number(pick.value)]?.grams:mode.value==="multiple"?1:foodScale.total,factor=n/base,valid=target.value!==""&&Number.isFinite(factor)&&factor>0&&Number.isFinite(foodScale.total*factor);outputs.forEach((out,i)=>{out.textContent=valid?Number((foodScale.rows[i].grams*factor).toFixed(6))+" "+unit:"—"});sum.textContent=w[11]+": "+(valid?Number((foodScale.total*factor).toFixed(6))+" "+unit:"—")};
  const changeMode=()=>{const ingredient=mode.value==="ingredient";pickLabel.hidden=!ingredient;pickLabel.style.display=ingredient?"block":"none";targetLabel.firstChild.textContent=ingredient?w[8]:mode.value==="multiple"?w[9]:w[6];target.value=String(ingredient?foodScale.rows[Number(pick.value)].grams:mode.value==="multiple"?1:foodScale.total);recalc()};
  mode.addEventListener("change",changeMode);pick.addEventListener("change",changeMode);target.addEventListener("input",recalc);reset.addEventListener("click",()=>{mode.value="total";pick.value="0";changeMode()});panel.append(sum,reset);changeMode();calc.append(panel);
  }

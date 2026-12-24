@@ -62,9 +62,9 @@ const SHELL = [
   'mufrad-aza/index.html',
   'mufrad-aza/styles.css?v=9',
   'mufrad-aza/theme-init.js?v=1',
-  'mufrad-aza/gate.js?v=7',
+  'mufrad-aza/gate.js?v=8',
   'mufrad-aza/data.js',
-  'mufrad-aza/app.js?v=35'
+  'mufrad-aza/app.js?v=36'
 ];
 
 const local = path => new URL(path, self.registration.scope);
