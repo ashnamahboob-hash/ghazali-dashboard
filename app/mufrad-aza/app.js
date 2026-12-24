@@ -28,7 +28,7 @@
   };
   let lang="ps";try{const saved=localStorage.getItem("gk_lang");if(strings[saved])lang=saved;}catch(e){}
   const t=k=>strings[lang][k]||strings.ps[k]||k;
-  const chapterTitle=c=>chapterTranslations[lang][Number(c.id)-1]||c.title;
+  const chapterTitle=c=>book==="qarabadin"?(({ps:"باب",fa:"باب",ur:"باب",en:"Chapter"}[lang])+" "+pt(c.id)):(chapterTranslations[lang][Number(c.id)-1]||c.title);
   const displayTitle=r=>{
     if(!r)return"";
     const translated=r.titles?.[lang];
@@ -73,7 +73,7 @@
       const a=node("a","ma-book-card");a.href="?book="+key+previewQuery;
       const cover=node("span","cover");cover.innerHTML='<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1v15"/></svg>';
       const info=node("div");info.append(node("strong","",t(key)));
-      const foot=node("footer");foot.append(node("span","",key==="qarabadin"?t("qarabadinStatus"):pt(books[key].chapters.length)+t("chapterCount")+" · "+pt(books[key].records.length)+t("recipeCount")),node("span","",labels[lang][0]+" ›"));
+      const foot=node("footer");foot.append(node("span","",key==="qarabadin"&&!books[key].records.length?t("qarabadinStatus"):pt(books[key].chapters.length)+t("chapterCount")+" · "+pt(books[key].records.length)+t("recipeCount")),node("span","",labels[lang][0]+" ›"));
       a.append(cover,info,foot);shelf.append(a);
     }
   }
@@ -185,7 +185,7 @@
       return;
     }
     if(record&&(record.cloudApproved||record.ownerPreview)){
-      el("recipe-source").textContent=(record.source||t("qanun"))+" · "+(record.page?t("page")+pt(record.page)+" · ":"")+(record.ownerPreview?previewLabels[lang]:t("published"));
+      el("recipe-source").textContent=(record.source||t(book))+" · "+(record.page?t("page")+pt(record.page)+" · ":"")+(record.ownerPreview?previewLabels[lang]:t("published"));
       el("recipe-note").textContent=record.note||t("approvedSource");
       el("original-text").textContent=record.originalUrdu||t("notDigitized");
       el("translation").textContent=(lang==="ur"?(record.translations?.ur||record.originalUrdu):(record.translations?.[lang]||(lang==="ps"?record.pashto:"")))||t("missingTranslation");
@@ -210,14 +210,14 @@
     const data=current(),root=el("chapters");
     root.replaceChildren();
     el("chapters-count").textContent=pt(data.chapters.length)+t("chapterCount");
-    if(book==="qarabadin"){el("chapters-count").textContent="";root.append(node("p","empty",t("qarabadinStatus")));return;}
+    if(book==="qarabadin"&&!data.chapters.length){el("chapters-count").textContent="";root.append(node("p","empty",t("qarabadinStatus")));return;}
     data.chapters.forEach(c=>{
       const button=node("button","chapter");button.type="button";
       button.setAttribute("aria-pressed",String(c.id===chapter&&view!=="chapters"));
       button.append(node("span","chapter-index",pt(c.id)));
       button.append(node("strong","",chapterTitle(c)));
       let summary="";
-      if(book==="sabir"){
+      if(book==="qarabadin"){summary=pt(c.count)+t("recipeCount");}else if(book==="sabir"){
         summary=pt(c.count)+t("recipeCount")+" · "+t("page")+pt(c.start);
       }else{
         summary=t("page")+pt(c.start)+(c.end?" – "+pt(c.end):"");
@@ -250,7 +250,7 @@
       button.setAttribute("aria-pressed",String(r.id===selected));
       const main=node("span");
       const fullTitle=displayTitle(r);
-      const prefixes=[chapterTitle(category||{id:chapter}),chapterTranslations.ps[Number(chapter)-1],chapterTranslations.ur[Number(chapter)-1],chapterTranslations.fa[Number(chapter)-1],chapterTranslations.en[Number(chapter)-1]].filter(Boolean).map(x=>x.replace(/\s+(مجربات|Formulas)$/u,"").replace(/^مجربات\s+/u,""));
+      const prefixes=(book==="qarabadin"?[]:[chapterTitle(category||{id:chapter}),chapterTranslations.ps[Number(chapter)-1],chapterTranslations.ur[Number(chapter)-1],chapterTranslations.fa[Number(chapter)-1],chapterTranslations.en[Number(chapter)-1]]).filter(Boolean).map(x=>x.replace(/\s+(مجربات|Formulas)$/u,"").replace(/^مجربات\s+/u,""));
       let shortTitle=fullTitle;
       for(const prefix of prefixes){const words=prefix.split(/\s+/);const match=fullTitle.match(new RegExp("^("+words.map(w=>w.replace(/[یيى]/g,"[یيى]")).join("\\s+")+")\\s*[-–:،]?\\s+","iu"));if(match&&fullTitle.slice(match[0].length).trim()){shortTitle=fullTitle.slice(match[0].length).trim();break;}}
       main.append(node("strong","",shortTitle),node("small","",r.id+(r.page||r.printedPage?" · "+t("page")+pt(r.page||r.printedPage):"")));
@@ -340,14 +340,14 @@
   /* Load ONLY approved records; the original index remains available offline. */
   (async()=>{
     try{
-      const overrides={qanun:[]};
+      const overrides={qanun:[],qarabadin:[]};
       let after='';
       for(;;){
         const response=await fetch((ownerPreview?'/v1/professional/owner-preview?after=':'/v1/professional/recipes?after=')+encodeURIComponent(after),{credentials:'same-origin',cache:'no-store'});
         if(response.status===401||response.status===403)return;
         if(!response.ok)throw Error('Professional catalogue '+response.status);
         const result=await response.json();if(!Array.isArray(result.records)||(ownerPreview&&result.ownerPreview!==true))throw Error('Invalid catalogue');
-        for(const r of result.records){if(!overrides[r.book]||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>6)continue;overrides[r.book].push({...r,cloudApproved:!ownerPreview,ownerPreview:ownerPreview,printedPage:r.page||undefined});}
+        for(const r of result.records){if(!Object.hasOwn(overrides,r.book)||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>(r.book==="qarabadin"?999:6))continue;overrides[r.book].push({...r,cloudApproved:!ownerPreview,ownerPreview:ownerPreview,printedPage:r.page||undefined});}
         if(!result.next)break;if(result.next<=after)throw Error('Invalid cursor');after=result.next;
       }
       for(const b of Object.keys(overrides)){
@@ -360,8 +360,10 @@
           ));
           if(index>=0)combined[index]=r;else combined.push(r);
         }
-        books[b]={...old,records:combined};
+        const actualChapters=b==="qarabadin"?[...new Set(combined.map(r=>r.chapter))].sort((a,b)=>a-b).map(id=>({id,count:combined.filter(r=>r.chapter===id).length})):old.chapters;
+        books[b]={...old,chapters:actualChapters,records:combined};
       }
+      if(!library&&book==="qarabadin"&&requestedChapter!==null&&chapter===null){const found=current().chapters.find(c=>String(c.id)===requestedChapter);if(found){openChapter(found.id);if(requestedRecipe){selected=requestedRecipe;view="detail";}}}
       render();
     }catch(error){console.warn("Mufrad Aza approved records unavailable, retaining local index:",error);}
   })();
