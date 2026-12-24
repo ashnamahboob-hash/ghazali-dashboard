@@ -22,6 +22,7 @@ root.lang=lang;root.dir=lang==='en'?'ltr':'rtl';
 const fields=['title','email','password','login','name','specialty','license','organization','submit','back'];
 document.querySelectorAll('[data-ph-copy]').forEach(el=>{const i=fields.indexOf(el.dataset.phCopy);if(i>=0)el.textContent=i===9?presentation.home:copy[i]});
 wait.setAttribute('aria-label',copy[10]);
+const ownerPreview=new URLSearchParams(location.search).get('preview')==='owner';
 let busy=false,allowed=false,reader=null;
 function waiting(on){
  root.toggleAttribute('data-pharma-loading',on);
@@ -67,7 +68,7 @@ function readLibrary(){
   function ready(){finish(true)}
   window.addEventListener(event,ready,{once:true});
   script.addEventListener('error',()=>finish(false),{once:true});
-  script.src='./app.js?v=33';
+  script.src='./app.js?v=34';
   document.body.append(script);
  });
  return reader;
@@ -75,6 +76,13 @@ function readLibrary(){
 async function check(){
  const {user}=await api('me');
  if(!user){showGate(copy[11],{signIn:true,state:'signIn'});return}
+ if(ownerPreview){
+  const r=await fetch('/v1/professional/owner-preview?check=1',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!r.ok){showGate(presentation.restricted,{state:'restricted'});return}
+  const verified=await r.json();if(verified.ownerPreview!==true){showGate(presentation.restricted,{state:'restricted'});return}
+  try{await readLibrary()}catch{showGate(copy[19]);return}
+  allowed=true;gate.hidden=true;library.hidden=false;return;
+ }
  const {status:state}=await api('professional');
  if(state==='approved'){
   try{await readLibrary()}catch{showGate(copy[19]);return}

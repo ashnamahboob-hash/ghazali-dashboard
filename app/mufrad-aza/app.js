@@ -1,5 +1,8 @@
 (function(){
   "use strict";
+  const ownerPreview=new URLSearchParams(location.search).get("preview")==="owner";
+  const previewQuery=ownerPreview?"&preview=owner":"";
+  const previewHome=location.pathname+(ownerPreview?"?preview=owner":"");
   const books={qarabadin:{title:"قرابادین همدرد",chapters:[],records:[],topics:[]},qanun:window.GhazaliMufradAzaData};
   if(!books.qanun)return;
   const el=id=>document.getElementById(id);
@@ -53,9 +56,12 @@
   style.textContent+=".ma-catalog-group{padding:14px 16px;border:1px solid var(--bd);background:var(--card);border-radius:16px;min-width:0}.ma-catalog-group>summary{cursor:pointer;font-size:1.08rem;font-weight:750;padding:4px 0}.ma-catalog-books{display:grid;gap:12px;margin-top:12px}.ma-catalog-group>p{margin:8px 0;line-height:1.8}";
   document.head.append(style);
   const bookNav=document.querySelector(".book-tabs"), primary=document.querySelector(".primary-tabs");
+  const previewLabels={ps:"د مالک خصوصي کتنه · تراوسه نه ده خپره سوې",fa:"پیش‌نمایش خصوصی مالک · هنوز منتشر نشده",ur:"مالک کا نجی پیش منظر · ابھی شائع نہیں ہوا",en:"Owner private preview · Not published"};
+  const previewBanner=ownerPreview?node("p","ma-owner-preview",previewLabels[lang]):null;
+  if(previewBanner){previewBanner.style.cssText="padding:12px 16px;border:1px solid #d4af37;border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;margin:10px 0;";bookNav.before(previewBanner);}
   const libraryRoot=node("section","ma-library");
   bookNav.after(libraryRoot);bookNav.hidden=true;bookNav.style.display="none";
-  if(!library){document.querySelector(".topbar .back").href=location.pathname;}
+  if(!library){document.querySelector(".topbar .back").href=previewHome;}
   function renderLibrary(){
     libraryRoot.replaceChildren();libraryRoot.hidden=!library;libraryRoot.style.setProperty("display",library?"grid":"none","important");
     if(!library)return;
@@ -64,7 +70,7 @@
     mufrad.append(node("summary","",t("mufradGroup")),shelf);
     libraryRoot.append(mufrad);
     for(const key of Object.keys(books)){
-      const a=node("a","ma-book-card");a.href="?book="+key;
+      const a=node("a","ma-book-card");a.href="?book="+key+previewQuery;
       const cover=node("span","cover");cover.innerHTML='<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1v15"/></svg>';
       const info=node("div");info.append(node("strong","",t(key)));
       const foot=node("footer");foot.append(node("span","",key==="qarabadin"?t("qarabadinStatus"):pt(books[key].chapters.length)+t("chapterCount")+" · "+pt(books[key].records.length)+t("recipeCount")),node("span","",labels[lang][0]+" ›"));
@@ -83,7 +89,7 @@
     render();renderTopics();
   }
   function chooseChapter(id){
-    location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(id);
+    location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(id)+previewQuery;
   }
   function openChapter(id){
     chapter=id;selected="";view="list";
@@ -109,7 +115,7 @@
  en:["No.","Ingredient","Quantity","Unit","Enter quantity","Grams","Milligrams","Traditional weight conversion","Source text","Recipe scaling is disabled."]
  }[lang];
  const ingredients=node("section","ma-ingredients");ingredients.append(fieldHeading("h3",0));
- const raw=record?.cloudApproved?pt(record.fields?.[lang]?.ingredients||""):"";
+ const raw=(record?.cloudApproved||record?.ownerPreview)?pt(record.fields?.[lang]?.ingredients||""):"";
  const units={"چاول":11.6638/768,"رتي":11.6638/96,"رتی":11.6638/96,"ماشه":11.6638/12,"ماشہ":11.6638/12,"توله":11.6638,"تولہ":11.6638,"چھٹانک":58.319,"چھټانک":58.319,"پاؤ":233.276,"پاو":233.276,"سیر":933.104,"g":1,"mg":0.001};
  const parts=raw.split(/[،,؛;\n]+/u).map(x=>x.trim()).filter(Boolean);
  const parsed=parts.map(part=>{const m=part.match(/^(.+?)\s+((?:\d+\s+)?\d+\/\d+|\d+(?:\.\d+)?|ایک|نیم|نصف|یو|یوه)\s*(چاول|رتي|رتی|ماشه|ماشہ|توله|تولہ|چھٹانک|چھټانک|پاؤ|پاو|سیر|mg|g)\s*[.۔]?$/u);return m?[m[1],m[2],m[3]]:[part,"—","—"];});
@@ -122,7 +128,7 @@
  const gramLabel={ps:"ګرام (g)",fa:"گرام (g)",ur:"گرام (g)",en:"Grams (g)"}[lang];
  const gramNote={ps:"یادونه: اصلي مقدارونه د کتاب مطابق لیکل سوي دي. په ګرامو کي وزنونه د طبي اوزانو د تبادلې له مخي محاسبه سوي دي. دغه محاسبه د درملو د خوراک یا جوړولو لارښود نه دئ.",fa:"یادداشت: مقدارهای اصلی مطابق کتاب است. وزن‌ها به گرام بر اساس تبدیل اوزان طبی محاسبه شده‌اند. این محاسبه راهنمای مقدار مصرف یا تهیهٔ دوا نیست.",ur:"نوٹ: اصل مقداریں کتاب کے مطابق ہیں۔ گرام میں وزن طبی اوزان کی تبدیلی کے مطابق حساب کیے گئے ہیں۔ یہ حساب دوا کی خوراک یا تیاری کی ہدایت نہیں۔",en:"Note: Original quantities follow the book. Gram weights are approximate conversions of traditional weights. This calculation is not a guide to medicine dosage or preparation."}[lang];
  if(raw){const table=node("table","ma-ingredient-table ma-source-table"),thead=node("thead"),hr=node("tr");[...ui.slice(0,4),gramLabel].forEach(x=>hr.append(node("th","",x)));thead.append(hr);table.append(thead);const body=node("tbody");parsed.forEach((p,i)=>{const tr=node("tr"),g=grams(p);[String(i+1),...p,Number.isFinite(g)?g.toFixed(4):"—"].forEach((x,j)=>{const cell=node("td","",x);if(j===4)cell.className="ma-grams";if(j===1){const risk=riskOf(p[0]);if(risk==="hazard"||risk==="unknown"){const warning=node("span",risk==="hazard"?"ma-risk-danger":"ma-risk-unknown",riskLabels[risk==="hazard"?0:1]);cell.append(warning);}}tr.append(cell)});body.append(tr)});table.append(body);const foot=node("tfoot"),fr=node("tr"),label=node("th","",({ps:"مجموعي وزن",fa:"وزن مجموعی",ur:"کل وزن",en:"Total weight"}[lang]));label.colSpan=4;const allKnown=parsed.length>0&&parsed.every(p=>Number.isFinite(grams(p)));const total=allKnown?parsed.reduce((v,p)=>v+grams(p),0):NaN;const val=node("td","ma-total-weight ma-grams",Number.isFinite(total)?total.toFixed(4)+" g":"—");fr.append(label,val);foot.append(fr);table.append(foot);ingredients.append(table,node("p","ma-gram-note",gramNote));
- const foodOnly=parsed.length>0&&parsed.every(p=>["food","reviewed"].includes(riskOf(p[0]))&&Number.isFinite(numeric(p[1]))&&Number.isFinite(units[p[2]]));
+ const foodOnly=!ownerPreview&&parsed.length>0&&parsed.every(p=>["food","reviewed"].includes(riskOf(p[0]))&&Number.isFinite(numeric(p[1]))&&Number.isFinite(units[p[2]]));
  if(foodOnly&&Number.isFinite(total)&&total>0){foodScale={total,rows:parsed.map(p=>({name:p[0],grams:grams(p)}))};}}else ingredients.append(node("p","",labels[7]));
  const calc=node("details","ma-calc ma-detail-section");calc.append(fieldHeading("summary",1));
  if(foodScale){
@@ -158,7 +164,7 @@
       const d=node("details","ma-detail-section"+(i===5?" ma-caution":""));
       d.append(fieldHeading("summary",i));
       const field=["ingredients","calculator","preparation","properties","use","precautions","reference"][i];
-      let value=record?.cloudApproved&&record.fields?.[lang]?.[field]||labels[7];
+      let value=(record?.cloudApproved||record?.ownerPreview)&&record.fields?.[lang]?.[field]||labels[7];
       if(i===5)value=(value===labels[7]?"":value+"\n\n")+t("safety");
       if(i===6&&record)value=[value===labels[7]?"":value,t(book),chapterTitle({id:chapter}),record.page||record.printedPage?t("page")+pt(record.page||record.printedPage):"",record.id,record.note].filter(Boolean).join(" · ");
       d.append(node("p","",value));root.append(d);
@@ -178,12 +184,12 @@
       el("review-status").textContent=t("notReviewed");
       return;
     }
-    if(record&&record.cloudApproved){
-      el("recipe-source").textContent=record.source+" · "+(record.page?t("page")+pt(record.page)+" · ":"")+t("published");
+    if(record&&(record.cloudApproved||record.ownerPreview)){
+      el("recipe-source").textContent=(record.source||t("qanun"))+" · "+(record.page?t("page")+pt(record.page)+" · ":"")+(record.ownerPreview?previewLabels[lang]:t("published"));
       el("recipe-note").textContent=record.note||t("approvedSource");
       el("original-text").textContent=record.originalUrdu||t("notDigitized");
       el("translation").textContent=(lang==="ur"?(record.translations?.ur||record.originalUrdu):(record.translations?.[lang]||(lang==="ps"?record.pashto:"")))||t("missingTranslation");
-      el("review-status").textContent=t("published");
+      el("review-status").textContent=record.ownerPreview?previewLabels[lang]:t("published");
       return;
     }
     if(book==="sabir"){
@@ -250,7 +256,7 @@
       main.append(node("strong","",shortTitle),node("small","",r.id+(r.page||r.printedPage?" · "+t("page")+pt(r.page||r.printedPage):"")));
       button.append(node("span","ma-recipe-number",pt(r.number??records.indexOf(r)+1)),main,node("span","ma-recipe-arrow",lang==="en"?"›":"‹"));
       button.addEventListener("click",()=>{
-        location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter)+"&recipe="+encodeURIComponent(r.id);
+        location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter)+"&recipe="+encodeURIComponent(r.id)+previewQuery;
       });
       root.append(button);
     });
@@ -282,7 +288,7 @@
     const overview=view==="chapters";
     primary.style.display=overview?"":"none";
     el("ma-languages").style.setProperty("display",view==="detail"?"":"none","important");
-    document.querySelector(".topbar .back").href=overview?location.pathname:"?book="+encodeURIComponent(book);
+    document.querySelector(".topbar .back").href=overview?previewHome:"?book="+encodeURIComponent(book)+previewQuery;
     el("chapter-back").hidden=true;
     el("chapter-back").style.display="none";
     el("chapter-title").style.display="none";
@@ -290,11 +296,11 @@
     el("chapter-view").hidden=overview;
     el("list-panel").hidden=view!=="list";
     el("recipe-detail").hidden=view!=="detail";
-    if(view==="detail")document.querySelector(".topbar .back").href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter);
+    if(view==="detail")document.querySelector(".topbar .back").href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter)+previewQuery;
     const category=current().chapters.find(c=>c.id===chapter);
     el("chapter-title").textContent=category?chapterTitle(category):"";
   }
-  function render(){if(!library){const overview=view==="chapters";document.querySelector(".hero").style.display="none";el("ma-languages").style.setProperty("display",view==="detail"?"":"none","important");document.querySelector(".topbar .brand h1").textContent=t(book);}renderLibrary();if(!library){renderChapters();renderList();updateViews();el("page-title").textContent=t(book);document.querySelector(".topbar .back").setAttribute("aria-label",labels[lang][1]);}}
+  function render(){if(previewBanner)previewBanner.textContent=previewLabels[lang];if(!library){const overview=view==="chapters";document.querySelector(".hero").style.display="none";el("ma-languages").style.setProperty("display",view==="detail"?"":"none","important");document.querySelector(".topbar .brand h1").textContent=t(book);}renderLibrary();if(!library){renderChapters();renderList();updateViews();el("page-title").textContent=t(book);document.querySelector(".topbar .back").setAttribute("aria-label",labels[lang][1]);}}
   function selectSection(which){
     section=which;const isRecipes=which==="recipes";
     primary.style.display=library?"none":"";
@@ -316,7 +322,7 @@
     render();el("chapters-view").scrollIntoView({behavior:"smooth",block:"start"});
   });
   el("recipe-back").addEventListener("click",()=>{
-    location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter);
+    location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter)+previewQuery;
   });
   el("recipes-tab").addEventListener("click",()=>selectSection("recipes"));
   el("topics-tab").addEventListener("click",()=>selectSection("topics"));
@@ -337,11 +343,11 @@
       const overrides={qanun:[]};
       let after='';
       for(;;){
-        const response=await fetch('/v1/professional/recipes?after='+encodeURIComponent(after),{credentials:'same-origin',cache:'no-store'});
+        const response=await fetch((ownerPreview?'/v1/professional/owner-preview?after=':'/v1/professional/recipes?after=')+encodeURIComponent(after),{credentials:'same-origin',cache:'no-store'});
         if(response.status===401||response.status===403)return;
         if(!response.ok)throw Error('Professional catalogue '+response.status);
-        const result=await response.json();if(!Array.isArray(result.records))throw Error('Invalid catalogue');
-        for(const r of result.records){if(!overrides[r.book]||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>6)continue;overrides[r.book].push({...r,cloudApproved:true,printedPage:r.page||undefined});}
+        const result=await response.json();if(!Array.isArray(result.records)||(ownerPreview&&result.ownerPreview!==true))throw Error('Invalid catalogue');
+        for(const r of result.records){if(!overrides[r.book]||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>6)continue;overrides[r.book].push({...r,cloudApproved:!ownerPreview,ownerPreview:ownerPreview,printedPage:r.page||undefined});}
         if(!result.next)break;if(result.next<=after)throw Error('Invalid cursor');after=result.next;
       }
       for(const b of Object.keys(overrides)){

@@ -413,6 +413,33 @@ async function professionalRequest(request, env) {
 }
 __name(professionalRequest, "professionalRequest");
 
+// Owner-only draft preview. This is a separate read-only editorial route;
+// ordinary professional access and publication status are not changed.
+async function professionalOwnerPreview(request, env) {
+  if (request.method !== "GET") return response({ error: "method_not_allowed" }, 405);
+  const user = await session(env, request);
+  if (!user) return response({ error: "sign_in_required" }, 401);
+  if (!user.email_verified) return response({ error: "email_verification_required" }, 403);
+  const owner = await env.DB.prepare("SELECT 1 AS allowed FROM admin_local_roles WHERE lower(email)=lower(?) AND role='owner' AND enabled=1 LIMIT 1").bind(user.email).first();
+  if (!owner?.allowed) return response({ error: "owner_preview_required" }, 403);
+  const params = new URL(request.url).searchParams;
+  if (params.get("check") === "1") return response({ ownerPreview: true });
+  const after = params.get("after") || "";
+  if (after.length > 100) return response({ error: "invalid_cursor" }, 400);
+  const rows = await env.DB.prepare("SELECT id,record_json FROM section_records WHERE section='mufrad_aza_recipes' AND archived=0 AND id>? AND json_extract(record_json,'$.book')='qanun' AND json_extract(record_json,'$.status') IN ('draft','reviewed','approved') ORDER BY id LIMIT 26").bind(after).all();
+  const records = [];
+  let size = 0;
+  for (const row of rows.results.slice(0, 25)) {
+    const n = new TextEncoder().encode(row.record_json).length;
+    if (records.length && size+n>65e4) break;
+    size+=n;
+    const r = JSON.parse(row.record_json);
+    records.push({id:row.id,book:r.book,chapter:r.chapter,number:r.number,title:r.title,page:r.page,source:r.source,titles:r.titles,fields:r.fields,originalUrdu:r.originalUrdu,translations:r.translations,note:r.note,ingredientSafety:r.ingredientSafety,status:r.status});
+  }
+  return response({ ownerPreview: true, records, next: rows.results.length>records.length?records.at(-1).id:null });
+}
+
+
 // backend/admin-mail-service.mjs
 import { WorkerEntrypoint } from "cloudflare:workers";
 var OwnerMailService = class extends WorkerEntrypoint {
@@ -575,6 +602,7 @@ var worker_default = { async fetch(request, env) {
       return json({day,count,entries});
     }
     if (url.pathname === "/v1/professional/recipes") return await professionalRequest(request, env);
+    if (url.pathname === "/v1/professional/owner-preview") return await professionalOwnerPreview(request, env);
     if (url.pathname === "/v1/health") {
       const db = await env.DB.prepare("SELECT MAX(version) AS version FROM schema_migrations").first();
       await env.MEDIA.list({ limit: 1 });
