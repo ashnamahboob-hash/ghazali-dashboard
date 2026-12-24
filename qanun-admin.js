@@ -38,7 +38,7 @@ function validate(row){
 }
 
 function begin(){
- state.root.innerHTML='<div class="ma"><div class="ma-hero"><h2>📚 د قانون مفرداعضاء د نسخو مدیریت</h2><p>څلور ژبیز JSON وارد کړه، مستقل فیلډونه اصلاح کړه او نسخې تر بیاکتنې وروسته خپرې کړه.</p></div>'+
+ state.root.innerHTML='<div class="ma"><div class="ma-hero"><h2>📚 د قانون مفرداعضاء د نسخو مدیریت</h2><p>څلور ژبیز JSON وارد کړه، مستقل فیلډونه اصلاح کړه او نسخې یوازې تایید سوو حکیمانو ته خپرې کړه.</p></div>'+
  '<div class="ma-toolbar"><label>کتاب <select id="ma-book"><option value="qanun">تشریح فارماکوپیا</option></select></label><label>باب <select id="ma-chapter">'+chapters.map((t,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+t+'</option>').join('')+'</select></label><label>لټون <input id="ma-search" placeholder="د نسخې نوم یا شمېره"></label></div>'+
  '<div class="ma-toolbar"><button class="ma-btn" id="ma-import">📥 JSON واردول</button><button class="ma-btn" id="ma-add">+ نوې نسخه</button><button class="ma-btn" id="ma-refresh">↻ تازه کول</button><button class="ma-btn ma-neutral" id="ma-reset">د فارماکوپیا معلومات پاکول</button><span id="ma-count"></span></div>'+
  '<input type="file" id="ma-file" accept=".json,application/json" hidden><p id="ma-message" role="status"></p>'+
@@ -98,7 +98,7 @@ function reviewMarkup(r){
  return '<section class="ma-warning" aria-label="د ژباړې علمي بیاکتنه"><h4>د اتومات ژباړې علمي بیاکتنه</h4>'+reviews.map(l=>{
   const item=r.translationReview[l],flags=Array.isArray(item.flags)?item.flags:[];
   return '<div><strong>'+names[l]+'</strong> · '+esc(item.state||"")+(flags.length?'<ul>'+flags.map(flag=>'<li>'+esc(flag==="numeric_mismatch"?"د عددي مقدارونو توپیر":flag)+'</li>').join("")+'</ul>':'<p>اتومات خبرداری نسته؛ انساني بیاکتنه لازمه ده.</p>')+'</div>';
- }).join("")+'<label><input type="checkbox" id="ma-review-confirm"> اصلي اردو متن، ټولې اتومات ژباړې، مقدارونه، واحدونه او پورته خبرداري مې په علمي ډول وکتل.</label></section>';
+ }).join("")+'</section>';
 }
 function edit(r){
  const $=id=>state.root.querySelector("#"+id);
@@ -122,20 +122,20 @@ function edit(r){
  const showLang=l=>{state.root.querySelectorAll("[data-ma-panel]").forEach(p=>p.hidden=p.dataset.maPanel!==l);state.root.querySelectorAll("[data-ma-lang]").forEach(b=>{b.classList.toggle("active",b.dataset.maLang===l);b.setAttribute("aria-pressed",String(b.dataset.maLang===l))})};
  state.root.querySelectorAll("[data-ma-lang]").forEach(b=>b.onclick=()=>showLang(b.dataset.maLang));showLang("ps");
  const collect=status=>validate({book:state.book,chapter:Number($("ma-edit-chapter").value),number:Number($("ma-number").value),title:$("ma-title").value,page:$("ma-page").value,originalUrdu:r.originalUrdu||"",titles:Object.fromEntries(["ps","fa","ur","en"].map(l=>[l,state.root.querySelector("[data-ma-title="+l+"]").value])),translations:r.translations||{},fields:Object.fromEntries(maLanguages.map(l=>[l,Object.fromEntries(Object.keys(maFields).map(k=>[k,state.root.querySelector("[data-ma-field-lang="+l+"][data-ma-field="+k+"]").value]))])),note:r.note||"",ingredientSafety:Array.isArray(r.ingredientSafety)?r.ingredientSafety:[],status});
- const requireReview=()=>{const check=$("ma-review-confirm");if(check&&!check.checked)throw Error("لومړی د اتومات ژباړې علمي بیاکتنه تایید کړئ.");};
  $("ma-save").onclick=async()=>{try{await saveOne(collect("draft"),existing)}catch(e){message(e.message,true)}};
- $("ma-reviewed").onclick=async()=>{try{requireReview();await saveOne(collect("reviewed"),existing)}catch(e){message(e.message,true)}};
+ $("ma-reviewed").onclick=async()=>{try{await saveOne(collect("reviewed"),existing)}catch(e){message(e.message,true)}};
  $("ma-publish").onclick=async()=>{try{
   const row=collect(locked?"draft":"approved");
-  if(!locked&&!maLanguages.every(l=>row.titles[l]&&Object.keys(maFields).every(k=>row.fields[l][k])))throw Error("له خپرولو مخکې د څلورو ژبو ټول مستقل فیلډونه بشپړ کړئ.");
-  if(!locked){requireReview();if(row.ingredientSafety.some(x=>x.status!=="unknown"&&!x.reference))throw Error("د هر علمي ټاکل سوي حالت لپاره سرچینه ولیکئ.");if(!confirm("دا نسخه به په ژوندۍ اپ کې خپره سي. اصلي متن او علمي دقت دې کتلی دی؟"))return;}
+  if(!locked&&!confirm("دا نسخه یوازې د اپ تایید سوو حکیمانو ته خپروې؟"))return;
+  if(locked&&!confirm("دا نسخه له خپرېدو بېرته مسودې ته راګرځوې؟"))return;
   await saveOne(row,existing);
  }catch(e){message(e.message,true)}};
 }
 async function saveOne(row,existing){
  if(existing&&existing.id!==row.id)throw Error("د موجودې نسخې باب او شمېره مه بدلوئ؛ نوې نسخه جوړه کړئ.");
  const ctx=state,ref=doc(ctx.db,COLL,row.id);
- const data={...row,updatedAt:serverTimestamp(),updatedBy:ctx.auth.currentUser?.email||""};
+ const data={...row,professionalApproved:row.status==="approved",updatedAt:serverTimestamp(),updatedBy:ctx.auth.currentUser?.email||""};
+ if(row.status==="approved")data.publicationConfirmed=true;
  delete data.id;
  await runTransaction(ctx.db,async tx=>{
   const snap=await tx.get(ref);

@@ -11,7 +11,7 @@ function validate(section,id,data){
   if(data.source_links!==undefined&&(!Array.isArray(data.source_links)||data.source_links.some(s=>typeof s!=='string'||!/^https?:\/\//i.test(s))))throw Error('invalid_source_links');
  }else{
   if(!text(data.title)||!['qanun','sabir'].includes(data.book)||!Number.isInteger(data.chapter)||data.chapter<1||data.chapter>6||!Number.isInteger(data.number)||data.number<1||data.number>999||id!==data.book+'-'+String(data.chapter).padStart(2,'0')+'-'+String(data.number).padStart(3,'0'))throw Error('invalid_recipe');
-  if(!['draft','reviewed'].includes(data.status))throw Error('professional_publication_not_enabled');
+  if(!['draft','reviewed','approved'].includes(data.status))throw Error('invalid_recipe_status');
  }
  const raw=JSON.stringify(data);if(enc.encode(raw).length>500000)throw Error('record_too_large');return raw;
 }
@@ -70,7 +70,16 @@ export async function sectionRequest(request,env,actor,readJson){
    if(!prior||section!=='afghan_plants')return reply({error:'protected_record',id},409);
    statements.push(env.DB.prepare("INSERT INTO audit_events(id,entry_code,event_type,actor_id,detail_json) SELECT ?,NULL,'section_archived',?,? FROM section_records WHERE section=? AND id=? AND version=? AND archived=0").bind(crypto.randomUUID(),actor.id,JSON.stringify({section,id,previous:JSON.parse(prior.record_json)}),section,id,expectedVersion),env.DB.prepare('UPDATE section_records SET archived=1,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE section=? AND id=? AND version=? AND archived=0').bind(section,id,expectedVersion));
   }else{
-   const record={...data,updatedAt:Date.now(),updatedBy:actor.id};if(section==='afghan_plants'){const old=prior?JSON.parse(prior.record_json).photo:null;delete record.photo;delete record.thumb;record.photoCount=0;if(afStoredPhoto(old,id)){record.photo=old;record.photoCount=1;}}const raw=validate(section,id,record);
+   const record={...data,updatedAt:Date.now(),updatedBy:actor.id};if(section==='mufrad_aza_recipes'){
+    const previous=prior?JSON.parse(prior.record_json):null;
+    if(record.status==='approved'){
+     if(actor.role!=='owner'||record.book!=='qanun')throw Error('owner_publication_required');
+     if(record.publicationConfirmed!==true)throw Error('publication_confirmation_required');
+    }
+    if(previous?.status==='approved'&&actor.role!=='owner')throw Error('owner_publication_required');
+    record.professionalApproved=record.status==='approved';
+    delete record.publicationConfirmed;
+   }if(section==='afghan_plants'){const old=prior?JSON.parse(prior.record_json).photo:null;delete record.photo;delete record.thumb;record.photoCount=0;if(afStoredPhoto(old,id)){record.photo=old;record.photoCount=1;}}const raw=validate(section,id,record);
    if(!prior){
     statements.push(env.DB.prepare("INSERT INTO section_records(section,id,record_json) VALUES(?,?,?)").bind(section,id,raw),env.DB.prepare("INSERT INTO audit_events(id,event_type,actor_id,detail_json) VALUES(?,'section_created',?,?)").bind(crypto.randomUUID(),actor.id,JSON.stringify({section,id})));
    }else{
