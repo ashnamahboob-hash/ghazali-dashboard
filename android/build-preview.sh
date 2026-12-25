@@ -11,7 +11,7 @@ mkdir -p build/{gen,classes,dex}
 # aapt2's standalone linker needs package on this temporary manifest; AGP sets namespace itself.
 sed 's/<manifest /<manifest package="com.ghazalikhazana.android" /' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
 "$bt/aapt2" compile --dir app/src/main/res -o build/resources.zip
-"$bt/aapt2" link -I "$android" --manifest build/AndroidManifest.xml --java build/gen --custom-package com.ghazalikhazana.android --rename-manifest-package com.ghazalikhazana.android.preview --min-sdk-version 26 --target-sdk-version 36 --version-code 3 --version-name 0.3-preview -A app/src/main/assets -o build/unsigned.apk build/resources.zip
+"$bt/aapt2" link -I "$android" --manifest build/AndroidManifest.xml --java build/gen --custom-package com.ghazalikhazana.android --rename-manifest-package com.ghazalikhazana.android.preview --min-sdk-version 26 --target-sdk-version 36 --version-code 4 --version-name 0.4-preview -A app/src/main/assets -o build/unsigned.apk build/resources.zip
 "$JAVA_HOME/bin/javac" --release 8 -encoding UTF-8 -cp "$android" -d build/classes $(find app/src/main/java build/gen -name '*.java')
 "$JAVA_HOME/bin/jar" cf build/classes.jar -C build/classes .
 "$bt/d8" --lib "$android" --min-api 26 --output build/dex build/classes.jar

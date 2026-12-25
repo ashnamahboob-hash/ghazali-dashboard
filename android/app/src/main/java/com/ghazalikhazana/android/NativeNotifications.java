@@ -5,6 +5,10 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.media.RingtoneManager;
 import android.os.Build;
+import android.os.SystemClock;
+import android.view.View;
+import android.widget.RemoteViews;
+import android.text.BidiFormatter;
 import android.provider.Settings;
 import org.json.JSONObject;
 
@@ -20,10 +24,18 @@ final class NativeNotifications {
     static void status(Context c){
         NotificationManager m=c.getSystemService(NotificationManager.class);
         if(!Snapshot.prefs(c).getBoolean("status",false)||!allowed(c)){m.cancel(STATUS_ID);return;}
-        channels(c);Snapshot s=new Snapshot(c);JSONObject next=s.next(System.currentTimeMillis());
-        String prayer=next==null?s.l("مهالوېش لا نسته","جدول هنوز آماده نیست","اوقات دستیاب نہیں","Schedule unavailable"):s.prayer(next.optInt("i"))+" "+s.time(next.optLong("start"));
-        String title=s.displayCity()+" · "+s.temp()+" · "+s.weatherText();
-        Notification.Builder b=new Notification.Builder(c,STATUS).setSmallIcon(R.drawable.ic_status).setContentTitle(title).setContentText(prayer).setStyle(new Notification.BigTextStyle().bigText(prayer+"\n"+s.dayName()+" · "+NativeDates.date(s,"persian"))).setContentIntent(NativeWidget.open(c,STATUS_ID,"weather")).setOnlyAlertOnce(true).setOngoing(true).setShowWhen(false).setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC);
+        channels(c);Snapshot s=new Snapshot(c);long now=System.currentTimeMillis();JSONObject current=s.current(now),next=s.next(now),shown=current!=null?current:next;
+        boolean countdown=current==null;long time=shown==null?0:shown.optLong("start");
+        String title=s.displayCity()+" | "+s.dayName()+" · "+NativeDates.date(s,"islamic-civil");
+        BidiFormatter bidi=BidiFormatter.getInstance(!s.lang.equals("en"));
+        String prayer=shown==null?s.l("مهالوېش لا نسته","جدول هنوز آماده نیست","اوقات دستیاب نہیں","Schedule unavailable"):s.shortPrayer(shown.optInt("i"))+" · "+bidi.unicodeWrap(s.time(time));
+        RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.notification_daily);
+        row.setTextViewText(R.id.status_place,s.displayCity());row.setTextViewText(R.id.status_date,s.dayName()+" · "+NativeDates.date(s,"islamic-civil"));row.setTextViewText(R.id.status_prayer,prayer);
+        row.setViewVisibility(R.id.status_counter,shown==null?View.GONE:View.VISIBLE);
+        if(shown!=null){row.setChronometer(R.id.status_counter,SystemClock.elapsedRealtime()+(time-now),countdown?"− %s":"+ %s",true);row.setChronometerCountDown(R.id.status_counter,countdown);}
+        Notification.Builder b=new Notification.Builder(c,STATUS).setSmallIcon(R.drawable.ic_status).setContentTitle(title).setContentText(prayer).setCustomContentView(row).setCustomBigContentView(row).setStyle(new Notification.DecoratedCustomViewStyle()).setContentIntent(NativeWidget.open(c,STATUS_ID,"prayer")).setOnlyAlertOnce(true).setOngoing(true).setShowWhen(false).setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
+            .addAction(new Notification.Action.Builder(null,s.l("اپ خلاص کړئ","باز کردن برنامه","ایپ کھولیں","Open app"),NativeWidget.open(c,1403,"home")).build())
+            .addAction(new Notification.Action.Builder(null,s.l("موقعیت تازه کړئ","تازه‌سازی مکان","مقام تازہ کریں","Refresh location"),NativeWidget.open(c,1404,"refresh-location")).build());
         m.notify(STATUS_ID,b.build());
     }
     static void prayer(Context c,long when,String text){

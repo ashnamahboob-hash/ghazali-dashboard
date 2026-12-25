@@ -13,7 +13,8 @@ public final class PrayerAlarm extends BroadcastReceiver {
     static List<Event> events(Context c,Snapshot s){
         SharedPreferences p=Snapshot.prefs(c);boolean start=p.getBoolean("start",false),before=p.getBoolean("before",false),end=p.getBoolean("end",false);int lead=Math.max(1,Math.min(60,p.getInt("lead",10)));
         boolean refresh=NativeWidget.any(c)||p.getBoolean("status",false);
-        ArrayList<Event> es=new ArrayList<>();for(int k=0;k<s.windows.length();k++){JSONObject w=s.windows.optJSONObject(k);if(w==null)continue;long a=w.optLong("start"),b=w.optLong("end");int i=w.optInt("i");if(a>0){if(start)es.add(new Event(a,i,"start"));else if(refresh)es.add(new Event(a,i,"refresh"));}if(b>a){if(before&&b-lead*60000L>=a)es.add(new Event(b-lead*60000L,i,"before"));if(end)es.add(new Event(b,i,"end"));}}
+        ArrayList<Event> es=new ArrayList<>();for(int k=0;k<s.windows.length();k++){JSONObject w=s.windows.optJSONObject(k);if(w==null)continue;long a=w.optLong("start"),b=w.optLong("end");int i=w.optInt("i");if(a>0){if(start)es.add(new Event(a,i,"start"));else if(refresh)es.add(new Event(a,i,"refresh"));}if(b>a){if(before&&b-lead*60000L>=a)es.add(new Event(b-lead*60000L,i,"before"));if(end)es.add(new Event(b,i,"end"));else if(refresh)es.add(new Event(b,i,"refresh"));}}
+        if(refresh){long midnight=java.time.LocalDate.now(java.time.ZoneId.of(s.zone)).plusDays(1).atStartOfDay(java.time.ZoneId.of(s.zone)).toInstant().toEpochMilli();es.add(new Event(midnight,-1,"refresh"));}
         es.sort(Comparator.comparingLong(e->e.ms));return es;
     }
     static void schedule(Context c){

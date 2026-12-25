@@ -19,17 +19,19 @@ public final class MainActivity extends Activity {
     private static final int REQ_NOTIFICATION=41,REQ_LOCATION=42;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private WebView web;
-    private String route="home",syncScript="",nativeUiScript="";
-    private boolean foreground=false,busy=false,loaded=false,settingsShowing=false;
+    private String route="home",syncScript="",nativeUiScript="",nativeRouteScript="";
+    private boolean foreground=false,busy=false,loaded=false,settingsShowing=false,routeDispatching=false;
+    private int routeAttempts=0;
     private String geoOrigin;private GeolocationPermissions.Callback geoCallback;
     private final Runnable ticker=new Runnable(){public void run(){if(!foreground)return;sync();handler.postDelayed(this,30000);}};
     @Override public void onCreate(Bundle b){
-        super.onCreate(b);NativeNotifications.channels(this);route=acceptedRoute(getIntent().getStringExtra("route"));
-        syncScript=asset("sync.js");nativeUiScript=asset("native-ui.js");
+        super.onCreate(b);NativeNotifications.channels(this);route=intentRoute(getIntent());
+        syncScript=asset("sync.js");nativeUiScript=asset("native-ui.js");nativeRouteScript=asset("native-route.js");
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff052e29);
-        root.setOnApplyWindowInsetsListener((v,insets)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets a=insets.getInsets(WindowInsets.Type.systemBars());v.setPadding(a.left,a.top,a.right,a.bottom);}else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
-        web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,-1));setContentView(root);
-        WebSettings ws=web.getSettings();ws.setJavaScriptEnabled(true);ws.setDomStorageEnabled(true);ws.setAllowFileAccess(false);ws.setAllowContentAccess(false);ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);ws.setGeolocationEnabled(true);ws.setSafeBrowsingEnabled(true);ws.setJavaScriptCanOpenWindowsAutomatically(false);ws.setSupportMultipleWindows(false);
+        root.setOnApplyWindowInsetsListener((v,insets)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets a=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());android.graphics.Insets ime=insets.getInsets(WindowInsets.Type.ime());v.setPadding(a.left,a.top,a.right,Math.max(a.bottom,ime.bottom));}else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return Build.VERSION.SDK_INT>=30?WindowInsets.CONSUMED:insets.consumeSystemWindowInsets();});
+        web=new WebView(this);web.setBackgroundColor(0xffF8F6EF);web.setOverScrollMode(View.OVER_SCROLL_NEVER);root.addView(web,new LinearLayout.LayoutParams(-1,-1));setContentView(root);
+        WebSettings ws=web.getSettings();ws.setJavaScriptEnabled(true);ws.setUseWideViewPort(true);ws.setLoadWithOverviewMode(false);ws.setBuiltInZoomControls(false);ws.setDisplayZoomControls(false);ws.setTextZoom(100);ws.setDomStorageEnabled(true);ws.setAllowFileAccess(false);ws.setAllowContentAccess(false);ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);ws.setGeolocationEnabled(true);ws.setSafeBrowsingEnabled(true);ws.setJavaScriptCanOpenWindowsAutomatically(false);ws.setSupportMultipleWindows(false);
         // No JavascriptInterface is exposed. Pull a narrow JSON snapshot only from the exact first-party HTTPS origin.
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(!r.isForMainFrame())return false;Uri u=r.getUrl();if(trusted(u)&&NATIVE_NOTIFICATIONS.equals(u.getEncodedPath())){
@@ -49,14 +51,26 @@ public final class MainActivity extends Activity {
     private String asset(String name){try(InputStream in=getAssets().open(name);ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] a=new byte[4096];int n;while((n=in.read(a))!=-1)out.write(a,0,n);return out.toString("UTF-8");}catch(Exception e){return "";}}
     private void installNativeUi(){if(loaded&&web!=null&&!nativeUiScript.isEmpty()&&web.getUrl()!=null&&trusted(Uri.parse(web.getUrl())))web.evaluateJavascript(nativeUiScript,null);}
     static boolean trusted(Uri u){return u!=null&&"https".equals(u.getScheme())&&"app.ghazalikhazana.com".equals(u.getHost())&&(u.getPort()==-1||u.getPort()==443)&&u.getUserInfo()==null;}
-    static String acceptedRoute(String r){return Arrays.asList("home","weather","prayer","qibla","calendar","health","foods","settings").contains(r==null?"":r)?r:"home";}
-    private void dispatchRoute(){if(!loaded||!trusted(Uri.parse(web.getUrl())))return;String r=route;route=null;if(r==null)return;if(r.equals("settings")){settings();return;}String js=Arrays.asList("weather","prayer","qibla","calendar").contains(r)?"typeof gkHomeOpenUtility==='function'&&gkHomeOpenUtility("+JSONObject.quote(r)+")":"typeof go==='function'&&go("+JSONObject.quote(r.equals("foods")?"modern":r.equals("home")?"home":"health")+")";web.evaluateJavascript(js,null);}
-    @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);route=acceptedRoute(i.getStringExtra("route"));dispatchRoute();}
-    @Override protected void onResume(){super.onResume();foreground=true;handler.removeCallbacks(ticker);handler.post(ticker);PrayerAlarm.schedule(this);NativeNotifications.status(this);}
+    private String intentRoute(Intent intent){String r=acceptedRoute(intent.getStringExtra("route"));if("refresh-location".equals(r)&&!NativeWidget.locationActionToken(this).equals(intent.getStringExtra("location_action_token")))return "home";return r;}
+    static String acceptedRoute(String r){return Arrays.asList("home","weather","prayer","qibla","calendar","health","foods","settings","refresh-location").contains(r==null?"":r)?r:"home";}
+    private void dispatchRoute(){
+        if(!foreground||!loaded||routeDispatching||web==null||web.getUrl()==null||!trusted(Uri.parse(web.getUrl())))return;
+        String r=route;if(r==null)return;if(r.equals("settings")){route=null;settings();return;}
+        if(nativeRouteScript.isEmpty())return;
+        routeDispatching=true;
+        web.evaluateJavascript(nativeRouteScript.replace("NATIVE_ROUTE",JSONObject.quote(r)),result->{
+            routeDispatching=false;
+            if("true".equals(result)&&r.equals(route)){route=null;routeAttempts=0;}
+            else if(r.equals(route)&&foreground&&loaded){if(++routeAttempts==8){web.loadUrl(APP);}else if(routeAttempts<16)handler.postDelayed(()->{if(r.equals(route))dispatchRoute();},500);else{route=null;routeAttempts=0;}}
+            if(route!=null&&!r.equals(route))dispatchRoute();
+        });
+    }
+    @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);routeAttempts=0;route=intentRoute(i);dispatchRoute();}
+    @Override protected void onResume(){super.onResume();foreground=true;dispatchRoute();handler.removeCallbacks(ticker);handler.post(ticker);PrayerAlarm.schedule(this);NativeNotifications.status(this);}
     @Override protected void onPause(){foreground=false;handler.removeCallbacks(ticker);super.onPause();}
     @Override public void onDestroy(){handler.removeCallbacksAndMessages(null);if(web!=null)web.destroy();super.onDestroy();}
     private void sync(){
-        installNativeUi();
+        dispatchRoute();installNativeUi();
         if(!foreground||busy||!loaded||syncScript.isEmpty()||web==null||!trusted(Uri.parse(web.getUrl())))return;busy=true;
         String prev=new Snapshot(this).data.optString("key","");String js=syncScript.replace("PREVIOUS_KEY",JSONObject.quote(prev));web.evaluateJavascript(js,value->{busy=false;if(!foreground||!trusted(Uri.parse(web.getUrl()))||value==null||value.equals("null"))return;try{Object v=new JSONTokener(value).nextValue();if(!(v instanceof String))return;JSONObject obj=new JSONObject((String)v);if(Snapshot.save(this,obj)){NativeWidget.refresh(this);PrayerAlarm.schedule(this);NativeNotifications.status(this);WeatherJob.consider(this);}}catch(Exception ignored){}});
     }
@@ -73,8 +87,8 @@ public final class MainActivity extends Activity {
         addSwitch(panel,s.l("د لمانځه د وخت پای خبرتیا","اعلان پایان وقت نماز","نماز کے وقت کے اختتام کی اطلاع","Prayer end alert"),"end",pref);
         panel.addView(button(s.l("د اذان غږ انتخاب او اورېدل","انتخاب و شنیدن صدای اذان","اذان کی آواز منتخب کریں اور سنیں","Select and preview adhan"),()->adhanSettings(panel)));
         if(!NativeNotifications.allowed(this))panel.addView(button(s.l("د خبرتیا اجازه","اجازه اعلان","اطلاع کی اجازت","Allow notifications"),()->requestNotice()));
-        if(Build.VERSION.SDK_INT>=31&&!PrayerAlarm.exact(this))panel.addView(button("د دقیق وخت اجازه",()->{try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(Exception e){Toast.makeText(this,"د اجازې تنظیمات خلاص کړئ",Toast.LENGTH_SHORT).show();}}));
-        panel.addView(button("معلومات همدا اوس تازه کړئ",()->{sync();Toast.makeText(this,"د اپ معلومات تازه کېږي",Toast.LENGTH_SHORT).show();}));
+        if(Build.VERSION.SDK_INT>=31&&!PrayerAlarm.exact(this))panel.addView(button(s.l("د دقیق وخت اجازه","اجازه زمان دقیق","درست وقت کی اجازت","Allow exact alarms"),()->{try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(Exception e){Toast.makeText(this,"د اجازې تنظیمات خلاص کړئ",Toast.LENGTH_SHORT).show();}}));
+        
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(s.l("خبرتیاوې او اذان","اعلان‌ها و اذان","اطلاعات اور اذان","Notifications & adhan")).setView(scroll).setPositiveButton(s.l("سمه ده","تأیید","ٹھیک ہے","Done"),(d,w)->{}).create();dialog.setOnDismissListener(d->settingsShowing=false);dialog.show();
     }
     private void addLeadTime(LinearLayout panel,Snapshot s,SharedPreferences pref){
@@ -109,5 +123,8 @@ public final class MainActivity extends Activity {
     private void addSwitch(LinearLayout panel,String label,String key,SharedPreferences prefs){Switch s=new Switch(this);s.setTag(key);s.setText(label);s.setChecked(prefs.getBoolean(key,false));s.setPadding(0,dp(7),0,dp(7));panel.addView(s);s.setOnCheckedChangeListener((v,checked)->{prefs.edit().putBoolean(key,checked).apply();if(checked)requestNotice();NativeNotifications.status(this);PrayerAlarm.schedule(this);WeatherJob.consider(this);});}
     private void requestNotice(){if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQ_NOTIFICATION);else NativeNotifications.status(this);}
     @Override public void onRequestPermissionsResult(int req,String[] ps,int[] results){super.onRequestPermissionsResult(req,ps,results);if(req==REQ_NOTIFICATION){NativeNotifications.status(this);PrayerAlarm.schedule(this);}else if(req==REQ_LOCATION&&geoCallback!=null){boolean allow=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED;geoCallback.invoke(geoOrigin,allow,false);geoCallback=null;geoOrigin=null;}}
-    @Override public void onBackPressed(){if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}
+    @Override public void onBackPressed(){
+        if(web!=null&&web.getUrl()!=null&&trusted(Uri.parse(web.getUrl())))web.evaluateJavascript("typeof goBack==='function'&&goBack()",r->{if(!"true".equals(r)){if(web.canGoBack())web.goBack();else finish();}});
+        else if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();
+    }
 }
