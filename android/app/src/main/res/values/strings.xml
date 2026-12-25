@@ -1,0 +1,18 @@
+<resources>
+<string name="app_name">غزالي خزانه</string>
+<string name="widget_home">غزالي · کورنی کارت</string>
+<string name="widget_weather">غزالي · موسم</string>
+<string name="widget_prayer">غزالي · د لمانځه وختونه</string>
+<string name="widget_calendar">غزالي · جنتري</string>
+<string name="widget_round">غزالي · ګرد ساعت</string>
+<string name="widget_classic">غزالي · کلاسیک ساعت</string>
+<string name="widget_digital">غزالي · ډیجیټل ساعت</string>
+<string name="empty">—</string>
+<string name="calendar">جنتري</string>
+<string name="qibla">قبله</string>
+<string name="health">پاملرنه</string>
+<string name="foods">بوټي او خواړه</string>
+<string name="next_prayer">راتلونکی لمونځ</string>
+<string name="sample_location">کندهار</string>
+<string name="open_to_sync">اپ خلاص کړئ</string>
+</resources>
