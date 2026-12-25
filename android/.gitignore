@@ -5,3 +5,6 @@ local.properties
 *.jks
 *.apk
 *.aab
+
+# User-supplied recordings are bundled for private test only; public redistribution requires permission.
+app/src/main/res/raw/adhan_*.m4a

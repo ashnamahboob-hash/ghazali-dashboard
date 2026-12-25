@@ -26,8 +26,8 @@ public final class PrayerAlarm extends BroadcastReceiver {
         if(!ACTION.equals(intent.getAction()))return;long t=intent.getLongExtra("ms",0),now=System.currentTimeMillis();Snapshot s=new Snapshot(c);
         // Never announce a stale event that no longer belongs to the chosen location/schedule.
         if(t>0&&now>=t-1500&&now-t<=20*60000L){
-            ArrayList<String> labels=new ArrayList<>();for(Event e:events(c,s)){if(e.ms!=t||e.type.equals("refresh"))continue;String label=e.type.equals("start")?s.l("وخت داخل سو","وقت نماز رسید","نماز کا وقت","Prayer time"):e.type.equals("before")?s.l("تر پای لږ وخت","نزدیک پایان وقت","وقت ختم ہونے والا ہے","Prayer ending soon"):s.l("وخت پای ته ورسېد","وقت پایان یافت","وقت ختم ہو گیا","Prayer time ended");labels.add(s.prayer(e.i)+" · "+label);}
-            String key=s.data.optString("key")+":"+t;if(!labels.isEmpty()&&!key.equals(Snapshot.prefs(c).getString("last_notification",""))&&NativeNotifications.allowed(c)){Snapshot.prefs(c).edit().putString("last_notification",key).apply();NativeNotifications.prayer(c,t,String.join(" · ",labels));}
+            int startPrayer=-1;ArrayList<String> labels=new ArrayList<>();for(Event e:events(c,s)){if(e.ms!=t||e.type.equals("refresh"))continue;if(e.type.equals("start"))startPrayer=e.i;String label=e.type.equals("start")?s.l("وخت داخل سو","وقت نماز رسید","نماز کا وقت","Prayer time"):e.type.equals("before")?s.l("تر پای لږ وخت","نزدیک پایان وقت","وقت ختم ہونے والا ہے","Prayer ending soon"):s.l("وخت پای ته ورسېد","وقت پایان یافت","وقت ختم ہو گیا","Prayer time ended");labels.add(s.prayer(e.i)+" · "+label);}
+            String key=s.data.optString("key")+":"+t;if(!labels.isEmpty()&&!key.equals(Snapshot.prefs(c).getString("last_notification",""))&&NativeNotifications.allowed(c)){Snapshot.prefs(c).edit().putString("last_notification",key).apply();String title=String.join(" · ",labels);boolean playing=startPrayer>=0&&now-t<=120000L&&AdhanService.start(c,AdhanService.selected(c,startPrayer),t,title,false);if(!playing)NativeNotifications.prayer(c,t,title);}
         }
         NativeWidget.refresh(c);NativeNotifications.status(c);schedule(c);
     }

@@ -1,16 +1,20 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <application android:label="@string/app_name" android:icon="@drawable/ghazali_logo" android:theme="@style/AppTheme" android:supportsRtl="true" android:allowBackup="false" android:usesCleartextTraffic="false">
+    <application android:label="@string/app_name" android:icon="@mipmap/ghazali_launcher" android:roundIcon="@mipmap/ghazali_launcher" android:theme="@style/AppTheme" android:supportsRtl="true" android:allowBackup="false" android:usesCleartextTraffic="false">
         <activity android:name="com.ghazalikhazana.android.MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
+        <activity android:name="com.ghazalikhazana.android.WidgetConfigureActivity" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter></activity>
         <receiver android:name="com.ghazalikhazana.android.HomeWidget" android:exported="false" android:label="@string/widget_home"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_home"/></receiver>
         <receiver android:name="com.ghazalikhazana.android.WeatherWidget" android:exported="false" android:label="@string/widget_weather"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_weather"/></receiver>
         <receiver android:name="com.ghazalikhazana.android.PrayerWidget" android:exported="false" android:label="@string/widget_prayer"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer"/></receiver>
@@ -20,6 +24,7 @@
         <receiver android:name="com.ghazalikhazana.android.DigitalClockWidget" android:exported="false" android:label="@string/widget_digital"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_digital"/></receiver>
         <receiver android:name="com.ghazalikhazana.android.PrayerAlarm" android:exported="false"/>
         <receiver android:name="com.ghazalikhazana.android.SystemEvents" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/></intent-filter></receiver>
+        <service android:name="com.ghazalikhazana.android.AdhanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
         <service android:name="com.ghazalikhazana.android.WeatherJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
     </application>
 </manifest>
