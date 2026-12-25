@@ -27,13 +27,22 @@ final class Snapshot {
             JSONArray accepted=new JSONArray(); long now=System.currentTimeMillis(),max=now+100L*86400000L;
             for(int i=0;i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(r==null)continue;int id=r.optInt("i",-1);long start=r.optLong("start",0),end=r.optLong("end",0);if(!Arrays.asList(0,2,3,4,5).contains(id)||start<now-3L*86400000L||start>max)continue;
                 JSONObject o=new JSONObject();o.put("i",id);o.put("start",start);if(end>start&&end<=max+86400000L)o.put("end",end);accepted.put(o);}
-            JSONObject d=new JSONObject();d.put("v",1);d.put("city",city);d.put("zone",zone);d.put("lang",lang);d.put("key",key);d.put("clock12",n.optBoolean("clock12"));d.put("windows",accepted);d.put("sync",now);
+            JSONObject d=new JSONObject();d.put("v",1);d.put("city",city);d.put("zone",zone);d.put("lang",lang);d.put("key",key);d.put("clock12",n.optBoolean("clock12"));d.put("windows",accepted);d.put("sync",now);d.put("seasonTitle",clean(n.optString("seasonTitle",old.data.optString("seasonTitle","")),60));
+            JSONArray sun=n.optJSONArray("solar");if(sun==null&&key.equals(old.data.optString("key")))sun=old.data.optJSONArray("solar");
+            if(sun!=null&&sun.length()<=100){JSONArray acceptedSolar=new JSONArray();for(int i=0;i<sun.length();i++){JSONObject r=sun.optJSONObject(i);if(r==null)continue;long rise=r.optLong("rise"),set=r.optLong("set");if(rise>=now-3L*86400000L&&set>rise&&set-rise<=24*3600000L&&set<=max+86400000L)acceptedSolar.put(new JSONObject().put("rise",rise).put("set",set));}d.put("solar",acceptedSolar);}
             String url=n.optString("weatherUrl");if(url.matches("^https://app\\.ghazalikhazana\\.com/v1/weather\\?(city=[a-z0-9_%.-]{1,90}|lat=-?[0-9]{1,2}(\\.[0-9]{1,2})?&lon=-?[0-9]{1,3}(\\.[0-9]{1,2})?)$"))d.put("weatherUrl",url);
             String temp=clean(n.optString("temp"),12),kind=clean(n.optString("kind"),20);long observed=n.optLong("weatherTime",0),saved=n.optLong("weatherSaved",0);
             if(temp.matches("[-+]?\\d{1,3}°C")&&observed>now-90*60000L&&observed<now+90*60000L&&saved>now-12*3600000L){d.put("temp",temp);d.put("kind",kind);d.put("weatherTime",observed);d.put("weatherSaved",saved);}
             else if(d.optString("weatherUrl").equals(old.data.optString("weatherUrl"))){for(String k:new String[]{"temp","kind","weatherTime","weatherSaved"})if(old.data.has(k))d.put(k,old.data.get(k));}
             prefs(c).edit().putString("snapshot",d.toString()).apply();return true;
         }catch(Exception e){return false;}
+    }
+    boolean isNight(){
+        long now=System.currentTimeMillis();ZoneId z=ZoneId.of(zone);LocalDate date=Instant.ofEpochMilli(now).atZone(z).toLocalDate();
+        JSONArray sun=data.optJSONArray("solar");
+        if(sun!=null)for(int j=0;j<sun.length();j++){JSONObject r=sun.optJSONObject(j);if(r==null)continue;long a=r.optLong("rise"),b=r.optLong("set");if(a>0&&b>a&&Instant.ofEpochMilli(a).atZone(z).toLocalDate().equals(date))return now<a||now>=b;}
+        JSONObject fajr=today(0),maghrib=today(4);if(fajr!=null&&maghrib!=null){long a=fajr.optLong("end"),b=maghrib.optLong("start");if(a>0&&b>a)return now<a||now>=b;}
+        return kind().equals("night")||kind().equals("partly-night");
     }
     boolean weatherAvailable(){long t=data.optLong("weatherTime"),saved=data.optLong("weatherSaved"),now=System.currentTimeMillis();return data.has("temp")&&Math.abs(t-now)<=90*60000L&&now-saved<=12*3600000L;}
     String temp(){return weatherAvailable()?data.optString("temp"):"—";}

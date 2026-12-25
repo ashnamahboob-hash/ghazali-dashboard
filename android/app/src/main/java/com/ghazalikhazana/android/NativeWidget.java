@@ -25,23 +25,91 @@ abstract class NativeWidget extends AppWidgetProvider {
     static void clock(Context c,RemoteViews v,Snapshot s,int id,String type){v.setString(R.id.clock,"setTimeZone",widgetZone(c,s,id,type));String format=widgetFormat(c,s,id);v.setCharSequence(R.id.clock,"setFormat12Hour",format);v.setCharSequence(R.id.clock,"setFormat24Hour",format);}
     @Override public void onDeleted(Context c,int[] ids){android.content.SharedPreferences.Editor e=Snapshot.prefs(c).edit();for(int id:ids)e.remove("widget_format_"+id).remove("widget_device_zone_"+id);e.apply();}
 
+    static int chooseLayout(AppWidgetManager m,int id,String type){
+        android.os.Bundle o=m.getAppWidgetOptions(id);
+        int h=o==null?0:o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,0);
+        int w=o==null?0:o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,0);
+        boolean compactHome=(h>0&&h<268)||(w>0&&w<270);
+        switch(type){
+            case "home":return compactHome?R.layout.widget_home_compact:R.layout.widget_home;
+            case "weather":return (h>0&&h<140)||(w>0&&w<128)?R.layout.widget_weather_compact:R.layout.widget_weather;
+            case "prayer":return h>0&&h<145?R.layout.widget_prayer_compact:R.layout.widget_prayer;
+            case "calendar":return h>0&&h<152?R.layout.widget_calendar_compact:R.layout.widget_calendar;
+            case "round":return R.layout.widget_round;
+            case "classic":return R.layout.widget_classic;
+            case "digital":return R.layout.widget_digital;
+            default:return R.layout.widget_home;
+        }
+    }
+    static int weatherArt(Snapshot s){
+        switch(s.kind()){
+            case "sun":return s.isNight()?R.drawable.w_icon_night:R.drawable.w_icon_sun;
+            case "night":return s.isNight()?R.drawable.w_icon_night:R.drawable.w_icon_sun;
+            case "partly":case "partly-night":return s.isNight()?R.drawable.w_icon_partly_night:R.drawable.w_icon_partly;
+            case "cloud":return R.drawable.w_icon_cloud;
+            case "rain":return R.drawable.w_icon_rain;
+            case "thunder":return R.drawable.w_icon_thunder;
+            case "snow":return R.drawable.w_icon_snow;
+            default:return R.drawable.w_icon_unknown;
+        }
+    }
     static void draw(Context c,AppWidgetManager m,int id,String type){
-        Snapshot s=new Snapshot(c);JSONObject n=s.next(System.currentTimeMillis());String prayer=n==null?"—":s.prayer(n.optInt("i")),pt=n==null?"—":widgetTime(c,s,id,n.optLong("start"));
-        int layout;switch(type){case "weather":layout=R.layout.widget_weather;break;case "prayer":layout=R.layout.widget_prayer;break;case "calendar":layout=R.layout.widget_calendar;break;case "round":layout=R.layout.widget_round;break;case "classic":layout=R.layout.widget_classic;break;case "digital":layout=R.layout.widget_digital;break;default:layout=R.layout.widget_home;}
-        RemoteViews v=new RemoteViews(c.getPackageName(),layout);v.setOnClickPendingIntent(R.id.widget_root,open(c,id,type.equals("prayer")?"prayer":type.equals("calendar")?"calendar":type.equals("weather")?"weather":"home"));
+        if(Build.VERSION.SDK_INT>=31){
+            int small=0,large=0;float lowW=0,lowH=0,highW=0,highH=0;
+            switch(type){
+                case "home":small=R.layout.widget_home_compact;large=R.layout.widget_home;lowW=220;lowH=190;highW=270;highH=268;break;
+                case "weather":small=R.layout.widget_weather_compact;large=R.layout.widget_weather;lowW=100;lowH=100;highW=128;highH=140;break;
+                case "prayer":small=R.layout.widget_prayer_compact;large=R.layout.widget_prayer;lowW=220;lowH=100;highW=245;highH=145;break;
+                case "calendar":small=R.layout.widget_calendar_compact;large=R.layout.widget_calendar;lowW=100;lowH=100;highW=128;highH=152;break;
+            }
+            if(small!=0){java.util.Map<android.util.SizeF,RemoteViews> views=new java.util.LinkedHashMap<>();views.put(new android.util.SizeF(lowW,lowH),build(c,id,type,small));views.put(new android.util.SizeF(highW,highH),build(c,id,type,large));m.updateAppWidget(id,new RemoteViews(views));return;}
+        }
+        m.updateAppWidget(id,build(c,id,type,chooseLayout(m,id,type)));
+    }
+    static RemoteViews build(Context c,int id,String type,int layout){
+        Snapshot s=new Snapshot(c);JSONObject n=s.next(System.currentTimeMillis());
+        boolean compact=layout==R.layout.widget_home_compact||layout==R.layout.widget_prayer_compact;
+        String prayer=n==null?"—":(compact?s.shortPrayer(n.optInt("i")):s.prayer(n.optInt("i"))),pt=n==null?"—":widgetTime(c,s,id,n.optLong("start"));
+        if(n!=null&&java.time.Instant.ofEpochMilli(n.optLong("start")).atZone(java.time.ZoneId.of(s.zone)).toLocalDate().isAfter(java.time.LocalDate.now(java.time.ZoneId.of(s.zone))))prayer+=" · "+s.l("سبا","فردا","کل","Tomorrow");
+        RemoteViews v=new RemoteViews(c.getPackageName(),layout);
+        v.setInt(R.id.widget_root,"setLayoutDirection",s.lang.equals("en")?android.view.View.LAYOUT_DIRECTION_LTR:android.view.View.LAYOUT_DIRECTION_RTL);
+        v.setOnClickPendingIntent(R.id.widget_root,open(c,id,type.equals("prayer")?"prayer":type.equals("calendar")?"calendar":type.equals("weather")?"weather":"home"));
         if(type.equals("home")||type.equals("weather")){
-            put(v,R.id.city,s.displayCity());put(v,R.id.temperature,s.temp());put(v,R.id.weather_icon,s.weatherIcon());put(v,R.id.condition,s.weatherText());clock(c,v,s,id,type);
+            put(v,R.id.city,s.displayCity());put(v,R.id.temperature,s.temp());put(v,R.id.condition,s.weatherText());clock(c,v,s,id,type);
+            v.setImageViewResource(R.id.weather_icon,weatherArt(s));
+            v.setImageViewResource(R.id.widget_shade,s.isNight()?R.drawable.widget_overlay_night:R.drawable.widget_overlay);
+            put(v,R.id.date,s.dayName()+" · "+NativeDates.date(s,"persian"));
+            v.setOnClickPendingIntent(R.id.date,open(c,id,"calendar"));
         }
         if(type.equals("home")){
-            put(v,R.id.date,s.dayName());put(v,R.id.next_title,s.l("راتلونکی لمونځ","نماز بعدی","اگلی نماز","Next prayer"));put(v,R.id.prayer_name,prayer);put(v,R.id.prayer_time,pt);
-            int[] views={R.id.shortcut_calendar,R.id.shortcut_qibla,R.id.shortcut_health,R.id.shortcut_foods};String[] routes={"calendar","qibla","health","foods"};String[] labels={s.l("جنتري","تقویم","تقویم","Calendar"),s.l("قبله","قبله","قبلہ","Qibla"),s.l("پاملرنه","مراقبت","صحت","Care"),s.l("بوټي او خواړه","گیاه و غذا","پودے اور غذا","Plants")};for(int j=0;j<views.length;j++){put(v,views[j],labels[j]);v.setOnClickPendingIntent(views[j],open(c,id,routes[j]));}
-            v.setOnClickPendingIntent(R.id.temperature,open(c,id,"weather"));v.setOnClickPendingIntent(R.id.prayer_time,open(c,id,"prayer"));
+            put(v,R.id.next_title,s.l("د راتلونکي لمانځه وخت","وقت نماز بعدی","اگلی نماز کا وقت","Next prayer"));
+            put(v,R.id.prayer_name,prayer);put(v,R.id.prayer_time,pt);
+            int[] views={R.id.shortcut_calendar,R.id.shortcut_qibla,R.id.shortcut_health,R.id.shortcut_foods};
+            int[] labelViews={R.id.shortcut_calendar_label,R.id.shortcut_qibla_label,R.id.shortcut_health_label,R.id.shortcut_foods_label};
+            String[] routes={"calendar","qibla","health","foods"};
+            String season=s.data.optString("seasonTitle","");if(season.isEmpty())season=s.l("پاملرنه","مراقبت","صحت","Care");
+            String[] labels={s.l("جنتري","تقویم","تقویم","Calendar"),s.l("قبله","قبله","قبلہ","Qibla"),season,s.l("بوټي او خواړه","گیاه و غذا","پودے اور غذا","Plants & Foods")};
+            for(int j=0;j<views.length;j++){put(v,labelViews[j],labels[j]);v.setOnClickPendingIntent(views[j],open(c,id,routes[j]));}
+            v.setOnClickPendingIntent(R.id.weather_panel,open(c,id,"weather"));
+            v.setOnClickPendingIntent(R.id.location_icon,open(c,id,"weather"));
+            v.setOnClickPendingIntent(R.id.city,open(c,id,"weather"));
+            v.setOnClickPendingIntent(R.id.prayer_panel,open(c,id,"prayer"));
         }
-        if(type.equals("prayer")){put(v,R.id.next_title,s.l("راتلونکی لمونځ","نماز بعدی","اگلی نماز","Next prayer"));put(v,R.id.prayer_name,prayer);put(v,R.id.prayer_time,pt);put(v,R.id.city,s.displayCity());int[] lids={R.id.p_label_0,R.id.p_label_1,R.id.p_label_2,R.id.p_label_3,R.id.p_label_4},tids={R.id.p_time_0,R.id.p_time_1,R.id.p_time_2,R.id.p_time_3,R.id.p_time_4},prays={0,2,3,4,5};for(int j=0;j<5;j++){JSONObject x=s.today(prays[j]);put(v,lids[j],s.shortPrayer(prays[j]));put(v,tids[j],x==null?"—":widgetTime(c,s,id,x.optLong("start")));}}
-        if(type.equals("calendar")){put(v,R.id.date,s.dayName());put(v,R.id.solar,NativeDates.date(s,"persian"));put(v,R.id.lunar,NativeDates.date(s,"islamic-civil"));put(v,R.id.gregory,NativeDates.date(s,"gregorian"));}
+        if(type.equals("prayer")){
+            put(v,R.id.next_title,s.l("راتلونکی لمونځ","نماز بعدی","اگلی نماز","Next prayer"));put(v,R.id.prayer_name,prayer);put(v,R.id.prayer_time,pt);put(v,R.id.city,s.displayCity());
+            int[] lids={R.id.p_label_0,R.id.p_label_1,R.id.p_label_2,R.id.p_label_3,R.id.p_label_4},tids={R.id.p_time_0,R.id.p_time_1,R.id.p_time_2,R.id.p_time_3,R.id.p_time_4},cells={R.id.prayer_cell_0,R.id.prayer_cell_1,R.id.prayer_cell_2,R.id.prayer_cell_3,R.id.prayer_cell_4},prays={0,2,3,4,5};
+            for(int j=0;j<5;j++){JSONObject x=s.today(prays[j]);put(v,lids[j],s.shortPrayer(prays[j]));String cell=x==null?"—":widgetTime(c,s,id,x.optLong("start"));if(cell.endsWith(" AM")||cell.endsWith(" PM"))cell=cell.substring(0,cell.length()-3)+"\n"+cell.substring(cell.length()-2);put(v,tids[j],cell);v.setOnClickPendingIntent(cells[j],open(c,id,"prayer"));}
+        }
+        if(type.equals("calendar")){
+            put(v,R.id.date,s.dayName());
+            put(v,R.id.solar_label,s.l("هجري شمسي","هجری شمسی","ہجری شمسی","Solar Hijri"));
+            put(v,R.id.lunar_label,s.l("هجري قمري","هجری قمری","ہجری قمری","Hijri"));
+            put(v,R.id.gregory_label,s.l("میلادي","میلادی","عیسوی","Gregorian"));
+            put(v,R.id.solar,NativeDates.date(s,"persian"));put(v,R.id.lunar,NativeDates.date(s,"islamic-civil"));put(v,R.id.gregory,NativeDates.date(s,"gregorian"));
+        }
         if(type.equals("round")){if(Build.VERSION.SDK_INT>=31)v.setString(R.id.analog,"setTimeZone",widgetZone(c,s,id,type));v.setContentDescription(R.id.analog,Build.VERSION.SDK_INT>=31?s.displayCity():s.l("د موبایل وخت","زمان دستگاه","فون کا وقت","Device time"));}
         if(type.equals("classic")){clock(c,v,s,id,type);if(Build.VERSION.SDK_INT>=31){v.setString(R.id.analog,"setTimeZone",widgetZone(c,s,id,type));put(v,R.id.analog_zone,widgetZone(c,s,id,type).equals(s.zone)?s.displayCity():s.l("د موبایل وخت","زمان دستگاه","فون کا وقت","Device time"));}else put(v,R.id.analog_zone,s.l("عقربې: د موبایل وخت","عقربه: زمان دستگاه","سوئیاں: فون کا وقت","Hands: device time"));}
         if(type.equals("digital")){clock(c,v,s,id,type);String zone=widgetZone(c,s,id,type);if(zone.equals(s.zone)){put(v,R.id.date,s.dayName()+" · "+NativeDates.date(s,"gregorian"));put(v,R.id.city,s.displayCity());}else{put(v,R.id.date,java.time.LocalDate.now(java.time.ZoneId.of(zone)).toString());put(v,R.id.city,s.l("د موبایل وخت","زمان دستگاه","فون کا وقت","Device time"));}}
-        m.updateAppWidget(id,v);
+        return v;
     }
 }
