@@ -16,13 +16,18 @@ import java.util.*;
 public final class MainActivity extends Activity {
     private static final String APP="https://app.ghazalikhazana.com/app";
     private static final String NATIVE_NOTIFICATIONS="/__native/notifications";
-    private static final int REQ_NOTIFICATION=41,REQ_LOCATION=42;
+    private static final int REQ_NOTIFICATION=41,REQ_LOCATION=42,REQ_CAMERA=43,REQ_IMAGE=44;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private WebView web;
     private String route="home",syncScript="",nativeUiScript="",nativeRouteScript="";
     private boolean foreground=false,busy=false,loaded=false,settingsShowing=false,routeDispatching=false;
     private int routeAttempts=0;
     private String geoOrigin;private GeolocationPermissions.Callback geoCallback;
+    private PermissionRequest cameraRequest;
+    private ValueCallback<Uri[]> imageCallback;
+    private Uri pendingCameraPhoto;
+    private File pendingCameraFile;
+    private final java.util.Set<File> captureFiles=new HashSet<>();
     private final Runnable ticker=new Runnable(){public void run(){if(!foreground)return;sync();handler.postDelayed(this,30000);}};
     @Override public void onCreate(Bundle b){
         super.onCreate(b);NativeNotifications.channels(this);route=intentRoute(getIntent());
@@ -41,12 +46,69 @@ public final class MainActivity extends Activity {
             @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){loaded=false;}
             @Override public void onPageFinished(WebView v,String url){if(trusted(Uri.parse(url))){loaded=true;dispatchRoute();installNativeUi();handler.postDelayed(()->{installNativeUi();sync();},1500);}}
         });
-        web.setWebChromeClient(new WebChromeClient(){@Override public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback callback){
+        web.setWebChromeClient(new WebChromeClient(){
+            @Override public void onPermissionRequest(PermissionRequest request){runOnUiThread(()->handleCameraRequest(request));}
+            @Override public void onPermissionRequestCanceled(PermissionRequest request){if(cameraRequest==request)cameraRequest=null;}
+            @Override public boolean onShowFileChooser(WebView w,ValueCallback<Uri[]> callback,FileChooserParams params){return chooseImage(w,callback,params);}
+            @Override public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback callback){
             if(!trusted(Uri.parse(origin))){callback.invoke(origin,false,false);return;}
             if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED){callback.invoke(origin,true,false);return;}
             geoOrigin=origin;geoCallback=callback;requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},REQ_LOCATION);
         }});
         web.loadUrl(APP);root.requestApplyInsets();
+    }
+    private boolean trustedPage(){return web!=null&&web.getUrl()!=null&&trusted(Uri.parse(web.getUrl()));}
+    private void denyCamera(PermissionRequest r){try{r.deny();}catch(IllegalStateException ignored){}}
+    private void grantCamera(PermissionRequest r){try{r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});}catch(IllegalStateException ignored){}}
+    private void handleCameraRequest(PermissionRequest request){
+        if(!foreground||!trustedPage()||!trusted(request.getOrigin())||!Arrays.equals(request.getResources(),new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE})){denyCamera(request);return;}
+        web.evaluateJavascript("typeof view==='string'&&view==='id'&&!document.hidden",result->{
+            if(!"true".equals(result)||!foreground||!trustedPage()){denyCamera(request);return;}
+            if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED){grantCamera(request);return;}
+            if(cameraRequest!=null){denyCamera(cameraRequest);cameraRequest=null;}
+            cameraRequest=request;requestPermissions(new String[]{Manifest.permission.CAMERA},REQ_CAMERA);
+        });
+    }
+    private void cancelImage(){if(imageCallback!=null){imageCallback.onReceiveValue(null);imageCallback=null;}pendingCameraPhoto=null;pendingCameraFile=null;}
+    private boolean chooseImage(WebView w,ValueCallback<Uri[]> callback,WebChromeClient.FileChooserParams params){
+        cancelImage();
+        if(w!=web||!foreground||!trustedPage()||params.getMode()!=WebChromeClient.FileChooserParams.MODE_OPEN){callback.onReceiveValue(null);return true;}
+        boolean isImage=false;for(String type:params.getAcceptTypes())if(type!=null&&type.startsWith("image/"))isImage=true;
+        if(!isImage){callback.onReceiveValue(null);return true;}
+        imageCallback=callback;
+        Intent picker=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if(params.isCaptureEnabled()&&checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED){
+            try{
+                File dir=new File(getCacheDir(),"plant-capture");if(!dir.exists()&&!dir.mkdirs())throw new IOException();
+                pendingCameraFile=File.createTempFile("photo-",".jpg",dir);captureFiles.add(pendingCameraFile);
+                pendingCameraPhoto=Uri.parse("content://"+getPackageName()+".photo/"+pendingCameraFile.getName());
+                Intent camera=new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+                camera.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,pendingCameraPhoto);
+                camera.setClipData(ClipData.newRawUri("Plant photo",pendingCameraPhoto));
+                camera.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                startActivityForResult(camera,REQ_IMAGE);return true;
+            }catch(Exception ignored){if(pendingCameraFile!=null)pendingCameraFile.delete();pendingCameraFile=null;pendingCameraPhoto=null;}
+        }
+        try{startActivityForResult(picker,REQ_IMAGE);}catch(ActivityNotFoundException e){cancelImage();}
+        return true;
+    }
+    private boolean readableImage(Uri uri,boolean captured){
+        if(uri==null||!"content".equals(uri.getScheme())||uri.getAuthority()==null)return false;
+        if(!captured&&uri.getAuthority().startsWith(getPackageName()))return false;
+        if(captured)return uri.equals(pendingCameraPhoto)&&pendingCameraFile!=null&&pendingCameraFile.length()>0&&pendingCameraFile.length()<=25L*1024*1024;
+        try{
+            String mime=getContentResolver().getType(uri);if(mime==null||!mime.startsWith("image/"))return false;
+            try(android.content.res.AssetFileDescriptor fd=getContentResolver().openAssetFileDescriptor(uri,"r")){
+                if(fd==null)return false;long size=fd.getLength();return size<0||size<=25L*1024*1024;
+            }
+        }catch(Exception e){return false;}
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);if(requestCode!=REQ_IMAGE||imageCallback==null)return;
+        Uri uri=null;boolean captured=pendingCameraPhoto!=null;
+        if(resultCode==RESULT_OK&&trustedPage()){Uri candidate=captured?pendingCameraPhoto:data==null?null:data.getData();if(readableImage(candidate,captured))uri=candidate;}
+        if(captured){try{revokeUriPermission(pendingCameraPhoto,Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);}catch(Exception ignored){}}
+        ValueCallback<Uri[]> callback=imageCallback;imageCallback=null;pendingCameraPhoto=null;pendingCameraFile=null;callback.onReceiveValue(uri==null?null:new Uri[]{uri});
     }
     private String asset(String name){try(InputStream in=getAssets().open(name);ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] a=new byte[4096];int n;while((n=in.read(a))!=-1)out.write(a,0,n);return out.toString("UTF-8");}catch(Exception e){return "";}}
     private void installNativeUi(){if(loaded&&web!=null&&!nativeUiScript.isEmpty()&&web.getUrl()!=null&&trusted(Uri.parse(web.getUrl())))web.evaluateJavascript(nativeUiScript,null);}
@@ -66,9 +128,9 @@ public final class MainActivity extends Activity {
         });
     }
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);routeAttempts=0;route=intentRoute(i);dispatchRoute();}
-    @Override protected void onResume(){super.onResume();foreground=true;dispatchRoute();handler.removeCallbacks(ticker);handler.post(ticker);PrayerAlarm.schedule(this);NativeNotifications.status(this);}
-    @Override protected void onPause(){foreground=false;handler.removeCallbacks(ticker);super.onPause();}
-    @Override public void onDestroy(){handler.removeCallbacksAndMessages(null);if(web!=null)web.destroy();super.onDestroy();}
+    @Override protected void onResume(){super.onResume();foreground=true;if(web!=null)web.onResume();dispatchRoute();handler.removeCallbacks(ticker);handler.post(ticker);PrayerAlarm.schedule(this);NativeNotifications.status(this);}
+    @Override protected void onPause(){foreground=false;handler.removeCallbacks(ticker);if(trustedPage()){web.evaluateJavascript("(function(){const v=document.getElementById('lv');if(v&&v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;}})()",null);web.onPause();}super.onPause();}
+    @Override public void onDestroy(){handler.removeCallbacksAndMessages(null);if(cameraRequest!=null){denyCamera(cameraRequest);cameraRequest=null;}cancelImage();for(File f:captureFiles)f.delete();if(web!=null)web.destroy();super.onDestroy();}
     private void sync(){
         dispatchRoute();installNativeUi();
         if(!foreground||busy||!loaded||syncScript.isEmpty()||web==null||!trusted(Uri.parse(web.getUrl())))return;busy=true;
@@ -122,7 +184,9 @@ public final class MainActivity extends Activity {
     }
     private void addSwitch(LinearLayout panel,String label,String key,SharedPreferences prefs){Switch s=new Switch(this);s.setTag(key);s.setText(label);s.setChecked(prefs.getBoolean(key,false));s.setPadding(0,dp(7),0,dp(7));panel.addView(s);s.setOnCheckedChangeListener((v,checked)->{prefs.edit().putBoolean(key,checked).apply();if(checked)requestNotice();NativeNotifications.status(this);PrayerAlarm.schedule(this);WeatherJob.consider(this);});}
     private void requestNotice(){if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQ_NOTIFICATION);else NativeNotifications.status(this);}
-    @Override public void onRequestPermissionsResult(int req,String[] ps,int[] results){super.onRequestPermissionsResult(req,ps,results);if(req==REQ_NOTIFICATION){NativeNotifications.status(this);PrayerAlarm.schedule(this);}else if(req==REQ_LOCATION&&geoCallback!=null){boolean allow=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED;geoCallback.invoke(geoOrigin,allow,false);geoCallback=null;geoOrigin=null;}}
+    @Override public void onRequestPermissionsResult(int req,String[] ps,int[] results){super.onRequestPermissionsResult(req,ps,results);if(req==REQ_NOTIFICATION){NativeNotifications.status(this);PrayerAlarm.schedule(this);}else if(req==REQ_CAMERA&&cameraRequest!=null){PermissionRequest camera=cameraRequest;cameraRequest=null;
+        if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED&&trustedPage())web.evaluateJavascript("typeof view==='string'&&view==='id'",v->{if("true".equals(v)&&trustedPage())grantCamera(camera);else denyCamera(camera);});else denyCamera(camera);
+        }else if(req==REQ_LOCATION&&geoCallback!=null){boolean allow=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED;geoCallback.invoke(geoOrigin,allow,false);geoCallback=null;geoOrigin=null;}}
     @Override public void onBackPressed(){
         if(web!=null&&web.getUrl()!=null&&trusted(Uri.parse(web.getUrl())))web.evaluateJavascript("typeof goBack==='function'&&goBack()",r->{if(!"true".equals(r)){if(web.canGoBack())web.goBack();else finish();}});
         else if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();

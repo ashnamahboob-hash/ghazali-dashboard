@@ -24,7 +24,27 @@
     }
     return a;
   }
+  if(!document.getElementById("gkAndroidHomeLayout")){
+    const css=document.createElement("style");css.id="gkAndroidHomeLayout";css.textContent=`
+      #app .gk-native-wisdom-foot>span{white-space:nowrap;flex-shrink:0;direction:ltr;unicode-bidi:isolate}
+      @media(max-width:370px){
+        #app .gk-native-wisdom-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+        #app .gk-native-wisdom-foot>div{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important;width:100%;align-items:stretch!important}
+        #app .gk-native-wisdom-foot button{min-width:0!important;padding:7px 4px;line-height:1.35;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;align-self:stretch!important}
+        #app .gk-hn-dailyactions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.70fr);gap:5px;width:100%}
+        #app .gk-hn-dailyactions button{min-width:0;padding:6px 4px;white-space:normal;line-height:1.35;justify-content:center;min-height:36px;font-size:12px}
+        #app .gk-hn-dailytools button{min-height:32px}
+      }`;
+    document.head.append(css)
+  }
   function reconcile(){
+    const nextWisdom=root.querySelector('[data-hn-action="nextWisdom"]');
+    if(nextWisdom?.parentElement?.parentElement)nextWisdom.parentElement.parentElement.classList.add("gk-native-wisdom-foot");
+    const shareLabel={ps:"شریکول",fa:"اشتراک‌گذاری",ur:"شیئر کریں",en:"Share"}[document.documentElement.lang]||"شریکول";
+    root.querySelectorAll('[data-hn-action="shareWisdom"],[data-hn-action="sharePlant"]').forEach(button=>{
+      for(const node of button.childNodes)if(node.nodeType===3&&node.textContent.trim()&&node.textContent.trim()!==shareLabel)node.textContent=shareLabel;
+      if(button.getAttribute("aria-label")!==shareLabel)button.setAttribute("aria-label",shareLabel);
+    });
     // Keep the separate browser/PWA reminder configuration intact on disk, but
     // in the Android shell let the operating-system scheduler alone handle alerts.
     try { if(typeof gkPR==="object"&&gkPR){gkPR.start=false;gkPR.before=false;gkPR.end=false;gkPR.adhan=false;} }catch(e){}
