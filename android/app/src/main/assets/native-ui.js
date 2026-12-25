@@ -37,6 +37,16 @@
       }`;
     document.head.append(css)
   }
+  if(!window.__gkNativeGoogleClick){
+    // Account remains the real web account; only a genuine user click requests the system browser.
+    window.__gkNativeGoogleClick=true;
+    document.addEventListener("click",event=>{
+      const button=event.target.closest?.(".a2-google");
+      if(!button||!event.isTrusted||button.disabled||!root.contains(button)||typeof view!=="string"||view!=="usr"||!googleReady||accountSignedIn)return;
+      event.preventDefault();event.stopImmediatePropagation();
+      location.assign(host+"/__native/google");
+    },true);
+  }
   function reconcile(){
     const nextWisdom=root.querySelector('[data-hn-action="nextWisdom"]');
     if(nextWisdom?.parentElement?.parentElement)nextWisdom.parentElement.parentElement.classList.add("gk-native-wisdom-foot");

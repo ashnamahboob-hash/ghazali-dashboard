@@ -170,6 +170,52 @@ const redirect=(target,cookies=[])=>{const h=new Headers({Location:target,'Cache
 const result=(key,sessionCookie)=>redirect(origin+'/app?account='+key,[cookie('',0),...(sessionCookie?[sessionCookie]:[])]);
 const enabled=env=>typeof env.GOOGLE_ACCOUNT_CLIENT_ID==='string'&&/^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(env.GOOGLE_ACCOUNT_CLIENT_ID)&&!!env.GOOGLE_ACCOUNT_CLIENT_SECRET;
 const oauthValue=/^[A-Za-z0-9_-]{43}$/;
+const androidPkgs=['com.ghazalikhazana.android','com.ghazalikhazana.android.preview'];
+const androidLangs=['ps','fa','ur','en'];
+const androidCookieName='__Host-gk_google_android';
+const androidCookie=(value,age)=>androidCookieName+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
+const androidValue=v=>typeof v==='string'&&oauthValue.test(v);
+const androidDigest=async v=>b64(await crypto.subtle.digest('SHA-256',te.encode(v)));
+const androidPage=(key,ticket,pkg,lang)=>{
+ const labels={ps:['د غزالي حساب','ننوتل بشپړ سول','ننوتل بشپړ نه سول','ایپ ته ستانه سئ','د غزالي ایپ ته ستانه سئ او بیا هڅه وکړئ.'],fa:['حساب غزالی','ورود کامل شد','ورود کامل نشد','بازگشت به برنامه','به برنامه غزالی بازگردید و دوباره تلاش کنید.'],ur:['غزالی اکاؤنٹ','لاگ اِن مکمل ہوا','لاگ اِن مکمل نہیں ہوا','ایپ پر واپس جائیں','غزالی ایپ پر واپس جا کر دوبارہ کوشش کریں۔'],en:['Ghazali account','Sign-in complete','Sign-in not completed','Return to app','Return to Ghazali and try again.']};
+ const l=labels[lang]||labels.ps,ok=key==='google_ok',valid=androidValue(ticket)&&androidPkgs.includes(pkg);
+ const link=valid?'intent://signin/'+ticket+'#Intent;scheme=ghazali;package='+pkg+';end':'';
+ const html='<!doctype html><html lang="'+(androidLangs.includes(lang)?lang:'ps')+'" dir="'+(lang==='en'?'ltr':'rtl')+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+l[0]+'</title><style>body{background:#f8f6ef;color:#064e3b;font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:16px}main{max-width:420px;padding:24px;border:1px solid #d4af37;border-radius:20px;text-align:center;background:#fff}a{display:block;color:white;background:#064e3b;padding:15px;border-radius:12px;text-decoration:none;margin-top:18px}h1{font-size:24px}</style><main><h1>'+l[ok?1:2]+'</h1><p>'+ (ok?l[3]:l[4])+'</p>'+(valid?'<a href="'+link+'">'+l[3]+'</a>':'')+'</main></html>';
+ return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, private','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",'Set-Cookie':androidCookie('',0)}});
+};
+async function androidApi(request,env,{throttle,issueSession}){
+ const u=new URL(request.url);
+ if(u.origin!==origin||request.method!=='POST'||request.headers.get('Origin')!==origin)return reply({error:'not_found'},404);
+ if(!enabled(env))return reply({error:'google_unavailable'},503);
+ const b=await readBody(request);
+ const ttl=600,t=now();
+ if(u.pathname==='/v1/account/google/android/begin'){
+  if(!androidValue(b.challenge)||!androidPkgs.includes(b.package)||!androidLangs.includes(b.lang))return reply({error:'invalid_request'},400);
+  if(!await throttle(env,request,'android-google-begin','',12,900))return reply({error:'too_many_requests'},429);
+  const ticket=rnd();
+  await env.DB.batch([
+   env.DB.prepare("DELETE FROM app_android_auth WHERE ticket_hash IN (SELECT ticket_hash FROM app_android_auth WHERE expires_at<=? LIMIT 100)").bind(t),
+   env.DB.prepare("INSERT INTO app_android_auth(ticket_hash,challenge,package_name,lang,status,expires_at) VALUES (?,?,?,?,'new',?)").bind(await hash(ticket),b.challenge,b.package,b.lang,t+ttl)
+  ]);
+  return reply({ticket,expiresAt:t+ttl});
+ }
+ if(u.pathname==='/v1/account/google/android/exchange'){
+  if(!androidValue(b.ticket)||!androidValue(b.verifier))return reply({error:'invalid_request'},400);
+  if(!await throttle(env,request,'android-google-exchange','',24,900))return reply({error:'too_many_requests'},429);
+  const args=[await hash(b.ticket),await androidDigest(b.verifier),t];
+  const row=await env.DB.prepare("DELETE FROM app_android_auth WHERE ticket_hash=? AND challenge=? AND expires_at>? AND status IN ('ready','failed') RETURNING account_id,status,result").bind(...args).first();
+  if(!row){
+   const pending=await env.DB.prepare("SELECT status FROM app_android_auth WHERE ticket_hash=? AND challenge=? AND expires_at>?").bind(...args).first();
+   return pending?reply({status:'pending'},202):reply({error:'invalid_or_expired'},410);
+  }
+  if(row.status!=='ready'||!row.account_id)return reply({error:row.result||'google_failed'},400);
+  const acct=await env.DB.prepare("SELECT id,email,display_name,email_verified,legacy_uid,disabled FROM app_accounts WHERE id=? AND disabled=0 AND email_verified=1").bind(row.account_id).first();
+  if(!acct)return reply({error:'google_failed'},403);
+  return issueSession(env,acct,request);
+ }
+ return reply({error:'not_found'},404);
+}
+
 async function verifyToken(token,client,nonce){
  if(typeof token!=='string'||token.length>12000)throw Error('token');
  const parts=token.split('.');if(parts.length!==3)throw Error('token');
@@ -187,46 +233,76 @@ async function verifyToken(token,client,nonce){
 }
 async function googleAccount(request,env,{throttle,issueSession}){
  const u=new URL(request.url);
+ if(u.pathname==='/v1/account/google/android/begin'||u.pathname==='/v1/account/google/android/exchange'){
+  try{return await androidApi(request,env,{throttle,issueSession})}catch{return reply({error:'android_auth_unavailable'},503);}
+ }
  if(request.method!=='GET'||u.origin!==origin)return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
  const live=enabled(env);
  if(u.pathname.endsWith('/status'))return Response.json({enabled:live},{headers:{'Cache-Control':'no-store'}});
  if(!live)return result('google_unavailable');
  if(!await throttle(env,request,'google-oauth','',20,900))return result('google_failed');
+ let native=null;
+ const finish=async (key,account=null)=>{
+  if(!native)return result(key,account);
+  const ok=key==='google_ok'&&account&&typeof account.id==='string';
+  const stored=await env.DB.prepare("UPDATE app_android_auth SET status=?,account_id=?,result=? WHERE ticket_hash=? AND status='browser' AND expires_at>? RETURNING package_name,lang").bind(ok?'ready':'failed',ok?account.id:null,key,await hash(native.ticket),now()).first();
+  if(!stored)return androidPage('google_failed',native.ticket,native.package_name,native.lang);
+  return androidPage(ok?'google_ok':key,native.ticket,stored.package_name,stored.lang);
+ };
  try{
   if(u.pathname.endsWith('/start')){
+   const ticket=u.searchParams.get('android');
+   if(ticket!==null){
+    if(!androidValue(ticket))return androidPage('google_failed','','','ps');
+    const claimed=await env.DB.prepare("UPDATE app_android_auth SET status='browser' WHERE ticket_hash=? AND expires_at>? AND status='new' RETURNING package_name,lang").bind(await hash(ticket),now()).first();
+    if(!claimed||!androidPkgs.includes(claimed.package_name))return androidPage('google_failed','','','ps');
+    native={ticket,...claimed};
+   }
    const state=rnd(),verifier=rnd(),nonce=rnd();
    const challenge=b64(await crypto.subtle.digest('SHA-256',te.encode(verifier)));
    const to=new URL('https://accounts.google.com/o/oauth2/v2/auth');
    to.search=new URLSearchParams({client_id:env.GOOGLE_ACCOUNT_CLIENT_ID,redirect_uri:googleCallback,response_type:'code',scope:'openid email profile',state,nonce,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account'});
-   return redirect(to.href,[cookie([state,verifier,nonce].join('.'),600)]);
+   return redirect(to.href,[native?androidCookie([state,verifier,nonce,native.ticket].join('.'),600):cookie([state,verifier,nonce].join('.'),600)]);
   }
   if(u.pathname!==new URL(googleCallback).pathname)return new Response(null,{status:404});
-  const saved=request.headers.get('Cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1).split('.');
-  if(!saved||saved.length!==3||!saved.every(s=>oauthValue.test(s))||u.searchParams.get('state')!==saved[0])return result('google_failed');
-  if(u.searchParams.has('error'))return result('google_cancelled');
-  const code=u.searchParams.get('code');if(!code||code.length>2048)return result('google_failed');
+  const cookies=request.headers.get('Cookie')?.split(';').map(x=>x.trim())||[];
+  const state=u.searchParams.get('state');
+  const get=(n,len)=>{const a=cookies.find(x=>x.startsWith(n+'='))?.slice(n.length+1).split('.');return a&&a.length===len&&a.every(androidValue)&&a[0]===state?a:null;};
+  let saved=get(name,3);
+  if(!saved){
+   saved=get(androidCookieName,4);
+   if(saved){
+    const row=await env.DB.prepare("SELECT package_name,lang FROM app_android_auth WHERE ticket_hash=? AND expires_at>? AND status='browser'").bind(await hash(saved[3]),now()).first();
+    if(!row||!androidPkgs.includes(row.package_name))return androidPage('google_failed','','','ps');
+    native={ticket:saved[3],...row};
+   }
+  }
+  if(!saved)return result('google_failed');
+  if(u.searchParams.has('error'))return await finish('google_cancelled');
+  const code=u.searchParams.get('code');if(!code||code.length>2048)return await finish('google_failed');
   const answer=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({code,client_id:env.GOOGLE_ACCOUNT_CLIENT_ID,client_secret:env.GOOGLE_ACCOUNT_CLIENT_SECRET,redirect_uri:googleCallback,code_verifier:saved[1],grant_type:'authorization_code'}),signal:AbortSignal.timeout(8000)});
-  if(!answer.ok)return result('google_failed');
+  if(!answer.ok)return await finish('google_failed');
   const token=await verifyToken((await answer.json()).id_token,env.GOOGLE_ACCOUNT_CLIENT_ID,saved[2]);
   const email=token.email.trim().toLowerCase(),subject=token.sub,display=(typeof token.name==='string'?token.name.trim():'').slice(0,60);
   const lookup=()=>env.DB.prepare('SELECT a.id,a.email,a.display_name,a.email_verified,a.legacy_uid,a.disabled FROM app_google_accounts g JOIN app_accounts a ON a.id=g.account_id WHERE g.subject=?').bind(subject).first();
   let acct=await lookup();
   if(!acct){
    const occupied=await env.DB.prepare('SELECT id FROM app_accounts WHERE email=?').bind(email).first();
-   if(occupied)return result('google_existing');
+   if(occupied)return await finish('google_existing');
    const id=crypto.randomUUID();
    try{await env.DB.batch([
     env.DB.prepare('INSERT INTO app_accounts(id,email,display_name,email_verified) VALUES (?,?,?,1)').bind(id,email,display),
     env.DB.prepare('INSERT INTO app_google_accounts(subject,account_id) VALUES (?,?)').bind(subject,id)
-   ]);}catch(e){acct=await lookup();if(!acct){const another=await env.DB.prepare('SELECT id FROM app_accounts WHERE email=?').bind(email).first();if(another)return result('google_existing');throw e;}}
+   ]);}catch(e){acct=await lookup();if(!acct){const another=await env.DB.prepare('SELECT id FROM app_accounts WHERE email=?').bind(email).first();if(another)return await finish('google_existing');throw e;}}
    acct||=await lookup();
   }
-  if(!acct||acct.disabled||!acct.email_verified)return result('google_failed');
+  if(!acct||acct.disabled||!acct.email_verified)return await finish('google_failed');
+  if(native)return await finish('google_ok',acct);
   const sessionResponse=await issueSession(env,acct,request);
   const sessionCookie=sessionResponse.headers.get('Set-Cookie');
-  if(!sessionCookie)return result('google_failed');
+  if(!sessionCookie)return await finish('google_failed');
   return result('google_ok',sessionCookie);
- }catch{return result('google_failed');}
+ }catch{if(native){try{return await finish('google_failed')}catch{return androidPage('google_failed',native.ticket,native.package_name,native.lang)}}return result('google_failed');}
 }
 
 return googleAccount;

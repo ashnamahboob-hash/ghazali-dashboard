@@ -16,6 +16,8 @@ import java.util.*;
 public final class MainActivity extends Activity {
     private static final String APP="https://app.ghazalikhazana.com/app";
     private static final String NATIVE_NOTIFICATIONS="/__native/notifications";
+    private static final String NATIVE_GOOGLE="/__native/google";
+    private NativeGoogleLogin googleLogin;
     private static final int REQ_NOTIFICATION=41,REQ_LOCATION=42,REQ_CAMERA=43,REQ_IMAGE=44;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private WebView web;
@@ -30,7 +32,7 @@ public final class MainActivity extends Activity {
     private final java.util.Set<File> captureFiles=new HashSet<>();
     private final Runnable ticker=new Runnable(){public void run(){if(!foreground)return;sync();handler.postDelayed(this,30000);}};
     @Override public void onCreate(Bundle b){
-        super.onCreate(b);NativeNotifications.channels(this);route=intentRoute(getIntent());
+        super.onCreate(b);googleLogin=new NativeGoogleLogin(this);NativeNotifications.channels(this);route=googleLogin.isReturn(getIntent())?null:intentRoute(getIntent());
         syncScript=asset("sync.js");nativeUiScript=asset("native-ui.js");nativeRouteScript=asset("native-route.js");
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff052e29);
@@ -41,6 +43,9 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(!r.isForMainFrame())return false;Uri u=r.getUrl();if(trusted(u)&&NATIVE_NOTIFICATIONS.equals(u.getEncodedPath())){
                 if(u.getQuery()==null&&u.getFragment()==null&&foreground&&v.getUrl()!=null&&trusted(Uri.parse(v.getUrl())))settings();
+                return true;
+            }if(trusted(u)&&NATIVE_GOOGLE.equals(u.getEncodedPath())){
+                if(u.getQuery()==null&&u.getFragment()==null&&foreground&&trustedPage())web.evaluateJavascript("typeof view==='string'&&view==='usr'&&!accountSignedIn&&googleReady",value->{if("true".equals(value)&&isTrustedForeground())googleLogin.start();});
                 return true;
             }if(trusted(u))return false;if("https".equals(u.getScheme())){try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(ActivityNotFoundException ignored){}}return true;}
             @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){loaded=false;}
@@ -57,6 +62,8 @@ public final class MainActivity extends Activity {
         }});
         web.loadUrl(APP);root.requestApplyInsets();
     }
+    boolean isTrustedForeground(){return foreground&&trustedPage()&&!isFinishing();}
+    void finishGoogleLogin(){if(web!=null&&!isFinishing()){route=null;routeAttempts=0;web.loadUrl(APP+"?account=google_ok");}}
     private boolean trustedPage(){return web!=null&&web.getUrl()!=null&&trusted(Uri.parse(web.getUrl()));}
     private void denyCamera(PermissionRequest r){try{r.deny();}catch(IllegalStateException ignored){}}
     private void grantCamera(PermissionRequest r){try{r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});}catch(IllegalStateException ignored){}}
@@ -127,10 +134,10 @@ public final class MainActivity extends Activity {
             if(route!=null&&!r.equals(route))dispatchRoute();
         });
     }
-    @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);routeAttempts=0;route=intentRoute(i);dispatchRoute();}
-    @Override protected void onResume(){super.onResume();foreground=true;if(web!=null)web.onResume();dispatchRoute();handler.removeCallbacks(ticker);handler.post(ticker);PrayerAlarm.schedule(this);NativeNotifications.status(this);}
+    @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);if(googleLogin.isReturn(i)){if(googleLogin.matchesReturn(i))googleLogin.resume();return;}routeAttempts=0;route=intentRoute(i);dispatchRoute();}
+    @Override protected void onResume(){super.onResume();foreground=true;if(web!=null)web.onResume();if(googleLogin!=null)googleLogin.resume();dispatchRoute();handler.removeCallbacks(ticker);handler.post(ticker);PrayerAlarm.schedule(this);NativeNotifications.status(this);}
     @Override protected void onPause(){foreground=false;handler.removeCallbacks(ticker);if(trustedPage()){web.evaluateJavascript("(function(){const v=document.getElementById('lv');if(v&&v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;}})()",null);web.onPause();}super.onPause();}
-    @Override public void onDestroy(){handler.removeCallbacksAndMessages(null);if(cameraRequest!=null){denyCamera(cameraRequest);cameraRequest=null;}cancelImage();for(File f:captureFiles)f.delete();if(web!=null)web.destroy();super.onDestroy();}
+    @Override public void onDestroy(){handler.removeCallbacksAndMessages(null);if(googleLogin!=null)googleLogin.destroy();if(cameraRequest!=null){denyCamera(cameraRequest);cameraRequest=null;}cancelImage();for(File f:captureFiles)f.delete();if(web!=null)web.destroy();super.onDestroy();}
     private void sync(){
         dispatchRoute();installNativeUi();
         if(!foreground||busy||!loaded||syncScript.isEmpty()||web==null||!trusted(Uri.parse(web.getUrl())))return;busy=true;
