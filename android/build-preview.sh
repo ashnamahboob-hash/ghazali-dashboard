@@ -17,8 +17,15 @@ sed 's/<manifest /<manifest package="com.ghazalikhazana.android" /' app/src/main
 "$bt/d8" --lib "$android" --min-api 26 --output build/dex build/classes.jar
 (cd build/dex && zip -q -u ../unsigned.apk classes.dex)
 "$bt/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
-# Never silently create a replacement signing key for an installed preview.
-keystore="${GHAZALI_PREVIEW_KEYSTORE:-build/preview-debug.keystore}"
-[[ -f "$keystore" ]] || { echo "Existing preview keystore required; do not generate a different signer silently." >&2; exit 1; }
-"$bt/apksigner" sign --ks "$keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out build/Ghazali-Android-0.8-Preview.apk build/aligned.apk
-"$bt/apksigner" verify build/Ghazali-Android-0.8-Preview.apk
+# Require the approved preview key and password file. Do not silently rotate.
+: "${GHAZALI_PREVIEW_KEYSTORE:?Path to the approved preview keystore}"
+: "${GHAZALI_PREVIEW_PASSWORD_FILE:?Path to the private password file}"
+[[ -f "$GHAZALI_PREVIEW_KEYSTORE" && -f "$GHAZALI_PREVIEW_PASSWORD_FILE" ]] || { echo "Approved preview signing files required" >&2; exit 1; }
+out=build/Ghazali-Android-0.8-Preview.apk
+candidate=build/candidate-signed.apk
+"$bt/apksigner" sign --ks "$GHAZALI_PREVIEW_KEYSTORE" --ks-pass "file:$GHAZALI_PREVIEW_PASSWORD_FILE" --ks-key-alias androiddebugkey --out "$candidate" build/aligned.apk
+cert=$("$bt/apksigner" verify --print-certs "$candidate")
+expected=7557b7e8632eb92dd49ff7fbc005f9544c756c3ca949465832f7164e97f509b4
+grep -Fq "certificate SHA-256 digest: $expected" <<<"$cert" || { echo "Wrong preview signing identity; do not install." >&2; exit 1; }
+mv "$candidate" "$out"
+printf 'Verified approved preview signer: %s\n' "$expected"
