@@ -68,7 +68,7 @@ function readLibrary(){
   function ready(){finish(true)}
   window.addEventListener(event,ready,{once:true});
   script.addEventListener('error',()=>finish(false),{once:true});
-  script.src='./app.js?v=39';
+  script.src='./app.js?v=40';
   document.body.append(script);
  });
  return reader;
