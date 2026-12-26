@@ -23,7 +23,7 @@ const fields=['title','email','password','login','name','specialty','license','o
 document.querySelectorAll('[data-ph-copy]').forEach(el=>{const i=fields.indexOf(el.dataset.phCopy);if(i>=0)el.textContent=i===9?presentation.home:copy[i]});
 wait.setAttribute('aria-label',copy[10]);
 const ownerPreview=new URLSearchParams(location.search).get('preview')==='owner';
-let busy=false,allowed=false,reader=null;
+let busy=false,allowed=false,reader=null,lastVerified=0;
 function waiting(on){
  root.toggleAttribute('data-pharma-loading',on);
  gate.inert=on||gate.hidden;
@@ -68,7 +68,7 @@ function readLibrary(){
   function ready(){finish(true)}
   window.addEventListener(event,ready,{once:true});
   script.addEventListener('error',()=>finish(false),{once:true});
-  script.src='./app.js?v=42';
+  script.src='./app.js?v=43';
   document.body.append(script);
  });
  return reader;
@@ -99,6 +99,7 @@ async function run({blocking=false,action=null,error=16}={}){
  try{
   if(action)await action();
   await check();
+  if(allowed)lastVerified=Date.now();
  }catch{
   if(action){status.textContent=copy[error]}
   else showGate(copy[error]);
@@ -122,7 +123,9 @@ form.addEventListener('submit',e=>{
  }});
 });
 refresh.addEventListener('click',()=>run({blocking:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
-window.addEventListener('focus',()=>run());
-setInterval(()=>{if(!document.hidden)run()},60000);
+const revalidate=()=>{if(!document.hidden&&(!allowed||Date.now()-lastVerified>=60000))run()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)revalidate()});
+window.addEventListener('focus',revalidate);
+setInterval(revalidate,60000);
+window.addEventListener('gk:pharma-access-denied',()=>showGate(presentation.restricted,{state:'revoked'}));
 run({blocking:true});

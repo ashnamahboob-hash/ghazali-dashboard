@@ -1,8 +1,9 @@
 (function(){
   "use strict";
   const ownerPreview=new URLSearchParams(location.search).get("preview")==="owner";
-  const previewQuery=ownerPreview?"&preview=owner":"";
-  const previewHome=location.pathname+(ownerPreview?"?preview=owner":"");
+  const routeSearch=(b=null,c=null,r=null)=>{const q=new URLSearchParams();if(b)q.set("book",b);if(c!==null)q.set("chapter",String(c));if(r)q.set("recipe",r);if(ownerPreview)q.set("preview","owner");const value=q.toString();return value?"?"+value:"";};
+  const routeHref=(b=null,c=null,r=null)=>location.pathname+routeSearch(b,c,r);
+  const previewHome=routeHref();
   const qarabadinCategories=[{"id":1,"titles":{"ps":"اطریفل","fa":"اطریفل","ur":"اطریفل","en":"Itrifal"},"start":19,"count":0},{"id":2,"titles":{"ps":"تریاقونه","fa":"تریاق‌ها","ur":"تریاقات","en":"Antidotal compounds (Tiryaq)"},"start":36,"count":0},{"id":3,"titles":{"ps":"جوارشونه","fa":"جوارش‌ها","ur":"جوارشات","en":"Jawarish"},"start":41,"count":0},{"id":4,"titles":{"ps":"جوهرونه","fa":"جوهرها","ur":"جواہر","en":"Jawahar"},"start":63,"count":0},{"id":5,"titles":{"ps":"حبوب (ګولۍ)","fa":"حبوب (حب‌ها)","ur":"حبوب (گولیاں)","en":"Pills (Hubub)"},"start":66,"count":0},{"id":6,"titles":{"ps":"حلوې","fa":"حلواها","ur":"حلوے","en":"Halwa"},"start":103,"count":0},{"id":7,"titles":{"ps":"خمیرې","fa":"خمیره‌ها","ur":"خمیرے","en":"Khamira"},"start":110,"count":0},{"id":8,"titles":{"ps":"دواء (مرکبې دواوې)","fa":"داروهای مرکب","ur":"دوائیں","en":"Compound medicines (Dawa)"},"start":123,"count":0},{"id":9,"titles":{"ps":"ذرورات","fa":"ذرورات","ur":"ذرورات","en":"Dusting powders (Zarur)"},"start":139,"count":0},{"id":10,"titles":{"ps":"ربوب","fa":"رب‌ها","ur":"ربوب","en":"Fruit extracts (Rubub)"},"start":140,"count":0},{"id":11,"titles":{"ps":"روح","fa":"روح‌ها","ur":"روحیں","en":"Distilled essences (Ruh)"},"start":143,"count":0},{"id":12,"titles":{"ps":"روغنیات (غوړي)","fa":"روغن‌ها","ur":"روغنیات","en":"Oils (Roghan)"},"start":147,"count":0},{"id":13,"titles":{"ps":"سرکې","fa":"سرکه‌ها","ur":"سرکے","en":"Vinegars (Sirka)"},"start":166,"count":0},{"id":14,"titles":{"ps":"سفوف","fa":"سفوف‌ها","ur":"سفوفات","en":"Powders (Safoof)"},"start":167,"count":0},{"id":15,"titles":{"ps":"سکنجبین","fa":"سکنجبین","ur":"سکنجبین","en":"Sikanjabin"},"start":187,"count":0},{"id":16,"titles":{"ps":"سنون (د غاښو پوډر)","fa":"سنون (پودر دندان)","ur":"سنونات (منجن)","en":"Dentifrices (Sunun)"},"start":189,"count":0},{"id":17,"titles":{"ps":"شربتونه","fa":"شربت‌ها","ur":"شربت","en":"Syrups (Sharbat)"},"start":193,"count":0},{"id":18,"titles":{"ps":"شیافات","fa":"شیافات","ur":"شیافات","en":"Suppositories (Shiyaf)"},"start":228,"count":0},{"id":19,"titles":{"ps":"ضمادات (لېپونه)","fa":"ضمادها","ur":"ضمادات (لیپ)","en":"Poultices (Zimad)"},"start":229,"count":0},{"id":20,"titles":{"ps":"طلاء","fa":"طلاها","ur":"طلاء","en":"Liniments (Tila)"},"start":233,"count":0},{"id":21,"titles":{"ps":"عرقیات","fa":"عرقیات","ur":"عرقیات","en":"Distillates (Arq)"},"start":235,"count":0},{"id":22,"titles":{"ps":"اقراص (قرصونه)","fa":"اقراص (قرص‌ها)","ur":"اقراص (ٹکیاں)","en":"Tablets (Aqras)"},"start":254,"count":0},{"id":23,"titles":{"ps":"قطور (څاڅکي)","fa":"قطور (قطره‌ها)","ur":"قطور","en":"Drops (Qutur)"},"start":276,"count":0},{"id":24,"titles":{"ps":"قیروطي","fa":"قیروطی","ur":"قیروطی","en":"Qairuti"},"start":277,"count":0},{"id":25,"titles":{"ps":"کحل (رانجه)","fa":"کحل (سرمه)","ur":"کحل (سرمے)","en":"Kohl"},"start":278,"count":0},{"id":26,"titles":{"ps":"کشتې","fa":"کشته‌ها","ur":"کشتے","en":"Kushta"},"start":281,"count":0},{"id":27,"titles":{"ps":"د کشتو قرصونه","fa":"قرص‌های کشته","ur":"کشتوں کے قرص","en":"Kushta tablets"},"start":304,"count":0},{"id":28,"titles":{"ps":"ګلقند","fa":"گلقند","ur":"گلقند","en":"Gulqand"},"start":307,"count":0},{"id":29,"titles":{"ps":"لبوب","fa":"لبوب","ur":"لبوبات","en":"Lubub"},"start":308,"count":0},{"id":30,"titles":{"ps":"لعوق","fa":"لعوق‌ها","ur":"لعوقات","en":"Lauq"},"start":313,"count":0},{"id":31,"titles":{"ps":"مربا","fa":"مرباها","ur":"مربے","en":"Preserves (Murabba)"},"start":322,"count":0},{"id":32,"titles":{"ps":"مرهمونه","fa":"مرهم‌ها","ur":"مرہمیں","en":"Ointments (Marham)"},"start":329,"count":0},{"id":33,"titles":{"ps":"معجونونه","fa":"معجون‌ها","ur":"معجونیں","en":"Electuaries (Majun)"},"start":336,"count":0},{"id":34,"titles":{"ps":"مفرحات","fa":"مفرحات","ur":"مفرحات","en":"Mufarrihat"},"start":389,"count":0},{"id":35,"titles":{"ps":"نمکیات","fa":"نمک‌ها","ur":"نمکیات","en":"Salts (Namak)"},"start":399,"count":0},{"id":36,"titles":{"ps":"نور مرکبات","fa":"سایر مرکبات","ur":"دیگر مرکبات","en":"Other compounds"},"start":31,"count":0}];
   const qarabadinTopics=[{"titles":{"ps":"اعمال دوا سازي (د درمل جوړولو اصول)","fa":"اعمال داروسازی","ur":"اعمال دوا سازی","en":"Pharmaceutical operations"},"printedPage":403},{"titles":{"ps":"طبي اصطلاحات","fa":"اصطلاحات داروسازی","ur":"دوا سازی سے متعلق اصطلاحات","en":"Pharmacy terminology"},"printedPage":405},{"titles":{"ps":"د مفرداتو صفات","fa":"صفات مفردات","ur":"صفات مفردات","en":"Properties of ingredients"},"printedPage":409},{"titles":{"ps":"د درمل جوړولو وسایل","fa":"آلات داروسازی","ur":"آلات دوا سازی","en":"Pharmacy equipment"},"printedPage":411},{"titles":{"ps":"ترکیبات (د جوړولو طریقې)","fa":"ترکیبات","ur":"ترکیبات","en":"Preparation methods"},"printedPage":439},{"titles":{"ps":"معیارونه","fa":"معیارها","ur":"معیارات","en":"Standards"},"printedPage":459},{"titles":{"ps":"تحفظات (د ساتني اصول)","fa":"تحفظات","ur":"تحفظات","en":"Preservation"},"printedPage":494},{"titles":{"ps":"ذخیره او پېژندنه","fa":"ذخیره و شناخت","ur":"ذخیرہ اور شناخت","en":"Storage and identification"},"printedPage":499},{"titles":{"ps":"د مفرداتو عمرونه","fa":"عمر مفردات","ur":"مفرد دواؤں کی عمریں","en":"Shelf life"},"printedPage":502},{"titles":{"ps":"بدل","fa":"بدل","ur":"دواؤں کا بدل","en":"Substitutes"},"printedPage":506},{"titles":{"ps":"مقدار خوراک، مرادفات او اوزان","fa":"مقدار خوراک، مرادفات و اوزان","ur":"مقدار خوراک، مرادفات اور اوزان","en":"Dosage, synonyms and weights"},"printedPage":508}];
   const books={qarabadin:{title:"قرابادین همدرد",chapters:qarabadinCategories.map(c=>({...c})),records:[],topics:qarabadinTopics},qanun:window.GhazaliMufradAzaData};
@@ -48,10 +49,26 @@
     render();renderTopics();
   }
 
-  const requestedBook=new URLSearchParams(location.search).get("book");
-  const library=!Object.hasOwn(books,requestedBook);
-  if(library){el("ma-languages").hidden=true;el("ma-languages").style.setProperty("display","none","important");}
-  let book=library?"qanun":requestedBook,chapter=null,selected="",section="recipes",view="chapters";
+  let library=true,book="qanun",chapter=null,selected="",section="recipes",view="chapters";
+  // The professional reader is verified once on entry; internal routes share only this in-memory document.
+  function applyRoute(search,scroll=true){
+    const q=new URLSearchParams(search),requestedBook=q.get("book"),requestedChapter=q.get("chapter"),requestedRecipe=q.get("recipe");
+    library=!Object.hasOwn(books,requestedBook);book=library?"qanun":requestedBook;
+    chapter=library||requestedChapter===null?null:(current().chapters.find(c=>String(c.id)===requestedChapter)?.id??null);
+    selected=chapter!==null&&requestedRecipe?requestedRecipe:"";view=chapter===null?"chapters":selected?"detail":"list";section="recipes";
+    el("recipe-search").value="";
+    selectSection("recipes",{keepRoute:true});render();renderTopics();
+    if(scroll)window.scrollTo(0,0);
+  }
+  function navigate(b=null,c=null,r=null,{back=false}={}){
+    const next=routeSearch(b,c,r);if(next===location.search)return;
+    if(back&&window.history?.state?.maParent===next){window.history.back();return;}
+    if(window.history){
+      const state={maParent:location.search};
+      if(back)window.history.replaceState({}, "",routeHref(b,c,r));else window.history.pushState(state,"",routeHref(b,c,r));
+    }
+    applyRoute(next);
+  }
   const labels={ps:["کتاب خلاص کړه","بېرته کتابتون ته"],fa:["باز کردن کتاب","بازگشت به کتابخانه"],ur:["کتاب کھولیں","کتب خانے پر واپس"],en:["Open book","Back to library"]};
   const style=document.createElement("style");
   style.textContent=".ma-library{display:grid!important;grid-template-columns:1fr!important;gap:16px}.ma-book-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:center;text-decoration:none;color:inherit;background:var(--card,#f8f9f5);border:1px solid #a5aa984d;border-radius:24px;padding:20px;box-shadow:0 8px 24px #173b2b12}.ma-book-card .cover{display:grid;place-items:center;height:96px;border-radius:14px;background:#174a38;color:#e9d39a;font-size:34px}.ma-book-card:nth-child(2) .cover{background:#80662b}.ma-book-card strong{font-size:1.2rem}.ma-book-card footer{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;border-top:1px solid #a5aa9866;padding-top:12px;color:#92722e}.ma-book-card:focus-visible{outline:3px solid #a68b42}html[data-theme=night] .ma-book-card{background:#20382f;color:#f1f1e8}";
@@ -92,7 +109,7 @@
     mufrad.append(node("summary","",t("mufradGroup")),shelf);
     libraryRoot.append(mufrad);
     for(const key of Object.keys(books)){
-      const a=node("a","ma-book-card");a.href="?book="+key+previewQuery;
+      const a=node("a","ma-book-card");a.href=routeHref(key);a.addEventListener("click",e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(key);});
       const cover=node("span","cover");cover.innerHTML='<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1v15"/></svg>';
       const info=node("div");info.append(node("strong","",t(key)));
       const foot=node("footer");foot.append(node("span","",pt(books[key].chapters.length)+t("chapterCount")+" · "+pt(books[key].records.length)+t("recipeCount")),node("span","",labels[lang][0]+" ›"));
@@ -101,25 +118,8 @@
     const general=node("details","ma-catalog-group ma-general-weights");general.append(node("summary","",({ps:"د طبي اوزانو حساب",fa:"محاسبه اوزان طبی",ur:"طبی اوزان کا حساب",en:"Traditional weight converter"}[lang])),generalWeightConverter());libraryRoot.append(general);
   }
   function current(){return books[book];}
-  function chooseBook(next){
-    if(!books[next]||next===book)return;
-    book=next;chapter=null;selected="";view="chapters";el("recipe-search").value="";
-    document.querySelectorAll(".book-tab").forEach(button=>{
-      const active=button.dataset.book===book;
-      button.classList.toggle("active",active);
-      button.setAttribute("aria-pressed",String(active));
-    });
-    render();renderTopics();
-  }
-  function chooseChapter(id){
-    location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(id)+previewQuery;
-  }
-  function openChapter(id){
-    chapter=id;selected="";view="list";
-    el("recipe-search").value="";
-    render();
-    window.scrollTo(0,0);
-  }
+  function chooseBook(next){if(Object.hasOwn(books,next))navigate(next);}
+  function chooseChapter(id){navigate(book,id);}
   function renderStructuredDetail(record){
     const labels={
       ps:["اجزا او مقدارونه","د مقدار محاسبه","د جوړولو طریقه","خواص","استعمال","احتیاط","علمي سرچینه","تصدیق سوي جلا معلومات لا نه دي ثبت سوي.","محاسبه تر علمي او خوندیتوب تصدیق پوري غیر فعاله ده."],
@@ -394,7 +394,7 @@
       main.append(node("strong","",shortTitle),node("small","",r.id+(r.page||r.printedPage?" · "+t("page")+pt(r.page||r.printedPage):"")));
       button.append(node("span","ma-recipe-number",pt(r.number??records.indexOf(r)+1)),main,node("span","ma-recipe-arrow",lang==="en"?"›":"‹"));
       button.addEventListener("click",()=>{
-        location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter)+"&recipe="+encodeURIComponent(r.id)+previewQuery;
+        navigate(book,chapter,r.id);
       });
       root.append(button);
     });
@@ -412,7 +412,7 @@
     if(!root.children.length)root.append(node("p","empty",book==="qarabadin"?t("qarabadinStatus"):"د دې کتاب د علمي اصولو فهرست لا نه دی ثبت سوی."));
   }
   function updateViews(){
-    const listMode=view==="list";
+    const listMode=!library&&view==="list";
     document.documentElement.classList.toggle("ma-qarabadin-overview",book==="qarabadin"&&view==="chapters"&&!library);
     document.documentElement.classList.toggle("ma-list-mode",listMode);
     const sticky=document.getElementById("ma-sticky-header");
@@ -427,7 +427,7 @@
     const overview=view==="chapters";
     primary.style.display=overview?"":"none";
     el("ma-languages").style.setProperty("display",view==="detail"?"":"none","important");
-    document.querySelector(".topbar .back").href=overview?previewHome:"?book="+encodeURIComponent(book)+previewQuery;
+    document.querySelector(".topbar .back").href=library?"../app.html":overview?previewHome:routeHref(book);
     el("chapter-back").hidden=true;
     el("chapter-back").style.display="none";
     el("chapter-title").style.display="none";
@@ -435,16 +435,28 @@
     el("chapter-view").hidden=overview;
     el("list-panel").hidden=view!=="list";
     el("recipe-detail").hidden=view!=="detail";
-    if(view==="detail")document.querySelector(".topbar .back").href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter)+previewQuery;
+    if(!library&&view==="detail")document.querySelector(".topbar .back").href=routeHref(book,chapter);
     const category=current().chapters.find(c=>c.id===chapter);
     el("chapter-title").textContent=category?chapterTitle(category):"";
   }
-  function render(){if(previewBanner)previewBanner.textContent=previewLabels[lang];if(!library){const overview=view==="chapters";document.querySelector(".hero").style.display="none";el("ma-languages").style.setProperty("display",view==="detail"?"":"none","important");document.querySelector(".topbar .brand h1").textContent=t(book);}renderLibrary();if(!library){renderChapters();renderList();updateViews();el("page-title").textContent=t(book);document.querySelector(".topbar .back").setAttribute("aria-label",labels[lang][1]);}}
-  function selectSection(which){
+  function render(){
+    if(previewBanner)previewBanner.textContent=previewLabels[lang];
+    document.querySelector(".hero").style.display=library?"":"none";
+    el("ma-languages").hidden=library;
+    document.querySelector(".topbar .brand h1").textContent=t(library?"brandTitle":book);
+    el("page-title").textContent=t(library?(el("page-title").dataset.i18n||"brandTitle"):book);
+    document.querySelector(".topbar .back").setAttribute("aria-label",library?({ps:"د غزالي اپ ته ستنېدل",fa:"بازگشت به غزالی",ur:"غزالی ایپ پر واپس جائیں",en:"Back to Ghazali"}[lang]):labels[lang][1]);
+    renderLibrary();
+    if(!library){renderChapters();renderList();}
+    updateViews();
+    if(library)primary.style.display="none";
+  }
+  function selectSection(which,{keepRoute=false}={}){
     section=which;const isRecipes=which==="recipes";
     primary.style.display=library?"none":"";
     if(library){el("recipes-panel").hidden=true;el("topics-panel").hidden=true;el("recipes-panel").style.display="none";el("topics-panel").style.display="none";return;}
-    if(isRecipes&&el("recipes-panel").hidden){
+    el("recipes-panel").style.display="";el("topics-panel").style.display="";
+    if(!keepRoute&&isRecipes&&el("recipes-panel").hidden){
       chapter=null;selected="";view="chapters";el("recipe-search").value="";
       render();
     }
@@ -457,20 +469,24 @@
   }
   el("recipe-search").addEventListener("input",renderList);
   el("chapter-back").addEventListener("click",()=>{
-    chapter=null;selected="";view="chapters";el("recipe-search").value="";
-    render();el("chapters-view").scrollIntoView({behavior:"smooth",block:"start"});
+    navigate(book,null,null,{back:true});
   });
   el("recipe-back").addEventListener("click",()=>{
-    location.href="?book="+encodeURIComponent(book)+"&chapter="+encodeURIComponent(chapter)+previewQuery;
+    navigate(book,chapter,null,{back:true});
   });
   el("recipes-tab").addEventListener("click",()=>selectSection("recipes"));
   el("topics-tab").addEventListener("click",()=>selectSection("topics"));
   document.querySelectorAll(".book-tab").forEach(button=>button.addEventListener("click",()=>chooseBook(button.dataset.book)));
   document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;try{localStorage.setItem("gk_lang",lang)}catch(e){}applyLanguage()}));
-  applyLanguage();selectSection(section);
-  const requestedRecipe=new URLSearchParams(location.search).get("recipe");
-  const requestedChapter=new URLSearchParams(location.search).get("chapter");
-  if(!library&&requestedChapter!==null){const found=current().chapters.find(c=>String(c.id)===requestedChapter);if(found){openChapter(found.id);if(requestedRecipe){selected=requestedRecipe;view="detail";render();}}}
+  document.querySelector(".topbar .back").addEventListener("click",e=>{
+    if(library||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    if(view==="detail")navigate(book,chapter,null,{back:true});
+    else if(view==="list")navigate(book,null,null,{back:true});
+    else navigate(null,null,null,{back:true});
+  });
+  window.addEventListener("popstate",()=>applyRoute(location.search));
+  applyRoute(location.search,false);applyLanguage();
   const listStyle=document.createElement("style");
   listStyle.textContent=".recipe-list{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}.recipe-list .recipe{display:grid!important;grid-template-columns:48px minmax(0,1fr) 20px;align-items:center;gap:12px;text-align:start;border-radius:18px;padding:16px;min-height:88px}.recipe-list .recipe strong{display:block;font-size:1.08rem;line-height:1.7}.recipe-list .recipe small{display:block;opacity:.75;margin-top:4px}.ma-recipe-number{display:grid;place-items:center;background:#eee8d4;color:#80662b;border-radius:12px;min-height:46px;font-weight:700}.ma-recipe-arrow{color:#92722e;font-size:24px}.list-panel .search-label{display:none}#recipe-search{position:sticky;top:0;z-index:5;background:var(--card,#fff);margin-bottom:14px}html[data-theme=night] #recipe-search{background:#20382f;color:#fff}";
   listStyle.textContent+=".recipe-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.recipe-list .recipe{grid-template-columns:28px minmax(0,1fr)!important;gap:6px!important;padding:9px!important;min-height:66px!important;border-radius:12px!important}.recipe-list .recipe strong{font-size:.95rem!important;line-height:1.55!important}.recipe-list .recipe small{font-size:.72rem!important;overflow-wrap:anywhere}.ma-recipe-number{min-height:28px!important;border-radius:8px!important;font-size:.8rem}.ma-recipe-arrow{display:none!important}#list-panel{padding:8px!important}";listStyle.textContent+=".ma-list-mode .ma-sticky-header{position:sticky;top:0;z-index:30;background:var(--bg);border:1px solid var(--bd);border-radius:18px;padding:10px 12px;margin:0 0 12px;box-shadow:0 5px 12px rgba(0,0,0,.08)}.ma-list-mode .ma-sticky-header .topbar{padding:0 0 10px}.ma-list-mode .ma-sticky-header .panel-heading{margin:0 0 8px;align-items:center}.ma-list-mode .ma-sticky-header #recipe-search{position:static;margin:0;background:var(--tile);min-height:44px}.ma-list-mode #list-panel{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}.ma-list-mode #recipe-list{margin:0!important;max-height:none!important;overflow:visible!important}.ma-list-mode #chapter-view .interior-heading{display:none}.ma-list-mode .workspace{display:block}.ma-list-mode #recipe-list .recipe{background:var(--card)}";document.head.append(listStyle);
@@ -483,7 +499,7 @@
       let after='';
       for(;;){
         const response=await fetch((ownerPreview?'/v1/professional/owner-preview?after=':'/v1/professional/recipes?after=')+encodeURIComponent(after),{credentials:'same-origin',cache:'no-store'});
-        if(response.status===401||response.status===403)return;
+        if(response.status===401||response.status===403){window.dispatchEvent(new Event("gk:pharma-access-denied"));return;}
         if(!response.ok)throw Error('Professional catalogue '+response.status);
         const result=await response.json();if(!Array.isArray(result.records)||(ownerPreview&&result.ownerPreview!==true))throw Error('Invalid catalogue');
         for(const r of result.records){if(!Object.hasOwn(overrides,r.book)||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>(r.book==="qarabadin"?qarabadinCategories.length:6))continue;overrides[r.book].push({...r,cloudApproved:!ownerPreview,ownerPreview:ownerPreview,printedPage:r.page||undefined});}
@@ -502,7 +518,7 @@
         const actualChapters=b==="qarabadin"?qarabadinCategories.map(c=>({...c,count:combined.filter(r=>r.chapter===c.id).length})):old.chapters;
         books[b]={...old,chapters:actualChapters,records:combined};
       }
-      if(!library&&book==="qarabadin"&&requestedChapter!==null&&chapter===null){const found=current().chapters.find(c=>String(c.id)===requestedChapter);if(found){openChapter(found.id);if(requestedRecipe){selected=requestedRecipe;view="detail";}}}
+      // Render the currently selected route, not the original entry URL.
       render();
     }catch(error){console.warn("Mufrad Aza approved records unavailable, retaining local index:",error);}
   })();
