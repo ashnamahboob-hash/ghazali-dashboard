@@ -8,6 +8,14 @@ import org.json.JSONObject;
 
 abstract class NativeWidget extends AppWidgetProvider {
     abstract String type();
+    private static final String PASSIVE="com.ghazalikhazana.android.WIDGET_PASSIVE";
+    @Override public void onReceive(Context c,Intent intent){if(PASSIVE.equals(intent.getAction()))return;super.onReceive(c,intent);}
+    static PendingIntent passive(Context c,int id){
+        Intent intent=new Intent(c,HomeWidget.class).setAction(PASSIVE);
+        // Same immutable broadcast on every passive surface of this widget. It
+        // launches no activity, writes no data, and performs no refresh/network work.
+        return PendingIntent.getBroadcast(c,id,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+    }
     @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)draw(c,m,id,type());PrayerAlarm.schedule(c);WeatherJob.consider(c);}
     @Override public void onEnabled(Context c){PrayerAlarm.schedule(c);WeatherJob.consider(c);}
     @Override public void onDisabled(Context c){PrayerAlarm.schedule(c);WeatherJob.consider(c);}
@@ -93,9 +101,10 @@ abstract class NativeWidget extends AppWidgetProvider {
         if(n!=null&&java.time.Instant.ofEpochMilli(n.optLong("start")).atZone(java.time.ZoneId.of(s.zone)).toLocalDate().isAfter(java.time.LocalDate.now(java.time.ZoneId.of(s.zone))))prayer+=" · "+s.l("سبا","فردا","کل","Tomorrow");
         RemoteViews v=new RemoteViews(c.getPackageName(),layout);
         v.setInt(R.id.widget_root,"setLayoutDirection",s.lang.equals("en")?android.view.View.LAYOUT_DIRECTION_LTR:android.view.View.LAYOUT_DIRECTION_RTL);
-        // Home artwork/blank areas are not buttons. Explicitly clear any earlier
-        // root PendingIntent on reapply to an existing launcher widget.
-        v.setOnClickPendingIntent(R.id.widget_root,type.equals("home")?null:open(c,id,type.equals("prayer")?"prayer":type.equals("calendar")?"calendar":type.equals("weather")?"weather":"home"));
+        // Some launchers retain an earlier PendingIntent after a null reapply.
+        // Overwrite the root with a real, inert broadcast instead of a null action.
+        PendingIntent inert=passive(c,id);
+        v.setOnClickPendingIntent(R.id.widget_root,inert);
         if(type.equals("home")||type.equals("weather")){
             put(v,R.id.city,s.displayCity());put(v,R.id.temperature,s.temp());put(v,R.id.condition,s.weatherText());clock(c,v,s,id,type);
             v.setImageViewResource(R.id.weather_icon,weatherArt(s));
@@ -114,7 +123,9 @@ abstract class NativeWidget extends AppWidgetProvider {
             for(int j=0;j<frames.length;j++)v.setImageViewResource(frames[j],sky[j]);
             v.setViewVisibility(R.id.sky_flipper,sky[0]==0?android.view.View.GONE:android.view.View.VISIBLE);
             put(v,R.id.date,s.dayName()+" · "+NativeDates.date(s,"persian"));
-            v.setOnClickPendingIntent(R.id.date,open(c,id,"calendar"));
+            for(int passiveId:new int[]{R.id.date,R.id.city,R.id.clock,R.id.temperature,R.id.condition,R.id.widget_scenery,R.id.widget_shade,R.id.sky_flipper,R.id.sky_frame_0,R.id.sky_frame_1,R.id.sky_frame_2})v.setOnClickPendingIntent(passiveId,inert);
+            v.setOnClickPendingIntent(R.id.weather_icon,open(c,id,"weather"));
+            v.setContentDescription(R.id.weather_icon,s.l("موسم","هوا","موسم","Weather"));
         }
         if(type.equals("home")){
             put(v,R.id.next_title,s.l("راتلونکی لمونځ","نماز بعدی","اگلی نماز","Next prayer"));
@@ -125,13 +136,11 @@ abstract class NativeWidget extends AppWidgetProvider {
             String season=s.data.optString("seasonTitle","");if(season.isEmpty())season=s.l("پاملرنه","مراقبت","صحت","Care");
             String[] labels={s.l("جنتري","تقویم","تقویم","Calendar"),s.l("قبله","قبله","قبلہ","Qibla"),season,s.l("بوټي او خواړه","گیاه و غذا","پودے اور غذا","Plants & Foods")};
             for(int j=0;j<views.length;j++){put(v,labelViews[j],labels[j]);v.setOnClickPendingIntent(views[j],open(c,id,routes[j]));}
-            v.setOnClickPendingIntent(R.id.weather_panel,null);
-            v.setOnClickPendingIntent(R.id.weather_icon,open(c,id,"weather"));
-            v.setOnClickPendingIntent(R.id.temperature,open(c,id,"weather"));
-            v.setOnClickPendingIntent(R.id.condition,open(c,id,"weather"));
-            v.setOnClickPendingIntent(R.id.location_icon,open(c,id,"weather"));
-            v.setOnClickPendingIntent(R.id.city,open(c,id,"weather"));
-            v.setOnClickPendingIntent(R.id.prayer_panel,open(c,id,"prayer"));
+            for(int passiveId:new int[]{R.id.widget_body,R.id.weather_panel,R.id.location_icon,R.id.prayer_panel,R.id.next_title,R.id.prayer_name,R.id.prayer_time})v.setOnClickPendingIntent(passiveId,inert);
+            // Only the four labeled shortcuts, weather icon and prayer icon open
+            // the app. Clock, date, location, weather text and blank artwork don't.
+            v.setOnClickPendingIntent(R.id.prayer_open,open(c,id,"prayer"));
+            v.setContentDescription(R.id.prayer_open,s.l("د لمانځه وختونه","اوقات نماز","نماز کے اوقات","Prayer times"));
         }
         if(type.equals("prayer")){
             put(v,R.id.next_title,s.l("راتلونکی لمونځ","نماز بعدی","اگلی نماز","Next prayer"));put(v,R.id.prayer_name,prayer);put(v,R.id.prayer_time,pt);put(v,R.id.city,s.displayCity());

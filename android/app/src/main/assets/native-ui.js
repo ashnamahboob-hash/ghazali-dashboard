@@ -2,6 +2,40 @@
   "use strict";
   const host="https://app.ghazalikhazana.com", destination=host+"/__native/notifications";
   if(location.origin!==host || window.top!==window.self)return;
+  // Native-only read protection, installed once per first-party document (including
+  // standalone book readers). Editable personal fields and explicit share actions
+  // remain usable. This is a UI deterrent, not DRM.
+  if(!window.__gkNativeReadProtection){
+    window.__gkNativeReadProtection=true;
+    const css=document.createElement("style");css.id="gkNativeReadProtection";
+    css.textContent=`
+      html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+      input:not([readonly]):not([disabled]),textarea:not([readonly]):not([disabled]),[contenteditable="true"],[contenteditable="true"] *,[contenteditable="plaintext-only"],[contenteditable="plaintext-only"] *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+    `;
+    (document.head||document.documentElement).append(css);
+    const editable=node=>{
+      const el=node?.nodeType===1?node:node?.parentElement;
+      return !!el&&(el.isContentEditable||!!el.closest?.('input:not([readonly]):not([disabled]),textarea:not([readonly]):not([disabled])'));
+    };
+    const selectedEditable=()=>{
+      const sel=window.getSelection();
+      if(sel&&!sel.isCollapsed)return editable(sel.anchorNode)&&editable(sel.focusNode);
+      return editable(document.activeElement);
+    };
+    for(const name of ["contextmenu","selectstart","dragstart"])document.addEventListener(name,e=>{if(!editable(e.target))e.preventDefault()},true);
+    for(const name of ["copy","cut"])document.addEventListener(name,e=>{if(!selectedEditable()){e.preventDefault();e.stopImmediatePropagation()}},true);
+    document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["a","c","x"].includes(String(e.key).toLowerCase())&&!editable(document.activeElement)){e.preventDefault();e.stopImmediatePropagation()}},true);
+    document.addEventListener("selectionchange",()=>{const sel=getSelection();if(sel&&!sel.isCollapsed&&!selectedEditable())sel.removeAllRanges()});
+  }
+  window.__gkNativeBack=function(){
+    if(typeof view!=="string"||typeof go!=="function")return "reload";
+    // A native back closes an active photo viewer first, then returns directly to
+    // the Home page once. The existing top-bar arrows retain page-by-page navigation.
+    if(history.state?.gkPhotoLayer&&typeof goBack==="function"){goBack();return "overlay"}
+    if(view==="home"&&(typeof cur==="undefined"||cur===null))return "exit";
+    go("home");
+    return view==="home"?"home":"reload";
+  };
   const root=document.querySelector("#app");
   if(!root)return;
   const labels={ps:"خبرتیاوې او اذان",fa:"اعلان‌ها و اذان",ur:"اطلاعات اور اذان",en:"Notifications & adhan"};

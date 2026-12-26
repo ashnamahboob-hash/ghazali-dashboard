@@ -24,7 +24,9 @@ public final class MainActivity extends Activity {
     private WebView web;
     private String route="home",syncScript="",nativeUiScript="",nativeRouteScript="";
     private boolean foreground=false,busy=false,loaded=false,settingsShowing=false,routeDispatching=false;
-    private int routeAttempts=0;
+    private int routeAttempts=0, pageGeneration=0;
+    private boolean backDispatching=false, returningHome=false;
+    private android.window.OnBackInvokedCallback systemBackCallback;
     private String geoOrigin;private GeolocationPermissions.Callback geoCallback;
     private PermissionRequest cameraRequest;
     private ValueCallback<Uri[]> imageCallback;
@@ -39,6 +41,7 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff052e29);
         root.setOnApplyWindowInsetsListener((v,insets)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets a=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());android.graphics.Insets ime=insets.getInsets(WindowInsets.Type.ime());v.setPadding(a.left,a.top,a.right,Math.max(a.bottom,ime.bottom));}else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return Build.VERSION.SDK_INT>=30?WindowInsets.CONSUMED:insets.consumeSystemWindowInsets();});
         web=new WebView(this);qibla=new NativeQibla(this,web);web.setBackgroundColor(0xffF8F6EF);web.setOverScrollMode(View.OVER_SCROLL_NEVER);root.addView(web,new LinearLayout.LayoutParams(-1,-1));setContentView(root);
+        if(Build.VERSION.SDK_INT>=33){systemBackCallback=this::handleSystemBack;getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,systemBackCallback);}
         WebSettings ws=web.getSettings();ws.setJavaScriptEnabled(true);ws.setUseWideViewPort(true);ws.setLoadWithOverviewMode(false);ws.setBuiltInZoomControls(false);ws.setDisplayZoomControls(false);ws.setTextZoom(100);ws.setDomStorageEnabled(true);ws.setAllowFileAccess(false);ws.setAllowContentAccess(false);ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);ws.setGeolocationEnabled(true);ws.setSafeBrowsingEnabled(true);ws.setJavaScriptCanOpenWindowsAutomatically(false);ws.setSupportMultipleWindows(false);
         // No JavascriptInterface is exposed. Pull a narrow JSON snapshot only from the exact first-party HTTPS origin.
         web.setWebViewClient(new WebViewClient(){
@@ -54,8 +57,9 @@ public final class MainActivity extends Activity {
                 if(u.getQuery()==null&&u.getFragment()==null&&foreground&&trustedPage())web.evaluateJavascript("typeof view==='string'&&view==='usr'&&!accountSignedIn&&googleReady",value->{if("true".equals(value)&&isTrustedForeground())googleLogin.start();});
                 return true;
             }if(trusted(u))return false;if("https".equals(u.getScheme())){try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(ActivityNotFoundException ignored){}}return true;}
-            @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){loaded=false;if(qibla!=null)qibla.stop();}
-            @Override public void onPageFinished(WebView v,String url){if(trusted(Uri.parse(url))){loaded=true;dispatchRoute();installNativeUi();installNativeQibla();handler.postDelayed(()->{installNativeUi();installNativeQibla();sync();},1500);}}
+            @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){loaded=false;pageGeneration++;backDispatching=false;if(qibla!=null)qibla.stop();}
+            @Override public void onPageCommitVisible(WebView v,String url){if(v==web&&trusted(Uri.parse(url))&&trustedPage()&&!nativeUiScript.isEmpty())v.evaluateJavascript(nativeUiScript,null);}
+            @Override public void onPageFinished(WebView v,String url){if(trusted(Uri.parse(url))){loaded=true;returningHome=false;dispatchRoute();installNativeUi();installNativeQibla();handler.postDelayed(()->{installNativeUi();installNativeQibla();sync();},1500);}}
         });
         web.setWebChromeClient(new WebChromeClient(){
             @Override public void onPermissionRequest(PermissionRequest request){runOnUiThread(()->handleCameraRequest(request));}
@@ -144,7 +148,7 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);if(googleLogin.isReturn(i)){if(googleLogin.matchesReturn(i))googleLogin.resume();return;}routeAttempts=0;route=intentRoute(i);dispatchRoute();}
     @Override protected void onResume(){super.onResume();foreground=true;if(web!=null)web.onResume();installNativeQibla();if(googleLogin!=null)googleLogin.resume();dispatchRoute();handler.removeCallbacks(ticker);handler.post(ticker);PrayerAlarm.schedule(this);NativeNotifications.status(this);}
     @Override protected void onPause(){foreground=false;if(qibla!=null)qibla.stop();handler.removeCallbacks(ticker);if(trustedPage()){web.evaluateJavascript("(function(){const v=document.getElementById('lv');if(v&&v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;}})()",null);web.onPause();}super.onPause();}
-    @Override public void onDestroy(){if(qibla!=null)qibla.stop();handler.removeCallbacksAndMessages(null);if(googleLogin!=null)googleLogin.destroy();if(cameraRequest!=null){denyCamera(cameraRequest);cameraRequest=null;}cancelImage();for(File f:captureFiles)f.delete();if(web!=null)web.destroy();super.onDestroy();}
+    @Override public void onDestroy(){if(Build.VERSION.SDK_INT>=33&&systemBackCallback!=null){getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(systemBackCallback);systemBackCallback=null;}if(qibla!=null)qibla.stop();handler.removeCallbacksAndMessages(null);if(googleLogin!=null)googleLogin.destroy();if(cameraRequest!=null){denyCamera(cameraRequest);cameraRequest=null;}cancelImage();for(File f:captureFiles)f.delete();if(web!=null)web.destroy();super.onDestroy();}
     private void sync(){
         dispatchRoute();installNativeUi();
         if(!foreground||busy||!loaded||syncScript.isEmpty()||web==null||!trusted(Uri.parse(web.getUrl())))return;busy=true;
@@ -160,8 +164,25 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int req,String[] ps,int[] results){super.onRequestPermissionsResult(req,ps,results);if(req==REQ_NOTIFICATION){NativeNotifications.status(this);PrayerAlarm.schedule(this);}else if(req==REQ_CAMERA&&cameraRequest!=null){PermissionRequest camera=cameraRequest;cameraRequest=null;
         if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED&&trustedPage())web.evaluateJavascript("typeof view==='string'&&view==='id'",v->{if("true".equals(v)&&trustedPage())grantCamera(camera);else denyCamera(camera);});else denyCamera(camera);
         }else if(req==REQ_LOCATION&&geoCallback!=null){boolean allow=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED;geoCallback.invoke(geoOrigin,allow,false);geoCallback=null;geoOrigin=null;}}
-    @Override public void onBackPressed(){
-        if(web!=null&&web.getUrl()!=null&&trusted(Uri.parse(web.getUrl())))web.evaluateJavascript("typeof goBack==='function'&&goBack()",r->{if(!"true".equals(r)){if(web.canGoBack())web.goBack();else finish();}});
-        else if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();
+    // Hardware/gesture Back is a home-or-exit action; in-page arrows still use the
+    // site's detailed navigation. Never replay WebView's long SPA/browser history.
+    private void returnToHome(){
+        if(web==null||isFinishing()||returningHome)return;
+        returningHome=true;route="home";routeAttempts=0;
+        web.loadUrl(APP);
     }
+    private void handleSystemBack(){
+        if(isFinishing()||backDispatching||returningHome)return;
+        if(!trustedPage()){returnToHome();return;}
+        if(!loaded){returnToHome();return;}
+        backDispatching=true;final int generation=pageGeneration;
+        web.evaluateJavascript("(function(){try{return typeof window.__gkNativeBack==='function'?window.__gkNativeBack():'reload'}catch(e){return 'reload'}})()",result->{
+            if(isFinishing()||generation!=pageGeneration)return;
+            backDispatching=false;
+            if("\"exit\"".equals(result)){finish();return;}
+            if("\"home\"".equals(result)||"\"overlay\"".equals(result))return;
+            returnToHome();
+        });
+    }
+    @Override public void onBackPressed(){handleSystemBack();}
 }
