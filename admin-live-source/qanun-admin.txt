@@ -1,8 +1,10 @@
 /* Ghazali · Mufrad Aza administrator editor, independent from herb records. */
 import {collection,doc,getDocs,getDoc,setDoc,runTransaction,serverTimestamp,writeBatch} from "/staging-adapter.mjs";
 const COLL="mufrad_aza_recipes";
-const books={qanun:"تشریح فارماکوپیا"};
+const books={qanun:"تشریح فارماکوپیا",qarabadin:"قرابادین همدرد"};
 const chapters=["اعصابي عضلاتي مجربات","عضلاتي اعصابي مجربات","عضلاتي غدي مجربات","غدي عضلاتي مجربات","غدي اعصابي مجربات","اعصابي غدي مجربات"];
+const qarabadinCategories=["اطریفل","تریاقونه","جوارشونه","جوهرونه","حبوب (ګولۍ)","حلوې","خمیرې","دواء (مرکبې دواوې)","ذرورات","ربوب","روح","روغنیات (غوړي)","سرکې","سفوف","سکنجبین","سنون (د غاښو پوډر)","شربتونه","شیافات","ضمادات (لېپونه)","طلاء","عرقیات","اقراص (قرصونه)","قطور (څاڅکي)","قیروطي","کحل (رانجه)","کشتې","د کشتو قرصونه","ګلقند","لبوب","لعوق","مربا","مرهمونه","معجونونه","مفرحات","نمکیات","نور مرکبات"];
+const chaptersFor=book=>book==="qarabadin"?qarabadinCategories:chapters;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const idFor=(b,c,n)=>b+"-"+String(c).padStart(2,"0")+"-"+String(n).padStart(3,"0");
 const maFields={ingredients:"اجزا او مقدارونه",preparation:"د جوړولو طریقه",properties:"خواص",use:"استعمال",precautions:"احتیاط",reference:"علمي سرچینه"};
@@ -22,10 +24,10 @@ function cleanSafety(rows,fields){
 }
 let state=null;
 function message(text,bad=false){const x=state?.root.querySelector("#ma-message");if(x){x.textContent=text;x.style.color=bad?"#a43838":"#20744d";}}
-function source(book){return "تشریح فارماکوپیا بالمفرد اعضاء";}
+function source(book){return book==="qarabadin"?"قرابادین همدرد، جلد اول":"تشریح فارماکوپیا بالمفرد اعضاء";}
 function validate(row){
  const book=String(row.book||state.book),chapter=Number(row.chapter),number=Number(row.number);
- if(!books[book]||!Number.isInteger(chapter)||chapter<1||chapter>6||!Number.isInteger(number)||number<1||number>999)throw Error("د نسخې کتاب، باب یا شمېره ناسمه ده.");
+ if(!books[book]||!Number.isInteger(chapter)||chapter<1||chapter>chaptersFor(book).length||!Number.isInteger(number)||number<1||number>999)throw Error("د نسخې کتاب، باب یا شمېره ناسمه ده.");
  const title=asciiDigits(row.title).trim();
  if(!title||title.length>180)throw Error("د نسخې سرلیک باید د ۱ او ۱۸۰ تورو ترمنځ وي.");
  const originalUrdu=String(row.originalUrdu||row.originalText||"").trim();
@@ -39,13 +41,13 @@ function validate(row){
 
 function begin(){
  state.root.innerHTML='<div class="ma"><div class="ma-hero"><h2>📚 د قانون مفرداعضاء د نسخو مدیریت</h2><p>څلور ژبیز JSON وارد کړه او مستقل فیلډونه اصلاح کړه. نسخه خپله وګوره او تایید یې کړه؛ خپرې سوې نسخې یوازې تایید سوي حکیمان لیدلای سي.</p></div>'+
- '<div class="ma-toolbar"><label>کتاب <select id="ma-book"><option value="qanun">تشریح فارماکوپیا</option></select></label><label>باب <select id="ma-chapter">'+chapters.map((t,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+t+'</option>').join('')+'</select></label><label>لټون <input id="ma-search" placeholder="د نسخې نوم یا شمېره"></label></div>'+
+ '<div class="ma-toolbar"><label>کتاب <select id="ma-book"><option value="qanun">تشریح فارماکوپیا</option><option value="qarabadin">قرابادین همدرد</option></select></label><label>باب <select id="ma-chapter">'+chaptersFor(state.book).map((t,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+t+'</option>').join('')+'</select></label><label>لټون <input id="ma-search" placeholder="د نسخې نوم یا شمېره"></label></div>'+
  '<div class="ma-toolbar"><button class="ma-btn" id="ma-import">📥 JSON واردول</button><button class="ma-btn" id="ma-add">+ نوې نسخه</button><button class="ma-btn" id="ma-refresh">↻ تازه کول</button><button class="ma-btn ma-neutral" id="ma-reset">د فارماکوپیا معلومات پاکول</button><span id="ma-count"></span></div>'+
  '<input type="file" id="ma-file" accept=".json,application/json" hidden><p id="ma-message" role="status"></p>'+
  '<div id="ma-preview" hidden></div><div class="ma-layout"><div id="ma-list" class="ma-list"></div><div id="ma-editor" class="ma-editor"><p>له لړلیک څخه یوه نسخه وټاکئ، یا نوې نسخه جوړه کړئ.</p></div></div></div>';
  const $=id=>state.root.querySelector("#"+id);
  $("ma-book").value=state.book;$("ma-chapter").value=state.chapter;
- $("ma-book").onchange=e=>{state.book="qanun";state.selected=null;display();};
+ $("ma-book").onchange=e=>{state.book=e.target.value;state.chapter=1;state.selected=null;$("ma-chapter").innerHTML=chaptersFor(state.book).map((t,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+esc(t)+'</option>').join("");$("ma-chapter").value=1;$("ma-preview").hidden=true;state.preview=[];display();};
  $("ma-chapter").onchange=e=>{state.chapter=Number(e.target.value);state.selected=null;display();};
  $("ma-search").oninput=display;
  $("ma-refresh").onclick=load;
@@ -74,12 +76,13 @@ function nextNumber(){const a=state.rows.filter(r=>r.book===state.book&&r.chapte
 async function load(){
  message("د نسخو معلومات لوستل کېږي…");
  try{const snap=await getDocs(collection(state.db,COLL));if(!state.active())return;
- state.rows=snap.docs.map(d=>({...d.data(),id:d.id})).filter(r=>r.book==="qanun");state.selected=null;display();message("د معلوماتو تازه کول بشپړ سول.");}
+ state.rows=snap.docs.map(d=>({...d.data(),id:d.id})).filter(r=>Object.hasOwn(books,r.book));state.selected=null;display();message("د معلوماتو تازه کول بشپړ سول.");}
  catch(e){message("د نسخو لوستل ونه سول: "+e.message,true);}
 }
 function display(){
  if(!state.active())return;
  const $=id=>state.root.querySelector("#"+id);
+ $("ma-reset").hidden=state.book!=="qanun";
  const q=$("ma-search").value.trim().toLowerCase();
  const all=state.rows.filter(r=>r.book===state.book&&Number(r.chapter)===state.chapter);
  const rows=all.filter(r=>!q||String(r.title||"").toLowerCase().includes(q)||String(r.number).includes(q)).sort((a,b)=>a.number-b.number);
@@ -107,7 +110,7 @@ function edit(r){
  const locked=existing?.status==="approved";
  $("ma-editor").innerHTML='<h3>'+(existing?"د نسخې اصلاح":"نوې نسخه")+'</h3><div class="ma-form">'+
  '<label>سرلیک <input id="ma-title" maxlength="180" value="'+esc(r.title)+'"></label>'+
- '<div class="ma-pair"><label>باب <select id="ma-edit-chapter">'+chapters.map((t,i)=>'<option value="'+(i+1)+'" '+(r.chapter===i+1?"selected":"")+'>'+(i+1)+' · '+t+'</option>').join("")+'</select></label><label>نسخه # <input type="number" min="1" max="999" id="ma-number" value="'+esc(r.number)+'"></label></div>'+
+ '<div class="ma-pair"><label>باب <select id="ma-edit-chapter">'+chaptersFor(r.book).map((t,i)=>'<option value="'+(i+1)+'" '+(r.chapter===i+1?"selected":"")+'>'+(i+1)+' · '+t+'</option>').join("")+'</select></label><label>نسخه # <input type="number" min="1" max="999" id="ma-number" value="'+esc(r.number)+'"></label></div>'+
  '<label>چاپي مخ / د Word مخ <input id="ma-page" value="'+esc(r.page||"")+'"></label>'+
 
  '<div class="ma-languages"><h4>د څلورو ژبو مستقل فیلډونه</h4><div class="ma-language-tabs" role="tablist" aria-label="د ژبې ټاکنه">'+
@@ -160,7 +163,7 @@ async function importFile(file){
   const j=JSON.parse(await file.text());rows=Array.isArray(j)?j:Array.isArray(j.records)?j.records:Array.isArray(j.entries)?j.entries:[];
   if(!rows.length)throw Error("په JSON فایل کې نسخې ونه موندل سوې.");
   if(rows.some(x=>!x.fields||typeof x.fields!=="object"))throw Error("د نوي څلور ژبیز جوړښت fields اړین دي.");
-  if(rows.some(x=>!Object.hasOwn(books,x.book)||!Number.isInteger(Number(x.chapter))||Number(x.chapter)<1||Number(x.chapter)>6))throw Error("هره نسخه باید خپل book او chapter ولري.");
+  if(rows.some(x=>!Object.hasOwn(books,x.book)||!Number.isInteger(Number(x.chapter))||Number(x.chapter)<1||Number(x.chapter)>chaptersFor(x.book).length))throw Error("هره نسخه باید خپل book او chapter ولري.");
   const clean=rows.map(x=>validate(x));const seen=new Set();
   for(const r of clean){if(seen.has(r.id))throw Error("په فایل کې تکراري شمېره ده: "+r.id);seen.add(r.id)}
   state.preview=clean;showPreview();
@@ -172,7 +175,7 @@ function showPreview(){
  const complete=rows.filter(r=>["ps","fa","ur","en"].every(l=>r.titles[l]&&Object.keys(maFields).every(k=>r.fields[l][k]))).length;
  const protectedRows=dup.filter(r=>["approved","reviewed"].includes(state.rows.find(x=>x.id===r.id)?.status));
  $("ma-preview").hidden=false;
- $("ma-preview").innerHTML='<h3>د واردولو مخکتنه · '+rows.length+' نسخې</h3><p>نوي: '+(rows.length-dup.length)+' · موجود: '+dup.length+' · بیاکتل/تایید سوي چې نه بدلېږي: '+protectedRows.length+' · څلور ژبې بشپړې: '+complete+'</p><div class="ma-import-list">'+rows.slice(0,100).map(r=>'<div><b>'+esc(r.id)+'</b> · '+esc(r.title)+' <small>'+esc(books[r.book])+" · "+esc(chapters[r.chapter-1])+'</small></div>').join("")+'</div>'+
+ $("ma-preview").innerHTML='<h3>د واردولو مخکتنه · '+rows.length+' نسخې</h3><p>نوي: '+(rows.length-dup.length)+' · موجود: '+dup.length+' · بیاکتل/تایید سوي چې نه بدلېږي: '+protectedRows.length+' · څلور ژبې بشپړې: '+complete+'</p><div class="ma-import-list">'+rows.slice(0,100).map(r=>'<div><b>'+esc(r.id)+'</b> · '+esc(r.title)+' <small>'+esc(books[r.book])+" · "+esc(chaptersFor(r.book)[r.chapter-1])+'</small></div>').join("")+'</div>'+
  '<label><input type="checkbox" id="ma-fill-missing"> په موجودو مسودو کې یوازې تش مستقل فیلډونه او سرلیکونه ډک کړه</label><div class="ma-actions"><button class="ma-btn" id="ma-confirm">مسودې واردې کړه</button><button class="ma-btn ma-neutral" id="ma-cancel">لغوه کړه</button></div>';
  $("ma-cancel").onclick=()=>{$("ma-preview").hidden=true;state.preview=[]};
  $("ma-confirm").onclick=async()=>{if(!confirm("د "+rows.length+" نسخو په اړه د واردولو کتنه بشپړه ده؟ تایید سوې نسخې نه بدلېږي؛ د ټاکنې په صورت کې یوازې د مسودو تشې ژبې ډکېږي."))return;

@@ -502,7 +502,7 @@ async function professionalOwnerPreview(request, env) {
   if (params.get("check") === "1") return response({ ownerPreview: true });
   const after = params.get("after") || "";
   if (after.length > 100) return response({ error: "invalid_cursor" }, 400);
-  const rows = await env.DB.prepare("SELECT id,record_json FROM section_records WHERE section='mufrad_aza_recipes' AND archived=0 AND id>? AND json_extract(record_json,'$.book')='qanun' AND json_extract(record_json,'$.status') IN ('draft','reviewed','approved') ORDER BY id LIMIT 26").bind(after).all();
+  const rows = await env.DB.prepare("SELECT id,record_json FROM section_records WHERE section='mufrad_aza_recipes' AND archived=0 AND id>? AND json_extract(record_json,'$.book') IN ('qanun','qarabadin') AND json_extract(record_json,'$.status') IN ('draft','reviewed','approved') ORDER BY id LIMIT 26").bind(after).all();
   const records = [];
   let size = 0;
   for (const row of rows.results.slice(0, 25)) {

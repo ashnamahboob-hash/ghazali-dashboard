@@ -1,6 +1,6 @@
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const allowed=new Set(['afghan_plants','mufrad_aza_recipes']);
-const validId=(section,id)=>typeof id==='string'&&(section==='afghan_plants'?/^p[a-z0-9]{1,60}$/.test(id):/^(qanun|sabir)-0[1-6]-[0-9]{3}$/.test(id));
+const validId=(section,id)=>typeof id==='string'&&(section==='afghan_plants'?/^p[a-z0-9]{1,60}$/.test(id):(/^(qanun|sabir)-0[1-6]-[0-9]{3}$/.test(id)||/^qarabadin-(?:0[1-9]|[12][0-9]|3[0-6])-[0-9]{3}$/.test(id)));
 const enc=new TextEncoder();
 const text=v=>typeof v==='string'&&v.trim().length>0;
 function validate(section,id,data){
@@ -10,7 +10,7 @@ function validate(section,id,data){
   if(data.thumb||!([0,1,undefined].includes(data.photoCount)))throw Error('invalid_regional_photo');
   if(data.source_links!==undefined&&(!Array.isArray(data.source_links)||data.source_links.some(s=>typeof s!=='string'||!/^https?:\/\//i.test(s))))throw Error('invalid_source_links');
  }else{
-  if(!text(data.title)||!['qanun','sabir'].includes(data.book)||!Number.isInteger(data.chapter)||data.chapter<1||data.chapter>6||!Number.isInteger(data.number)||data.number<1||data.number>999||id!==data.book+'-'+String(data.chapter).padStart(2,'0')+'-'+String(data.number).padStart(3,'0'))throw Error('invalid_recipe');
+  if(!text(data.title)||!['qanun','sabir','qarabadin'].includes(data.book)||!Number.isInteger(data.chapter)||data.chapter<1||data.chapter>(data.book==="qarabadin"?36:6)||!Number.isInteger(data.number)||data.number<1||data.number>999||id!==data.book+'-'+String(data.chapter).padStart(2,'0')+'-'+String(data.number).padStart(3,'0'))throw Error('invalid_recipe');
   if(!['draft','reviewed','approved'].includes(data.status))throw Error('invalid_recipe_status');
  }
  const raw=JSON.stringify(data);if(enc.encode(raw).length>500000)throw Error('record_too_large');return raw;
@@ -73,7 +73,7 @@ export async function sectionRequest(request,env,actor,readJson){
    const record={...data,updatedAt:Date.now(),updatedBy:actor.id};if(section==='mufrad_aza_recipes'){
     const previous=prior?JSON.parse(prior.record_json):null;
     if(record.status==='approved'){
-     if(actor.role!=='owner'||record.book!=='qanun')throw Error('owner_publication_required');
+     if(actor.role!=='owner'||!['qanun','qarabadin'].includes(record.book))throw Error('owner_publication_required');
      if(record.publicationConfirmed!==true)throw Error('publication_confirmation_required');
     }
     if(previous?.status==='approved'&&actor.role!=='owner')throw Error('owner_publication_required');

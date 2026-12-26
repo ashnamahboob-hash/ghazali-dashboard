@@ -3,7 +3,9 @@
   const ownerPreview=new URLSearchParams(location.search).get("preview")==="owner";
   const previewQuery=ownerPreview?"&preview=owner":"";
   const previewHome=location.pathname+(ownerPreview?"?preview=owner":"");
-  const books={qarabadin:{title:"قرابادین همدرد",chapters:[],records:[],topics:[]},qanun:window.GhazaliMufradAzaData};
+  const qarabadinCategories=[{"id":1,"titles":{"ps":"اطریفل","fa":"اطریفل","ur":"اطریفل","en":"Itrifal"},"start":19,"count":0},{"id":2,"titles":{"ps":"تریاقونه","fa":"تریاق‌ها","ur":"تریاقات","en":"Antidotal compounds (Tiryaq)"},"start":36,"count":0},{"id":3,"titles":{"ps":"جوارشونه","fa":"جوارش‌ها","ur":"جوارشات","en":"Jawarish"},"start":41,"count":0},{"id":4,"titles":{"ps":"جوهرونه","fa":"جوهرها","ur":"جواہر","en":"Jawahar"},"start":63,"count":0},{"id":5,"titles":{"ps":"حبوب (ګولۍ)","fa":"حبوب (حب‌ها)","ur":"حبوب (گولیاں)","en":"Pills (Hubub)"},"start":66,"count":0},{"id":6,"titles":{"ps":"حلوې","fa":"حلواها","ur":"حلوے","en":"Halwa"},"start":103,"count":0},{"id":7,"titles":{"ps":"خمیرې","fa":"خمیره‌ها","ur":"خمیرے","en":"Khamira"},"start":110,"count":0},{"id":8,"titles":{"ps":"دواء (مرکبې دواوې)","fa":"داروهای مرکب","ur":"دوائیں","en":"Compound medicines (Dawa)"},"start":123,"count":0},{"id":9,"titles":{"ps":"ذرورات","fa":"ذرورات","ur":"ذرورات","en":"Dusting powders (Zarur)"},"start":139,"count":0},{"id":10,"titles":{"ps":"ربوب","fa":"رب‌ها","ur":"ربوب","en":"Fruit extracts (Rubub)"},"start":140,"count":0},{"id":11,"titles":{"ps":"روح","fa":"روح‌ها","ur":"روحیں","en":"Distilled essences (Ruh)"},"start":143,"count":0},{"id":12,"titles":{"ps":"روغنیات (غوړي)","fa":"روغن‌ها","ur":"روغنیات","en":"Oils (Roghan)"},"start":147,"count":0},{"id":13,"titles":{"ps":"سرکې","fa":"سرکه‌ها","ur":"سرکے","en":"Vinegars (Sirka)"},"start":166,"count":0},{"id":14,"titles":{"ps":"سفوف","fa":"سفوف‌ها","ur":"سفوفات","en":"Powders (Safoof)"},"start":167,"count":0},{"id":15,"titles":{"ps":"سکنجبین","fa":"سکنجبین","ur":"سکنجبین","en":"Sikanjabin"},"start":187,"count":0},{"id":16,"titles":{"ps":"سنون (د غاښو پوډر)","fa":"سنون (پودر دندان)","ur":"سنونات (منجن)","en":"Dentifrices (Sunun)"},"start":189,"count":0},{"id":17,"titles":{"ps":"شربتونه","fa":"شربت‌ها","ur":"شربت","en":"Syrups (Sharbat)"},"start":193,"count":0},{"id":18,"titles":{"ps":"شیافات","fa":"شیافات","ur":"شیافات","en":"Suppositories (Shiyaf)"},"start":228,"count":0},{"id":19,"titles":{"ps":"ضمادات (لېپونه)","fa":"ضمادها","ur":"ضمادات (لیپ)","en":"Poultices (Zimad)"},"start":229,"count":0},{"id":20,"titles":{"ps":"طلاء","fa":"طلاها","ur":"طلاء","en":"Liniments (Tila)"},"start":233,"count":0},{"id":21,"titles":{"ps":"عرقیات","fa":"عرقیات","ur":"عرقیات","en":"Distillates (Arq)"},"start":235,"count":0},{"id":22,"titles":{"ps":"اقراص (قرصونه)","fa":"اقراص (قرص‌ها)","ur":"اقراص (ٹکیاں)","en":"Tablets (Aqras)"},"start":254,"count":0},{"id":23,"titles":{"ps":"قطور (څاڅکي)","fa":"قطور (قطره‌ها)","ur":"قطور","en":"Drops (Qutur)"},"start":276,"count":0},{"id":24,"titles":{"ps":"قیروطي","fa":"قیروطی","ur":"قیروطی","en":"Qairuti"},"start":277,"count":0},{"id":25,"titles":{"ps":"کحل (رانجه)","fa":"کحل (سرمه)","ur":"کحل (سرمے)","en":"Kohl"},"start":278,"count":0},{"id":26,"titles":{"ps":"کشتې","fa":"کشته‌ها","ur":"کشتے","en":"Kushta"},"start":281,"count":0},{"id":27,"titles":{"ps":"د کشتو قرصونه","fa":"قرص‌های کشته","ur":"کشتوں کے قرص","en":"Kushta tablets"},"start":304,"count":0},{"id":28,"titles":{"ps":"ګلقند","fa":"گلقند","ur":"گلقند","en":"Gulqand"},"start":307,"count":0},{"id":29,"titles":{"ps":"لبوب","fa":"لبوب","ur":"لبوبات","en":"Lubub"},"start":308,"count":0},{"id":30,"titles":{"ps":"لعوق","fa":"لعوق‌ها","ur":"لعوقات","en":"Lauq"},"start":313,"count":0},{"id":31,"titles":{"ps":"مربا","fa":"مرباها","ur":"مربے","en":"Preserves (Murabba)"},"start":322,"count":0},{"id":32,"titles":{"ps":"مرهمونه","fa":"مرهم‌ها","ur":"مرہمیں","en":"Ointments (Marham)"},"start":329,"count":0},{"id":33,"titles":{"ps":"معجونونه","fa":"معجون‌ها","ur":"معجونیں","en":"Electuaries (Majun)"},"start":336,"count":0},{"id":34,"titles":{"ps":"مفرحات","fa":"مفرحات","ur":"مفرحات","en":"Mufarrihat"},"start":389,"count":0},{"id":35,"titles":{"ps":"نمکیات","fa":"نمک‌ها","ur":"نمکیات","en":"Salts (Namak)"},"start":399,"count":0},{"id":36,"titles":{"ps":"نور مرکبات","fa":"سایر مرکبات","ur":"دیگر مرکبات","en":"Other compounds"},"start":31,"count":0}];
+  const qarabadinTopics=[{"titles":{"ps":"اعمال دوا سازي (د درمل جوړولو اصول)","fa":"اعمال داروسازی","ur":"اعمال دوا سازی","en":"Pharmaceutical operations"},"printedPage":403},{"titles":{"ps":"طبي اصطلاحات","fa":"اصطلاحات داروسازی","ur":"دوا سازی سے متعلق اصطلاحات","en":"Pharmacy terminology"},"printedPage":405},{"titles":{"ps":"د مفرداتو صفات","fa":"صفات مفردات","ur":"صفات مفردات","en":"Properties of ingredients"},"printedPage":409},{"titles":{"ps":"د درمل جوړولو وسایل","fa":"آلات داروسازی","ur":"آلات دوا سازی","en":"Pharmacy equipment"},"printedPage":411},{"titles":{"ps":"ترکیبات (د جوړولو طریقې)","fa":"ترکیبات","ur":"ترکیبات","en":"Preparation methods"},"printedPage":439},{"titles":{"ps":"معیارونه","fa":"معیارها","ur":"معیارات","en":"Standards"},"printedPage":459},{"titles":{"ps":"تحفظات (د ساتني اصول)","fa":"تحفظات","ur":"تحفظات","en":"Preservation"},"printedPage":494},{"titles":{"ps":"ذخیره او پېژندنه","fa":"ذخیره و شناخت","ur":"ذخیرہ اور شناخت","en":"Storage and identification"},"printedPage":499},{"titles":{"ps":"د مفرداتو عمرونه","fa":"عمر مفردات","ur":"مفرد دواؤں کی عمریں","en":"Shelf life"},"printedPage":502},{"titles":{"ps":"بدل","fa":"بدل","ur":"دواؤں کا بدل","en":"Substitutes"},"printedPage":506},{"titles":{"ps":"مقدار خوراک، مرادفات او اوزان","fa":"مقدار خوراک، مرادفات و اوزان","ur":"مقدار خوراک، مرادفات اور اوزان","en":"Dosage, synonyms and weights"},"printedPage":508}];
+  const books={qarabadin:{title:"قرابادین همدرد",chapters:qarabadinCategories.map(c=>({...c})),records:[],topics:qarabadinTopics},qanun:window.GhazaliMufradAzaData};
   if(!books.qanun)return;
   const el=id=>document.getElementById(id);
   const node=(tag,cls,value)=>{
@@ -28,7 +30,7 @@
   };
   let lang="ps";try{const saved=localStorage.getItem("gk_lang");if(strings[saved])lang=saved;}catch(e){}
   const t=k=>strings[lang][k]||strings.ps[k]||k;
-  const chapterTitle=c=>book==="qarabadin"?(({ps:"باب",fa:"باب",ur:"باب",en:"Chapter"}[lang])+" "+pt(c.id)):(chapterTranslations[lang][Number(c.id)-1]||c.title);
+  const chapterTitle=c=>book==="qarabadin"?(qarabadinCategories.find(x=>x.id===Number(c.id))?.titles?.[lang]||({ps:"باب",fa:"باب",ur:"باب",en:"Chapter"}[lang])+" "+pt(c.id)):(chapterTranslations[lang][Number(c.id)-1]||c.title);
   const displayTitle=r=>{
     if(!r)return"";
     const translated=r.titles?.[lang];
@@ -54,6 +56,7 @@
   const style=document.createElement("style");
   style.textContent=".ma-library{display:grid!important;grid-template-columns:1fr!important;gap:16px}.ma-book-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:center;text-decoration:none;color:inherit;background:var(--card,#f8f9f5);border:1px solid #a5aa984d;border-radius:24px;padding:20px;box-shadow:0 8px 24px #173b2b12}.ma-book-card .cover{display:grid;place-items:center;height:96px;border-radius:14px;background:#174a38;color:#e9d39a;font-size:34px}.ma-book-card:nth-child(2) .cover{background:#80662b}.ma-book-card strong{font-size:1.2rem}.ma-book-card footer{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;border-top:1px solid #a5aa9866;padding-top:12px;color:#92722e}.ma-book-card:focus-visible{outline:3px solid #a68b42}html[data-theme=night] .ma-book-card{background:#20382f;color:#f1f1e8}";
   style.textContent+=".ma-catalog-group{padding:14px 16px;border:1px solid var(--bd);background:var(--card);border-radius:16px;min-width:0}.ma-catalog-group>summary{cursor:pointer;font-size:1.08rem;font-weight:750;padding:4px 0}.ma-catalog-books{display:grid;gap:12px;margin-top:12px}.ma-catalog-group>p{margin:8px 0;line-height:1.8}";
+  style.textContent+=".ma-qarabadin-overview .chapter{min-height:105px;gap:5px;padding:12px 13px}.ma-qarabadin-overview .chapter-index{width:28px;height:28px;border-radius:9px;font-size:13px}.ma-qarabadin-overview .chapter strong{overflow-wrap:anywhere}.ma-qarabadin-overview .chapter small{margin-top:auto}@media(min-width:680px){.ma-qarabadin-overview .shell{max-width:820px}.ma-qarabadin-overview .chapters{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){.ma-qarabadin-overview .shell{max-width:1040px}.ma-qarabadin-overview .chapters{grid-template-columns:repeat(4,minmax(0,1fr))}}";
   document.head.append(style);
   const bookNav=document.querySelector(".book-tabs"), primary=document.querySelector(".primary-tabs");
   const previewLabels={ps:"د مالک خصوصي کتنه · تراوسه نه ده خپره سوې",fa:"پیش‌نمایش خصوصی مالک · هنوز منتشر نشده",ur:"مالک کا نجی پیش منظر · ابھی شائع نہیں ہوا",en:"Owner private preview · Not published"};
@@ -73,7 +76,7 @@
       const a=node("a","ma-book-card");a.href="?book="+key+previewQuery;
       const cover=node("span","cover");cover.innerHTML='<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1v15"/></svg>';
       const info=node("div");info.append(node("strong","",t(key)));
-      const foot=node("footer");foot.append(node("span","",key==="qarabadin"&&!books[key].records.length?t("qarabadinStatus"):pt(books[key].chapters.length)+t("chapterCount")+" · "+pt(books[key].records.length)+t("recipeCount")),node("span","",labels[lang][0]+" ›"));
+      const foot=node("footer");foot.append(node("span","",pt(books[key].chapters.length)+t("chapterCount")+" · "+pt(books[key].records.length)+t("recipeCount")),node("span","",labels[lang][0]+" ›"));
       a.append(cover,info,foot);shelf.append(a);
     }
   }
@@ -246,7 +249,7 @@
       button.append(node("span","chapter-index",pt(c.id)));
       button.append(node("strong","",chapterTitle(c)));
       let summary="";
-      if(book==="qarabadin"){summary=pt(c.count)+t("recipeCount");}else if(book==="sabir"){
+      if(book==="qarabadin"){summary=pt(c.count)+t("recipeCount")+(c.id===36?"":" · "+t("page")+pt(c.start));}else if(book==="sabir"){
         summary=pt(c.count)+t("recipeCount")+" · "+t("page")+pt(c.start);
       }else{
         summary=t("page")+pt(c.start)+(c.end?" – "+pt(c.end):"");
@@ -271,7 +274,7 @@
     el("list-title").textContent=category?chapterTitle(category):data.title;
     el("result-count").textContent=pt(records.length)+t("recipeCount");
     if(!records.length){
-      root.append(node("p","empty",q?t("noResults"):t("empty")));
+      root.append(node("p","empty",q?t("noResults"):(book==="qarabadin"?t("qarabadinStatus"):t("empty"))));
       showDetail(null);return;
     }
     records.forEach(r=>{
@@ -295,15 +298,16 @@
     const data=current(),root=el("topic-list");root.replaceChildren();
     (data.topics||[]).forEach(t=>{
       const article=node("article","topic");
-      article.append(node("h3","",t.title));
-      article.append(node("p","",t.description||""));
-      if(t.printedPage!==undefined)article.append(node("p","",book==="sabir"?"د Word مخ "+pt(t.printedPage):"د کتاب چاپي مخ "+pt(t.printedPage)));
+      article.append(node("h3","",t.titles?.[lang]||t.title));
+      if(t.description)article.append(node("p","",t.description));
+      if(t.printedPage!==undefined)article.append(node("p","",({ps:"مخ ",fa:"صفحه ",ur:"صفحہ ",en:"Page "}[lang])+pt(t.printedPage)));
       root.append(article);
     });
     if(!root.children.length)root.append(node("p","empty",book==="qarabadin"?t("qarabadinStatus"):"د دې کتاب د علمي اصولو فهرست لا نه دی ثبت سوی."));
   }
   function updateViews(){
     const listMode=view==="list";
+    document.documentElement.classList.toggle("ma-qarabadin-overview",book==="qarabadin"&&view==="chapters"&&!library);
     document.documentElement.classList.toggle("ma-list-mode",listMode);
     const sticky=document.getElementById("ma-sticky-header");
     if(listMode&&!sticky){
@@ -376,7 +380,7 @@
         if(response.status===401||response.status===403)return;
         if(!response.ok)throw Error('Professional catalogue '+response.status);
         const result=await response.json();if(!Array.isArray(result.records)||(ownerPreview&&result.ownerPreview!==true))throw Error('Invalid catalogue');
-        for(const r of result.records){if(!Object.hasOwn(overrides,r.book)||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>(r.book==="qarabadin"?999:6))continue;overrides[r.book].push({...r,cloudApproved:!ownerPreview,ownerPreview:ownerPreview,printedPage:r.page||undefined});}
+        for(const r of result.records){if(!Object.hasOwn(overrides,r.book)||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>(r.book==="qarabadin"?qarabadinCategories.length:6))continue;overrides[r.book].push({...r,cloudApproved:!ownerPreview,ownerPreview:ownerPreview,printedPage:r.page||undefined});}
         if(!result.next)break;if(result.next<=after)throw Error('Invalid cursor');after=result.next;
       }
       for(const b of Object.keys(overrides)){
@@ -389,7 +393,7 @@
           ));
           if(index>=0)combined[index]=r;else combined.push(r);
         }
-        const actualChapters=b==="qarabadin"?[...new Set(combined.map(r=>r.chapter))].sort((a,b)=>a-b).map(id=>({id,count:combined.filter(r=>r.chapter===id).length})):old.chapters;
+        const actualChapters=b==="qarabadin"?qarabadinCategories.map(c=>({...c,count:combined.filter(r=>r.chapter===c.id).length})):old.chapters;
         books[b]={...old,chapters:actualChapters,records:combined};
       }
       if(!library&&book==="qarabadin"&&requestedChapter!==null&&chapter===null){const found=current().chapters.find(c=>String(c.id)===requestedChapter);if(found){openChapter(found.id);if(requestedRecipe){selected=requestedRecipe;view="detail";}}}
