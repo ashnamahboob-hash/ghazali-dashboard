@@ -39,8 +39,8 @@ final class NativeNotifications {
         BidiFormatter bidi=BidiFormatter.getInstance(!s.lang.equals("en"));
         String prayer=shown==null?s.l("مهالوېش لا نسته","جدول هنوز آماده نیست","اوقات دستیاب نہیں","Schedule unavailable"):PrayerAlarm.label(s,shown.i,true)+" · "+bidi.unicodeWrap(s.time(time));
         RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.notification_daily);
-        row.setTextViewText(R.id.status_place,s.displayCity());row.setTextViewText(R.id.status_date,s.dayName()+" · "+NativeDates.date(s,"islamic-civil"));row.setTextViewText(R.id.status_prayer,prayer);
-        row.setViewVisibility(R.id.status_counter,shown==null?View.GONE:View.VISIBLE);
+        row.setTextViewText(R.id.status_place,s.displayCity());row.setTextViewText(R.id.status_date,s.dayName()+" · "+NativeDates.date(s,"islamic-civil"));row.setTextViewText(R.id.status_prayer,shown==null?prayer:PrayerAlarm.label(s,shown.i,true));row.setTextViewText(R.id.status_time,shown==null?"":s.time(time));
+        row.setViewVisibility(R.id.status_time,shown==null?View.GONE:View.VISIBLE);row.setViewVisibility(R.id.status_counter,shown==null?View.GONE:View.VISIBLE);
         if(shown!=null){row.setChronometer(R.id.status_counter,SystemClock.elapsedRealtime()+(time-now),countdown?"− %s":"+ %s",true);row.setChronometerCountDown(R.id.status_counter,countdown);if(PrayerTimeline.red(shown,now))row.setTextColor(R.id.status_counter,0xffef7979);}
         Notification.Builder b=new Notification.Builder(c,STATUS).setSmallIcon(R.drawable.ic_status).setContentTitle(title).setContentText(prayer).setCustomContentView(row).setCustomBigContentView(row).setStyle(new Notification.DecoratedCustomViewStyle()).setContentIntent(NativeWidget.open(c,STATUS_ID,"prayer")).setOnlyAlertOnce(true).setOngoing(true).setShowWhen(false).setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(new Notification.Action.Builder(null,s.l("اپ خلاص کړئ","باز کردن برنامه","ایپ کھولیں","Open app"),NativeWidget.open(c,1403,"home")).build())

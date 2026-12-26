@@ -7,7 +7,6 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.SystemClock;
 import android.webkit.WebView;
-import java.util.Locale;
 import org.json.JSONObject;
 
 /** Magnetic readings are local, sent only to the trusted Qibla view. */
@@ -15,9 +14,10 @@ final class NativeQibla implements SensorEventListener {
     private final MainActivity owner;
     private final WebView web;
     private final SensorManager sensors;
-    private final Sensor accel, magnet;
+    private final Sensor accel, magnet, rotation;
     private final float[] gravity=new float[3], field=new float[3], matrix=new float[9], orientation=new float[3];
-    private boolean running=false, gotGravity=false, gotField=false;
+    private boolean running=false, gotGravity=false, gotField=false, vectorMode=false, pending=false;
+    private int generation=0;
     private int accuracy=SensorManager.SENSOR_STATUS_UNRELIABLE;
     private long last=0;
     NativeQibla(MainActivity owner,WebView web){
@@ -25,17 +25,20 @@ final class NativeQibla implements SensorEventListener {
         sensors=(SensorManager)owner.getSystemService(Context.SENSOR_SERVICE);
         accel=sensors==null?null:sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         magnet=sensors==null?null:sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+        rotation=sensors==null?null:sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
     }
     void start(){
         if(running||!owner.isTrustedForeground())return;
-        if(accel==null||magnet==null){send(false,false,0,0,0,Double.NaN,-1);return;}
-        gotGravity=gotField=false;accuracy=SensorManager.SENSOR_STATUS_UNRELIABLE;last=0;
-        running=sensors.registerListener(this,accel,SensorManager.SENSOR_DELAY_UI)&&sensors.registerListener(this,magnet,SensorManager.SENSOR_DELAY_UI);
+        if(magnet==null||(rotation==null&&accel==null)){send(false,false,0,0,0,Double.NaN,-1);return;}
+        gotGravity=gotField=false;accuracy=-1;last=0;pending=false;++generation;
+        boolean magnetic=sensors.registerListener(this,magnet,SensorManager.SENSOR_DELAY_UI);
+        vectorMode=magnetic&&rotation!=null&&sensors.registerListener(this,rotation,SensorManager.SENSOR_DELAY_GAME);
+        running=magnetic&&(vectorMode||(accel!=null&&sensors.registerListener(this,accel,SensorManager.SENSOR_DELAY_GAME)));
         if(!running){sensors.unregisterListener(this);send(false,false,0,0,0,Double.NaN,-1);}
     }
     void stop(){
         if(sensors!=null)sensors.unregisterListener(this);
-        running=false;gotGravity=gotField=false;
+        running=false;gotGravity=gotField=false;pending=false;++generation;
     }
     @Override public void onAccuracyChanged(Sensor sensor,int value){
         if(sensor!=null&&sensor.getType()==Sensor.TYPE_MAGNETIC_FIELD)accuracy=value;
@@ -47,12 +50,17 @@ final class NativeQibla implements SensorEventListener {
         if(!running)return;
         if(!owner.isTrustedForeground()){stop();return;}
         if(event.values.length<3)return;
-        if(event.sensor.getType()==Sensor.TYPE_ACCELEROMETER){copy(gravity,event.values,gotGravity);gotGravity=true;}
-        else if(event.sensor.getType()==Sensor.TYPE_MAGNETIC_FIELD){copy(field,event.values,gotField);gotField=true;accuracy=event.accuracy;}
+        final int type=event.sensor.getType();
+        if(type==Sensor.TYPE_ACCELEROMETER&&!vectorMode){copy(gravity,event.values,gotGravity);gotGravity=true;return;}
+        if(type==Sensor.TYPE_MAGNETIC_FIELD){copy(field,event.values,gotField);gotField=true;accuracy=event.accuracy;if(vectorMode)return;}
+        if(vectorMode&&type!=Sensor.TYPE_ROTATION_VECTOR)return;
         long now=SystemClock.elapsedRealtime();
-        if(!gotField||!gotGravity||now-last<250)return;last=now;
+        if(!gotField||(!vectorMode&&!gotGravity)||pending||now-last<66)return;
+        last=now;
         double strength=Math.sqrt((double)field[0]*field[0]+(double)field[1]*field[1]+(double)field[2]*field[2]);
-        boolean valid=SensorManager.getRotationMatrix(matrix,null,gravity,field);
+        boolean valid;
+        if(vectorMode){SensorManager.getRotationMatrixFromVector(matrix,event.values);valid=true;}
+        else valid=SensorManager.getRotationMatrix(matrix,null,gravity,field);
         if(valid)SensorManager.getOrientation(matrix,orientation);
         send(true,valid,valid?Math.toDegrees(orientation[0]):0,valid?Math.toDegrees(orientation[1]):0,valid?Math.toDegrees(orientation[2]):0,strength,accuracy);
     }
@@ -62,8 +70,9 @@ final class NativeQibla implements SensorEventListener {
             JSONObject data=new JSONObject();data.put("supported",supported);data.put("valid",valid);
             if(valid){data.put("magnetic",(heading%360+360)%360);data.put("pitch",pitch);data.put("roll",roll);}
             if(Double.isFinite(strength))data.put("field",strength);
-            data.put("accuracy",level);
-            web.evaluateJavascript("if(location.origin==='https://app.ghazalikhazana.com'&&typeof window.gkNativeQiblaReading==='function')window.gkNativeQiblaReading("+data.toString()+")",null);
-        }catch(Exception ignored){}
+            data.put("accuracy",level);data.put("fused",vectorMode);
+            final int seq=generation;pending=true;
+            web.evaluateJavascript("if(location.origin==='https://app.ghazalikhazana.com'&&typeof window.gkNativeQiblaReading==='function')window.gkNativeQiblaReading("+data.toString()+")",value->{if(seq==generation)pending=false;});
+        }catch(Exception ignored){pending=false;}
     }
 }

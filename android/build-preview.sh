@@ -11,7 +11,7 @@ mkdir -p build/{gen,classes,dex}
 # aapt2's standalone linker needs package on this temporary manifest; AGP sets namespace itself.
 sed 's/<manifest /<manifest package="com.ghazalikhazana.android" /' app/src/main/AndroidManifest.xml | sed 's/${applicationId}/com.ghazalikhazana.android.preview/g' > build/AndroidManifest.xml
 "$bt/aapt2" compile --dir app/src/main/res -o build/resources.zip
-"$bt/aapt2" link -I "$android" --manifest build/AndroidManifest.xml --java build/gen --custom-package com.ghazalikhazana.android --rename-manifest-package com.ghazalikhazana.android.preview --min-sdk-version 26 --target-sdk-version 36 --version-code 8 --version-name 0.8-preview -A app/src/main/assets -o build/unsigned.apk build/resources.zip
+"$bt/aapt2" link -I "$android" --manifest build/AndroidManifest.xml --java build/gen --custom-package com.ghazalikhazana.android --rename-manifest-package com.ghazalikhazana.android.preview --min-sdk-version 26 --target-sdk-version 36 --version-code 9 --version-name 0.9-preview -A app/src/main/assets -o build/unsigned.apk build/resources.zip
 "$JAVA_HOME/bin/javac" --release 8 -encoding UTF-8 -cp "$android" -d build/classes $(find app/src/main/java build/gen -name '*.java')
 "$JAVA_HOME/bin/jar" cf build/classes.jar -C build/classes .
 "$bt/d8" --lib "$android" --min-api 26 --output build/dex build/classes.jar
@@ -21,7 +21,7 @@ sed 's/<manifest /<manifest package="com.ghazalikhazana.android" /' app/src/main
 : "${GHAZALI_PREVIEW_KEYSTORE:?Path to the approved preview keystore}"
 : "${GHAZALI_PREVIEW_PASSWORD_FILE:?Path to the private password file}"
 [[ -f "$GHAZALI_PREVIEW_KEYSTORE" && -f "$GHAZALI_PREVIEW_PASSWORD_FILE" ]] || { echo "Approved preview signing files required" >&2; exit 1; }
-out=build/Ghazali-Android-0.8-Preview.apk
+out=build/Ghazali-Android-0.9-Preview.apk
 candidate=build/candidate-signed.apk
 "$bt/apksigner" sign --ks "$GHAZALI_PREVIEW_KEYSTORE" --ks-pass "file:$GHAZALI_PREVIEW_PASSWORD_FILE" --ks-key-alias androiddebugkey --out "$candidate" build/aligned.apk
 cert=$("$bt/apksigner" verify --print-certs "$candidate")

@@ -89,20 +89,35 @@ abstract class NativeWidget extends AppWidgetProvider {
     static RemoteViews build(Context c,int id,String type,int layout){
         Snapshot s=new Snapshot(c);JSONObject n=s.next(System.currentTimeMillis());
         boolean compact=layout==R.layout.widget_home_compact||layout==R.layout.widget_prayer_compact;
-        String prayer=n==null?"—":(compact?s.shortPrayer(n.optInt("i")):s.prayer(n.optInt("i"))),pt=n==null?"—":widgetTime(c,s,id,n.optLong("start"));
+        String prayer=n==null?"—":((compact&&!type.equals("home"))?s.shortPrayer(n.optInt("i")):s.prayer(n.optInt("i"))),pt=n==null?"—":widgetTime(c,s,id,n.optLong("start"));
         if(n!=null&&java.time.Instant.ofEpochMilli(n.optLong("start")).atZone(java.time.ZoneId.of(s.zone)).toLocalDate().isAfter(java.time.LocalDate.now(java.time.ZoneId.of(s.zone))))prayer+=" · "+s.l("سبا","فردا","کل","Tomorrow");
         RemoteViews v=new RemoteViews(c.getPackageName(),layout);
         v.setInt(R.id.widget_root,"setLayoutDirection",s.lang.equals("en")?android.view.View.LAYOUT_DIRECTION_LTR:android.view.View.LAYOUT_DIRECTION_RTL);
-        v.setOnClickPendingIntent(R.id.widget_root,open(c,id,type.equals("prayer")?"prayer":type.equals("calendar")?"calendar":type.equals("weather")?"weather":"home"));
+        // Home artwork/blank areas are not buttons. Explicitly clear any earlier
+        // root PendingIntent on reapply to an existing launcher widget.
+        v.setOnClickPendingIntent(R.id.widget_root,type.equals("home")?null:open(c,id,type.equals("prayer")?"prayer":type.equals("calendar")?"calendar":type.equals("weather")?"weather":"home"));
         if(type.equals("home")||type.equals("weather")){
             put(v,R.id.city,s.displayCity());put(v,R.id.temperature,s.temp());put(v,R.id.condition,s.weatherText());clock(c,v,s,id,type);
             v.setImageViewResource(R.id.weather_icon,weatherArt(s));
             v.setImageViewResource(R.id.widget_shade,sceneOverlay(s,System.currentTimeMillis()));
+            // Subtle host-only motion. Each frame stays within the actual weather
+            // category and uses an immutable resource, not a network request.
+            int[] sky;
+            String k=s.kind();
+            if(k.equals("rain")||k.equals("thunder"))sky=new int[]{R.drawable.widget_sky_rain_0,R.drawable.widget_sky_rain_1,R.drawable.widget_sky_rain_2};
+            else if(k.equals("snow"))sky=new int[]{R.drawable.widget_sky_snow_0,R.drawable.widget_sky_snow_1,R.drawable.widget_sky_snow_2};
+            else if(k.equals("cloud")||k.equals("partly")||k.equals("partly-night"))sky=new int[]{R.drawable.widget_sky_cloud_0,R.drawable.widget_sky_cloud_1,R.drawable.widget_sky_cloud_2};
+            else if(s.isNight())sky=new int[]{R.drawable.widget_sky_night_0,R.drawable.widget_sky_night_1,R.drawable.widget_sky_night_2};
+            else if(k.equals("unknown"))sky=new int[]{0,0,0};
+            else sky=new int[]{R.drawable.widget_sky_clear_0,R.drawable.widget_sky_clear_1,R.drawable.widget_sky_clear_2};
+            int[] frames={R.id.sky_frame_0,R.id.sky_frame_1,R.id.sky_frame_2};
+            for(int j=0;j<frames.length;j++)v.setImageViewResource(frames[j],sky[j]);
+            v.setViewVisibility(R.id.sky_flipper,sky[0]==0?android.view.View.GONE:android.view.View.VISIBLE);
             put(v,R.id.date,s.dayName()+" · "+NativeDates.date(s,"persian"));
             v.setOnClickPendingIntent(R.id.date,open(c,id,"calendar"));
         }
         if(type.equals("home")){
-            put(v,R.id.next_title,s.l("د راتلونکي لمانځه وخت","وقت نماز بعدی","اگلی نماز کا وقت","Next prayer"));
+            put(v,R.id.next_title,s.l("راتلونکی لمونځ","نماز بعدی","اگلی نماز","Next prayer"));
             put(v,R.id.prayer_name,prayer);put(v,R.id.prayer_time,pt);
             int[] views={R.id.shortcut_calendar,R.id.shortcut_qibla,R.id.shortcut_health,R.id.shortcut_foods};
             int[] labelViews={R.id.shortcut_calendar_label,R.id.shortcut_qibla_label,R.id.shortcut_health_label,R.id.shortcut_foods_label};
@@ -110,7 +125,10 @@ abstract class NativeWidget extends AppWidgetProvider {
             String season=s.data.optString("seasonTitle","");if(season.isEmpty())season=s.l("پاملرنه","مراقبت","صحت","Care");
             String[] labels={s.l("جنتري","تقویم","تقویم","Calendar"),s.l("قبله","قبله","قبلہ","Qibla"),season,s.l("بوټي او خواړه","گیاه و غذا","پودے اور غذا","Plants & Foods")};
             for(int j=0;j<views.length;j++){put(v,labelViews[j],labels[j]);v.setOnClickPendingIntent(views[j],open(c,id,routes[j]));}
-            v.setOnClickPendingIntent(R.id.weather_panel,open(c,id,"weather"));
+            v.setOnClickPendingIntent(R.id.weather_panel,null);
+            v.setOnClickPendingIntent(R.id.weather_icon,open(c,id,"weather"));
+            v.setOnClickPendingIntent(R.id.temperature,open(c,id,"weather"));
+            v.setOnClickPendingIntent(R.id.condition,open(c,id,"weather"));
             v.setOnClickPendingIntent(R.id.location_icon,open(c,id,"weather"));
             v.setOnClickPendingIntent(R.id.city,open(c,id,"weather"));
             v.setOnClickPendingIntent(R.id.prayer_panel,open(c,id,"prayer"));

@@ -154,25 +154,8 @@ public final class MainActivity extends Activity {
     private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setOnClickListener(v->action.run());return b;}
     private void settings(){
         if(settingsShowing||isFinishing())return;settingsShowing=true;
-        Snapshot s=new Snapshot(this);SharedPreferences pref=Snapshot.prefs(this);LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(14),dp(10),dp(14),dp(10));panel.setLayoutDirection(s.lang.equals("en")?View.LAYOUT_DIRECTION_LTR:View.LAYOUT_DIRECTION_RTL);ScrollView scroll=new ScrollView(this);scroll.addView(panel);
-        TextView summary=new TextView(this);summary.setText(s.displayCity()+" · "+s.temp()+"\n"+(s.next(System.currentTimeMillis())==null?s.l("مهالوېش لا نسته","برنامه زمانی موجود نیست","اوقات دستیاب نہیں","Schedule unavailable"):s.l("د لمانځه مهالوېش خوندي دی","جدول نماز ذخیره است","نماز کا شیڈول محفوظ ہے","Prayer schedule saved")));summary.setPadding(0,0,0,dp(8));panel.addView(summary);
-        addSwitch(panel,s.l("د خبرتیاوو په بار کي ورځني معلومات","اطلاعات روزانه در نوار اعلان","نوٹیفکیشن بار میں روزانہ معلومات","Daily info in notification bar"),"status",pref);
-        panel.addView(button(s.l("د هر لمانځه خبرتیا او اذان","اعلان و اذان هر نماز","ہر نماز کی اطلاع اور اذان","Per-prayer alerts & adhan"),()->PrayerSettings.choose(this,this::requestNotice)));
-        addSwitch(panel,s.l("تر پای مخکي خبرتیا","اعلان پیش از پایان وقت","اختتام سے پہلے اطلاع","Before prayer end"),"before",pref);
-        addLeadTime(panel,s,pref);
-        addSwitch(panel,s.l("د لمانځه د وخت پای خبرتیا","اعلان پایان وقت نماز","نماز کے وقت کے اختتام کی اطلاع","Prayer end alert"),"end",pref);
-        if(!NativeNotifications.allowed(this))panel.addView(button(s.l("د خبرتیا اجازه","اجازه اعلان","اطلاع کی اجازت","Allow notifications"),()->requestNotice()));
-        if(Build.VERSION.SDK_INT>=31&&!PrayerAlarm.exact(this))panel.addView(button(s.l("د دقیق وخت اجازه","اجازه زمان دقیق","درست وقت کی اجازت","Allow exact alarms"),()->{try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(Exception e){Toast.makeText(this,"د اجازې تنظیمات خلاص کړئ",Toast.LENGTH_SHORT).show();}}));
-        
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(s.l("خبرتیاوې او اذان","اعلان‌ها و اذان","اطلاعات اور اذان","Notifications & adhan")).setView(scroll).setPositiveButton(s.l("سمه ده","تأیید","ٹھیک ہے","Done"),(d,w)->{}).create();dialog.setOnDismissListener(d->settingsShowing=false);dialog.show();
+        PrayerSettings.choose(this,this::requestNotice,()->settingsShowing=false);
     }
-    private void addLeadTime(LinearLayout panel,Snapshot s,SharedPreferences pref){
-        TextView heading=new TextView(this);heading.setText(s.l("څو دقیقې مخکي؟","چند دقیقه پیش؟","کتنے منٹ پہلے؟","Minutes before end"));panel.addView(heading);
-        int[] options={5,10,15,30};String[] labels={"5","10","15","30"};Spinner spinner=new Spinner(this);
-        ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,labels);spinner.setAdapter(adapter);int picked=1;for(int i=0;i<options.length;i++)if(options[i]==pref.getInt("lead",10))picked=i;spinner.setSelection(picked);panel.addView(spinner);
-        spinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> parent,View view,int position,long id){if(pref.getInt("lead",10)!=options[position]){pref.edit().putInt("lead",options[position]).apply();PrayerAlarm.schedule(MainActivity.this);}}public void onNothingSelected(AdapterView<?> parent){}});
-    }
-    private void addSwitch(LinearLayout panel,String label,String key,SharedPreferences prefs){Switch s=new Switch(this);s.setTag(key);s.setText(label);s.setChecked(prefs.getBoolean(key,false));s.setPadding(0,dp(7),0,dp(7));panel.addView(s);s.setOnCheckedChangeListener((v,checked)->{prefs.edit().putBoolean(key,checked).apply();if(checked)requestNotice();NativeNotifications.status(this);PrayerAlarm.schedule(this);WeatherJob.consider(this);});}
     private void requestNotice(){if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQ_NOTIFICATION);else NativeNotifications.status(this);}
     @Override public void onRequestPermissionsResult(int req,String[] ps,int[] results){super.onRequestPermissionsResult(req,ps,results);if(req==REQ_NOTIFICATION){NativeNotifications.status(this);PrayerAlarm.schedule(this);}else if(req==REQ_CAMERA&&cameraRequest!=null){PermissionRequest camera=cameraRequest;cameraRequest=null;
         if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED&&trustedPage())web.evaluateJavascript("typeof view==='string'&&view==='id'",v->{if("true".equals(v)&&trustedPage())grantCamera(camera);else denyCamera(camera);});else denyCamera(camera);
