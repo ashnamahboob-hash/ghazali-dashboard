@@ -243,21 +243,35 @@
  // Owner-confirmed general input proportion applies only to five powder/qiwam dosage-form chapters; khamira uses a separate historical reference for filtered decoction and sugar.
  // It does not infer the ingredients, change a printed recipe, or calculate finished yield/dose.
  
+ // Ratio selection is independent of the recorded recipe and changes only entered aggregate weights.
+ const ratioLabels={ps:["د قوام تناسب","خپل ټاکلی نسبت","د قوام څو برابره وزن","د انتخاب سوي تناسب حساب"],fa:["نسبت قوام","نسبت دلخواه","چند برابر وزن قوام","محاسبهٔ نسبت انتخابی"],ur:["قوام کا تناسب","اپنی مرضی کا تناسب","قوام کے وزن کا ضریب","منتخب تناسب کا حساب"],en:["Qiwam ratio","Custom ratio","Qiwam weight multiplier","Selected ratio calculation"]}[lang];
+ function ratioControl(initial,field,update){
+   const select=node("select","ma-scale-select ma-qiwam-ratio"),custom=node("input","ma-weight-input ma-qiwam-custom");
+   for(const v of ["2","2.5","3","4","custom"]){const o=node("option","",v==="custom"?ratioLabels[1]:"1 : "+v);o.value=v;select.append(o);}
+   select.value=String(initial);custom.type="number";custom.min="0";custom.step="any";custom.value=String(initial);custom.inputMode="decimal";
+   const label=field(ratioLabels[2],custom),group=node("div","ma-semisolid-inputs");group.append(field(ratioLabels[0],select),label);
+   const mode=()=>{label.hidden=select.value!=="custom";label.style.display=label.hidden?"none":"block";update();};
+   select.addEventListener("change",mode);custom.addEventListener("input",update);label.hidden=true;label.style.display="none";
+   return {group,value:()=>select.value==="custom"?(custom.value.trim()===""?NaN:Number(custom.value)):Number(select.value)};
+ }
  if(semiSolid&&!khamira){
-   const lab={ps:["د نیمه جامدو درملو عمومي تناسب","۱ برخه سفوف او غوړي : ۳ برخې تیار قوام","د وزن واحد","کیلوګرام","ګرام","د وچ سفوف وزن","د غوړو وزن (که وي)","سفوف او غوړي","تیار سوی قوام (بوره یا شات)","د ګډولو مجموعي وزن","د اصلي نسخې ثبت سوي مقدارونه بېل دي.","د حفاظتي اجزاوو وزن (که وي)","حفاظتي اجزا"],fa:["تناسب عمومی ادویهٔ نیمه‌جامد","۱ قسمت سفوف و روغن : ۳ قسمت قوام آماده","واحد وزن","کیلوگرم","گرم","وزن سفوف خشک","وزن روغن (در صورت وجود)","سفوف و روغن","قوام آماده (شکر یا عسل)","وزن مجموعی هنگام مخلوط کردن","مقادیر ثبت‌شدهٔ نسخهٔ اصلی جداگانه‌اند.","وزن اجزای نگهدارنده (در صورت وجود)","اجزای نگهدارنده"],ur:["نیم جامد ادویہ کا عمومی تناسب","۱ حصہ سفوف اور روغن : ۳ حصے تیار قوام","وزن کی اکائی","کلوگرام","گرام","خشک سفوف کا وزن","روغن کا وزن (اگر ہو)","سفوف اور روغن","تیار قوام (شکر یا شہد)","ملانے کے وقت کل وزن","اصل نسخے کی درج شدہ مقداریں الگ ہیں۔","حفاظتی اجزاء کا وزن (اگر ہوں)","حفاظتی اجزاء"],en:["General semisolid mixing ratio","1 part powder and oil : 3 parts prepared qiwam","Weight unit","Kilograms","Grams","Dry powder weight","Oil weight (if any)","Powder and oil","Prepared qiwam (sugar or honey)","Total weight at mixing","Recorded source-recipe quantities are separate.","Preservative weight (if any)","Preservatives"]}[lang];
-   const panel=node("section","ma-semisolid-panel"),title=node("h4","",lab[0]),tag=node("div","ma-semisolid-rule",lab[1]);panel.append(title,tag);
-   const unit=node("select","ma-scale-select"),powder=node("input","ma-weight-input"),oil=node("input","ma-weight-input"),preservative=node("input","ma-weight-input");
-   for(const [v,l] of [["kg",lab[3]],["g",lab[4]]]){const o=node("option","",l);o.value=v;unit.append(o);}
-   unit.value="kg";powder.type=oil.type=preservative.type="number";powder.min=oil.min=preservative.min="0";powder.step=oil.step=preservative.step="any";powder.value="1";oil.value="0";preservative.value="0";
+   const oilName=name=>/(?:^|[\s،,])(?:روغن|گھی|گھی|ګهی|ګهي|غوړی|غوړي|غوړ|غوړیو|تیل|تيل|مکھن|کره|ghee|butter|oil)(?=$|[\s،,])/iu.test(simpleIngredient(name));
+   const sourceIngredientRows=parseWeightRows(record?.fields?.ur?.ingredients||"",true);
+   const hasOil=[...parsed,...sourceIngredientRows].some(p=>oilName(p[0]));
+   const lab={ps:["د نیمه جامدو درملو عمومي تناسب","د وزن واحد","کیلوګرام","ګرام","د وچ سفوف وزن","د غوړو وزن","سفوف او غوړي","تیار سوی قوام (بوره یا شات)","د ګډولو مجموعي وزن","د اصلي نسخې ثبت سوي مقدارونه بېل دي.","د حفاظتي اجزاوو وزن (که وي)","حفاظتي اجزا","سفوف"],fa:["تناسب عمومی ادویهٔ نیمه‌جامد","واحد وزن","کیلوگرم","گرم","وزن سفوف خشک","وزن روغن","سفوف و روغن","قوام آماده (شکر یا عسل)","وزن مجموعی هنگام مخلوط کردن","مقادیر ثبت‌شدهٔ نسخهٔ اصلی جداگانه‌اند.","وزن اجزای نگهدارنده (در صورت وجود)","اجزای نگهدارنده","سفوف"],ur:["نیم جامد ادویہ کا عمومی تناسب","وزن کی اکائی","کلوگرام","گرام","خشک سفوف کا وزن","روغن کا وزن","سفوف اور روغن","تیار قوام (شکر یا شہد)","ملانے کے وقت کل وزن","اصل نسخے کی درج شدہ مقداریں الگ ہیں۔","حفاظتی اجزاء کا وزن (اگر ہوں)","حفاظتی اجزاء","سفوف"],en:["General semisolid mixing ratio","Weight unit","Kilograms","Grams","Dry powder weight","Oil weight","Powder and oil","Prepared qiwam (sugar or honey)","Total weight at mixing","Recorded source-recipe quantities are separate.","Preservative weight (if any)","Preservatives","Powder"]}[lang];
+   const panel=node("section","ma-semisolid-panel"),title=node("h4","",lab[0]),tag=node("div","ma-semisolid-rule","1 : 3");tag.dir="ltr";panel.append(title,tag);
+   const unit=node("select","ma-scale-select"),powder=node("input","ma-weight-input"),oil=hasOil?node("input","ma-weight-input"):null,preservative=node("input","ma-weight-input");
+   for(const [v,l] of [["kg",lab[2]],["g",lab[3]]]){const o=node("option","",l);o.value=v;unit.append(o);}
+   unit.value="kg";const weightInputs=[powder,...(oil?[oil]:[]),preservative];for(const input of weightInputs){input.type="number";input.min="0";input.step="any";input.inputMode="decimal";input.value=input===powder?"1":"0";}
    const field=(name,control)=>{const l=node("label","");l.append(node("span","",name),control);return l;};
-   panel.append(field(lab[2],unit));
-   const inputGrid=node("div","ma-semisolid-inputs");inputGrid.append(field(lab[5],powder),field(lab[6],oil));panel.append(inputGrid,field(lab[11],preservative));
+   const ratio=ratioControl(3,field,()=>recalc());panel.append(ratio.group,field(lab[1],unit));
+   const inputGrid=node("div","ma-semisolid-inputs");inputGrid.append(field(lab[4],powder));if(oil)inputGrid.append(field(lab[5],oil));else inputGrid.style.gridTemplateColumns="1fr";panel.append(inputGrid,field(lab[10],preservative));
    const results=node("div","ma-semisolid-results"),values=[];
-   for(const [i,key] of [[7,"mixture"],[8,"qiwam"],[12,"preservatives"],[9,"total"]]){const row=node("div",""),out=node("strong","ma-semisolid-value","—");out.dataset.value=key;out.dir="ltr";row.append(node("span","",lab[i]),out);results.append(row);values.push(out);}panel.append(results);
+   for(const [i,key] of [[hasOil?6:12,"mixture"],[7,"qiwam"],[11,"preservatives"],[8,"total"]]){const row=node("div",""),out=node("strong","ma-semisolid-value","—");out.dataset.value=key;out.dir="ltr";row.append(node("span","",lab[i]),out);results.append(row);values.push(out);}panel.append(results);
    let beforeUnit=unit.value;
-   const recalc=()=>{const p=Number(powder.value),o=oil.value.trim()===""?0:Number(oil.value),a=preservative.value.trim()===""?0:Number(preservative.value),first=p+o,valid=powder.value.trim()!==""&&Number.isFinite(p)&&Number.isFinite(o)&&Number.isFinite(a)&&p>=0&&o>=0&&a>=0&&first>0&&Number.isFinite(first*4+a);const nums=[first,first*3,a,first*4+a];values.forEach((out,i)=>{out.textContent=valid?fmtWeight(nums[i])+" "+unit.value:"—";});};
-   unit.addEventListener("change",()=>{const factor=beforeUnit==="kg"&&unit.value==="g"?1000:beforeUnit==="g"&&unit.value==="kg"?0.001:1;for(const input of [powder,oil,preservative])if(input.value.trim()!==""&&Number.isFinite(Number(input.value)))input.value=String(Number(input.value)*factor);beforeUnit=unit.value;recalc();});powder.addEventListener("input",recalc);oil.addEventListener("input",recalc);preservative.addEventListener("input",recalc);recalc();
-   panel.append(node("p","ma-gram-note",lab[10]));calc.append(panel);
+   const recalc=()=>{const p=Number(powder.value),o=!oil||oil.value.trim()===""?0:Number(oil.value),a=preservative.value.trim()===""?0:Number(preservative.value),first=p+o,m=ratio.value(),q=first*m,total=first+q+a,ratioValid=Number.isFinite(m)&&m>0,valid=ratioValid&&powder.value.trim()!==""&&Number.isFinite(p)&&Number.isFinite(o)&&Number.isFinite(a)&&p>=0&&o>=0&&a>=0&&first>0&&Number.isFinite(total);tag.textContent=ratioValid?"1 : "+fmtWeight(m):"—";const nums=[first,q,a,total];values.forEach((out,i)=>{out.textContent=valid?fmtWeight(nums[i])+" "+unit.value:"—";});};
+   unit.addEventListener("change",()=>{const factor=beforeUnit==="kg"&&unit.value==="g"?1000:beforeUnit==="g"&&unit.value==="kg"?0.001:1;for(const input of weightInputs)if(input.value.trim()!==""&&Number.isFinite(Number(input.value)))input.value=String(Number(input.value)*factor);beforeUnit=unit.value;recalc();});weightInputs.forEach(input=>input.addEventListener("input",recalc));recalc();
+   panel.append(node("p","ma-gram-note",lab[9]));calc.append(panel);
  }
 
 
