@@ -37,6 +37,38 @@
       }`;
     document.head.append(css)
   }
+  // The account adapter keeps its original save/retry behavior; only change the visual notice.
+  if(typeof toast==="function"&&!window.__gkNativeToast){
+    window.__gkNativeToast=true;
+    let timer;
+    toast=function(message){
+      let el=document.getElementById("gk-native-toast");
+      if(!el){
+        el=document.createElement("div");el.id="gk-native-toast";
+        el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+        el.style.cssText="position:fixed;inset-inline:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));margin-inline:auto;max-width:380px;width:max-content;max-inline-size:min(380px,calc(100vw - 32px));box-sizing:border-box;padding:10px 14px;border:1px solid #D4AF37;border-radius:12px;background:#064E3B;color:#FFF8E6;font-size:14px;line-height:1.55;font-weight:600;z-index:99998;text-align:center;box-shadow:0 6px 20px #0003;pointer-events:none;overflow-wrap:anywhere";
+        document.body.append(el);
+      }
+      el.dir="auto";el.textContent=String(message??"");
+      clearTimeout(timer);timer=setTimeout(()=>el.remove(),el.textContent.length>65?3400:2200);
+    };
+  }
+  // Administrative datasets can contain several language aliases separated by a slash.
+  // Choose the locale's place label without altering coordinates or claiming village precision.
+  if(typeof gkWName==="function"&&!window.__gkNativePlaceLabel){
+    window.__gkNativePlaceLabel=true;
+    const originalName=gkWName;
+    gkWName=function(c){
+      c=c||gkWCityRow();
+      const value=originalName(c);
+      if(!Array.isArray(c)||c[8]!=="admin"||lang==="en"||typeof value!=="string")return value;
+      return value.split(/([،,])/).map(part=>{
+        const names=part.split(/\s*\/\s*/).map(s=>s.trim()).filter(Boolean);
+        if(names.length<2)return part;
+        return (part.match(/^\s*/)?.[0]||"")+(lang==="fa"?names[names.length-1]:names[0])+(part.match(/\s*$/)?.[0]||"");
+      }).join("");
+    };
+  }
   if(!window.__gkNativeGoogleClick){
     // Account remains the real web account; only a genuine user click requests the system browser.
     window.__gkNativeGoogleClick=true;

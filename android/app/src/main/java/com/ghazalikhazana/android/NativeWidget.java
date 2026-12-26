@@ -53,6 +53,26 @@ abstract class NativeWidget extends AppWidgetProvider {
             default:return R.drawable.w_icon_unknown;
         }
     }
+    // Android launcher widgets are RemoteViews, not a WebView. Use the same
+    // real local sunrise/sunset and current weather to update the scene; native
+    // TextClock keeps time live without a background animation process.
+    static int sceneOverlay(Snapshot s,long now){
+        org.json.JSONArray solar=s.data.optJSONArray("solar");
+        java.time.ZoneId zone=java.time.ZoneId.of(s.zone);
+        java.time.LocalDate day=java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
+        if(solar!=null)for(int j=0;j<solar.length();j++){
+            JSONObject row=solar.optJSONObject(j);if(row==null)continue;
+            long rise=row.optLong("rise"),set=row.optLong("set");
+            if(rise<=0||set<=rise||!java.time.Instant.ofEpochMilli(rise).atZone(zone).toLocalDate().equals(day))continue;
+            if(now>=rise-30*60000L&&now<rise+30*60000L)return R.drawable.widget_overlay_dawn;
+            if(now>=set-30*60000L&&now<set+30*60000L)return R.drawable.widget_overlay_dusk;
+            break;
+        }
+        if(s.isNight())return R.drawable.widget_overlay_night;
+        String weather=s.kind();
+        if(weather.equals("cloud")||weather.equals("rain")||weather.equals("snow")||weather.equals("thunder"))return R.drawable.widget_overlay_cloud;
+        return R.drawable.widget_overlay;
+    }
     static void draw(Context c,AppWidgetManager m,int id,String type){
         if(Build.VERSION.SDK_INT>=31){
             int small=0,large=0;float lowW=0,lowH=0,highW=0,highH=0;
@@ -77,7 +97,7 @@ abstract class NativeWidget extends AppWidgetProvider {
         if(type.equals("home")||type.equals("weather")){
             put(v,R.id.city,s.displayCity());put(v,R.id.temperature,s.temp());put(v,R.id.condition,s.weatherText());clock(c,v,s,id,type);
             v.setImageViewResource(R.id.weather_icon,weatherArt(s));
-            v.setImageViewResource(R.id.widget_shade,s.isNight()?R.drawable.widget_overlay_night:R.drawable.widget_overlay);
+            v.setImageViewResource(R.id.widget_shade,sceneOverlay(s,System.currentTimeMillis()));
             put(v,R.id.date,s.dayName()+" · "+NativeDates.date(s,"persian"));
             v.setOnClickPendingIntent(R.id.date,open(c,id,"calendar"));
         }

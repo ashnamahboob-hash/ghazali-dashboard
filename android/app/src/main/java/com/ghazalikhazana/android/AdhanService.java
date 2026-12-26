@@ -4,12 +4,13 @@ import android.app.*;
 import android.content.*;
 import android.content.pm.ServiceInfo;
 import android.media.*;
+import android.net.Uri;
 import android.os.*;
 import java.util.Arrays;
 
 public final class AdhanService extends Service {
     static final String PLAY="com.ghazalikhazana.android.ADHAN_PLAY",STOP="com.ghazalikhazana.android.ADHAN_STOP";
-    static final String CHANNEL="ghazali-adhan-playback-v1";
+    static final String CHANNEL="ghazali-adhan-playback-v2";
     static final int ID=1403;
     static final String[] TRACKS={"notification","fajr","regular1","regular2"};
     private MediaPlayer player;
@@ -22,14 +23,21 @@ public final class AdhanService extends Service {
         if(!Arrays.asList("fajr","regular1","regular2").contains(key))return 0;
         int id=c.getResources().getIdentifier("adhan_"+key,"raw",c.getPackageName());return id!=0?id:c.getResources().getIdentifier("adhan_"+key,"raw",AdhanService.class.getPackage().getName());
     }
+    static Uri customUri(Context c){
+        String value=Snapshot.prefs(c).getString("adhan_custom_uri","");
+        if(value.isEmpty())return null;Uri u=Uri.parse(value);
+        if(!"content".equals(u.getScheme()))return null;
+        for(UriPermission permission:c.getContentResolver().getPersistedUriPermissions())if(permission.isReadPermission()&&u.equals(permission.getUri()))return u;
+        return null;
+    }
     static String selected(Context c,int prayer){
-        String k=Snapshot.prefs(c).getString(prayer==0?"adhan_fajr":"adhan_regular","notification");
-        if(prayer==0&&!k.equals("fajr"))return "notification";
-        if(prayer!=0&&!k.equals("regular1")&&!k.equals("regular2"))return "notification";
+        String k=Snapshot.prefs(c).getString("prayer_sound_"+prayer,Snapshot.prefs(c).getString(prayer==0?"adhan_fajr":"adhan_regular","notification"));
+        if(k.equals("custom")&&customUri(c)!=null)return "custom";
         return resource(c,k)>0?k:"notification";
     }
     static String name(Snapshot s,String key){
         switch(key){
+            case "custom":return s.l("خپل غږ","صدای شخصی","اپنی آواز","Own audio");
             case "fajr":return s.l("مشاري العفاسي","مشاری العفاسی","مشاری العفاسی","Mishari Alafasy");
             case "regular1":return s.l("احمد العمادي","احمد العمادی","احمد العمادی","Ahmed El Amadi");
             case "regular2":return s.l("ادهم الشرقاوي","ادهم الشرقاوی","ادہم الشرقاوی","Adham Al Sharqawi");
@@ -37,7 +45,7 @@ public final class AdhanService extends Service {
         }
     }
     static boolean start(Context c,String key,long when,String title,boolean preview){
-        if(resource(c,key)==0||!NativeNotifications.allowed(c))return false;
+        if((resource(c,key)==0&&(!"custom".equals(key)||customUri(c)==null))||!NativeNotifications.allowed(c))return false;
         if(!preview&&!PrayerAlarm.exact(c))return false;
         try{c.startForegroundService(new Intent(c,AdhanService.class).setAction(PLAY)
             .putExtra("track",key).putExtra("when",when).putExtra("text",title).putExtra("preview",preview));return true;}
@@ -49,7 +57,7 @@ public final class AdhanService extends Service {
         NotificationManager m=getSystemService(NotificationManager.class);
         if(m.getNotificationChannel(CHANNEL)==null){
             NotificationChannel ch=new NotificationChannel(CHANNEL,s.l("اذان","اذان","اذان","Adhan"),NotificationManager.IMPORTANCE_LOW);
-            ch.setSound(null,null);ch.enableVibration(false);m.createNotificationChannel(ch);
+            ch.setSound(null,null);ch.enableVibration(false);ch.setShowBadge(false);m.createNotificationChannel(ch);
         }
         PendingIntent stop=PendingIntent.getService(this,1404,new Intent(this,AdhanService.class).setAction(STOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_status)
@@ -67,17 +75,18 @@ public final class AdhanService extends Service {
             Notification n=notice(key,prayerText,preview);
             if(Build.VERSION.SDK_INT>=29)startForeground(ID,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(ID,n);
             int res=resource(this,key);
-            if(res==0||!NativeNotifications.allowed(this)||(!preview&&(!PrayerAlarm.exact(this)||System.currentTimeMillis()-prayerTime>120000L))){fallback();return START_NOT_STICKY;}
+            Uri custom="custom".equals(key)?customUri(this):null;
+            if((res==0&&custom==null)||!NativeNotifications.allowed(this)||(!preview&&(!PrayerAlarm.exact(this)||System.currentTimeMillis()-prayerTime>120000L))){fallback();return START_NOT_STICKY;}
             // Respect system audio and Do Not Disturb; never set device volume.
             NotificationManager nm=getSystemService(NotificationManager.class);
-            if(!preview&&nm.getCurrentInterruptionFilter()==NotificationManager.INTERRUPTION_FILTER_NONE){fallback();return START_NOT_STICKY;}
+            if(!preview&&(nm.getCurrentInterruptionFilter()==NotificationManager.INTERRUPTION_FILTER_NONE||getSystemService(AudioManager.class).getRingerMode()!=AudioManager.RINGER_MODE_NORMAL)){fallback();return START_NOT_STICKY;}
             AudioAttributes attrs=new AudioAttributes.Builder().setUsage(preview?AudioAttributes.USAGE_MEDIA:AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
             audio=getSystemService(AudioManager.class);
             focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attrs).setWillPauseWhenDucked(true)
                 .setOnAudioFocusChangeListener(change->{if(change<0)stopSelf();}).build();
             hasFocus=audio.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
             if(!hasFocus){fallback();return START_NOT_STICKY;}
-            player=MediaPlayer.create(this,res,attrs,AudioManager.AUDIO_SESSION_ID_GENERATE);
+            player=custom==null?MediaPlayer.create(this,res,attrs,AudioManager.AUDIO_SESSION_ID_GENERATE):MediaPlayer.create(this,custom,null,attrs,AudioManager.AUDIO_SESSION_ID_GENERATE);
             if(player==null){fallback();return START_NOT_STICKY;}
             player.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
             player.setOnCompletionListener(p->stopSelf());
