@@ -208,6 +208,7 @@
  // Expanded display units must never make a previously ineligible recipe scalable.
  const sameLegacyRows=JSON.stringify(legacyParsed)===JSON.stringify(parsed);
  const semiSolid=book==="qarabadin"&&!!record&&(record.ownerPreview||record.cloudApproved)&&[1,3,7,29,30,33].includes(Number(record.chapter));
+ const khamira=semiSolid&&Number(record.chapter)===7;
  const simpleIngredient=name=>norm(name).replace(/\s*\([^)]*\)\s*$/u,"").replace(/\s+/g," ").trim();
  const preservativeName=name=>/^(?:ست\s*(?:لیمو|لیموں|لیمون|لوبان|لبان)|sat\s+(?:limun|limu|limoon|loban|luban))$/iu.test(simpleIngredient(name));
  const qiwamName=name=>/^(?:(?:قوام )?(?:شکر سفید|شکر|قند سفید|قند|چینی(?: یا شہد)?|شہد|عسل)|سپینه بوره|بوره|شات|د سپینی بورې قوام|د بورې قوام|د شاتو قوام|(?:white )?sugar(?: qiwam)?|honey(?: qiwam)?|qiwam of (?:sugar|honey))$/iu.test(simpleIngredient(name));
@@ -239,10 +240,10 @@
    ratioPanel.append(node("p","ma-gram-note",ratioText[6]));
  }else if(raw)ratioPanel.append(node("p","",ratioText[5]));
  if(raw)calc.append(ratioPanel);
- // Owner-confirmed general input proportion applies only to these six Qarabadin dosage-form chapters.
+ // Owner-confirmed general input proportion applies only to five powder/qiwam dosage-form chapters; khamira uses a separate historical reference for filtered decoction and sugar.
  // It does not infer the ingredients, change a printed recipe, or calculate finished yield/dose.
  
- if(semiSolid){
+ if(semiSolid&&!khamira){
    const lab={ps:["د نیمه جامدو درملو عمومي تناسب","۱ برخه سفوف او غوړي : ۳ برخې تیار قوام","د وزن واحد","کیلوګرام","ګرام","د وچ سفوف وزن","د غوړو وزن (که وي)","سفوف او غوړي","تیار سوی قوام (بوره یا شات)","د ګډولو مجموعي وزن","د اصلي نسخې ثبت سوي مقدارونه بېل دي.","د حفاظتي اجزاوو وزن (که وي)","حفاظتي اجزا"],fa:["تناسب عمومی ادویهٔ نیمه‌جامد","۱ قسمت سفوف و روغن : ۳ قسمت قوام آماده","واحد وزن","کیلوگرم","گرم","وزن سفوف خشک","وزن روغن (در صورت وجود)","سفوف و روغن","قوام آماده (شکر یا عسل)","وزن مجموعی هنگام مخلوط کردن","مقادیر ثبت‌شدهٔ نسخهٔ اصلی جداگانه‌اند.","وزن اجزای نگهدارنده (در صورت وجود)","اجزای نگهدارنده"],ur:["نیم جامد ادویہ کا عمومی تناسب","۱ حصہ سفوف اور روغن : ۳ حصے تیار قوام","وزن کی اکائی","کلوگرام","گرام","خشک سفوف کا وزن","روغن کا وزن (اگر ہو)","سفوف اور روغن","تیار قوام (شکر یا شہد)","ملانے کے وقت کل وزن","اصل نسخے کی درج شدہ مقداریں الگ ہیں۔","حفاظتی اجزاء کا وزن (اگر ہوں)","حفاظتی اجزاء"],en:["General semisolid mixing ratio","1 part powder and oil : 3 parts prepared qiwam","Weight unit","Kilograms","Grams","Dry powder weight","Oil weight (if any)","Powder and oil","Prepared qiwam (sugar or honey)","Total weight at mixing","Recorded source-recipe quantities are separate.","Preservative weight (if any)","Preservatives"]}[lang];
    const panel=node("section","ma-semisolid-panel"),title=node("h4","",lab[0]),tag=node("div","ma-semisolid-rule",lab[1]);panel.append(title,tag);
    const unit=node("select","ma-scale-select"),powder=node("input","ma-weight-input"),oil=node("input","ma-weight-input"),preservative=node("input","ma-weight-input");
@@ -257,6 +258,25 @@
    const recalc=()=>{const p=Number(powder.value),o=oil.value.trim()===""?0:Number(oil.value),a=preservative.value.trim()===""?0:Number(preservative.value),first=p+o,valid=powder.value.trim()!==""&&Number.isFinite(p)&&Number.isFinite(o)&&Number.isFinite(a)&&p>=0&&o>=0&&a>=0&&first>0&&Number.isFinite(first*4+a);const nums=[first,first*3,a,first*4+a];values.forEach((out,i)=>{out.textContent=valid?fmtWeight(nums[i])+" "+unit.value:"—";});};
    unit.addEventListener("change",()=>{const factor=beforeUnit==="kg"&&unit.value==="g"?1000:beforeUnit==="g"&&unit.value==="kg"?0.001:1;for(const input of [powder,oil,preservative])if(input.value.trim()!==""&&Number.isFinite(Number(input.value)))input.value=String(Number(input.value)*factor);beforeUnit=unit.value;recalc();});powder.addEventListener("input",recalc);oil.addEventListener("input",recalc);preservative.addEventListener("input",recalc);recalc();
    panel.append(node("p","ma-gram-note",lab[10]));calc.append(panel);
+ }
+
+
+ // This is a reference-only arithmetic illustration of the book's general decoction method, not a formula scaler.
+ // Individual source prescriptions may use different sugar proportions, water, honey or fruit extracts.
+ if(khamira){
+   const k={ps:["د خمیرې د قوام جلا حساب","د کتاب عمومي نسبت: ۱ برخه چاڼ سوې جوشانده او ۴ برخې سپینه بوره","د وزن واحد","کیلوګرام","ګرام","د چاڼ سوي جوشاندې وزن","د سپیني بورې وزن (د عمومي نسبت له مخي)","قرابادین همدرد، وروستۍ برخه، مخونه ۴۴۲–۴۴۳؛ د خمیرو باب، مخ ۱۱۰.","دا عمومي نسبت د جوشاندې لپاره دی، نه د وچ سفوف لپاره. د هري نسخې ثبت سوي مقدارونه جلا دي؛ د اوبو، شاتو او رب لرونکو نسخو مقدارونه له خپل متن څخه واخلئ.","د خمیرې د قوام غلظت تر شربت زیات دی. د ګډولو له امله خمیره حجیمه کېږي؛ دا حساب د وروستي تیار سوي وزن اندازه نه ښيي."],fa:["محاسبهٔ جداگانهٔ قوام خمیره","نسبت عمومی کتاب: ۱ قسمت جوشاندهٔ صاف‌شده و ۴ قسمت شکر سفید","واحد وزن","کیلوگرم","گرم","وزن جوشاندهٔ صاف‌شده","وزن شکر سفید (طبق نسبت عمومی)","قرابادین همدرد، بخش پایانی، صفحات ۴۴۲–۴۴۳؛ باب خمیره‌ها، صفحهٔ ۱۱۰.","این نسبت عمومی برای جوشانده است، نه سفوف خشک. مقادیر ثبت‌شدهٔ هر نسخه جداست؛ مقادیر نسخه‌های دارای آب، عسل یا رب را از متن همان نسخه بردارید.","قوام خمیره غلیظ‌تر از شربت است و با هم‌زدن حجم آن افزایش می‌یابد. این محاسبه وزن نهایی فرآورده را نشان نمی‌دهد."],ur:["خمیرے کے قوام کا الگ حساب","کتاب کا عمومی تناسب: ۱ حصہ چھنا ہوا جوشاندہ اور ۴ حصے شکر سفید","وزن کی اکائی","کلوگرام","گرام","چھنے ہوئے جوشاندے کا وزن","شکر سفید کا وزن (عمومی تناسب کے مطابق)","قرابادین ہمدرد، آخری حصہ، صفحات ۴۴۲–۴۴۳؛ باب خمیرے، صفحہ ۱۱۰۔","یہ عمومی تناسب جوشاندے کے لیے ہے، خشک سفوف کے لیے نہیں۔ ہر نسخے کی درج شدہ مقداریں الگ ہیں؛ پانی، شہد یا رب والے نسخوں کی مقداریں ان کے اپنے متن سے لیں۔","خمیرے کا قوام شربت سے گاڑھا ہوتا ہے اور گھوٹنے سے اس کا حجم بڑھتا ہے۔ یہ حساب تیار شدہ مرکب کا آخری وزن نہیں بتاتا۔"],en:["Separate khamira qiwam reference","General ratio in the book: 1 part strained decoction and 4 parts white sugar","Weight unit","Kilograms","Grams","Measured weight of strained decoction","White sugar weight (general reference ratio)","Qarabadeen Hamdard, final section, pp. 442–443; chapter on khamira, p. 110.","This general ratio concerns the decoction, not dry powder. The quantities in each individual source formula remain separate; use the original text for formulas containing water, honey or fruit extracts.","Khamira has a thicker qiwam than syrup and increases in volume when beaten. This calculation does not predict finished product weight."]}[lang];
+   const panel=node("section","ma-semisolid-panel ma-khamira-panel");panel.append(node("h4","",k[0]),node("div","ma-semisolid-rule",k[1]));
+   const unit=node("select","ma-scale-select"),dec=node("input","ma-weight-input"),out=node("strong","ma-semisolid-value","—");out.dataset.value="sugar";out.dir="ltr";
+   for(const [v,l] of [["kg",k[3]],["g",k[4]]]){const o=node("option","",l);o.value=v;unit.append(o);}unit.value="kg";
+   dec.type="number";dec.min="0";dec.step="any";dec.value="";
+   const field=(label,control)=>{const w=node("label","");w.append(node("span","",label),control);return w;};
+   panel.append(field(k[2],unit),field(k[5],dec));
+   const results=node("div","ma-semisolid-results"),row=node("div","");row.append(node("span","",k[6]),out);results.append(row);panel.append(results);
+   let previousUnit=unit.value;
+   const recalc=()=>{const v=Number(dec.value);out.textContent=dec.value.trim()!==""&&Number.isFinite(v)&&v>0&&Number.isFinite(v*4)?fmtWeight(v*4)+" "+unit.value:"—";};
+   unit.addEventListener("change",()=>{const factor=previousUnit==="kg"&&unit.value==="g"?1000:previousUnit==="g"&&unit.value==="kg"?0.001:1;if(dec.value.trim()!==""&&Number.isFinite(Number(dec.value)))dec.value=String(Number(dec.value)*factor);previousUnit=unit.value;recalc();});
+   dec.addEventListener("input",recalc);recalc();
+   panel.append(node("p","ma-gram-note",k[7]),node("p","ma-gram-note",k[8]),node("p","ma-gram-note",k[9]));calc.append(panel);
  }
 
  if(foodScale){
